@@ -2965,7 +2965,7 @@
 "The layout of this invoice is not supported yet. Scan the boxes or add the parts yourself.": "Формат этого счёта пока не поддерживается. Сканируйте коробки или добавьте детали сами.",
 "The license plate has changed in the meantime. Look it up again.": "Госномер тем временем изменился. Запросите снова.",
 "The live data log could not be made. Measuring goes on without it.": "Журнал данных не создан. Измерение продолжается без него.",
-"The live data log is not complete, because it could not be written.": "Журнал данных неполон: его не удалось записать.",
+"The live data log is not complete, because it could not be written. Nothing more is added to it.": "Журнал данных неполон: его не удалось записать. Больше ничего не добавляется.",
 "The live data logs could not be read.": "Не удалось прочитать журналы данных в реальном времени.",
 "The load-bearing structure of the vehicle.": "Несущая конструкция автомобиля.",
 "The log cannot be saved right now. These entries disappear when the app closes. The rest of the app is not affected.": "Журнал сейчас нельзя сохранить. Записи исчезнут при закрытии приложения. Остальное не затронуто.",

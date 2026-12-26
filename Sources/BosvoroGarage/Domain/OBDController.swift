@@ -57,8 +57,11 @@ final class OBDController {
     private(set) var confirmedScan: UUID?
     private(set) var readings: [OBDReading] = []
     private(set) var clearResult: OBDClearResult?
-    private(set) var liveNotice = ""
-    /// Over het toegangsscherm; los van `liveNotice`, want die bepaalt ook wat er in het logboek komt.
+    /// Over live meten, om te tonen: eerst of het logboek nog klopt, dan waarom het meten stopte.
+    var liveNotice: String { [logNotice, stopNotice].filter { !$0.isEmpty }.joined(separator: " ") }
+    private var logNotice = ""
+    private var stopNotice = ""
+    /// Over het toegangsscherm; los van `stopNotice`, want die bepaalt ook wat er in het logboek komt.
     private(set) var displayNotice = ""
     /// De gekozen waarden staan nu op het toegangsscherm en in CarPlay. Alleen dan gaat live meten op de achtergrond door: dan is te zien dát het doorgaat.
     private(set) var isOnLockScreen = false
@@ -99,6 +102,8 @@ final class OBDController {
 
     @ObservationIgnored private let logFolder: URL?
     @ObservationIgnored private var liveLog: OBDLiveLog?
+    /// Laat in tests het schrijven mislukken.
+    @ObservationIgnored var logWriter = OBDLiveLog.append
     /// Logboeken van live metingen, nieuwste eerst. Ze staan alleen op dit toestel.
     private(set) var liveLogs: [URL] = []
 
@@ -109,14 +114,14 @@ final class OBDController {
         liveLogs = logFolder.map(OBDLiveLog.files) ?? []
     }
 
-    /// `nil` als er niets meer staat. Lukt een deel niet, dan blijft dat in de lijst om het nog eens te proberen.
+    /// Met `date` blijven nieuwere logboeken staan. `nil` als er niets meer staat. Lukt een deel niet, dan blijft dat in de lijst om het nog eens te proberen.
     @discardableResult
-    func deleteLiveLogs(remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) -> GarageError? {
+    func deleteLiveLogs(before date: Date? = nil, remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) -> GarageError? {
         guard let logFolder else { return nil }
         defer { liveLogs = OBDLiveLog.files(in: logFolder) }
         var left = 0, detail = ""
         do {
-            for file in try OBDLiveLog.list(logFolder) { do { try remove(file) } catch { left += 1; detail = GarageError.from(error).detail } }
+            for file in try OBDLiveLog.list(logFolder) where date.map({ OBDLiveLog.isOlder(file, than: $0) }) ?? true { do { try remove(file) } catch { left += 1; detail = GarageError.from(error).detail } }
         } catch { left += 1; detail = GarageError.from(error).detail }
         guard left > 0 else { return nil }
         let problem = GarageError("\(left) live data log(s) could not be deleted. Try again.", .cleanUp, detail: detail, dataState: .partiallySaved).during("Delete live data logs")
@@ -144,7 +149,7 @@ final class OBDController {
         if self.isSimulated || isSimulated || self.vehicle != vehicle { (scan, savedSession, confirmedScan) = (nil, nil, nil) }
         self.session = session
         (state, adapterName, self.isSimulated, isWorking, self.vehicle) = (.connecting, transport.name, isSimulated, true, vehicle)
-        (info, readings, clearResult, problem, isScanStale, liveNotice) = (nil, [], nil, nil, scan != nil, "")
+        (info, readings, clearResult, problem, isScanStale, logNotice, stopNotice) = (nil, [], nil, nil, scan != nil, "", "")
         startRecord(transport.name)
         session.onStep = { [weak self] text in if self?.round == current { self?.step = text } }
         session.onClearPhase = { [weak self] phase in if self?.round == current { self?.isCommitted = phase == .sending || phase == .confirmed } }
@@ -277,7 +282,7 @@ final class OBDController {
         guard !isConnected, !isWorking else { return }
         (scan, savedSession, confirmedScan, vehicle, info, clearResult, problem) = (nil, nil, nil, nil, nil, nil, nil)
         (savedCodes, savedOriginal, readings, records, lastLog, vehicleNumbers) = ([:], nil, [], [], [], [:])
-        (state, isScanStale, isSimulated, adapterName, liveNotice, displayNotice) = (.idle, false, false, "", "", "")
+        (state, isScanStale, isSimulated, adapterName, logNotice, stopNotice, displayNotice) = (.idle, false, false, "", "", "", "")
     }
 
     // MARK: De juiste auto
@@ -407,10 +412,10 @@ final class OBDController {
         let parameters = OBDParameter.all.filter { (ids + tiles).contains($0.id) && session.info.supported.contains($0.id) }
         guard !parameters.isEmpty else { return }
         let mine = round, start = ContinuousClock.now
-        (isLive, problem, readings, liveNotice) = (true, nil, [], "")
+        (isLive, problem, readings, logNotice, stopNotice) = (true, nil, [], "", "")
         monitor = OBDLiveMonitor(parameters.map(\.id), start: start)
-        liveLog = logFolder.flatMap { OBDLiveLog(folder: $0, isSimulated: isSimulated) }
-        if logFolder != nil, liveLog == nil { liveNotice = tr("The live data log could not be made. Measuring goes on without it.") }
+        liveLog = logFolder.flatMap { OBDLiveLog(folder: $0, isSimulated: isSimulated, append: logWriter) }
+        if logFolder != nil, liveLog == nil { logNotice = tr("The live data log could not be made. Measuring goes on without it.") }
         startDisplay(tiles.filter(session.info.supported.contains), wanted: !tiles.isEmpty)
         ticker = Task { [weak self] in
             // Ook als de adapter niets meer zegt, moet een oude waarde zelf verouderen.
@@ -443,7 +448,7 @@ final class OBDController {
                     // Vaker dan tien rondes per seconde kost alleen stroom.
                     try await Task.sleep(for: answered ? max(.zero, .milliseconds(100) - (ContinuousClock.now - began)) : .milliseconds(300))
                 }
-                if round == mine { liveNotice = tr("Stopped after one hour to save the batteries.") }
+                if round == mine { stopNotice = tr("Stopped after one hour to save the batteries.") }
             } catch {
                 guard round == mine else { return }
                 let cause = GarageError.from(error, "Read live data")
@@ -493,9 +498,9 @@ final class OBDController {
         for index in readings.indices { readings[index].isFresh = false }
         monitor = nil
         guard let log = liveLog else { return }
-        log.finish(liveNotice.isEmpty ? "stopped" : "time limit")
-        if log.hasFailed { liveNotice = tr("The live data log is not complete, because it could not be written.") }
-        updateRecord { $0.timing = log.summary }
+        log.finish(stopNotice.isEmpty ? "stopped" : "time limit")
+        noticeLogFailure()
+        updateRecord { $0.timing = log.summary + (log.hasFailed ? ["  Log file: not complete, it could not be written"] : []) }
         liveLog = nil
         liveLogs = logFolder.map(OBDLiveLog.files) ?? []
     }
@@ -508,7 +513,13 @@ final class OBDController {
         if let index = readings.firstIndex(where: { $0.id == parameter.id }) { readings[index] = reading } else { readings.append(reading) }
     }
 
+    /// Meteen, niet pas bij het stoppen: wie doorrijdt, moet weten dat er niets meer wordt vastgelegd. Meten gaat gewoon door.
+    private func noticeLogFailure() {
+        if liveLog?.hasFailed == true, logNotice.isEmpty { logNotice = tr("The live data log is not complete, because it could not be written. Nothing more is added to it.") }
+    }
+
     private func refresh() {
+        noticeLogFailure()
         guard monitor != nil else { return }
         let now = ContinuousClock.now
         monitor?.update(now)

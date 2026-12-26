@@ -115,6 +115,61 @@ final class OBDEvidenceTests: StoreTestCase {
         XCTAssertEqual(clears, 1)
     }
 
+    /// Een regelapparaat dat pas antwoordt op de vraag naar snelheid of toerental: zijn codes zijn nooit gelezen (issue #12).
+    func testAModuleThatFirstAnswersAfterTheCodeCheckStopsClearing() async throws {
+        for (name, reply) in [("speed", ["010D": "7E803410D00\r7EA03410D00"]), ("engine speed", ["010C": "7E804410C0000\r7EA04410C0000"])] {
+            try await ready()
+            let first = try XCTUnwrap(obd.scan)
+            car.replies = reply.mapValues { $0 }
+            await obd.clearCodes(in: store)
+            XCTAssertEqual(clears, 0, name); XCTAssertEqual(obd.clearResult, .changed, name)
+            XCTAssertNotEqual(obd.scan?.id, first.id, name); XCTAssertNil(obd.savedSession, name); XCTAssertFalse(obd.canClear, name)
+            await obd.clearCodes(in: store)
+            XCTAssertEqual(clears, 0, name)
+        }
+    }
+
+    // MARK: #37 Het logboek van live data
+
+    func testAFailingLiveLogIsReportedRightAwayAndMeasuringGoesOn() async throws {
+        let folder = file("live")
+        car = OBDSimulator(); car.delay = .milliseconds(1); car.isEngineRunning = false
+        obd = OBDController(timing: .init(request: .milliseconds(500)), logFolder: folder)
+        await obd.connect(car, vehicle: vehicle.id)
+        var isFull = false, writes = 0
+        obd.logWriter = { writes += 1; if isFull { throw CocoaError(.fileWriteOutOfSpace) } else { try $0.write(contentsOf: $1) } }
+        await obd.startLive([5, 0x0C])
+        await wait { !obd.readings.isEmpty }
+        XCTAssertEqual(obd.liveNotice, "")
+        isFull = true
+        await wait { !obd.liveNotice.isEmpty }
+        XCTAssertTrue(obd.isLive); XCTAssertNil(obd.problem)
+        let after = writes, sent = car.sent.count
+        await wait { car.sent.count > sent + 5 }
+        XCTAssertEqual(writes, after, "na een fout wordt er niet meer geschreven"); XCTAssertFalse(obd.liveNotice.isEmpty)
+        await obd.stopLive()
+        XCTAssertFalse(obd.liveNotice.isEmpty)
+        XCTAssertTrue(obd.report(appVersion: "", system: "").contains("not complete"))
+        // De volgende meting begint schoon.
+        isFull = false
+        await obd.startLive([5])
+        await wait { !obd.readings.isEmpty }
+        XCTAssertEqual(obd.liveNotice, "")
+        await obd.stopLive()
+        XCTAssertEqual(obd.liveNotice, "")
+    }
+
+    func testALiveLogThatCannotBeMadeTellsWhy() async throws {
+        let log = DiagnosticsLog(url: nil, appVersion: "test")
+        Diagnostics.log = log
+        defer { Diagnostics.log = nil }
+        let blocked = file("blocked")
+        try Data().write(to: blocked)
+        XCTAssertNil(OBDLiveLog(folder: blocked.appendingPathComponent("x"), isSimulated: true))
+        XCTAssertEqual(log.entries.count, 1); XCTAssertEqual(log.entries.first?.operation, "Make the live data log")
+        XCTAssertFalse(log.entries.first?.detail.contains(directory.lastPathComponent) == true)
+    }
+
     func testAnUnreadableCheckJustBeforeClearingStopsIt() async throws {
         for service in ["03", "07"] {
             let replies: [String?] = [nil, "NO DATA", "7E9024" + (service == "03" ? "4300" : "4700"), "CAN ERROR"]

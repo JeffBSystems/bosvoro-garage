@@ -2965,7 +2965,7 @@
 "The layout of this invoice is not supported yet. Scan the boxes or add the parts yourself.": "Der Aufbau dieser Rechnung wird noch nicht unterstützt. Scanne die Schachteln oder füge die Teile selbst hinzu.",
 "The license plate has changed in the meantime. Look it up again.": "Das Kennzeichen wurde inzwischen geändert. Frage es erneut ab.",
 "The live data log could not be made. Measuring goes on without it.": "Das Live-Daten-Protokoll konnte nicht erstellt werden. Die Messung läuft ohne es weiter.",
-"The live data log is not complete, because it could not be written.": "Das Live-Daten-Protokoll ist unvollständig, weil es nicht geschrieben werden konnte.",
+"The live data log is not complete, because it could not be written. Nothing more is added to it.": "Das Live-Daten-Protokoll ist unvollständig, weil es nicht geschrieben werden konnte. Es kommt nichts mehr hinzu.",
 "The live data logs could not be read.": "Die Protokolle der Live-Daten konnten nicht gelesen werden.",
 "The load-bearing structure of the vehicle.": "Die tragende Struktur des Fahrzeugs.",
 "The log cannot be saved right now. These entries disappear when the app closes. The rest of the app is not affected.": "Das Protokoll kann gerade nicht gespeichert werden. Diese Einträge verschwinden beim Schließen der App. Der Rest der App ist nicht betroffen.",

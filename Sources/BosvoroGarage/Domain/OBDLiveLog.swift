@@ -21,15 +21,18 @@ final class OBDLiveLog {
     private(set) var hasFailed = false
     private let start: ContinuousClock.Instant
     private var handle: FileHandle?
+    typealias Append = (FileHandle, Data) throws -> Void
+    static let append: Append = { try $0.write(contentsOf: $1) }
+    private let append: Append
 
     /// `nil` als het bestand niet te maken is, bijvoorbeeld bij volle opslag.
-    init?(folder: URL, isSimulated: Bool, date: Date = Date(), start: ContinuousClock.Instant = .now) {
+    init?(folder: URL, isSimulated: Bool, date: Date = Date(), start: ContinuousClock.Instant = .now, append: @escaping Append = OBDLiveLog.append) {
         let style = DateFormatter()
         style.locale = Locale(identifier: "en_US_POSIX")
         style.calendar = .garage
         style.dateFormat = "yyyy-MM-dd-HHmmss"
         let name = "live-\(style.string(from: date))\(isSimulated ? "-SIMULATED" : "")"
-        self.start = start
+        (self.start, self.append) = (start, append)
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             // De volgorde volgt uit een eigen volgnummer, niet uit de klok: die kan worden teruggezet, een andere tijdzone krijgen of een uur dubbel hebben.
@@ -47,7 +50,10 @@ final class OBDLiveLog {
             _ = FileProtection.apply(to: url)
             handle = try FileHandle(forWritingTo: url)
             try handle?.seekToEnd()
-        } catch { return nil }
+        } catch {
+            Diagnostics.record(GarageError.from(error, "Make the live data log"))
+            return nil
+        }
         for old in Self.files(in: folder).dropFirst(Self.kept) where old.lastPathComponent != url.lastPathComponent { Diagnostics.tidy("Remove old live data log") { try FileManager.default.removeItem(at: old) } }
         write(.now, "start", isSimulated ? "SIMULATED" : "")
     }
@@ -62,6 +68,10 @@ final class OBDLiveLog {
                 let (x, y) = (order(a), order(b))
                 return (x.sequence, x.stamp, x.number, a.lastPathComponent) > (y.sequence, y.stamp, y.number, b.lastPathComponent)
             }
+    }
+    /// Zonder leesbare datum geldt een logboek als nieuwer en blijft het staan.
+    static func isOlder(_ file: URL, than date: Date) -> Bool {
+        ((try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date).map { $0 <= date } ?? false
     }
     /// Voor de lijst op het scherm; daar is een leesfout alleen iets voor het logboek.
     static func files(in folder: URL) -> [URL] {
@@ -113,7 +123,7 @@ final class OBDLiveLog {
         let seconds = String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), (now - start) / .seconds(1))
         let all = [seconds, Date().formatted(.iso8601.time(includingFractionalSeconds: false)), type] + fields + Array(repeating: "", count: max(0, 5 - fields.count))
         let line = all.map { $0.contains(where: { ",\"\n".contains($0) }) ? "\"" + $0.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : $0 }.joined(separator: ",") + "\n"
-        do { try handle.write(contentsOf: Data(line.utf8)) } catch {
+        do { try append(handle, Data(line.utf8)) } catch {
             Diagnostics.record(GarageError.from(error, "Write the live data log"))
             try? handle.close()
             (self.handle, hasFailed) = (nil, true)

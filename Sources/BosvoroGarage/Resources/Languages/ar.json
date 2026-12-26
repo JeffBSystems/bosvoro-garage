@@ -2965,7 +2965,7 @@
 "The layout of this invoice is not supported yet. Scan the boxes or add the parts yourself.": "تنسيق هذه الفاتورة غير مدعوم بعد. امسح العلب أو أضف القطع بنفسك.",
 "The license plate has changed in the meantime. Look it up again.": "تغيرت اللوحة في هذه الأثناء. ابحث عنها مجددًا.",
 "The live data log could not be made. Measuring goes on without it.": "تعذر إنشاء سجل البيانات. يستمر القياس بدونه.",
-"The live data log is not complete, because it could not be written.": "سجل البيانات غير مكتمل لأنه تعذرت كتابته.",
+"The live data log is not complete, because it could not be written. Nothing more is added to it.": "سجل البيانات المباشرة غير مكتمل لأنه تعذرت كتابته. لن يُضاف إليه شيء آخر.",
 "The live data logs could not be read.": "تعذرت قراءة سجلات البيانات المباشرة.",
 "The load-bearing structure of the vehicle.": "الهيكل الحامل للمركبة.",
 "The log cannot be saved right now. These entries disappear when the app closes. The rest of the app is not affected.": "لا يمكن حفظ السجل الآن. ستختفي هذه الإدخالات عند إغلاق التطبيق. لا تأثير على بقية التطبيق.",
