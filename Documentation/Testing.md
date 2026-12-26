@@ -8,7 +8,7 @@
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
-| Compile with the iOS SDK, sign and install | **Not done for V1.2**, which adds an App Group to the signing. Done by the owner, Jeffrey Boszhard, for V1.1.2 on December 26, 2026, with their own xtool. This says nothing yet about how the app works |
+| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 on December 26, 2026, with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
 | All other functions on an iPhone | **Not confirmed one by one**, see the checklist |

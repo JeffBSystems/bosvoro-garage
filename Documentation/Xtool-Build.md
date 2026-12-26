@@ -145,7 +145,7 @@ Set the trusted anisette URL again if required. You can put the PATH, library pa
 | Swift module version mismatch | Match Swift compiler and iPhoneOS SDK. |
 | Bundle ID unavailable | Use an identifier registered to your own Apple team; changing it creates a separate app/data container. |
 | The app installs, but no Live Activity appears | Check that `xtool/BosvoroGarage.app/PlugIns/BosvoroGarageLive.appex` exists, and iOS Settings > Apps > Bosvoro Garage > Live Activities. |
-| Signing fails on an app group the first time | The app and the extension both register the group. Run the same command once more; the group exists by then. |
+| Signing fails the first time with `An Application Group with Identifier … is not available` (code 35) | The app and the extension both register the group. Run the same command once more; the group exists by then. |
 | Widgets say "Open Bosvoro Garage" | Open the app once. If it stays, look at Settings > Widgets in the app: it says so if the App Group is missing. |
 | Bosvoro Garage is not in the list of widgets | Open the app once after installing, then restart the iPhone. Check that `BosvoroGarageLive.appex` is in the app. |
 | App expired | Re-sign and reinstall without deleting the app. |
