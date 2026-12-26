@@ -20,7 +20,7 @@ Camera, photos, Bluetooth, notifications and Face ID are only used for the funct
 
 ## 5. What widgets show
 
-If you add a widget, it shows the names of your cars, what is due and when, also while the app is locked. That is stored apart from the database, on your iPhone only, without license plates, amounts or notes. You can turn it off under Settings > Widgets.
+If you add a widget, it shows the names of your cars, what is due and when, also while the app is locked. Some widgets also show tire pressure, oil and other specifications, or the last values that were read from your car, such as its speed. That is stored apart from the database, on your iPhone only, without license plates, amounts or notes. You can turn it off under Settings > Widgets.
 
 ## 6. Backups and sharing
 

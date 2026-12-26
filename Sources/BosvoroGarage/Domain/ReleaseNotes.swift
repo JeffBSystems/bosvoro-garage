@@ -30,6 +30,13 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.3", headline: "Your car's numbers on your screens.", items: [
+            new("gauge.with.dots.needle.67percent", "Live data widget", "Engine RPM, speed, coolant temperature and oil temperature on the Home Screen and in CarPlay: as numbers, or as gauges in the medium size. It always says whether the values are live or when they were read."),
+            new("car", "Widgets in CarPlay", "With iOS 26, Next up, One car, Live data and At hand also fit in CarPlay. Settings > Widgets explains how to add them."),
+            new("fuelpump", "At hand", "A widget with the tire pressure, the oil and more of your car, for at the gas station."),
+            new("square.grid.2x2", "Quick buttons", "A widget that opens a refill, maintenance, the pre-trip check or the OBD2 scanner right away."),
+            improved("textformat.size", "Live data in CarPlay", "Larger numbers when one or two values are shown. If you have not chosen values yourself, it now starts with engine RPM, speed, coolant and oil temperature."),
+        ], highlights: ["Live data widget", "Widgets in CarPlay"]),
         ReleaseNote(version: "V1.2", headline: "Your garage at a glance.", items: [
             new("square.grid.2x2", "Home Screen widgets", "See what is due without opening the app: Next up shows the first thing, Coming up lists all your cars, and One car follows the car you choose. Tap a widget to open that car."),
             new("lock.iphone", "Lock Screen widgets", "The first thing that is due, as a line, a circle or a small card."),

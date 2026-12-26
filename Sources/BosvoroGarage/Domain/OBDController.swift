@@ -66,6 +66,7 @@ final class OBDController {
     /// De gekozen waarden staan nu op het toegangsscherm en in CarPlay. Alleen dan gaat live meten op de achtergrond door: dan is te zien dát het doorgaat.
     private(set) var isOnLockScreen = false
     @ObservationIgnored var display: OBDLiveDisplay?
+    @ObservationIgnored var widget: OBDLiveWidget?
     @ObservationIgnored private var board: OBDLiveBoard?
     @ObservationIgnored private var isInBackground = false
     @ObservationIgnored private var wasInBackground = false
@@ -405,11 +406,11 @@ final class OBDController {
 
     // MARK: Live
 
-    /// `tiles`: wat ook op het toegangsscherm en in CarPlay komt; die waarden worden dan altijd gemeten.
-    func startLive(_ ids: [UInt8], tiles: [UInt8] = []) async {
+    /// `tiles`: wat ook op het toegangsscherm en in CarPlay komt; `widget`: wat de widget toont. Die waarden worden dan altijd gemeten.
+    func startLive(_ ids: [UInt8], tiles: [UInt8] = [], widget widgetIds: [UInt8] = []) async {
         await stopLive()
         guard let session, isConnected, !isWorking else { return }
-        let parameters = OBDParameter.all.filter { (ids + tiles).contains($0.id) && session.info.supported.contains($0.id) }
+        let parameters = OBDParameter.all.filter { (ids + tiles + widgetIds).contains($0.id) && session.info.supported.contains($0.id) }
         guard !parameters.isEmpty else { return }
         let mine = round, start = ContinuousClock.now
         (isLive, problem, readings, logNotice, stopNotice) = (true, nil, [], "", "")
@@ -417,6 +418,7 @@ final class OBDController {
         liveLog = logFolder.flatMap { OBDLiveLog(folder: $0, isSimulated: isSimulated, append: logWriter) }
         if logFolder != nil, liveLog == nil { logNotice = tr("The live data log could not be made. Measuring goes on without it.") }
         startDisplay(tiles.filter(session.info.supported.contains), wanted: !tiles.isEmpty)
+        widget?.begin(widgetIds.filter(session.info.supported.contains), isSimulated: isSimulated)
         ticker = Task { [weak self] in
             // Ook als de adapter niets meer zegt, moet een oude waarde zelf verouderen.
             while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(500)); self?.refresh() }
@@ -493,6 +495,7 @@ final class OBDController {
         refresh()
         if isOnLockScreen, let board { display?.end(board.state(readings, isEnded: true), immediately: quietly) }
         (isOnLockScreen, board) = (false, nil)
+        widget?.end(readings)
         // iOS kan de app onderweg hebben stilgezet: eerst controleren vóór de volgende vraag.
         if wasInBackground { session?.line.markUncertain(); wasInBackground = false }
         for index in readings.indices { readings[index].isFresh = false }
@@ -529,6 +532,7 @@ final class OBDController {
             if readings[index].isFresh != fresh { readings[index].isFresh = fresh }
         }
         showOnLockScreen()
+        widget?.show(readings, at: now, isInBackground: isInBackground)
         if monitor.isProven(at: now) { pass(.live) }
         let text = monitor.summary(at: now)
         if records.last?.live != text { updateRecord { $0.live = text } }

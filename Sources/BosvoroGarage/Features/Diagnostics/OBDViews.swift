@@ -342,7 +342,7 @@ struct OBDLiveView: View {
         let obd = model.obd
         let available = OBDParameter.all.filter { obd.info?.supported.contains($0.id) == true }
         // Niet stil weglaten: een gekozen waarde zonder antwoord is geen nul.
-        let missing = obd.isLive && !obd.readings.isEmpty ? available.filter { parameter in (chosen.contains(parameter.id) || obd.isOnLockScreen && tiles.ids.contains(parameter.id)) && !obd.readings.contains { $0.id == parameter.id } } : []
+        let missing = obd.isLive && !obd.readings.isEmpty ? available.filter { parameter in (chosen.contains(parameter.id) || (obd.isOnLockScreen || model.hasLiveWidget) && tiles.ids.contains(parameter.id)) && !obd.readings.contains { $0.id == parameter.id } } : []
         List {
             if case .failed(let error) = obd.state { Section { ProblemLabel(error: error) } }
             if let problem = obd.problem { Section { ProblemLabel(error: problem) } }
@@ -352,8 +352,8 @@ struct OBDLiveView: View {
                     Button(tr("Stop"), systemImage: "stop.circle") { Task { await obd.stopLive() } }
                     if obd.readings.isEmpty { HStack(spacing: 12) { ProgressView(); Text(tr("Waiting for the car…")) } }
                 } else {
-                    Button(tr("Start"), systemImage: "play.circle") { Task { await obd.startLive(Array(chosen), tiles: showsActivity ? tiles.ids : []) } }
-                        .disabled(!obd.isConnected || obd.isWorking || !available.contains { chosen.contains($0.id) || showsActivity && tiles.ids.contains($0.id) })
+                    Button(tr("Start"), systemImage: "play.circle") { Task { await obd.startLive(Array(chosen), tiles: showsActivity ? tiles.ids : [], widget: model.hasLiveWidget ? tiles.ids : []) } }
+                        .disabled(!obd.isConnected || obd.isWorking || !available.contains { chosen.contains($0.id) || (showsActivity || model.hasLiveWidget) && tiles.ids.contains($0.id) })
                 }
                 ForEach(missing) { Label(tr("\(tr(known: $0.name)): no value from the car"), systemImage: "minus.circle").font(.footnote).foregroundStyle(.secondary) }
                 if !obd.liveNotice.isEmpty { Text(obd.liveNotice).font(.footnote) }
@@ -379,12 +379,10 @@ struct OBDLiveView: View {
             }
             Section {
                 Toggle(tr("Lock Screen and CarPlay"), isOn: $showsActivity)
-                if showsActivity {
-                    NavigationLink { OBDTilesView(tiles: $tiles, available: available) } label: {
-                        LabeledContent(tr("Values"), value: tiles.ids.compactMap { OBDParameter.byId[$0].map { tr(known: $0.name) } }.joined(separator: ", "))
-                    }
+                NavigationLink { OBDTilesView(tiles: $tiles, available: available) } label: {
+                    LabeledContent(tr("Values"), value: tiles.ids.compactMap { OBDParameter.byId[$0].map { tr(known: $0.name) } }.joined(separator: ", "))
                 }
-            } footer: { Text(tr("Shows up to four values as a Live Activity on the Lock Screen and, with iOS 26, on the CarPlay Dashboard. Live data then goes on while the iPhone is locked. Anyone who sees the screen can read the values. Not yet proven in a real car.")) }
+            } footer: { Text(tr("Shows up to four values as a Live Activity on the Lock Screen and, with iOS 26, on the CarPlay Dashboard. Live data then goes on while the iPhone is locked. Anyone who sees the screen can read the values. Not yet proven in a real car.") + "\n\n" + tr("The widget Live data shows the same values. iOS decides how often a widget updates, so it always says when they were read. For every second, use the Live Activity.")) }
             .disabled(obd.isLive)
             Section(tr("Show")) {
                 if available.isEmpty { Text(tr("This car does not report which values it supports.")).foregroundStyle(.secondary) }

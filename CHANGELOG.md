@@ -2,6 +2,32 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.3
+
+More widgets, also for CarPlay. Your data, settings and backups keep working, and the database stays at version 16.
+
+### Widgets
+
+- **Live data** (small and medium): engine RPM, speed, coolant temperature and oil temperature. Small shows numbers, medium shows gauges. The widget shows the values you choose under **Live data > Values**, up to four
+- **Live or not:** the widget says "Live" only while a reading is at most 20 seconds old. After that it shows when the values were read
+- **At hand** (small and medium): tire pressure, oil and more from the specifications of the car you choose under **Settings > Widgets**
+- **Quick buttons** (medium): a refill, maintenance, the pre-trip check and the OBD2 scanner with one tap
+
+### CarPlay
+
+- **Widgets in CarPlay** with iOS 26: Next up, One car, Live data and At hand. Add them on the iPhone under Settings > General > CarPlay > your car > Widgets
+- **Live Activity:** larger numbers when one or two values are shown. If you have not chosen values yourself, it starts with engine RPM, speed, coolant and oil temperature
+
+### Privacy
+
+- The last live values and the specifications above are now also stored where the widgets can read them, on your iPhone only. Turning the widgets off or **Erase all data** removes them. License plates, vehicle identification numbers, amounts and notes are still never passed on
+
+### Known limits
+
+- iOS decides how often a widget updates. With the app open that is every few seconds; in the background about every two minutes at most, and iOS can make it less. The Live Activity shows new values up to once per second
+- Oil temperature only shows if the car gives it
+- Tested on Linux with a simulated adapter. The new widgets are not yet tested on an iPhone, in CarPlay or in a car
+
 ## V1.2
 
 Widgets for the Home Screen and the Lock Screen. Your data, settings and backups keep working, and the database stays at version 16.

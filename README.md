@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.2</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.3</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -67,7 +67,7 @@
 
 | At a glance | |
 | :--- | :--- |
-| **Widgets** | What is due next for your cars, on the Home Screen and the Lock Screen *(not yet tried on an iPhone)* |
+| **Widgets** | What is due next for your cars, tire pressure and oil at hand, quick buttons and the last live data, on the Home Screen, the Lock Screen and in CarPlay *(not yet tried on an iPhone)* |
 | **Reminders** | Notifications for APK, maintenance, payments, tires and more, made on your iPhone |
 
 | Costs and reports | |

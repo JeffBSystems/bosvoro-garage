@@ -91,10 +91,41 @@ public struct GarageWidgetData: Codable, Equatable, Sendable {
         }
     }
 
+    /// Een gegeven om bij de hand te hebben, zoals de bandenspanning. Letterlijk wat de eigenaar bij de specificaties heeft ingevuld.
+    public struct Fact: Codable, Equatable, Sendable, Identifiable {
+        public let id: Int, name: String, value: String
+        public init(id: Int, name: String, value: String) { (self.id, self.name, self.value) = (id, name, value) }
+    }
+
+    /// Een knop op de widget die meteen het goede scherm opent.
+    public enum Action: String, Codable, Sendable, CaseIterable {
+        case refill, maintenance, trip, scanner
+        public var symbol: String {
+            switch self {
+            case .refill: "fuelpump"
+            case .maintenance: "wrench.and.screwdriver"
+            case .trip: "road.lanes"
+            case .scanner: "antenna.radiowaves.left.and.right"
+            }
+        }
+    }
+    public struct Shortcut: Codable, Equatable, Sendable {
+        public let action: Action, title: String
+        public init(action: Action, title: String) { (self.action, self.title) = (action, title) }
+    }
+
+    /// Naam en uitleg in de galerij van iOS, en wat er staat als er niets te tonen is.
+    public struct About: Codable, Equatable, Sendable {
+        public let name: String, about: String, empty: String
+        public init(name: String, about: String, empty: String = "") { (self.name, self.about, self.empty) = (name, about, empty) }
+    }
+
     public struct Texts: Codable, Equatable, Sendable {
+        public let live: About, atHand: About, shortcuts: About
         public let today: String, tomorrow: String, ahead: CountText, overdue: CountText, nothing: String
         public let nextUp: String, nextUpAbout: String, comingUp: String, comingUpAbout: String, oneCar: String, oneCarAbout: String
-        public init(today: String, tomorrow: String, ahead: CountText, overdue: CountText, nothing: String, nextUp: String, nextUpAbout: String, comingUp: String, comingUpAbout: String, oneCar: String, oneCarAbout: String) {
+        public init(today: String, tomorrow: String, ahead: CountText, overdue: CountText, nothing: String, nextUp: String, nextUpAbout: String, comingUp: String, comingUpAbout: String, oneCar: String, oneCarAbout: String, live: About, atHand: About, shortcuts: About) {
+            (self.live, self.atHand, self.shortcuts) = (live, atHand, shortcuts)
             (self.today, self.tomorrow, self.ahead, self.overdue, self.nothing) = (today, tomorrow, ahead, overdue, nothing)
             (self.nextUp, self.nextUpAbout, self.comingUp, self.comingUpAbout, self.oneCar, self.oneCarAbout) = (nextUp, nextUpAbout, comingUp, comingUpAbout, oneCar, oneCarAbout)
         }
@@ -106,8 +137,12 @@ public struct GarageWidgetData: Codable, Equatable, Sendable {
     /// De auto van de widget met één auto.
     public let chosen: Car?
     public let cars: [Car], items: [Item]
+    /// Van de gekozen auto.
+    public let facts: [Fact]
+    public let shortcuts: [Shortcut]
 
-    public init(language: String, isRightToLeft: Bool, texts: Texts, message: String? = nil, chosen: Car? = nil, cars: [Car] = [], items: [Item] = []) {
+    public init(language: String, isRightToLeft: Bool, texts: Texts, message: String? = nil, chosen: Car? = nil, cars: [Car] = [], items: [Item] = [], facts: [Fact] = [], shortcuts: [Shortcut] = []) {
+        (self.facts, self.shortcuts) = (facts, shortcuts)
         (self.language, self.isRightToLeft, self.texts, self.message, self.chosen, self.cars, self.items) = (language, isRightToLeft, texts, message, chosen, cars, items)
     }
 }
@@ -166,11 +201,14 @@ extension GarageWidgetData {
         func day(_ days: Int) -> String { WidgetDay.text(calendar.date(byAdding: .day, value: days, to: now) ?? now, calendar) }
         let texts = Texts(today: "Today", tomorrow: "Tomorrow", ahead: CountText(language: "en") { $0 == 1 ? "In 1 day" : "In \($0) days" }, overdue: CountText(language: "en") { $0 == 1 ? "1 day overdue" : "\($0) days overdue" },
                           nothing: "Nothing planned", nextUp: "Next up", nextUpAbout: "The first thing that is due, for all your cars.", comingUp: "Coming up", comingUpAbout: "What is due for all your cars.",
-                          oneCar: "One car", oneCarAbout: "What is due for the car you choose in the app.")
+                          oneCar: "One car", oneCarAbout: "What is due for the car you choose in the app.",
+                          live: About(name: "Live data", about: "The last values from your car, read with an OBD2 adapter.", empty: "Start live data in the OBD2 scanner"), atHand: About(name: "At hand", about: "Tire pressure, oil and more of the car you choose in the app.", empty: "Fill in the specifications"),
+                          shortcuts: About(name: "Quick buttons", about: "Straight to what you do most."))
         return GarageWidgetData(language: "en", isRightToLeft: false, texts: texts, chosen: car, cars: [car, other], items: [
             Item(kind: .apk, car: car.id, title: "Inspection", day: day(23)), Item(kind: .maintenance, car: car.id, title: "Oil change", day: day(41)),
             Item(kind: .payment, car: other.id, title: "Insurance", day: day(12)), Item(kind: .apk, car: other.id, title: "Inspection", day: day(130)),
-        ])
+        ], facts: [Fact(id: 0, name: "Pressure front", value: "2.4 bar"), Fact(id: 1, name: "Pressure rear", value: "2.2 bar"), Fact(id: 2, name: "Engine oil", value: "5W-30")],
+           shortcuts: zip(Action.allCases, ["Refill", "Maintenance", "Pre-trip check", "OBD2 scanner"]).map(Shortcut.init))
     }
 }
 

@@ -23,15 +23,16 @@ struct WidgetSettingsView: View {
                 Toggle(tr("Show data on widgets"), isOn: $isOn)
                 if isOn {
                     Toggle(tr("Show payments"), isOn: $showsPayments)
-                    Picker(tr("Car for the widget One car"), selection: $car) {
+                    Picker(tr("Car for the widgets One car and At hand"), selection: $car) {
                         Text(tr("The first one that needs something")).tag("")
                         ForEach(model.activeVehicles) { Text($0.title).tag($0.id.uuidString) }
                     }
                 }
-            } footer: { Text(tr("Widgets show the names of your cars, what is due and when. That is also visible when the app is locked and, for a widget on the Lock Screen, when your iPhone is locked. License plates, amounts and notes are never on them.")) }
+            } footer: { Text(tr("Widgets show the names of your cars, what is due and when, some specifications and the last live data. That is also visible when the app is locked and, for a widget on the Lock Screen, when your iPhone is locked. License plates, amounts and notes are never on them.")) }
             Section(tr("Add a widget")) {
                 Label(tr("Home Screen: hold an empty spot, tap Edit, then Add Widget, and search for Bosvoro Garage."), systemImage: "apps.iphone")
                 Label(tr("Lock Screen: hold the Lock Screen, tap Customize and then the space for widgets."), systemImage: "lock.iphone")
+                Label(tr("CarPlay with iOS 26: on your iPhone, open Settings > General > CarPlay, choose your car and then Widgets. Next up, One car, Live data and At hand fit there."), systemImage: "car")
             }
             Section {
                 Text(tr("Days count down by themselves. A limit in distance uses the last mileage you entered.")).font(.footnote).foregroundStyle(.secondary)

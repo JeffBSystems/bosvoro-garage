@@ -29,7 +29,10 @@ extension GarageWidgetData.Texts {
         return Self(today: tr("Today"), tomorrow: tr("Tomorrow"), ahead: CountText(language: language) { tr("In \($0, "day", "days")") }, overdue: CountText(language: language) { tr("\($0, "day", "days") overdue") },
                     nothing: tr("Nothing planned"), nextUp: tr("Next up"), nextUpAbout: tr("The first thing that is due, for all your cars."),
                     comingUp: tr("Coming up"), comingUpAbout: tr("What is due for all your cars: APK, maintenance, tires and payments."),
-                    oneCar: tr("One car"), oneCarAbout: tr("What is due for the car you choose in the app."))
+                    oneCar: tr("One car"), oneCarAbout: tr("What is due for the car you choose in the app."),
+                    live: .init(name: tr("Live data"), about: tr("The last values from your car, read with an OBD2 adapter."), empty: tr("Start live data in the OBD2 scanner")),
+                    atHand: .init(name: tr("At hand"), about: tr("Tire pressure, oil and more of the car you choose in the app."), empty: tr("Fill in the specifications")),
+                    shortcuts: .init(name: tr("Quick buttons"), about: tr("Straight to what you do most.")))
     }
 }
 
@@ -39,6 +42,8 @@ extension GarageStore {
     /// Zo ver vooruit staan betalingen en het wisselen van banden in de lijst.
     private static let widgetDays = 60
     private static let widgetItems = 60
+    /// Wat je bij het tankstation of de bandenpomp wilt weten, het nuttigste eerst.
+    private static let widgetFacts: [WritableKeyPath<VehicleSpecs, String> & Sendable] = [\.pressureFront, \.pressureRear, \.oilType, \.pressureFrontLoaded, \.pressureRearLoaded, \.wheelTorque]
 
     /// Alles voor de widgets. Volgt uit de records, met dezelfde regels als het dashboard.
     func widgetData(_ options: WidgetOptions = WidgetOptions(), now: Date = Date(), calendar: Calendar = .garage) throws -> GarageWidgetData {
@@ -74,14 +79,25 @@ extension GarageStore {
             }
         }
 
-        func data(_ chosen: GarageWidgetData.Car?, _ items: [Item]) -> GarageWidgetData {
-            GarageWidgetData(language: language.rawValue, isRightToLeft: language.isRightToLeft, texts: texts, chosen: chosen, cars: vehicles.map { .init(id: $0.id, name: $0.title) }, items: items)
+        let shortcuts: [GarageWidgetData.Shortcut] = [.init(action: .refill, title: tr("Refill")), .init(action: .maintenance, title: tr("Maintenance")), .init(action: .trip, title: tr("Pre-trip check")), .init(action: .scanner, title: tr("OBD2 scanner"))]
+        func data(_ chosen: GarageWidgetData.Car?, _ items: [Item], _ facts: [GarageWidgetData.Fact] = []) -> GarageWidgetData {
+            GarageWidgetData(language: language.rawValue, isRightToLeft: language.isRightToLeft, texts: texts, chosen: chosen, cars: vehicles.map { .init(id: $0.id, name: $0.title) }, items: items, facts: facts, shortcuts: shortcuts)
         }
         let everything = data(nil, items), lines = everything.lines(on: now, calendar: calendar)
         let chosen = options.car.flatMap { byId[$0] } ?? lines.first { !$0.isAutomatic }.flatMap { byId[$0.car.id] } ?? vehicles.first { $0.status == .purchased } ?? vehicles[0]
         // Het dringendste eerst bewaren; van de gekozen auto blijft er altijd genoeg over.
         let kept = Set(lines.prefix(Self.widgetItems).map(\.id) + lines.filter { $0.car.id == chosen.id }.prefix(10).map(\.id))
-        return data(.init(id: chosen.id, name: chosen.title), items.enumerated().filter { kept.contains($0.offset) }.map(\.element))
+        return data(.init(id: chosen.id, name: chosen.title), items.enumerated().filter { kept.contains($0.offset) }.map(\.element), try widgetFacts(of: chosen.id, language))
+    }
+
+    private func widgetFacts(of car: UUID, _ language: ReportLanguage) throws -> [GarageWidgetData.Fact] {
+        guard let specs = try all(VehicleSpecs.self, where: "vehicle_id = ?", [.text(car.uuidString)]).first else { return [] }
+        let fields = VehicleSpecs.groups.flatMap(\.fields)
+        return Self.widgetFacts.enumerated().compactMap { index, path in
+            let value = specs[keyPath: path].trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty, let field = fields.first(where: { $0.path == path }) else { return nil }
+            return .init(id: index, name: field.label(language), value: String(value.prefix(40)))
+        }
     }
 
     private static func distance(_ due: Int, _ mileage: Int?) -> GarageWidgetData.Distance {
@@ -112,7 +128,7 @@ final class WidgetSync {
             encoder.outputFormatting = .sortedKeys
             let bytes = try encoder.encode(data)
             guard (try? Data(contentsOf: file)) != bytes else { return }
-            try write(bytes, to: file)
+            try WidgetFile.write(bytes, to: file)
             hasFailed = false
             reload()
         } catch {
@@ -123,13 +139,24 @@ final class WidgetSync {
 
     /// `true` als er niets meer staat.
     func erase() -> Bool {
-        guard let file = folder()?.appendingPathComponent(GarageWidgetStorage.fileName), FileManager.default.fileExists(atPath: file.path) else { return true }
-        do { try FileManager.default.removeItem(at: file) } catch { return false }
-        reload()
-        return true
+        let all = remove(GarageWidgetStorage.fileName), live = remove(GarageWidgetStorage.liveFileName)
+        if all == true || live == true { reload() }
+        return all != false && live != false
     }
 
-    private func write(_ bytes: Data, to file: URL) throws {
+    /// Alleen de laatste live waarden, bijvoorbeeld als de widgets uit gaan.
+    func eraseLive() { if remove(GarageWidgetStorage.liveFileName) == true { reload() } }
+
+    /// `nil`: er stond niets.
+    private func remove(_ name: String) -> Bool? {
+        guard let file = folder()?.appendingPathComponent(name), FileManager.default.fileExists(atPath: file.path) else { return nil }
+        do { try FileManager.default.removeItem(at: file) } catch { return false }
+        return true
+    }
+}
+
+enum WidgetFile {
+    static func write(_ bytes: Data, to file: URL) throws {
         #if os(iOS)
         // Een widget wordt ook getekend als de iPhone op slot is. Daarom minder streng dan de database: leesbaar vanaf de eerste keer ontgrendelen.
         try bytes.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])

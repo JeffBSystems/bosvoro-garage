@@ -74,6 +74,8 @@ final class AppModel {
             self?.report(GarageError("\(count) notification(s) could not be scheduled.", .notificationSchedule).during("Schedule notifications"))
         }
         obd.display = LiveActivityDisplay()
+        let folder = GarageWidgetStorage.folder()
+        obd.widget = OBDLiveWidget(folder: { folder }, reload: { WidgetCenter.shared.reloadTimelines(ofKind: "LiveData") })
         runner.onChange = { [weak self] in self?.running = $0 }
         prune()
     }
@@ -97,7 +99,7 @@ final class AppModel {
     private(set) var eraseProblem: GarageError?
     private(set) var isErasing = false
     private var eraser: GarageEraser {
-        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd] in obd.deleteLiveLogs(before: $0) }, notifications: { [reminderSync] in await reminderSync.eraseAll() }, widgets: { [widgets] in widgets.erase() })
+        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd] in obd.deleteLiveLogs(before: $0) }, notifications: { [reminderSync] in await reminderSync.eraseAll() }, widgets: { [widgets, obd] in obd.widget?.forget(); return widgets.erase() })
     }
 
     /// Gooit alleen een fout als er niets is gewist.
@@ -304,21 +306,45 @@ final class AppModel {
     /// `false`: ondertekend zonder App Group.
     var hasWidgets: Bool { widgets.isAvailable }
 
+    /// De widget met live waarden doet mee: dan worden de waarden daarvan ook gemeten.
+    var hasLiveWidget: Bool { hasWidgets && widgetOptions.isOn }
+    private var widgetOptions: WidgetOptions { WidgetOptions(.standard, on: PreferenceKey.widgets, payments: PreferenceKey.widgetPayments, car: PreferenceKey.widgetCar) }
+
     /// Ook hier: bij een leesfout blijft staan wat er stond.
     func updateWidgets() {
-        guard hasWidgets, staleProblem == nil else { return }
-        let options = WidgetOptions(.standard, on: PreferenceKey.widgets, payments: PreferenceKey.widgetPayments, car: PreferenceKey.widgetCar)
+        guard hasWidgets else { return }
+        let options = widgetOptions
+        if !options.isOn { obd.widget?.forget(); widgets.eraseLive() }
+        guard staleProblem == nil else { return }
         do { widgets.update(try store.widgetData(options)) } catch { Diagnostics.record(error, "Update the widgets") }
     }
 
     /// Een tik op een widget. Een open venster blijft open, want daar kan iets in staan dat nog niet is bewaard.
     func open(_ url: URL) {
-        guard !isBlocked, !isErasing, let link = GarageWidgetLink.parse(url) else { return }
+        guard !isBlocked, !isErasing else { return }
+        if let action = GarageWidgetLink.action(url) { return open(action) }
+        if let car = GarageWidgetLink.specs(url) { return navigation.open(.vehicles, vehicle(car) == nil ? [] : [.vehicle(car), .specs(vehicle: car)]) }
+        guard let link = GarageWidgetLink.parse(url) else { return }
         guard vehicle(link.car) != nil else { return navigation.open(.vehicles, []) }
         switch link.kind {
         case .payment: navigation.open(.vehicles, [.vehicle(link.car), .finance(vehicle: link.car)])
         case .tires: navigation.open(.vehicles, [.vehicle(link.car), .tires(vehicle: link.car)])
         case .apk, .maintenance, nil: navigation.open(.vehicles, [.vehicle(link.car)])
+        }
+    }
+
+    private func open(_ action: GarageWidgetData.Action) {
+        if action == .scanner {
+            // Tijdens het meten staat het goede scherm al open; weggaan zou het meten stoppen.
+            if !obd.isLive { navigation.open(.maintenance, [.scanner]) }
+            return
+        }
+        guard sheet == nil else { return }
+        switch action {
+        case .refill: newFuel()
+        case .maintenance: newRecord()
+        case .trip: if let id = startingVehicle(nil) { sheet = .startTrip(id) }
+        case .scanner: break
         }
     }
 

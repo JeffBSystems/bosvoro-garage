@@ -22,7 +22,7 @@ protocol OBDLiveDisplay: AnyObject {
 /// Welke waarden op het toegangsscherm en in CarPlay staan, in de volgorde van kiezen. Bewaard als "12,5".
 struct OBDTileChoice: Equatable, RawRepresentable {
     static let most = 4
-    static let standard = OBDTileChoice([0x0C, 0x05, 0x0D, 0x04])
+    static let standard = OBDTileChoice([0x0C, 0x0D, 0x05, 0x5C])
     private(set) var ids: [UInt8]
 
     init(_ ids: [UInt8]) {

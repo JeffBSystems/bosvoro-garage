@@ -10,6 +10,8 @@ import Foundation
 /// De map die de app en de widgets delen. iOS geeft die alleen als beide zijn ondertekend met dezelfde App Group.
 public enum GarageWidgetStorage {
     public static let group = "group.nl.bosvoroautomotive.garage", fileName = "widgets.json"
+    /// Apart van de rest: deze waarden wisselen steeds, en de app schrijft ze tijdens het meten.
+    public static let liveFileName = "live.json"
 
     /// `nil`: de app is ondertekend zonder App Group. Alles buiten de widgets werkt dan gewoon.
     public static func folder(_ bundle: Bundle = .main) -> URL? {
@@ -39,9 +41,12 @@ public enum GarageWidgetStorage {
         return result.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
 
-    public static func read(in folder: URL?) -> GarageWidgetData? {
-        guard let folder, let data = try? Data(contentsOf: folder.appendingPathComponent(fileName)) else { return nil }
-        return try? JSONDecoder().decode(GarageWidgetData.self, from: data)
+    public static func read(in folder: URL?) -> GarageWidgetData? { decode(fileName, in: folder) }
+    public static func readLive(in folder: URL?) -> GarageLiveData? { decode(liveFileName, in: folder) }
+
+    private static func decode<Value: Decodable>(_ name: String, in folder: URL?) -> Value? {
+        guard let folder, let data = try? Data(contentsOf: folder.appendingPathComponent(name)) else { return nil }
+        return try? JSONDecoder().decode(Value.self, from: data)
     }
 
     /// Voor een widget die nog niets kan tonen; dan is er ook geen taal van de app bekend.
@@ -60,6 +65,17 @@ public enum GarageWidgetLink {
     public static func url(car: UUID, kind: GarageWidgetData.Kind) -> URL { URL(string: "\(scheme)://car/\(car.uuidString)/\(kind.rawValue)")! }
     /// Zonder soort: alleen de auto.
     public static func url(car: UUID) -> URL { URL(string: "\(scheme)://car/\(car.uuidString)")! }
+
+    public static func url(specs car: UUID) -> URL { URL(string: "\(scheme)://specs/\(car.uuidString)")! }
+    public static func url(_ action: GarageWidgetData.Action) -> URL { URL(string: "\(scheme)://do/\(action.rawValue)")! }
+
+    public static func specs(_ url: URL) -> UUID? { only("specs", url).flatMap(UUID.init) }
+    public static func action(_ url: URL) -> GarageWidgetData.Action? { only("do", url).flatMap(GarageWidgetData.Action.init) }
+    /// Precies één deel na de naam; al het andere wordt geweigerd.
+    private static func only(_ host: String, _ url: URL) -> String? {
+        let parts = url.pathComponents.filter { $0 != "/" }
+        return url.scheme == scheme && url.host == host && parts.count == 1 ? parts[0] : nil
+    }
 
     public static func parse(_ url: URL) -> (car: UUID, kind: GarageWidgetData.Kind?)? {
         let parts = url.pathComponents.filter { $0 != "/" }

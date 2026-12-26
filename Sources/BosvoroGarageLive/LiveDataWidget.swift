@@ -16,6 +16,9 @@ struct GarageLiveBundle: WidgetBundle {
         NextUpWidget()
         ComingUpWidget()
         OneCarWidget()
+        LiveValuesWidget()
+        AtHandWidget()
+        ShortcutsWidget()
         LiveDataWidget()
     }
 }
@@ -84,7 +87,7 @@ struct CarView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let status = attributes.status(state, isStale: isStale) { StatusLabel(text: status) }
-            Tiles(state: state, isStale: isStale, valueFont: .headline)
+            Tiles(state: state, isStale: isStale, valueFont: state.tiles.count > 2 ? .headline : .title2)
         }
         .padding(8)
     }
