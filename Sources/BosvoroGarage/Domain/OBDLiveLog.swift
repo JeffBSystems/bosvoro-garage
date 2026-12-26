@@ -70,7 +70,7 @@ final class OBDLiveLog {
                 return (x.sequence, x.stamp, x.number, a.lastPathComponent) > (y.sequence, y.stamp, y.number, b.lastPathComponent)
             }
     }
-    static func date(_ file: URL) throws -> Date {
+    nonisolated static func date(_ file: URL) throws -> Date {
         guard let date = try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date else { throw CocoaError(.fileReadUnknown) }
         return date
     }

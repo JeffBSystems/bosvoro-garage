@@ -144,7 +144,7 @@ final class OBDController {
 
     /// Met `date` blijven nieuwere logboeken staan. `nil` als er niets meer staat. Lukt een deel niet, dan blijft dat in de lijst om het nog eens te proberen.
     @discardableResult
-    func deleteLiveLogs(before date: Date? = nil, dateOf: (URL) throws -> Date = OBDLiveLog.date, remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) -> GarageError? {
+    func deleteLiveLogs(before date: Date? = nil, remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }, dateOf: (URL) throws -> Date = OBDLiveLog.date) -> GarageError? {
         guard let logFolder else { return nil }
         defer { liveLogs = OBDLiveLog.files(in: logFolder) }
         var left = 0, detail = ""
