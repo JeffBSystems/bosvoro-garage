@@ -123,7 +123,7 @@ enum Units {
     static func parse(_ text: String) -> Int? {
         var text = text.latinDigits.trimmingCharacters(in: .whitespaces)
         // Waar de punt het decimaalteken is, is 1,250 duizend tweehonderdvijftig en nooit een en een kwart.
-        if Region.current.decimal == ".", text.range(of: "^\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,3})?$", options: .regularExpression) != nil { text = text.replacingOccurrences(of: ",", with: "") }
+        if Region.current.decimal == ".", text.range(of: "^[1-9]\\d{0,2}(?:,\\d{3})+(?:\\.\\d{1,3})?$", options: .regularExpression) != nil { text = text.replacingOccurrences(of: ",", with: "") }
         let parts = text.replacingOccurrences(of: ",", with: ".").split(separator: ".", omittingEmptySubsequences: false)
         guard (1...2).contains(parts.count), parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy { ("0"..."9").contains($0) } }), parts[0].count <= 6,
               let whole = Int(parts[0]) else { return nil }

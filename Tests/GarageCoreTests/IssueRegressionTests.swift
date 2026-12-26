@@ -59,4 +59,26 @@ final class IssueRegressionTests: StoreTestCase {
             XCTAssertThrowsError(try store.savePart(restored, vehicles: [])) { XCTAssertEqual(($0 as? GarageError)?.dataState, .unchanged); XCTAssertTrue($0.localizedDescription.contains("ml")) }
         }
     }
+
+    // MARK: #2 Tekens per duizend
+
+    func testMalformedGroupingIsNeverReadAsAnotherNumber() {
+        let malformed = ["1٬2٬345", "1٬23٬456", "12٬50", "1٬250٬5", "1٬250٫000٬5", "12.50,00", "1.2.3,45", "1.25.000,5", "1250.000,50", "1250.000", "0.250.000", "1 250'000", "1'250 000,50", "12,50,00", "1,2,345.50", "1.250,50,0"]
+        for country in ["NL", "US", "AE"] {
+            use(country)
+            for text in malformed { XCTAssertNil(Money.parse(text), "\(country) \(text)") }
+            for text in ["1٬2٬345", "1٬23٬456", "12٬50", "1٬250٬5"] { XCTAssertNil(Format.number(text), "\(country) \(text)"); XCTAssertNil(Units.parse(text), "\(country) \(text)") }
+        }
+    }
+
+    func testCorrectGroupingStillWorksInEveryStyle() {
+        for country in ["NL", "US", "AE"] {
+            use(country)
+            for (text, cents) in [("1250", 125_000), ("1.250,50", 125_050), ("1,250.50", 125_050), ("1.250.000", 125_000_000), ("1,250,000", 125_000_000), ("1 250 000,5", 125_000_050), ("1'250'000.50", 125_000_050), ("1\u{202F}250\u{202F}000", 125_000_000),
+                                  ("12,5", 1_250), ("0,25", 25), ("€ 1.250,50", 125_050), ("1٬250", 125_000), ("1٬250٬000", 125_000_000), ("١٬٢٥٠٫٥٠", 125_050), ("١٢٫٥", 1_250)] { XCTAssertEqual(Money.parse(text), cents, "\(country) \(text)") }
+            for (text, value) in [("1٬250", 1_250), ("1٬250٬000٫5", 1_250_000.5), ("-1٬250", -1_250), ("0,25", 0.25)] { XCTAssertEqual(Format.number(text), value, "\(country) \(text)") }
+        }
+        // Een nul vooraan kan geen duizendtal zijn: 0,250 is een kwart, ook waar de komma duizenden scheidt.
+        use("US"); XCTAssertEqual(Units.parse("0,250"), 250); XCTAssertEqual(Units.parse("1,250"), 1_250_000); XCTAssertEqual(Format.number("0,250"), 0.25); XCTAssertNil(Money.parse("0,250"))
+    }
 }

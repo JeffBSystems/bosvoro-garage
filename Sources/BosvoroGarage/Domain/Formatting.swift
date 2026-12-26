@@ -27,8 +27,13 @@ extension String {
             guard character.unicodeScalars.count == 1, character.unicodeScalars.first?.properties.generalCategory == .decimalNumber, let value = character.wholeNumberValue else { return character }
             return Character(String(value))
         })
-        guard text.range(of: "(?<!\\d)\\d{1,3}(?:\u{066C}\\d{3})+(?!\\d|\u{066C})", options: .regularExpression) != nil else { return text }
-        return text.replacingOccurrences(of: "\u{066C}", with: "")
+        // Alleen in een getal dat van begin tot eind klopt; in 1٬2٬345 mag het goede stuk aan het eind de rest niet geldig maken.
+        guard text.contains("\u{066C}"), let pattern = try? NSRegularExpression(pattern: "(?<![\\d.,\u{066C}])[1-9]\\d{0,2}(?:\u{066C}\\d{3})+(?![\\d\u{066C}])") else { return text }
+        var result = text
+        for match in pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).reversed() {
+            if let range = Range(match.range, in: text), let target = Range(match.range, in: result) { result.replaceSubrange(target, with: text[range].filter { $0 != "\u{066C}" }) }
+        }
+        return result
     }
 }
 
@@ -72,10 +77,11 @@ enum Money {
         if threeDecimals.contains(Region.current.currency), let cents = value.range(of: "^\\d{1,9}\(Region.current.decimal == "." ? "\\." : ",")\\d{2}0$", options: .regularExpression) { value = String(value[cents].dropLast()) }
         for suffix in [",-", ",--", ",–"] where value.hasSuffix(suffix) { value.removeLast(suffix.count) }
         if value.contains(",") {
-            value = value.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-        } else {
-            let groups = value.split(separator: ".", omittingEmptySubsequences: false)
-            if groups.count > 1, Region.current.decimal == "," || groups.count > 2, groups.dropFirst().allSatisfy({ $0.count == 3 }) { value = groups.joined() }
+            // `ungrouped` haalde kloppende duizendtekens al weg. Staat er nog een punt, dan is het een typefout: 12.50,00 is geen 1250.
+            guard !value.contains(".") else { return nil }
+            value = value.replacingOccurrences(of: ",", with: ".")
+        } else if Region.current.decimal == ",", value.range(of: "^[1-9]\\d{0,2}(?:\\.\\d{3})+$", options: .regularExpression) != nil {
+            value = value.replacingOccurrences(of: ".", with: "")
         }
         let parts = value.split(separator: ".", omittingEmptySubsequences: false)
         guard (1...2).contains(parts.count), !parts[0].isEmpty, parts[0].count <= 9,
@@ -139,14 +145,14 @@ enum Format {
     /// `1,250.5` en `1.250,5` door het andere teken erachter, `1,250,000` door de herhaling, en `1,250` alleen waar de punt het decimaalteken is.
     /// Alleen `1.250` blijft staan: bij geld is dat duizend, bij een meting een decimaal. Dat beslist `Money` of `number` zelf.
     static func ungrouped(_ text: String) -> String {
-        func fits(_ pattern: String) -> Bool { text.range(of: "^[-+]?\\d{1,3}\(pattern)$", options: .regularExpression) != nil }
+        func fits(_ pattern: String) -> Bool { text.range(of: "^[-+]?[1-9]\\d{0,2}\(pattern)$", options: .regularExpression) != nil }
         if fits("(?:,\\d{3})+\\.\\d+") || fits("(?:,\\d{3}){2,}") || Region.current.decimal == "." && fits(",\\d{3}") { return text.replacingOccurrences(of: ",", with: "") }
         if fits("(?:\\.\\d{3})+,\\d+") || fits("(?:\\.\\d{3}){2,}") { return text.replacingOccurrences(of: ".", with: "") }
         return text
     }
 
-    /// Of spaties of apostrofs in dit getal per duizend staan, zoals in `1 250,50` en `1’250.-`.
-    static func hasSpacedGroups(_ text: String) -> Bool { text.range(of: "^[-+]?\\d{1,3}(?:[\\s’']\\d{3})+(?:[.,](?:\\d+|[-–]{1,2}))?$", options: .regularExpression) != nil }
+    /// Of spaties of apostrofs in dit getal per duizend staan, zoals in `1 250,50` en `1’250.-`. Door elkaar gebruikt is het een typefout.
+    static func hasSpacedGroups(_ text: String) -> Bool { text.range(of: "^[-+]?[1-9]\\d{0,2}([\\s’'])\\d{3}(?:\\1\\d{3})*(?:[.,](?:\\d+|[-–]{1,2}))?$", options: .regularExpression) != nil }
 
     /// Leest een gemeten getal met komma of punt als decimaalteken en een eventueel minteken.
     static func number(_ text: String) -> Double? {
