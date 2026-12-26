@@ -30,6 +30,13 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.4", headline: "Live data keeps going.", items: [
+            new("arrow.trianglehead.2.clockwise", "Reconnects by itself", "If the connection with the adapter is lost during live data, the app tries again for five minutes and goes on with the same values."),
+            new("gauge.with.dots.needle.67percent", "Gauges", "Your chosen values are large at the top of the live data screen."),
+            new("car.side", "A demo that drives", "The simulated adapter now accelerates, changes gear, brakes and warms up. You see it in the app, on the Lock Screen, in CarPlay and on the Live data widget."),
+            improved("iphone.radiowaves.left.and.right", "Live data goes on", "It no longer stops when you open another screen, and Lock Screen and CarPlay is now on by default, so it also goes on when you lock the iPhone or open another app. The Dashboard shows that it is running."),
+            improved("battery.75percent", "Longer drives", "Up to eight hours instead of one. It stops by itself when the engine has been off for ten minutes, to spare the car battery."),
+        ], highlights: ["Live data goes on", "A demo that drives"]),
         ReleaseNote(version: "V1.3", headline: "Your car's numbers on your screens.", items: [
             new("gauge.with.dots.needle.67percent", "Live data widget", "Engine RPM, speed, coolant temperature and oil temperature on the Home Screen and in CarPlay: as numbers, or as gauges in the medium size. It always says whether the values are live or when they were read."),
             new("car", "Widgets in CarPlay", "With iOS 26, Next up, One car, Live data and At hand also fit in CarPlay. Settings > Widgets explains how to add them."),

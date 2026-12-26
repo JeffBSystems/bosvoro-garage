@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.3</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.4</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -79,7 +79,7 @@
 | :--- | :--- |
 | **Fault codes** | Type them in, or read stored, pending and permanent codes with a Bluetooth adapter *(beta)* |
 | **Live data** | Follow values while they change, with the lowest and highest *(beta)* |
-| **Lock Screen and CarPlay** | Up to four live values of your choice as a Live Activity, only to look at *(beta, not yet proven in a car)* |
+| **Lock Screen and CarPlay** | Up to four live values of your choice as a Live Activity, also while the app is in the background, only to look at *(beta, not yet proven in a car)* |
 | **Clearing** | Only after saving and a confirmation, with the engine off and the car standing still *(beta)* |
 
 The OBD2 scanner is **off by default**. You turn it on under **Settings > OBD2 scanner**, after accepting its [conditions](#terms-and-liability).
@@ -145,7 +145,7 @@ The scanner is a beta and is off by default. Turn it on under **Settings > OBD2 
 
 You only need an adapter for reading a car over Bluetooth. Choose an ELM327 type with **Bluetooth Low Energy (BLE)**; Bluetooth Classic, Wi-Fi and USB do not work.
 
-The app is being developed for the **Vgate iCar Pro BLE 4.0** ([Amazon.nl](https://www.amazon.nl/dp/B071D8SYXN)). It has not been confirmed with a real one yet. Others may work too. You can try every screen with the simulated adapter in the app.
+The app is being developed for the **Vgate iCar Pro BLE 4.0** ([Amazon.nl](https://www.amazon.nl/dp/B071D8SYXN)). It has not been confirmed with a real one yet. Others may work too. You can try every screen with the simulated adapter in the app, which drives an invented car.
 
 Setup, safety and limits: [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md).
 

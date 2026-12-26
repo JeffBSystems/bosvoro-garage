@@ -82,10 +82,11 @@ As an expectation: with 50 to 150 ms for each answer, one value updates about 6 
 Under **Live data > Lock Screen and CarPlay** you choose up to four values. After **Start** they are shown as a Live Activity on the Lock Screen and in the Dynamic Island. iOS 26 also shows Live Activities on the CarPlay Dashboard. This is not a CarPlay app, which needs permission from Apple, and there is nothing to operate.
 
 - **Only to look at.** There are no buttons, and nothing extra is sent to the car
-- **Background.** Only while the Live Activity is visible does live data go on when the iPhone is locked or another app is open. Remove it and it stops. Reading and clearing never go on in the background
+- **Background.** On by default since V1.4. Only while the Live Activity is visible does live data go on when the iPhone is locked or another app is open. Remove it, or swipe the app away, and it stops. Reading and clearing never go on in the background
+- **Lost connection.** The app tries the same adapter again for five minutes and goes on with the same values. Only live values are asked for again. The live data log starts a new file
 - **How often.** At most once per second, because iOS limits apps that update too often
 - **No old numbers.** A value that is no longer live becomes "–". If iOS stops the app, the Live Activity says "Not live" after about 12 seconds
-- **It still stops** after one hour, and when you leave the live data screen
+- **It still stops** after eight hours, when the engine has been off for ten minutes, and after one hour if the engine speed is not measured. Asking for values keeps the control units awake and could drain the car battery
 - **Privacy.** Anyone who sees the screen can read the values. It never shows a licence plate, vehicle identification number or the name of the car
 
 **Not yet proven:** this was only tested with a stand-in for iOS. Whether iOS keeps the connection going for a whole drive with the screen off, and how it looks in CarPlay, has to be checked on an iPhone and in a car.

@@ -15,7 +15,7 @@ struct LiveEntry: TimelineEntry {
 
 /// Leest de laatste waarden die de app tijdens het meten heeft klaargezet. Praat zelf nooit met de adapter.
 struct LiveProvider: TimelineProvider {
-    private static func entry(_ date: Date, _ live: GarageLiveData?) -> LiveEntry { LiveEntry(date: date, live: live, data: GarageWidgetStorage.read(in: GarageWidgetStorage.folder())) }
+    private static func entry(_ date: Date, _ live: GarageLiveData?) -> LiveEntry { LiveEntry(date: date, live: live?.at(date), data: GarageWidgetStorage.read(in: GarageWidgetStorage.folder())) }
 
     func placeholder(in context: Context) -> LiveEntry { LiveEntry(date: Date(), live: .sample(now: Date()), data: nil) }
 

@@ -32,6 +32,10 @@ final class OBDSimulator: OBDTransport {
     var hasCodes = true
     var speed = 0.0
     private var tick = 0.0
+    /// De rit van de demo; `nil` in tests die vaste waarden willen.
+    let drive: OBDDemoDrive?
+
+    init(drive: OBDDemoDrive? = nil) { self.drive = drive }
     private var queue = OBDSendQueue()
 
     func open() async throws {
@@ -92,6 +96,7 @@ final class OBDSimulator: OBDTransport {
         func byte(_ value: Double) -> String { String(format: "%02X", UInt8(max(0, min(255, value)))) }
         func word(_ value: Double) -> String { String(format: "%04X", UInt16(max(0, min(65535, value)))) }
         func value(_ pid: String, _ data: String) -> String { "7E8" + String(format: "%02X", 2 + data.count / 2) + "41" + pid + data }
+        if isEngineRunning, let drive, let reply = drive.reply(to: command) { return reply }
         let rpm = isEngineRunning ? 850 + 60 * sin(tick / 9) : 0
         switch command {
         case "ATZ", "ATI": return "\r\rELM327 v2.3"
@@ -138,5 +143,26 @@ final class OBDSimulator: OBDTransport {
             return "7E80144\r7E90144"
         default: return "NO DATA"
         }
+    }
+}
+
+private extension OBDDemoDrive {
+    /// Dezelfde vorm als een echte auto: elke waarde omgerekend naar de bytes van de norm.
+    func reply(to command: String) -> String? {
+        if command == "0140" { return "7E806414040000010" }
+        guard command.count == 4, command.hasPrefix("01"), let id = UInt8(command.dropFirst(2), radix: 16), let value = values(at: Date())[id] else { return nil }
+        func one(_ number: Double) -> String { String(format: "%02X", UInt8(max(0, min(255, number.rounded())))) }
+        func two(_ number: Double) -> String { String(format: "%04X", UInt16(max(0, min(65535, number.rounded())))) }
+        let data = switch id {
+        case 0x0C: two(value * 4)
+        case 0x1F, 0x31: two(value)
+        case 0x42: two(value * 1000)
+        case 0x05, 0x0F, 0x5C: one(value + 40)
+        case 0x04, 0x11, 0x2F: one(value * 2.55)
+        case 0x06: one(value * 1.28 + 128)
+        case 0x0E: one((value + 64) * 2)
+        default: one(value)
+        }
+        return "7E8" + String(format: "%02X", 2 + data.count / 2) + "41" + command.dropFirst(2) + data
     }
 }

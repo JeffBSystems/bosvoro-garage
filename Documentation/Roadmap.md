@@ -24,6 +24,7 @@ Choices that hold for everything that follows:
 ### Built, waiting for an iPhone
 
 - **Widgets** – V1.2, for the Home Screen and the Lock Screen: what is due next, for all cars or for one. See the [checklist](Testing.md#device-checklist)
+- **Live data keeps going** – V1.4 (beta): in the background, on other screens and after a lost connection, and a demo that really drives
 - **More widgets** – V1.3: live data (beta), tire pressure and oil at hand, and quick buttons. The small ones also fit in CarPlay with iOS 26
 - **Live Activity** – V1.1, live OBD2 data on the Lock Screen and in CarPlay (beta)
 

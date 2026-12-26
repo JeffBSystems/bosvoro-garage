@@ -62,6 +62,13 @@ final class BluetoothScanner: NSObject {
         return transport
     }
 
+    /// Dezelfde adapter opnieuw, na een weggevallen verbinding. Zoeken is niet nodig: iOS verbindt vanzelf zodra de adapter er weer is, ook op de achtergrond.
+    func renew(_ old: BluetoothTransport) -> BluetoothTransport {
+        let transport = old.renewed()
+        active = transport
+        return transport
+    }
+
     static func problem(for state: CBManagerState) -> GarageError? {
         switch state {
         case .poweredOff: GarageError("Bluetooth is off.", .bluetoothOff)
@@ -134,7 +141,7 @@ final class BluetoothTransport: NSObject, OBDTransport {
 
     private let central: CBCentralManager
     private let peripheral: CBPeripheral
-    private let allowUnknown: Bool
+    private let allowUnknown: Bool, patience: Duration
     private var opening: CheckedContinuation<Void, Error>?
     private var timer: Task<Void, Never>?
     private var isOpen = false, isClosed = false
@@ -146,10 +153,14 @@ final class BluetoothTransport: NSObject, OBDTransport {
     private var queue = OBDSendQueue()
     private var isAwaitingConfirmation = false
 
-    init(central: CBCentralManager, peripheral: CBPeripheral, name: String, allowUnknown: Bool = false) {
+    init(central: CBCentralManager, peripheral: CBPeripheral, name: String, allowUnknown: Bool = false, patience: Duration = .seconds(15)) {
+        self.patience = patience
         (self.central, self.peripheral, self.name, self.allowUnknown) = (central, peripheral, name.isEmpty ? "Unnamed device" : name, allowUnknown)
         super.init()
     }
+
+    /// Met meer geduld: de adapter kan even zonder stroom zitten.
+    func renewed() -> BluetoothTransport { BluetoothTransport(central: central, peripheral: peripheral, name: name, allowUnknown: allowUnknown, patience: .seconds(120)) }
 
     var summary: String {
         // Alleen soorten diensten, geen kenmerk van dit ene apparaat. Zonder dit is een onbekende adapter niet te onderzoeken.
@@ -175,7 +186,7 @@ final class BluetoothTransport: NSObject, OBDTransport {
         peripheral.delegate = self
         try await withCheckedThrowingContinuation { continuation in
             opening = continuation
-            startTimer(.seconds(15)) { $0.ended(GarageError("The adapter could not be reached.", .obdNotFound, detail: "timeout")) }
+            startTimer(patience) { $0.ended(GarageError("The adapter could not be reached.", .obdNotFound, detail: "timeout")) }
             if peripheral.state == .disconnected { central.connect(peripheral) } else {
                 isWaitingForOld = true
                 // iOS meldt het einde van een nooit gelukte poging niet altijd.

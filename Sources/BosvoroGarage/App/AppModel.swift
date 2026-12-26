@@ -52,6 +52,7 @@ final class AppModel {
     let bluetooth = BluetoothScanner()
 
     @ObservationIgnored private let runner = BackgroundRunner()
+    @ObservationIgnored private let grace = BackgroundGrace()
     @ObservationIgnored private let reminderSync = ReminderSync(center: SystemReminderCenter())
     @ObservationIgnored private let widgets: WidgetSync = {
         // De map verandert niet zolang de app draait.
@@ -74,6 +75,7 @@ final class AppModel {
             self?.report(GarageError("\(count) notification(s) could not be scheduled.", .notificationSchedule).during("Schedule notifications"))
         }
         obd.display = LiveActivityDisplay()
+        obd.keepAlive = { [grace] in grace.hold($0) }
         let folder = GarageWidgetStorage.folder()
         obd.widget = OBDLiveWidget(folder: { folder }, reload: { WidgetCenter.shared.reloadTimelines(ofKind: "LiveData") })
         runner.onChange = { [weak self] in self?.running = $0 }
@@ -334,11 +336,7 @@ final class AppModel {
     }
 
     private func open(_ action: GarageWidgetData.Action) {
-        if action == .scanner {
-            // Tijdens het meten staat het goede scherm al open; weggaan zou het meten stoppen.
-            if !obd.isLive { navigation.open(.maintenance, [.scanner]) }
-            return
-        }
+        if action == .scanner { return navigation.open(.maintenance, [.scanner]) }
         guard sheet == nil else { return }
         switch action {
         case .refill: newFuel()

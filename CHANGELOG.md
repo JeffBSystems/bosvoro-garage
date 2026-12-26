@@ -2,6 +2,29 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.4
+
+Live data keeps going, and the demo really drives. Your data, settings and backups keep working, and the database stays at version 16.
+
+### Live data (Beta)
+
+- **In the background:** **Lock Screen and CarPlay** is now on by default, so live data goes on when you lock the iPhone or open another app. If you turned it off yourself after turning it on, it stays off
+- **On other screens:** live data no longer stops when you leave its screen. The Dashboard shows that it is running, with a Stop button
+- **Reconnects by itself:** if the connection is lost, the app tries again for five minutes and goes on with the same values, also in the background. Only reading live values is repeated, never reading or clearing fault codes
+- **Longer drives:** up to eight hours instead of one. It stops when the engine has been off for ten minutes, to spare the car battery. If the engine speed is not measured, one hour stays the limit
+- **Gauges** for your chosen values at the top of the live data screen
+
+### Simulated adapter
+
+- **An invented drive:** accelerating, changing gear, braking, standing still and an engine that warms up. Engine speed, speed, temperatures, load, fuel and more change together, also on the Lock Screen, in CarPlay and on the Live data widget
+- **Widget:** after you leave the app the Live data widget plays the invented drive for ten more minutes
+
+### Known limits
+
+- Swiping the app away stops live data. iOS does not allow an app to go on after that
+- The demo has no Bluetooth to keep the app awake. After leaving the app, its Live Activity stops after about half a minute; the widget goes on. With a real adapter, Bluetooth keeps the app going
+- Tested on Linux with a simulated adapter. Not yet tested with a real adapter, in CarPlay or in a car
+
 ## V1.3
 
 More widgets, also for CarPlay. Your data, settings and backups keep working, and the database stays at version 16.

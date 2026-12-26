@@ -1,6 +1,6 @@
 # Testing
 
-## Status of V1.3
+## Status of V1.4
 
 | Check | Result |
 | --- | --- |
@@ -8,7 +8,7 @@
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
-| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 on December 26, 2026 (not yet for V1.3), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
+| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 on December 26, 2026 (not yet for V1.3 and V1.4), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
 | All other functions on an iPhone | **Not confirmed one by one**, see the checklist |
@@ -29,7 +29,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 
 `SQLExportTests.swift`, `OBDEvidenceTests.swift` and `DataAccuracyTests.swift` hold the regression tests for issues #9 to #24, fixed in V1.1.1. The faults were reproduced on an unchanged copy of V1.1 first.
 
-`WidgetTests.swift` covers the widgets: counting down, time zones, distance, payments, the chosen car, what must never be on them, and finding the App Group after signing. `LiveWidgetTests.swift` covers the live data widget with the simulated adapter: when it says live, how often it is written, background, stopping and erasing.
+`WidgetTests.swift` covers the widgets: counting down, time zones, distance, payments, the chosen car, what must never be on them, and finding the App Group after signing. `LiveWidgetTests.swift` covers the live data widget with the simulated adapter: when it says live, how often it is written, background, stopping and erasing. `LiveDriveTests.swift` covers reconnecting, stopping when the engine is off, and the invented drive from the simulated adapter up to the widget.
 
 `EraseTests.swift` holds the regression tests for V1.1.2 (issues #16, #26 and #28 to #36), with more in `OBDEvidenceTests.swift` (#12, #37) and `ReminderTests.swift` (#30). The faults of #12, #26, #28, #29, #31, #33, #34 and #36 were reproduced on an unchanged copy of V1.1.1 first; the others follow from the code of that version.
 
@@ -138,10 +138,21 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.3; the changelog shows V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.4; the changelog shows V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.4**
+
+- [ ] Simulated adapter: engine speed, speed and temperatures change together in the app, on the Lock Screen and in the Dynamic Island
+- [ ] Start the demo and go to the Home Screen: the Live data widget keeps changing for about ten minutes, and then says when the last value was. How often it really changes is written down
+- [ ] Open another screen while live data runs: it goes on, the Dashboard shows it, and Stop there works
+- [ ] **Real adapter, parked with the engine on:** lock the iPhone for 15 minutes. The Live Activity keeps changing
+- [ ] **Real adapter:** unplug it for 20 seconds during live data, with the app open and with the iPhone locked. It goes on by itself, and Stop works while it is trying
+- [ ] **Real adapter:** engine off, ignition on. Live data stops after ten minutes, or earlier if the car no longer answers
+- [ ] A passenger checks one longer drive: no gaps, and the battery use of the iPhone is written down
+- [ ] Swipe the app away during live data: the Live Activity says "Not live" and disappears the next time the app opens
 
 **V1.3**
 
