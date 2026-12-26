@@ -33,7 +33,7 @@ This is going to be built. The version and the date are not yet confirmed.
 - **iPad support** – with a layout that uses the larger screen
 - **Older iOS versions** – one app that keeps Liquid Glass on iOS 26 and has the normal look on iOS 18. That adds the iPhone XR, XS and XS Max. For now only iOS 26 and up is supported
 - **Android** – an app for Android phones and tablets. The current app is written for iOS, so this is a separate app; which Android versions it supports is not yet decided
-- **CarPlay app** – live data from the car in an app of its own on the CarPlay screen, only to look at. This is not a promise: Apple has to give special permission and review it, and can refuse. It can only come together with, or after, a version in the App Store. The Live Activity on the CarPlay Dashboard is something else and does not need this
+- **CarPlay app** – all live data that the car gives (engine speed, temperatures, fuel, pressure, voltage and more) in an app of its own on the CarPlay screen, with a choice of layouts: big numbers, gauges, graphs and a full list. Only to look at. Apple also decides what may be shown, so the final look can differ. This is not a promise: Apple has to give special permission and review it, and can refuse. It can only come together with, or after, a version in the App Store. The Live Activity on the CarPlay Dashboard is something else and does not need this
 
 ### Later
 
