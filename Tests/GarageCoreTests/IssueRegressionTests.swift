@@ -244,6 +244,36 @@ final class IssueRegressionTests: StoreTestCase {
             XCTAssertEqual(Set(try store.all(RecurringExpense.self).map { $0.nextDueDate(after: now, calendar: there) }), [try day(2026, 6, 30, in: there)], to)
         }
     }
+
+    // MARK: #8 Logboeken met dezelfde naam
+
+    @MainActor func testTwoLiveLogsInOneSecondBothStay() throws {
+        let folder = file("logs"), date = Date(timeIntervalSince1970: 1_790_000_000)
+        for isSimulated in [false, true] {
+            let first = try XCTUnwrap(OBDLiveLog(folder: folder, isSimulated: isSimulated, date: date))
+            first.finish("eerste")
+            let second = try XCTUnwrap(OBDLiveLog(folder: folder, isSimulated: isSimulated, date: date))
+            XCTAssertEqual(OBDLiveLog.files(in: folder).first?.lastPathComponent, second.url.lastPathComponent)
+            second.finish("tweede")
+            XCTAssertNotEqual(first.url, second.url)
+            XCTAssertTrue(try String(contentsOf: first.url, encoding: .utf8).contains("eerste"), "het eerste logboek is overschreven")
+            XCTAssertTrue(try String(contentsOf: second.url, encoding: .utf8).contains("tweede"))
+        }
+    }
+
+    @MainActor func testLogsKeepTheirOrderAndTheNewestTen() throws {
+        let folder = file("logs"), date = Date(timeIntervalSince1970: 1_790_000_000)
+        var made: [String] = []
+        for number in 1...13 {
+            let log = try XCTUnwrap(OBDLiveLog(folder: folder, isSimulated: false, date: date)); log.finish("\(number)")
+            made.append(log.url.lastPathComponent)
+        }
+        XCTAssertEqual(Set(made).count, 13); XCTAssertTrue(made[12].hasSuffix("-13.csv"), made[12])
+        XCTAssertEqual(OBDLiveLog.files(in: folder).map(\.lastPathComponent), Array(made.reversed().prefix(OBDLiveLog.kept)))
+        // Staat de klok terug, dan blijft het lopende logboek toch staan.
+        let early = try XCTUnwrap(OBDLiveLog(folder: folder, isSimulated: true, date: date.addingTimeInterval(-86_400)))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: early.url.path))
+    }
 }
 
 /// Met de nagebootste adapter: hier gaat nooit iets naar een echte auto.

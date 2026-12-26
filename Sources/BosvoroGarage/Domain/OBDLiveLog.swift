@@ -28,23 +28,41 @@ final class OBDLiveLog {
         style.locale = Locale(identifier: "en_US_POSIX")
         style.calendar = .garage
         style.dateFormat = "yyyy-MM-dd-HHmmss"
-        url = folder.appendingPathComponent("live-\(style.string(from: date))\(isSimulated ? "-SIMULATED" : "").csv")
+        let name = "live-\(style.string(from: date))\(isSimulated ? "-SIMULATED" : "")"
         self.start = start
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try Data("seconds,time,type,name,value,unit,module,response_ms\n".utf8).write(to: url)
+            // Twee ritten in dezelfde seconde, of in het uur dat de klok teruggaat, krijgen elk een eigen bestand. Een bestaand logboek wordt nooit overschreven.
+            // Het nummer komt altijd na het hoogste: een vrijgekomen naam zou het nieuwste logboek het oudste laten lijken.
+            let stamp = String(name.prefix(22)), last = Self.files(in: folder).map(Self.order).filter { $0.stamp == stamp }.map(\.number).max() ?? 0
+            var number = last + 1, target = folder.appendingPathComponent(number == 1 ? name + ".csv" : "\(name)-\(number).csv")
+            while true {
+                do { try Data("seconds,time,type,name,value,unit,module,response_ms\n".utf8).write(to: target, options: .withoutOverwriting); break } catch {
+                    guard number < last + 100, FileManager.default.fileExists(atPath: target.path) else { throw error }
+                    number += 1
+                    target = folder.appendingPathComponent("\(name)-\(number).csv")
+                }
+            }
+            url = target
             _ = FileProtection.apply(to: url)
             handle = try FileHandle(forWritingTo: url)
             try handle?.seekToEnd()
         } catch { return nil }
-        for old in Self.files(in: folder).dropFirst(Self.kept) { try? FileManager.default.removeItem(at: old) }
+        for old in Self.files(in: folder).dropFirst(Self.kept) where old.lastPathComponent != url.lastPathComponent { try? FileManager.default.removeItem(at: old) }
         write(.now, "start", isSimulated ? "SIMULATED" : "")
     }
 
-    /// Nieuwste eerst; de naam begint met de datum.
+    /// Nieuwste eerst; de naam begint met de datum. Het volgnummer telt als getal: -10 is nieuwer dan -9 en dan het bestand zonder nummer.
     static func files(in folder: URL) -> [URL] {
         ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
-            .filter { $0.lastPathComponent.hasPrefix("live-") && $0.pathExtension == "csv" }.sorted { $0.lastPathComponent > $1.lastPathComponent }
+            .filter { $0.lastPathComponent.hasPrefix("live-") && $0.pathExtension == "csv" }.sorted { a, b in
+                let (x, y) = (order(a), order(b))
+                return (x.stamp, x.number, a.lastPathComponent) > (y.stamp, y.number, b.lastPathComponent)
+            }
+    }
+    private static func order(_ file: URL) -> (stamp: String, number: Int) {
+        let name = file.deletingPathExtension().lastPathComponent, stamp = String(name.prefix(22)) // live-yyyy-MM-dd-HHmmss
+        return (stamp, name.dropFirst(22).split(separator: "-").last.flatMap { Int($0) } ?? 1)
     }
 
     func sample(_ parameter: OBDParameter, _ sample: OBDSample, milliseconds: Int, at now: ContinuousClock.Instant = .now) {
