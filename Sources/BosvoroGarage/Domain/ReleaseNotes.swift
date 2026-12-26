@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.4.8", headline: "Change your currency for real.", items: [
+            new("arrow.left.arrow.right", "Another currency", "Choose another currency in Settings and the app converts all your amounts with the rate you enter, in one step. A safety backup is made first."),
+        ], highlights: ["Another currency"]),
         ReleaseNote(version: "V1.4.7", headline: "Safer live data and erasing.", items: [
             fixed("minus.plus.batteryblock.fill", "Your car battery", "Live data now always watches whether the engine runs, also when you did not choose engine speed or speed. A car that drives electrically is no longer seen as standing still."),
             fixed("xmark.circle", "Disconnect", "Disconnecting now also stops an attempt that was still waiting to begin."),

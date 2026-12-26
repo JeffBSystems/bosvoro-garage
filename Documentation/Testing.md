@@ -1,10 +1,10 @@
 # Testing
 
-## Status of V1.4.7
+## Status of V1.4.8
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 730 of 732 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Core tests on Linux (Swift 6.2.4) | 739 of 741 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
@@ -140,10 +140,16 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.4.7; the changelog shows V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.4.8; the changelog shows V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.4.8**
+
+- [ ] Make a full backup. Settings > Currency > another one, rate 2: the example is right, and every amount in the app doubles, also totals, the chart, payments and the widgets. Restoring the backup gives the old amounts and currency back
+- [ ] Only change the symbol: the numbers stay the same
+- [ ] Cancel: nothing changes, and Settings still shows the old currency
 
 **V1.4.7**
 

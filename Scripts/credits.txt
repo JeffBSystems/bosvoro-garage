@@ -66,6 +66,7 @@
 1|Sources/BosvoroGarage/Domain/BackgroundGrace.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/Brand.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/CostLedger.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Domain/CurrencyChange.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/DemoData.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/DiagnosticsLog.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/DiagnosticsLog.swift|Brand.credit
@@ -178,6 +179,7 @@
 1|Sources/BosvoroGarage/Features/Settings/AboutPages.swift|BrandCredit(
 1|Sources/BosvoroGarage/Features/Settings/AboutPages.swift|Brand.credit
 1|Sources/BosvoroGarage/Features/Settings/AboutPages.swift|Brand.developer
+1|Sources/BosvoroGarage/Features/Settings/CurrencyChangeView.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Settings/DiagnosticsLogView.swift|Made by Jeffrey Boszhard
 2|Sources/BosvoroGarage/Features/Settings/DiagnosticsLogView.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Settings/LegalViews.swift|Made by Jeffrey Boszhard
@@ -270,6 +272,7 @@
 1|Tests/GarageCoreTests/BluetoothTests.swift|Made by Jeffrey Boszhard
 2|Tests/GarageCoreTests/BrandingTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/CarRecordTests.swift|Made by Jeffrey Boszhard
+1|Tests/GarageCoreTests/CurrencyChangeTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/DataAccuracyTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/DataSafetyTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/DocumentTests.swift|Made by Jeffrey Boszhard

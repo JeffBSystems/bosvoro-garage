@@ -16,7 +16,7 @@ The app uses the SQLite library in iOS. The file is `Application Support/Bosvoro
 | Moment | Integer, milliseconds since 1970 |
 | Day without a time | Since V1.1.1 `CalendarDay`: 12:00:00.777 UTC of that calendar day, so it is the same day in every time zone. The columns are in `Record.days`. An older value is a moment; it is read as before and becomes a day when the record is edited |
 | Recurring payments | The days of a recurring expense are midnight where they were entered, or midnight UTC where that could be two days; `RecurringExpense.day` reads the same day in every time zone |
-| Money | Integer, hundredths of the chosen currency |
+| Money | Integer, hundredths of the chosen currency. Changing the currency converts every column in `Schema.moneyColumns` in one transaction (`Domain/CurrencyChange.swift`) |
 | Enum | Text |
 | Boolean | 0 or 1 |
 

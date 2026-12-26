@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.4.7</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.4.8</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -88,7 +88,7 @@ The app can read a car and clear fault codes. It **cannot** program, code or con
 
 ### Languages and countries
 
-English, Dutch, German, French, Polish, Russian and Arabic (right to left). Metric, UK or US units, and your own currency. The translations still have to be checked by native speakers; corrections are welcome.
+English, Dutch, German, French, Polish, Russian and Arabic (right to left). Metric, UK or US units, and your own currency, with all amounts converted when you change it. The translations still have to be checked by native speakers; corrections are welcome.
 
 | Service | Works with |
 | --- | --- |

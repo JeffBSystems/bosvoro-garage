@@ -23,6 +23,25 @@ enum DraftMerge {
         return try? JSONDecoder().decode(T.self, from: data)
     }
 
+    /// Alle velden met een bedrag, zoals ze in een concept heten.
+    static let moneyFields = Set(Schema.moneyColumns.values.joined().map { column in
+        column.split(separator: "_").enumerated().map { $0.offset == 0 ? String($0.element) : $0.element.capitalized }.joined()
+    })
+
+    /// Verandert de hele getallen in een concept, in het begin én in de wijziging. `nil` als het concept onleesbaar is.
+    static func convert(_ text: String, _ change: (_ name: String, _ amount: Int) throws -> Int) throws -> String? {
+        guard let stored = try? JSONDecoder().decode(Stored.self, from: Data(text.utf8)) else { return nil }
+        func walk(_ value: Value, _ name: String) throws -> Value {
+            switch value {
+            case .integer(let number): .integer(Int64(try change(name, Int(number))))
+            case .array(let list): .array(try list.map { try walk($0, name) })
+            case .object(let fields): .object(Dictionary(uniqueKeysWithValues: try fields.map { ($0.key, try walk($0.value, $0.key)) }))
+            default: value
+            }
+        }
+        return String(decoding: try JSONEncoder().encode(Stored(base: try walk(stored.base, ""), draft: try walk(stored.draft, ""))), as: UTF8.self)
+    }
+
     private static func tree<T: Encodable>(_ value: T) throws -> Value {
         try JSONDecoder().decode(Value.self, from: JSONEncoder().encode(value))
     }

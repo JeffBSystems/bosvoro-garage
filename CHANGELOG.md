@@ -2,6 +2,13 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.4.8
+
+- **Another currency:** choosing another currency only changed the symbol. The app now converts all amounts with the rate you enter: vehicle prices, inspections, defects, maintenance, refills, payments, parts, tools, projects, modifications and accidents, also in forms you did not finish. Totals, charts, reminders and widgets follow
+- An example shows how the rate is read before anything changes. It is done in one step or not at all, and a safety backup is made first
+- **Only change the symbol** is still possible, for amounts that were already in the new currency
+- The app stays offline and does not look up rates. One rate is used for everything, also for older costs. Amounts in notes and saved PDFs do not change
+
 ## V1.4.7
 
 ### Live data (Beta)

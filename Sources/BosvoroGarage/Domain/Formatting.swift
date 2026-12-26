@@ -37,12 +37,14 @@ extension String {
     }
 }
 
-/// Exacte bedragen in hele centen van de gekozen valuta. Er wordt nooit omgerekend.
+/// Exacte bedragen in hele centen van de gekozen valuta. Omrekenen gebeurt alleen als de gebruiker de valuta wijzigt, zie `CurrencyChange.swift`.
 enum Money {
     /// Valuta zonder kleinere eenheid (ISO 4217). Bedragen staan in de database altijd in honderdsten, ook deze.
     private static let withoutCents: Set<String> = ["JPY", "KRW", "VND", "CLP", "ISK", "PYG", "UGX", "XAF", "XOF", "XPF", "RWF", "BIF", "DJF", "GNF", "KMF", "VUV"]
     /// Dinars en rials met drie decimalen. De app bewaart er twee; een derde cijfer mag alleen een nul zijn, zodat er nooit iets stil wordt afgerond.
     private static let threeDecimals: Set<String> = ["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]
+
+    static func hasCents(_ currency: String) -> Bool { !withoutCents.contains(currency) }
 
     static func format(_ cents: Int?) -> String {
         guard let cents else { return "–" }
@@ -58,11 +60,11 @@ enum Money {
     }
 
     /// Tekst voor een invoerveld, bijvoorbeeld "1250,00".
-    static func input(_ cents: Int?, grouped: Bool = false) -> String {
+    static func input(_ cents: Int?, grouped: Bool = false, currency: String = Region.current.currency) -> String {
         guard let cents else { return "" }
         let magnitude = cents.magnitude
         // Yen en won kennen geen centen. Staan ze er toch, dan blijven ze zichtbaar.
-        let hasCents = !withoutCents.contains(Region.current.currency) || magnitude % 100 != 0
+        let hasCents = hasCents(currency) || magnitude % 100 != 0
         let euros = grouped ? Format.grouped(Int(magnitude / 100)) : String(magnitude / 100)
         return (cents < 0 ? "-" : "") + euros + (hasCents ? Region.current.decimal + String(format: "%02d", Int(magnitude % 100)) : "")
     }
@@ -80,7 +82,7 @@ enum Money {
     }
 
     /// Een getypt bedrag. Strenger dan een gelezen bedrag: in yen of won bestaan geen centen, dus `12,50` is daar een typefout.
-    /// Het teken van een andere valuta is ook fout: de app rekent niet om, dus €12,50 is geen $12.50.
+    /// Het teken van een andere valuta is ook fout: de app rekent bij het typen niet om, dus €12,50 is geen $12.50.
     static func entered(_ text: String) -> Int? {
         guard let cents = parse(text, marks: [Region.current.symbol, Region.current.currency]), cents % 100 == 0 || !withoutCents.contains(Region.current.currency) else { return nil }
         return cents
