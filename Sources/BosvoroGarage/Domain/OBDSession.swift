@@ -499,6 +499,7 @@ final class OBDSession {
         var vin: String? = nil
         var state: OBDPartState
         var isConflicting = false
+        var numbers: Set<String> = []
     }
 
     private func readVIN() async throws -> VINReading {
@@ -507,14 +508,14 @@ final class OBDSession {
         for (ecu, outcome) in answers {
             if case .data(let messages) = outcome, let vin = OBDDecode.vin(messages.map { OBDMessage(ecu: ecu, bytes: $0) }, proto) { found.insert(vin) }
         }
-        if found.count > 1 { return VINReading(state: .failed("modules report different numbers"), isConflicting: true) }
-        if let vin = found.first { return VINReading(vin: vin, state: .complete) }
+        if found.count > 1 { return VINReading(state: .failed("modules report different numbers"), isConflicting: true, numbers: found) }
+        if let vin = found.first { return VINReading(vin: vin, state: .complete, numbers: found) }
         if !answers.isEmpty, answers.values.allSatisfy(\.isUnsupported) { return VINReading(state: .unsupported) }
         return VINReading(state: .failed(answers.isEmpty ? "no answer" : "unreadable"))
     }
 
-    /// Het nummer van de auto, om na een weggevallen verbinding te vergelijken. Alleen lezen; `nil` als de auto het niet eenduidig geeft.
-    func carNumber() async throws -> String? { try await readVIN().vin }
+    /// De nummers die de auto geeft, om na een weggevallen verbinding te vergelijken. Alleen lezen. Leeg: geen nummer. Meer dan één: de regelapparaten spreken elkaar tegen.
+    func carNumbers() async throws -> Set<String> { try await readVIN().numbers }
 
     // MARK: Wissen
 

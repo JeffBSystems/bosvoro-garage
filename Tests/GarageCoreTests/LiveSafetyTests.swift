@@ -274,14 +274,14 @@ final class LiveSafetyTests: StoreTestCase {
     @MainActor func testWidgetsStayOffAfterReconnecting() async throws {
         let (obd, _) = controller(), first = car(), second = car(), sync = WidgetSync(folder: { self.directory }, reload: {})
         obd.widget = OBDLiveWidget(folder: { self.directory }, reload: {})
-        await obd.connect(first, isSimulated: true, again: { second }); await obd.startLive([5], widget: [0x0C, 5])
+        await obd.connect(first, isSimulated: true, again: { second }); await obd.startLive([5], widget: [0x0F, 5])
         await wait { GarageWidgetStorage.readLive(in: directory) != nil }
         obd.releaseWidget(); XCTAssertTrue(sync.update(WidgetOptions(isOn: false)) { XCTFail("daar is de garage niet voor nodig"); return nil })
         XCTAssertNil(GarageWidgetStorage.readLive(in: directory)); XCTAssertEqual(obd.liveIds, [5])
         first.drop()
         await wait { obd.isLive && !obd.isReconnecting && obd.readings.contains { $0.id == 5 && $0.isFresh } }
         await obd.stopLive()
-        XCTAssertNil(GarageWidgetStorage.readLive(in: directory)); XCTAssertFalse(second.sent.contains("010C"))
+        XCTAssertNil(GarageWidgetStorage.readLive(in: directory)); XCTAssertTrue(first.sent.contains("010F")); XCTAssertFalse(second.sent.contains("010F"))
         await obd.disconnect()
     }
 

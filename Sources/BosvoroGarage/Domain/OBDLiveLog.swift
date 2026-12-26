@@ -70,9 +70,9 @@ final class OBDLiveLog {
                 return (x.sequence, x.stamp, x.number, a.lastPathComponent) > (y.sequence, y.stamp, y.number, b.lastPathComponent)
             }
     }
-    /// Zonder leesbare datum geldt een logboek als nieuwer en blijft het staan.
-    static func isOlder(_ file: URL, than date: Date) -> Bool {
-        ((try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date).map { $0 <= date } ?? false
+    static func date(_ file: URL) throws -> Date {
+        guard let date = try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date else { throw CocoaError(.fileReadUnknown) }
+        return date
     }
     /// Voor de lijst op het scherm; daar is een leesfout alleen iets voor het logboek.
     static func files(in folder: URL) -> [URL] {

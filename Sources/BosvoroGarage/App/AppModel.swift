@@ -52,7 +52,7 @@ final class AppModel {
     let bluetooth = BluetoothScanner()
 
     @ObservationIgnored private let runner = BackgroundRunner()
-    @ObservationIgnored private let grace = BackgroundGrace()
+    @ObservationIgnored private let grace = BackgroundGrace.live()
     @ObservationIgnored private let reminderSync = ReminderSync(center: SystemReminderCenter())
     @ObservationIgnored private let widgets: WidgetSync = {
         // De map verandert niet zolang de app draait.
@@ -66,7 +66,7 @@ final class AppModel {
         self.template = template
         reader = GarageReader(store: store)
         reader.prepare = readCurrency
-        eraseProblem = store.eraseLeftovers().map { _ in GarageStore.eraseReminder }
+        eraseProblem = store.eraseLeftovers().map(GarageStore.reminder)
         translateInspections()
         stopArchivedRecurring()
         if let problem = reader.refresh() { throw problem }
@@ -77,6 +77,7 @@ final class AppModel {
         obd.display = LiveActivityDisplay()
         obd.keepAlive = { [grace] in grace.hold($0) }
         obd.extendTime = { [grace] in grace.renew() }
+        grace.onEvent = { [weak obd] in obd?.noteBackgroundTime($0) }
         let folder = GarageWidgetStorage.folder()
         obd.widget = OBDLiveWidget(folder: { folder }, reload: { WidgetCenter.shared.reloadTimelines(ofKind: "LiveData") })
         obd.widget?.isAllowed = { AppModel.widgetOptions.isOn }

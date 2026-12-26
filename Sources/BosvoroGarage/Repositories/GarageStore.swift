@@ -23,6 +23,9 @@ final class GarageStore: @unchecked Sendable {
     private let db: SQLiteConnection
     private var uncommittedFiles: [URL] = []
     private var columnCache: [String: [String]] = [:]
+    /// Voor de lijst van wat er na alles wissen nog ligt; in tests om schrijven en weghalen te laten mislukken.
+    var writeJournal: (Data, URL) throws -> Void = { try $0.write(to: $1, options: .atomic) }
+    var removeJournal: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }
 
     init(directory: URL) throws {
         self.directory = directory

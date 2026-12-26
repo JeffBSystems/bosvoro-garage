@@ -350,7 +350,7 @@ struct OBDLiveView: View {
             Section {
                 if obd.isSimulated { 
                     WarningCard(text: tr("Simulated adapter. These values do not come from a car."))
-                    Text(tr("The demo stops about half a minute after you leave the app, because iOS pauses it then. A real adapter keeps the app awake.")).font(.footnote).foregroundStyle(.secondary)
+                    Text(tr("The demo stops about half a minute after you leave the app, because iOS pauses it then. With a real adapter iOS can wake the app for every answer, but iOS decides and can still pause it.")).font(.footnote).foregroundStyle(.secondary)
                 }
                 if obd.isLive {
                     Button(tr("Stop"), systemImage: "stop.circle") { Task { await obd.stopLive() } }
@@ -362,7 +362,7 @@ struct OBDLiveView: View {
                 ForEach(missing) { Label(tr("\(tr(known: $0.name)): no value from the car"), systemImage: "minus.circle").font(.footnote).foregroundStyle(.secondary) }
                 if !obd.liveNotice.isEmpty { Text(obd.liveNotice).font(.footnote) }
                 if !obd.displayNotice.isEmpty { Text(obd.displayNotice).font(.footnote) }
-            } footer: { Text(tr("Do not operate the app while driving; press Start before you leave. Live data goes on when you open another screen. With Lock Screen and CarPlay on, it also goes on when you lock the iPhone or open another app; swiping the app away stops it. If the connection is lost, the app keeps trying again for five minutes. It stops by itself when the engine has been off for ten minutes. Everything is logged to a file automatically. The smaller number shows the lowest and highest value since Start.")) }
+            } footer: { Text(tr("Do not operate the app while driving; press Start before you leave. Live data goes on when you open another screen. With Lock Screen and CarPlay on, it also goes on when you lock the iPhone or open another app; swiping the app away stops it. iOS decides how long an app may go on and can pause it. If the connection is lost, the app keeps trying again for five minutes. It stops by itself when the engine has been off for ten minutes. Everything is logged to a file automatically. The smaller number shows the lowest and highest value since Start.")) }
             if !obd.readings.isEmpty {
                 Section(obd.isLive ? tr("Live") : tr("Last values, no longer live")) {
                     ForEach(obd.readings) { value in

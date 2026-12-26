@@ -1,10 +1,10 @@
 # Testing
 
-## Status of V1.4.6
+## Status of V1.4.7
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 705 of 707 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Core tests on Linux (Swift 6.2.4) | 730 of 732 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
@@ -30,6 +30,8 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `SQLExportTests.swift`, `OBDEvidenceTests.swift` and `DataAccuracyTests.swift` hold the regression tests for issues #9 to #24, fixed in V1.1.1. The faults were reproduced on an unchanged copy of V1.1 first.
 
 `WidgetTests.swift` covers the widgets: counting down, time zones, distance, payments, the chosen car, what must never be on them, and finding the App Group after signing. `LiveWidgetTests.swift` covers the live data widget with the simulated adapter: when it says live, how often it is written, background, stopping and erasing. `LiveDriveTests.swift` covers reconnecting, stopping when the engine is off, and the invented drive from the simulated adapter up to the widget.
+
+`AuditFollowUpTests.swift` holds the regression tests for issues #52 to #57 and the follow-up of #41, #42, #47 and #50. The faults of #41, #47, #52, #53 and #55 were reproduced on the unchanged code first; #54, #56 and #57 were in code that only runs on iOS, so their logic was moved to where it can be tested.
 
 `EraseTests.swift` holds the regression tests for V1.1.2 (issues #16, #26 and #28 to #36), with more in `OBDEvidenceTests.swift` (#12, #37) and `ReminderTests.swift` (#30). The faults of #12, #26, #28, #29, #31, #33, #34 and #36 were reproduced on an unchanged copy of V1.1.1 first; the others follow from the code of that version.
 
@@ -138,10 +140,20 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.4.6; the changelog shows V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.4.7; the changelog shows V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.4.7**
+
+- [ ] **Real adapter (#52):** choose only coolant temperature, turn off Lock Screen and widgets, engine off: live data stops after about ten minutes
+- [ ] **Real adapter (#53):** tap Connect and then Disconnect right away, several times: it stays disconnected
+- [ ] **Real adapter (#50, #56):** after 15 minutes in another app and 15 minutes locked, the test report has "Live data events"
+- [ ] Open each scanner and close it right away, ten times: the green camera dot of iOS goes off and no message appears later (#54)
+- [ ] Turn on the light in each scanner and close it with Cancel, by choosing and by going to the Home Screen: the light goes off (#57)
+- [ ] The flashlight button still appears in all three scanners (#57)
+- [ ] Erase all data still works and nothing is reported afterwards (#55)
 
 **V1.4.6 and V1.4.5**
 

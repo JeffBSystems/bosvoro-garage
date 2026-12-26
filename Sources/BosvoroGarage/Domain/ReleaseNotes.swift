@@ -30,6 +30,13 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.4.7", headline: "Safer live data and erasing.", items: [
+            fixed("minus.plus.batteryblock.fill", "Your car battery", "Live data now always watches whether the engine runs, also when you did not choose engine speed or speed. A car that drives electrically is no longer seen as standing still."),
+            fixed("xmark.circle", "Disconnect", "Disconnecting now also stops an attempt that was still waiting to begin."),
+            fixed("externaldrive.badge.xmark", "Erase all data", "If the app cannot remember what is left to clean up, it erases nothing and says so. What is left also stays known after a restart."),
+            fixed("camera.viewfinder", "Scanners", "A scanner you close right away no longer starts the camera, and the light is checked and turned off."),
+            improved("doc.text.magnifyingglass", "Test report", "Shows what happened during live data, such as a lost connection or a pause by iOS, without private data."),
+        ], highlights: ["Your car battery"]),
         ReleaseNote(version: "V1.4.6", headline: "Flashlight fix.", items: [
             fixed("flashlight.on.fill", "Flashlight", "The camera should no longer freeze when you turn on the light in a scanner. If the light stops the camera anyway, it goes off and scanning starts again."),
         ]),

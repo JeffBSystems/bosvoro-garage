@@ -17,6 +17,12 @@ struct EraseLeftovers: Codable, Equatable {
     var isErased = false
     var parts = Set(Part.allCases)
     var files: [String] = []
+    /// Staat na het wissen ook in de database, in dezelfde transactie. Zo is later zeker of het wissen doorging, ook als er al nieuwe gegevens zijn.
+    var token: Int32?
+    /// Wat er vóór deze poging nog lag. Gaat het wissen niet door, dan geldt dat weer.
+    var earlier: [EraseLeftovers]?
+    /// De lijst was niet te lezen en de database zegt niet genoeg: niets weggooien, wel melden.
+    var isUnclear: Bool?
     var isEmpty: Bool { parts.isEmpty && files.isEmpty }
 }
 
@@ -25,6 +31,11 @@ struct EraseLeftovers: Codable, Equatable {
 extension GarageStore {
     typealias Remove = (URL) throws -> Void
     static let removeFile: Remove = { try FileManager.default.removeItem(at: $0) }
+    static let fileDate: (URL) throws -> Date = { file in
+        let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
+        guard let date = (attributes[.creationDate] ?? attributes[.modificationDate]) as? Date else { throw CocoaError(.fileReadUnknown) }
+        return date
+    }
     private var leftoversURL: URL { directory.appendingPathComponent("erase-incomplete.json") }
 
     /// Verwijdert alle gegevens en foto's. Veiligheidsback-ups en opzijgezette databases worden ook gewist.
@@ -39,52 +50,73 @@ extension GarageStore {
     /// `pending`: wat de aanroeper zelf nog doet en daarna meldt met `settleErase`.
     func eraseEverything(temporary: URL? = nil, log: DiagnosticsLog?, remove: Remove = GarageStore.removeFile, removeLog: Remove = GarageStore.removeFile,
                          pending: Set<EraseLeftovers.Part> = [], liveLogs: () -> GarageError?) throws -> GarageError? {
-        let earlier = readLeftovers()
+        let before = try? Data(contentsOf: leftoversURL)
+        let token = Int32.random(in: 1...Int32.max)
         var work = EraseLeftovers(date: Date())
-        note(work)
+        work.token = token
+        work.earlier = readLeftovers().map { var old = $0; if !old.isErased, let first = old.earlier?.first, old.isUnclear != true { old = first }; old.earlier = nil; return [old] }
+        // Eerst de lijst: zonder die weet de app na een herstart niet meer wat er nog ligt. Dan wordt er niets gewist.
+        do { try save(work) } catch {
+            throw GarageError("Nothing was erased, because the app could not keep a list of what has to be cleaned up. Free up storage and try again.", .fileWrite, detail: GarageError.from(error).detail, dataState: .unchanged).during("Erase all data")
+        }
         do {
             try transaction {
                 try sync { db in
                     try db.execute("PRAGMA defer_foreign_keys = ON")
                     for table in Schema.dataTables.reversed() { try db.execute("DELETE FROM \(table)") }
+                    try db.execute("PRAGMA application_id = \(token)")
                 }
             }
         } catch {
-            note(earlier)
+            // Lukt terugzetten niet, dan staat de vorige lijst nog in de nieuwe.
+            do { if let before { try writeJournal(before, leftoversURL) } else { try save(nil) } } catch { Diagnostics.record(error, "Erase all data") }
             throw GarageError.from(error, "Erase all data")
         }
-        // Stopt de app hierna halverwege, dan staat al vast dat er nog van alles kan liggen.
-        work.isErased = true
-        note(work)
+        (work.isErased, work.earlier) = (true, nil)
         return Self.summary(cleanUp(work, isNew: true, temporary: temporary, log: log, remove: remove, removeLog: removeLog, pending: pending, liveLogs: liveLogs))
     }
 
     /// Ruimt op wat de vorige keer bleef liggen. Raakt niets aan van wat er na het wissen is gemaakt.
-    func retryErase(temporary: URL? = nil, log: DiagnosticsLog?, remove: Remove = GarageStore.removeFile, removeLog: Remove = GarageStore.removeFile,
+    func retryErase(temporary: URL? = nil, log: DiagnosticsLog?, remove: Remove = GarageStore.removeFile, removeLog: Remove = GarageStore.removeFile, dateOf: (URL) throws -> Date = GarageStore.fileDate,
                     pending: Set<EraseLeftovers.Part> = [], liveLogs: (Date) -> GarageError?) -> GarageError? {
         guard let work = eraseLeftovers() else { return nil }
-        return cleanUp(work, isNew: false, temporary: temporary, log: log, remove: remove, removeLog: removeLog, pending: pending) { liveLogs(work.date) }.isEmpty ? nil : Self.eraseReminder
+        guard work.isUnclear != true else { return Self.reminder(work) }
+        return cleanUp(work, isNew: false, temporary: temporary, log: log, remove: remove, removeLog: removeLog, dateOf: dateOf, pending: pending) { liveLogs(work.date) }.isEmpty ? nil : Self.eraseReminder
     }
 
     /// Wat er nog ligt, ook na een herstart. `nil` als alles weg is.
     func eraseLeftovers() -> EraseLeftovers? {
         guard var work = readLeftovers() else { return nil }
-        if !work.isErased {
-            // Onderbroken rond het wissen zelf. Dat gebeurt in één transactie, dus de database weet hoe het is afgelopen.
-            // Alle tabellen, want ook één overgebleven record betekent dat er niets is gewist.
-            guard let isEmpty = try? sync({ db in try Schema.dataTables.allSatisfy { try db.scalar("SELECT NOT EXISTS (SELECT 1 FROM \($0))").int == 1 } }) else { return nil }
-            guard isEmpty else { note(nil); return nil }
-            work.isErased = true
-            note(work)
-        }
-        return work
+        guard !work.isErased else { return work }
+        // Onderbroken rond het wissen zelf, of een onleesbare lijst. Het wissen gebeurt in één transactie, dus de database weet hoe het is afgelopen.
+        // Alle tabellen, want ook één overgebleven record kan betekenen dat er niets is gewist.
+        guard let (isEmpty, mark) = try? sync({ db in
+            (try Schema.dataTables.allSatisfy { try db.scalar("SELECT NOT EXISTS (SELECT 1 FROM \($0))").int == 1 }, try db.scalar("PRAGMA application_id").int ?? 0)
+        }) else { work.isUnclear = true; return work }
+        let isCertain = isEmpty || (work.isUnclear == true ? mark != 0 && work.date != .distantPast : mark != 0 && work.token.map(Int.init) == mark)
+        if isCertain { (work.isErased, work.isUnclear, work.earlier) = (true, nil, nil); return work }
+        guard work.isUnclear != true else { return work }
+        // Er is niets gewist. Wat er daarvoor nog lag, geldt dan weer.
+        do { try save(work.earlier?.first) } catch { Diagnostics.record(error, "Erase all data"); return work.earlier?.first }
+        return work.earlier == nil ? nil : eraseLeftovers()
     }
 
-    /// Het resultaat van een deel dat de aanroeper zelf deed.
-    func settleErase(_ part: EraseLeftovers.Part, isDone: Bool) {
-        guard isDone, var work = readLeftovers() else { return }
+    /// Het resultaat van een deel dat de aanroeper zelf deed. `false` als de lijst niet is bij te werken.
+    @discardableResult
+    func settleErase(_ part: EraseLeftovers.Part, isDone: Bool) -> Bool {
+        guard isDone, var work = readLeftovers() else { return true }
+        guard work.isUnclear != true else { return false }
         work.parts.remove(part)
-        note(work.isEmpty ? nil : work)
+        return (try? save(work.isEmpty ? nil : work)) != nil
+    }
+
+    static func reminder(_ work: EraseLeftovers) -> GarageError {
+        guard work.isUnclear == true else { return eraseReminder }
+        return GarageError("The app cannot read its list of what was left after an earlier erase, so some old data may still be on this iPhone. Nothing was removed now. To be sure, make a backup and erase everything again.", .cleanUp, detail: "journal")
+    }
+    /// De lijst zelf is niet bij te werken. Wat erin staat, is dan te veel en nooit te weinig.
+    static var journalProblem: GarageError {
+        GarageError("The app could not update its list of what is left to clean up. Free up storage and tap Try again.", .resetIncomplete, detail: "journal", dataState: .partiallySaved)
     }
 
     static var eraseReminder: GarageError {
@@ -101,9 +133,11 @@ extension GarageStore {
 
     // MARK: Opruimen
 
-    private func cleanUp(_ work: EraseLeftovers, isNew: Bool, temporary: URL?, log: DiagnosticsLog?, remove: Remove, removeLog: Remove,
+    private func cleanUp(_ work: EraseLeftovers, isNew: Bool, temporary: URL?, log: DiagnosticsLog?, remove: Remove, removeLog: Remove, dateOf: (URL) throws -> Date = GarageStore.fileDate,
                          pending: Set<EraseLeftovers.Part>, liveLogs: () -> GarageError?) -> [GarageError] {
         var left = EraseLeftovers(date: work.date, isErased: true, parts: work.parts.intersection(pending)), problems: [GarageError] = [], count = 0, detail = ""
+        // Stopt de app hierna halverwege, dan staat al vast dat er nog van alles kan liggen. Pas daarna mag het teken uit de database.
+        if (try? save(work)) != nil { _ = try? sync { if try $0.scalar("PRAGMA application_id").int != 0 { try $0.execute("PRAGMA application_id = 0") } } }
         func fails(_ work: () throws -> Void) -> Bool { do { try work(); return false } catch { count += 1; detail = GarageError.from(error).detail; return true } }
         // Een foto die intussen bij een teruggezet record hoort, is geen restant meer.
         var known: Set<String>? = []
@@ -118,7 +152,14 @@ extension GarageStore {
             let prefix = part.rawValue + "/"
             var found = work.files.filter { $0.hasPrefix(prefix) }.map { folder.appendingPathComponent(String($0.dropFirst(prefix.count))) }
             if work.parts.contains(part) {
-                if fails({ found += try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter { belongs($0) && (isNew || Self.isOlder($0, than: work.date)) } }) { left.parts.insert(part) }
+                var listed: [URL] = []
+                if fails({ listed = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter(belongs) }) { left.parts.insert(part) }
+                for file in listed {
+                    if isNew { found.append(file); continue }
+                    if part == .attachments, known?.contains(file.lastPathComponent) == true { continue }
+                    // Zonder leesbare datum is niet te zeggen of het nieuw is: het blijft staan, en telt als niet opgeruimd.
+                    if fails({ if try dateOf(file) <= work.date { found.append(file) } }) { left.parts.insert(part) }
+                }
             }
             for file in found where FileManager.default.fileExists(atPath: file.path) {
                 if part == .attachments, !isNew {
@@ -143,30 +184,28 @@ extension GarageStore {
         if work.parts.contains(.errorLog) {
             attempt(.errorLog) { do { try log?.erase(before: isNew ? nil : work.date, remove: removeLog) } catch { throw GarageError("The error log could not be deleted.", .cleanUp, detail: GarageError.from(error).detail) } }
         }
-        note(left.isEmpty ? nil : left)
+        do { try save(left.isEmpty ? nil : left) } catch { problems.append(Self.journalProblem) }
         return problems
-    }
-
-    /// Van vóór het wissen? Zonder leesbare datum blijft een bestand staan.
-    private static func isOlder(_ file: URL, than date: Date) -> Bool {
-        guard let attributes = try? FileManager.default.attributesOfItem(atPath: file.path) else { return false }
-        return ((attributes[.creationDate] ?? attributes[.modificationDate]) as? Date).map { $0 <= date } ?? false
     }
 
     private func readLeftovers() -> EraseLeftovers? {
         guard FileManager.default.fileExists(atPath: leftoversURL.path) else { return nil }
         guard let data = try? Data(contentsOf: leftoversURL), let work = try? JSONDecoder().decode(EraseLeftovers.self, from: data) else {
             // Onleesbaar zegt nog steeds dat er iets openstond.
-            let date = (try? FileManager.default.attributesOfItem(atPath: leftoversURL.path)[.modificationDate] as? Date) ?? .distantPast
-            return EraseLeftovers(date: date)
+            var work = EraseLeftovers(date: (try? FileManager.default.attributesOfItem(atPath: leftoversURL.path)[.modificationDate] as? Date) ?? .distantPast)
+            work.isUnclear = true
+            return work
         }
         return work
     }
 
-    /// Lukt dit niet, dan staat de melding er nu wel, maar na een herstart niet meer. Het hoort niet in het logboek, want dat is dan net gewist.
-    private func note(_ work: EraseLeftovers?) {
-        guard let work else { try? FileManager.default.removeItem(at: leftoversURL); return }
-        guard let data = try? JSONEncoder().encode(work), (try? data.write(to: leftoversURL, options: .atomic)) != nil else { return }
+    /// Een fout hoort niet in het logboek, want dat is dan net gewist; de aanroeper meldt die.
+    private func save(_ work: EraseLeftovers?) throws {
+        guard let work else {
+            if FileManager.default.fileExists(atPath: leftoversURL.path) { try removeJournal(leftoversURL) }
+            return
+        }
+        try writeJournal(JSONEncoder().encode(work), leftoversURL)
         _ = FileProtection.apply(to: leftoversURL)
     }
 }
@@ -191,6 +230,7 @@ struct GarageEraser {
 
     func retry() async -> GarageError? {
         guard let work = store.eraseLeftovers() else { return nil }
+        guard work.isUnclear != true else { return GarageStore.reminder(work) }
         let problem = store.retryErase(temporary: temporary, log: log, pending: Self.pending, liveLogs: liveLogs)
         let widgetsLeft = work.parts.contains(.widgets) && eraseWidgets(before: work.date) != nil
         let notificationsLeft = work.parts.contains(.notifications) ? await eraseNotifications() != nil : false
@@ -199,13 +239,13 @@ struct GarageEraser {
 
     private func eraseWidgets(before date: Date?) -> GarageError? {
         let isDone = widgets(date)
-        store.settleErase(.widgets, isDone: isDone)
+        guard store.settleErase(.widgets, isDone: isDone) else { return GarageStore.journalProblem }
         return isDone ? nil : GarageError("The data on your widgets could not be removed yet.", .cleanUp, dataState: .partiallySaved)
     }
 
     private func eraseNotifications() async -> GarageError? {
         let isDone = await notifications()
-        store.settleErase(.notifications, isDone: isDone)
+        guard store.settleErase(.notifications, isDone: isDone) else { return GarageStore.journalProblem }
         return isDone ? nil : GarageError("Earlier notifications could not be removed yet.", .cleanUp, dataState: .partiallySaved)
     }
 }

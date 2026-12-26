@@ -120,12 +120,12 @@ extension GarageStore {
 @MainActor
 final class WidgetSync {
     private let folder: () -> URL?, reload: () -> Void
-    private let write: (Data, URL) throws -> Void, delete: (URL) throws -> Void
+    private let write: (Data, URL) throws -> Void, delete: (URL) throws -> Void, dateOf: (URL) throws -> Date
     /// Niet bij elke wijziging dezelfde regel in het logboek.
     private var hasFailed = false
 
-    init(folder: @escaping () -> URL?, reload: @escaping () -> Void, write: @escaping (Data, URL) throws -> Void = WidgetFile.write, delete: @escaping (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) {
-        (self.folder, self.reload, self.write, self.delete) = (folder, reload, write, delete)
+    init(folder: @escaping () -> URL?, reload: @escaping () -> Void, write: @escaping (Data, URL) throws -> Void = WidgetFile.write, delete: @escaping (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }, dateOf: @escaping (URL) throws -> Date = OBDLiveLog.date) {
+        (self.folder, self.reload, self.write, self.delete, self.dateOf) = (folder, reload, write, delete, dateOf)
     }
 
     /// `false`: ondertekend zonder App Group, dus de widgets blijven leeg.
@@ -194,7 +194,10 @@ final class WidgetSync {
     /// `nil`: er stond niets.
     private func remove(_ name: String, before date: Date? = nil) -> Bool? {
         guard let file = folder()?.appendingPathComponent(name), FileManager.default.fileExists(atPath: file.path) else { return nil }
-        if let date, let changed = try? FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date, changed > date { return nil }
+        if let date {
+            // Zonder leesbare datum is niet te zeggen of het nieuw is: laten staan en als niet opgeruimd melden.
+            do { if try dateOf(file) > date { return nil } } catch { failed(error); return false }
+        }
         do { try delete(file) } catch {
             // Verwijderen lukt niet; een leeg bestand toont ook niets.
             do { try write(Data("{}".utf8), file) } catch { failed(error); return false }

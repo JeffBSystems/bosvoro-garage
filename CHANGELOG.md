@@ -2,6 +2,33 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.4.7
+
+### Live data (Beta)
+
+- **Car battery:** engine speed and speed are now read every five seconds when the car gives them, also if you did not choose them. They are only used to see whether the car is in use, and are not shown or logged. Before, live data could go on for an hour with the engine off (#52)
+- **Hybrid cars:** an unknown speed no longer counts as zero, so electric driving does not stop live data. If the speed stays unknown while the engine is off, live data stops after one hour (#52)
+- **Limits:** looking for the adapter again now counts for the eight hours and for the hour without a known engine speed (#41, #42)
+- **Disconnect:** also stops a connection that was still waiting to begin, and so does leaving the app (#53)
+- **Another car:** if the control units give different identification numbers, the app compares them all instead of treating that as no number (#47)
+- **Time in the background:** a late message from iOS about an old request no longer ends the new one, and a refused request leaves the old one running (#56)
+- **Test report:** a short list of what happened during live data: background, lost connection, silent car, time from iOS and why it stopped (#50)
+
+### Scanners
+
+- A scanner that is closed right away no longer starts the camera afterwards (#54)
+- **Flashlight:** no button if it is not certain which camera belongs to the scanner. When the scanner closes, the app checks the light itself and tries again if it stays on. A light that cannot be turned off is reported (#57)
+
+### Erase all data
+
+- Nothing is erased if the app cannot first save its list of what has to be cleaned up (#55)
+- The app still knows that data was erased when that list could not be updated, also after a restart and with new data. A list that cannot be read is reported and never thrown away (#55)
+- A file whose date cannot be read stays, and is reported as not cleaned up. This also goes for live data logs and widgets (#55)
+
+### Known limits
+
+- iOS decides how long an app may go on in the background. The texts in the app now say so
+
 ## V1.4.6
 
 - **Flashlight:** turning on the light froze the camera in every scanner. The light now goes on through the same camera as the scanner. If the camera stops anyway, the light goes off and scanning starts again (#51)

@@ -31,7 +31,7 @@ struct CameraScanner: View {
     @State private var light = ScannerLight()
 
     var body: some View {
-        LiveScanner(parent: self, light: light).ignoresSafeArea().overlay(alignment: .topTrailing) { TorchButton(light: light) }
+        LiveScanner(parent: self, light: light).ignoresSafeArea().overlay(alignment: .topTrailing) { TorchButton(torch: light.torch) }
     }
 }
 
@@ -59,30 +59,36 @@ private struct LiveScanner: UIViewControllerRepresentable {
     }
 
     static func dismantleUIViewController(_ controller: DataScannerViewController, coordinator: Coordinator) {
-        coordinator.light.end()
-        controller.stopScanning()
+        coordinator.end(controller)
     }
 
     @MainActor
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         var parent: CameraScanner
         let light: ScannerLight
-        private var hasStarted = false
+        /// Na het sluiten start er niets meer en komt er niets meer terug.
+        let gate = ScannerStart()
         init(_ parent: CameraScanner, _ light: ScannerLight) { (self.parent, self.light) = (parent, light) }
 
-        /// Na het opbouwen van het scherm, zodat een fout de weergave mag bijwerken.
         func start(_ controller: DataScannerViewController) {
-            guard !hasStarted else { return }
-            hasStarted = true
-            light.watch()
-            light.restart = { [weak self, weak controller] in
+            gate.start({ [weak self, weak controller] in
                 guard let self, let controller else { return }
-                controller.stopScanning()
-                do { try controller.startScanning() } catch { self.fail(error) }
-            }
-            Task { @MainActor in
-                do { try controller.startScanning() } catch { fail(error) }
-            }
+                self.light.watch(controller) { [weak self, weak controller] in
+                    guard let self, let controller else { return }
+                    self.gate.run {
+                        controller.stopScanning()
+                        do { try controller.startScanning() } catch { self.fail(error) }
+                    }
+                }
+                try controller.startScanning()
+            }, onError: { [weak self] in self?.fail($0) })
+        }
+
+        func end(_ controller: DataScannerViewController) {
+            gate.end()
+            controller.delegate = nil
+            light.end()
+            controller.stopScanning()
         }
 
         private func fail(_ error: Error) {
@@ -103,9 +109,9 @@ private struct LiveScanner: UIViewControllerRepresentable {
             return result
         }
 
-        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { parent.onChange(contents(allItems)) }
-        func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) { parent.onChange(contents(allItems)) }
-        func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) { parent.onTap(contents([item])) }
-        func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) { fail(error) }
+        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { gate.run { parent.onChange(contents(allItems)) } }
+        func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) { gate.run { parent.onChange(contents(allItems)) } }
+        func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) { gate.run { parent.onTap(contents([item])) } }
+        func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) { gate.run { fail(error) } }
     }
 }

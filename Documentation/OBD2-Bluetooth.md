@@ -87,14 +87,18 @@ Under **Live data > Lock Screen and CarPlay** you choose up to four values. Afte
 - **The same car?** Before live data starts and after a lost connection the app reads the vehicle identification number (service 09). Another number: live data stops. No number: it goes on, but the lowest and highest values start again. The number stays in memory and is not logged
 - **How often.** At most once per second, because iOS limits apps that update too often
 - **No old numbers.** A value that is no longer live becomes "–". If iOS stops the app, the Live Activity says "Not live" after about 12 seconds
-- **It still stops** after eight hours, when the engine has been off for ten minutes, and after one hour without a single measured engine speed, also if the car says it supports it. A new connection does not start these limits again. Asking for values keeps the control units awake and could drain the car battery
+- **It still stops** after eight hours, when the engine has been off for ten minutes, and after one hour without a single measured engine speed, also if the car says it supports it, or with the engine off and the speed unknown. A new connection does not start these limits again. Asking for values keeps the control units awake and could drain the car battery
 - **Privacy.** Anyone who sees the screen can read the values. It never shows a licence plate, vehicle identification number or the name of the car
 
 **Not yet proven:** this was only tested with a stand-in for iOS. Whether iOS keeps the connection going for a whole drive with the screen off, and how it looks in CarPlay, has to be checked on an iPhone and in a car.
 
+### Sparing the car battery
+
+Live data stops after eight hours, after ten minutes with the engine off, and after one hour in which the app could not tell whether the car was in use. For that the app reads engine speed and speed every five seconds, also if you did not choose them; it does not show or log them then. An unknown speed is not the same as standing still: a hybrid can drive with the engine off. Looking for a lost adapter counts for the eight hours and the hour.
+
 ### What keeps it going in the background
 
-iOS wakes the app for every answer over Bluetooth and then gives it about ten seconds. So the app never waits longer than a few seconds without asking something, asks for extra time every five seconds, and leaves one Bluetooth attempt open after a lost connection: that attempt wakes the app when the adapter is back. If the adapter answers but the car does not, the app keeps trying for five minutes. In the background it asks for values at most twice per second. If iOS paused the app anyway, the test report says how often and how long.
+iOS wakes the app for every answer over Bluetooth and then gives it about ten seconds. So the app never waits longer than a few seconds without asking something, asks for extra time every five seconds, and leaves one Bluetooth attempt open after a lost connection: that attempt wakes the app when the adapter is back. If the adapter answers but the car does not, the app keeps trying for five minutes. In the background it asks for values at most twice per second. iOS decides how long an app may go on: it can refuse extra time or pause the app at any moment. The test report then says how often and how long, and lists what happened during live data.
 
 ## What is logged
 
