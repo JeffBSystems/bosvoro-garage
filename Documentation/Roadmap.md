@@ -21,22 +21,27 @@ Choices that hold for everything that follows:
 
 "Built" means: in the source code and tested on Linux. It does not mean tested on an iPhone.
 
+### Planned
+
+This is going to be built. The version and the date are not yet confirmed.
+
+- **iPad support** – with a layout that uses the larger screen
+- **Older iOS versions** – one app that keeps Liquid Glass on iOS 26 and has the normal look on iOS 18. That adds the iPhone XR, XS and XS Max. For now only iOS 26 and up is supported
+
 ### Later
 
 1. **History check** – enter the result of a carVertical report: date, mileage readings, damage, theft and number of owners, with a warning when a mileage reading goes down
 2. **Encrypted backups** – optional password; without it the backup cannot be opened.
 3. **Reading Autodoc invoices precisely** – the first version is in V1.0; adjust it to the real layout when there is an invoice, and read scanned invoices too
 4. **Web panel** – a complete web version connected to the app, that syncs your inventory, parts list and vehicles, with everything the app can do except OBD scanning. It needs a server, accounts and a safe way to sync, so it stays optional: the app keeps working offline without it
-5. **iOS 18 as well as iOS 26** – look into one app that keeps Liquid Glass on iOS 26 and has the normal look on iOS 18. That would add the iPhone XR, XS and XS Max. For now only iOS 26 and up is supported
-6. **License plate lookup in more countries** – where a government offers one. The United Kingdom (DVLA) needs a key, so a server or a key of your own; other countries are still to be looked into
-7. **More shops** – next to Autodoc, for the inventory
-8. **Translations checked by native speakers**, and more languages
+5. **License plate lookup in more countries** – where a government offers one. The United Kingdom (DVLA) needs a key, so a server or a key of your own; other countries are still to be looked into
+6. **More shops** – next to Autodoc, for the inventory
+7. **Translations checked by native speakers**, and more languages
 
 A release tag follows only after the device checklist is complete.
 
 ## Ideas
 
-- iPad support, with a layout that uses the larger screen
 - Widgets and Live Activities
 - Sync between devices, possibly together with the web panel
 

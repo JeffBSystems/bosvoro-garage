@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.1</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.1.1</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -181,7 +181,7 @@ When the scanner leaves beta and is available without turning it on, the terms o
 
 - An inspection in the app is a personal check. It does not replace an official inspection or a professional diagnosis
 - The purchase inspection is written for cars with a combustion engine; for an electric car, many checks do not apply
-- One iPhone and no sync. iPad support is an idea on the [roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap); there is no iPad version now
+- One iPhone and no sync. iPad support and older iOS versions are planned on the [roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap), without a date; for now the app is for iPhone with iOS 26
 - Reminders come on a date, around 9:00. Limits in kilometers are only shown in the app, based on the mileage you enter
 - The RDW gives the date of first registration, not the year of production, and no mileage or VIN
 - The AutoScout24 import and Autodoc depend on websites that can change. The app never looks up an Autodoc number by itself; you open the product

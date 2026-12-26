@@ -30,6 +30,18 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.1.1", headline: "Reliable to the last detail.", items: [
+            fixed("checkmark.shield", "Clearing fault codes", "Only after every module gave its stored and pending codes. The app reads them once more just before clearing, and stops if they changed."),
+            fixed("externaldrive.badge.checkmark", "SQL backups", "An incomplete or damaged file is refused before anything changes. Large files need less memory, and Cancel stops right away."),
+            fixed("calendar", "Dates and recurring payments", "A day stays the same day in another time zone, and a payment on the 31st returns to the 31st after a short month."),
+            fixed("camera.metering.unknown", "Freeze frame", "A value that a module does not give is shown as not read."),
+            fixed("antenna.radiowaves.left.and.right", "Bluetooth search", "Every search starts with an empty list."),
+            fixed("list.number", "Live data logs", "The newest ten are kept, also after changing the clock or the time zone."),
+            fixed("textformat.123", "Amounts and numbers", "A typing mistake is no longer changed into another number. The field says what is possible and Save waits."),
+            fixed("doc.text.magnifyingglass", "Returns on an invoice", "A quantity with a minus sign is never read as a purchase."),
+            fixed("trash", "Erase all data", "Also removes the live data logs and the error log, and says what could not be removed."),
+            fixed("globe", "Scanner titles", "Translated in every language."),
+        ], highlights: ["Clearing fault codes", "SQL backups", "Dates and recurring payments"]),
         ReleaseNote(version: "V1.1", headline: "Live data at a glance.", items: [
             new("gauge.with.dots.needle.50percent", "Live data on the Lock Screen and in CarPlay (Beta)", "Choose up to four values, such as engine speed and coolant temperature. They stay visible as a Live Activity while the iPhone is locked. Off by default, under Live data."),
         ]),

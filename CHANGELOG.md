@@ -2,6 +2,45 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.1.1
+
+A release with only fixes. Your data, settings and older backups keep working. The database goes to version 16 by itself; a backup made with V1.1.1 cannot be opened in an older version.
+
+### OBD2 scanner (Beta)
+
+- **Clearing fault codes:** only possible after both the stored and the pending codes of every module were read. The app says what is missing ([#12](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/12))
+- **Checked again just before clearing:** if the car then reports other codes than in the saved scan, nothing is cleared. You see the new scan, save it and choose again. You can stop during this check ([#19](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/19))
+- **Freeze frame:** a value that one of the modules does not give is now shown as not read, instead of being left out quietly ([#21](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/21))
+- **Bluetooth search:** every search starts with an empty list, so an unknown adapter also appears after a search in a busy place ([#15](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/15))
+- **Live data logs:** the newest ten are kept in the order in which they were made, also after changing the clock or the time zone ([#22](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/22))
+- **Scanner titles:** translated in all languages ([#24](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/24))
+
+### Backups
+
+- **SQL import:** an incomplete or damaged file is refused before anything changes. New exports end with a checksum; complete exports from older versions still work ([#11](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/11))
+- **SQL export:** keeps every character, also unusual ones that were lost before ([#20](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/20))
+- **Large SQL files:** read in small parts, so they need much less memory ([#10](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/10))
+- **Cancel:** stops a backup, export or import within a moment and cleans up ([#17](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/17))
+
+### Costs and stock
+
+- **Recurring payments:** the day of the month stays the same when you edit one. A payment on the 31st is on the last day of a short month and on the 31st again after that ([#13](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/13))
+- **Dates:** a day stays the same day in another time zone, for expenses, maintenance, parts, tools, projects and the inspection date. Records from before this version change only when you edit them ([#7](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/7), [#9](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/9))
+- **RDW lookup:** the APK date stays right after changing the time zone ([#25](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/25))
+- **Invoices:** a returned quantity, such as `-1 pc` or `-x2`, is never read as a purchase. It is under "Left out" with the reason ([#14](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/14))
+- **Amounts:** a currency sign in the middle or twice, such as `1€2`, is a typing mistake and no longer an amount ([#23](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/23))
+- **Whole numbers:** `12.5` or `-12000` is no longer changed into 125 or 12000. The field says what is possible and Save waits ([#18](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/18))
+
+### Privacy
+
+- **Erase all data:** also removes the live data logs, the error log and the choices for the Lock Screen, and says what could not be removed so you can try again ([#16](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/16), [#27](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/27))
+- **Clear log:** says when the error log could not be deleted ([#26](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/26))
+
+### Known limits
+
+- Tested on Linux with a simulated adapter. Not yet tested with a real iPhone, adapter, CarPlay or car
+- A recurring payment that had already moved to another day in an older version stays on that day; choose the first payment again to correct it
+
 ## V1.1
 
 - **Live data on the Lock Screen and in CarPlay (Beta):** choose up to four values, such as engine speed and coolant temperature. They stay visible as a Live Activity while the iPhone is locked, and iOS 26 also shows it on the CarPlay Dashboard. Off by default, under Live data. Not yet proven with a real iPhone, adapter and car

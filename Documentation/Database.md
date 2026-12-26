@@ -13,14 +13,18 @@ The app uses the SQLite library in iOS. The file is `Application Support/Bosvoro
 | Type | Stored as |
 | --- | --- |
 | ID | UUID text |
-| Date | Integer, milliseconds since 1970. The days of a recurring expense are midnight where they were entered, or midnight UTC where that could be two days; `RecurringExpense.day` reads the same day in every time zone |
+| Moment | Integer, milliseconds since 1970 |
+| Day without a time | Since V1.1.1 `CalendarDay`: 12:00:00.777 UTC of that calendar day, so it is the same day in every time zone. The columns are in `Record.days`. An older value is a moment; it is read as before and becomes a day when the record is edited |
+| Recurring payments | The days of a recurring expense are midnight where they were entered, or midnight UTC where that could be two days; `RecurringExpense.day` reads the same day in every time zone |
 | Money | Integer, hundredths of the chosen currency |
 | Enum | Text |
 | Boolean | 0 or 1 |
 
 Distances are always kilometers, fuel liters, and temperatures °C. `UnitSystem` converts only when showing and entering.
 
-## Tables (schema version 15)
+`recurring_expenses.payment_day` holds the day of the month when `start_date` is in a shorter month, such as 31 for a series that now starts on February 28.
+
+## Tables (schema version 16)
 
 | Table | Purpose | When its parent is deleted |
 | --- | --- | --- |
@@ -88,6 +92,7 @@ Migrations are in `Database/Schema.swift` and, from version 4, `Database/SchemaV
 | 13 | `parts.barcode`: EAN or another code of the packaging; a UPC is stored as an EAN-13 |
 | 14 | `parts.shop_number` and `parts.shop_page`: item number and page of the part on Autodoc |
 | 15 | New table `scan_originals`: what the app read from the car, apart from the session that can be edited |
+| 16 | `payment_day` in `recurring_expenses`: the day of the month of a payment, apart from the next due date. Empty for existing rows |
 
 To change the schema:
 
