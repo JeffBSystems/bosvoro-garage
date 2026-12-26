@@ -11,7 +11,7 @@ import XCTest
 final class StoreTests: StoreTestCase {
     /// Een uitgebrachte migratie mag nooit meer veranderen: bestaande databases hebben haar al uitgevoerd.
     func testReleasedMigrationsNeverChange() {
-        let released: [Int: String] = [1: "9541141eba2b49f3", 2: "bc0628bfff4396a9", 3: "12491b4519f99f19", 4: "61667518b2d61b91", 5: "47de0e6a1ebf5470", 6: "7e6334bdf038ffa5", 7: "4bdd4708bbe2887f", 8: "adfcb886213540e", 9: "d49fb2136d7f3c35", 10: "fb0b60e7487bba57", 11: "c2e6cebd72383862", 12: "4c396baabde48402", 13: "e41a192f13b8c764", 14: "9bbd24b9688a0f26"]
+        let released: [Int: String] = [1: "9541141eba2b49f3", 2: "bc0628bfff4396a9", 3: "12491b4519f99f19", 4: "61667518b2d61b91", 5: "47de0e6a1ebf5470", 6: "7e6334bdf038ffa5", 7: "4bdd4708bbe2887f", 8: "adfcb886213540e", 9: "d49fb2136d7f3c35", 10: "fb0b60e7487bba57", 11: "c2e6cebd72383862", 12: "4c396baabde48402", 13: "e41a192f13b8c764", 14: "9bbd24b9688a0f26", 15: "c27d2c766daaae85"]
         for migration in Schema.migrations {
             let hash = String(migration.statements.joined(separator: ";").utf8.reduce(UInt64(14_695_981_039_346_656_037)) { ($0 ^ UInt64($1)) &* 1_099_511_628_211 }, radix: 16)
             XCTAssertEqual(released[migration.version], hash, "migratie \(migration.version)")
@@ -19,7 +19,7 @@ final class StoreTests: StoreTestCase {
     }
 
     func testDatabaseCreationAndReopen() throws {
-        XCTAssertEqual(try store.sync { try Schema.version(of: $0) }, 14)
+        XCTAssertEqual(try store.sync { try Schema.version(of: $0) }, 15)
         XCTAssertEqual(try store.sync { try $0.scalar("PRAGMA foreign_keys").int }, 1)
         let vehicle = try makeVehicle { $0.mileage = 123_456; $0.apkDate = Date(timeIntervalSince1970: 1_800_000_000) }
         store = nil

@@ -174,4 +174,88 @@ final class IssueOBDTests: StoreTestCase {
         try obd.save(in: store)
         XCTAssertTrue(try XCTUnwrap(store.all(DiagnosticSession.self).first).notes.contains("Coolant temperature unreadable"))
     }
+
+    // MARK: #5 Bewijs vóór het wissen
+
+    func testClearingNeedsTheOriginalStatusAndFreezeFrame() async throws {
+        let edits: [(String, (inout DiagnosticCode) -> Void)] = [("status", { $0.status = .pending }), ("freeze frame", { $0.freezeFrame = "zelf getypt" }), ("freeze frame weg", { $0.freezeFrame = "" })]
+        for (name, change) in edits {
+            _ = try await ready(two("7E8054202000301\r7E9054202000420"))
+            let id = try obd.save(in: store), session = try XCTUnwrap(store.find(DiagnosticSession.self, id))
+            var codes = try store.all(DiagnosticCode.self).filter { $0.sessionId == id }.sorted { $0.module < $1.module }
+            XCTAssertFalse(codes[0].freezeFrame.isEmpty, "\(codes)")
+            change(&codes[0])
+            try store.saveDiagnostics(session, codes: codes, measurements: [], monitors: [])
+            await obd.clearCodes(in: store)
+            XCTAssertEqual(clears, 0, name); XCTAssertEqual(obd.problem?.code, .obdNotSaved, name)
+        }
+    }
+
+    func testTheOriginalScanStaysApartFromEdits() async throws {
+        let scan = try await ready(two("7E8054202000301\r7E9054202000420")), id = try obd.save(in: store)
+        let original = try XCTUnwrap(store.original(of: id)), evidence = try XCTUnwrap(original.evidence)
+        XCTAssertEqual(evidence.faults.map(\.code), scan.faults.map(\.code)); XCTAssertEqual(evidence.faults.map(\.ecu), ["7E8", "7E9"])
+        XCTAssertEqual(evidence.faults.map(\.freezeFrame), scan.faults.map(\.freezeFrame)); XCTAssertTrue(evidence.isComplete)
+        XCTAssertFalse(original.content.contains("SXM"), "het chassisnummer hoort er niet in")
+        // Bewerken en zelfs leegmaken laat het origineel staan.
+        var session = try XCTUnwrap(store.find(DiagnosticSession.self, id)); session.notes = "anders"
+        try store.saveDiagnostics(session, codes: [], measurements: [], monitors: [])
+        XCTAssertEqual(try store.original(of: id), original)
+        // De database weigert een wijziging, ook buiten de app om.
+        XCTAssertThrowsError(try store.sync { try $0.run("UPDATE scan_originals SET content = 'x'") })
+        var forged = original; forged.content = "{}"
+        XCTAssertThrowsError(try store.save(forged)); XCTAssertEqual(try store.original(of: id), original)
+        // Beide soorten back-up nemen het mee; met de sessie verdwijnt het.
+        let zip = file("scan.zip"), sql = file("scan.sql")
+        try store.createBackup(at: zip, appVersion: "test"); try store.exportSQL(to: sql)
+        for candidate in [{ try self.store.prepareRestore(fromArchive: zip) }, { try self.store.prepareRestore(fromSQL: sql) }] {
+            try store.resetAll(); XCTAssertNil(try store.original(of: id))
+            try store.restore(candidate(), appVersion: "test"); XCTAssertEqual(try store.original(of: id), original); XCTAssertNotNil(try store.original(of: id)?.evidence)
+        }
+        try store.delete(session); XCTAssertNil(try store.original(of: id))
+    }
+
+    func testClearingNeedsAnUntouchedOriginal() async throws {
+        let tampering = ["weg": "DELETE FROM scan_originals", "inhoud": "UPDATE scan_originals SET content = replace(content, 'P0301', 'P0302')", "controlegetal": "UPDATE scan_originals SET checksum = 'x'"]
+        for (name, statement) in tampering {
+            _ = try await ready(two("7E8054202000301\r7E9054202000420")); try obd.save(in: store)
+            // Alleen zonder de trigger kan dit, zoals met een ander programma.
+            try store.sync { try $0.execute("DROP TRIGGER IF EXISTS trg_scan_originals_fixed"); try $0.run(statement) }
+            XCTAssertNil(try store.original(of: XCTUnwrap(obd.savedSession))?.evidence, name)
+            await obd.clearCodes(in: store)
+            XCTAssertEqual(clears, 0, name); XCTAssertEqual(obd.problem?.code, .obdNotSaved, name); XCTAssertEqual(obd.problem?.detail, "original", name); XCTAssertEqual(obd.problem?.dataState, .unchanged)
+            try store.sync { try $0.run("DELETE FROM diagnostic_sessions") }
+        }
+    }
+
+    func testOwnNotesDoNotBlockClearing() async throws {
+        _ = try await ready(two("7E8054202000301\r7E9054202000420"))
+        let id = try obd.save(in: store), session = try XCTUnwrap(store.find(DiagnosticSession.self, id))
+        let codes = try store.all(DiagnosticCode.self).filter { $0.sessionId == id }.map { var code = $0; (code.notes, code.details, code.severity) = ("bougie", "eigen tekst", .critical); return code }
+        try store.saveDiagnostics(session, codes: codes, measurements: [], monitors: [])
+        await obd.clearCodes(in: store)
+        XCTAssertEqual(clears, 1, "precies één keer, naar de nagebootste auto"); XCTAssertNil(obd.problem)
+    }
+
+    /// Een database van V1.0 (schema 14) krijgt een lege tabel; sessies van toen blijven gelijk en doen niet alsof er een origineel is.
+    func testUpgradeFromSchema14KeepsOlderSessions() throws {
+        let folder = file("veertien"), sql = file("veertien.sql")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let db = try SQLiteConnection(url: folder.appendingPathComponent("garage.sqlite"))
+        try Schema.migrate(db, migrations: Schema.migrations.filter { $0.version <= 14 })
+        let car = Vehicle(brand: "Fiat", model: "Bravo"), session = DiagnosticSession(vehicleId: car.id, notes: "oud"), code = DiagnosticCode(sessionId: session.id, code: "P0301", module: "Module 7E8", status: .permanent, freezeFrame: "x", detectedAt: Date(timeIntervalSince1970: 1_790_000_000))
+        for (table, row) in [("vehicles", try RowCoding.encode(car)), ("diagnostic_sessions", try RowCoding.encode(session)), ("diagnostic_codes", try RowCoding.encode(code))] {
+            let values = row.sorted { $0.key < $1.key }
+            try db.run("INSERT INTO \(table) (\(values.map(\.key).joined(separator: ", "))) VALUES (\(values.map { _ in "?" }.joined(separator: ", ")))", values.map(\.value))
+        }
+        try SQLDump.export(db, to: sql); db.close()
+        let upgraded = try GarageStore(directory: folder)
+        try store.restore(store.prepareRestore(fromSQL: sql), appVersion: "test")
+        for store in [upgraded, store!] {
+            XCTAssertEqual(try store.sync { try Schema.version(of: $0) }, Schema.currentVersion)
+            XCTAssertEqual(try store.all(DiagnosticCode.self), [code]); XCTAssertEqual(try store.find(DiagnosticSession.self, session.id)?.notes, "oud")
+            XCTAssertNil(try store.original(of: session.id))
+            try store.sync { try Schema.validateIntegrity($0) }
+        }
+    }
 }

@@ -87,6 +87,7 @@
 1|Sources/BosvoroGarage/Domain/OBDCodes.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDController.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDController.swift|Brand.credit
+1|Sources/BosvoroGarage/Domain/OBDEvidence.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDLink.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDLive.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDLiveLog.swift|Made by Jeffrey Boszhard

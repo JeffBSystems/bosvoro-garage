@@ -46,7 +46,9 @@ final class OBDController {
     private(set) var savedSession: UUID?
     /// Welke bewaarde regel bij welke code van welk regelapparaat hoort. Twee regelapparaten kunnen dezelfde code geven.
     /// Met de naam van het regelapparaat precies zoals bewaard: een andere of lege naam bewijst niet meer van welk regelapparaat de code was.
-    @ObservationIgnored private var savedCodes: [OBDFault.ID: (row: UUID, module: String)] = [:]
+    @ObservationIgnored private var savedCodes: [OBDFault.ID: DiagnosticCode] = [:]
+    /// Het origineel zoals het naast de sessie is bewaard.
+    @ObservationIgnored private var savedOriginal: ScanOriginal?
     /// De gebruiker bevestigde bij deze uitlezing dat het de juiste auto is.
     private(set) var confirmedScan: UUID?
     private(set) var readings: [OBDReading] = []
@@ -244,7 +246,7 @@ final class OBDController {
     func forget() {
         guard !isConnected, !isWorking else { return }
         (scan, savedSession, confirmedScan, vehicle, info, clearResult, problem) = (nil, nil, nil, nil, nil, nil, nil)
-        (savedCodes, readings, records, lastLog, vehicleNumbers) = ([:], [], [], [], [:])
+        (savedCodes, savedOriginal, readings, records, lastLog, vehicleNumbers) = ([:], nil, [], [], [], [:])
         (state, isScanStale, isSimulated, adapterName, liveNotice) = (.idle, false, false, "", "")
     }
 
@@ -293,8 +295,9 @@ final class OBDController {
         if let inspection, try store.find(Inspection.self, inspection)?.vehicleId != current.id { throw GarageError("This inspection belongs to another vehicle.") }
         if try store.find(DiagnosticSession.self, scan.id) == nil {
             let draft = scan.draft(vehicle: current.id, phase: phase, mileage: mileage, scanner: adapterName, inspection: inspection)
-            try store.saveDiagnostics(draft.session, codes: draft.codes, measurements: draft.measurements, monitors: draft.monitors)
-            savedCodes = Dictionary(uniqueKeysWithValues: zip(scan.faults.map(\.id), draft.codes.map { (row: $0.id, module: $0.module) }))
+            let original = try ScanOriginal(session: draft.session.id, OBDEvidence(scan, adapter: adapterName))
+            try store.saveDiagnostics(draft.session, codes: draft.codes, measurements: draft.measurements, monitors: draft.monitors, original: original)
+            (savedCodes, savedOriginal) = (Dictionary(uniqueKeysWithValues: zip(scan.faults.map(\.id), draft.codes)), original)
         }
         savedSession = scan.id
         return scan.id
@@ -306,14 +309,19 @@ final class OBDController {
             self.savedSession = nil
             throw GarageError("The saved scan no longer exists with this vehicle. Save it again before you clear anything.", .obdNotSaved, detail: "session", dataState: .unchanged)
         }
+        // Het origineel moet er nog staan, bij zijn controlegetal horen en precies zeggen wat er net is uitgelezen.
+        guard let original = try store.original(of: savedSession), let savedOriginal, original.content == savedOriginal.content, original.checksum == savedOriginal.checksum, original.evidence != nil else {
+            throw GarageError("The original of the saved scan is missing or was changed. Read the car again and save it before you clear anything.", .obdNotSaved, detail: "original", dataState: .unchanged)
+        }
         let codes = Dictionary(uniqueKeysWithValues: try store.all(DiagnosticCode.self, where: "session_id = ?", [.text(savedSession.uuidString)]).map { ($0.id, $0) })
         // Per regelapparaat: dezelfde code van een ander regelapparaat vervangt een verwijderde regel niet.
         let isComplete = scan.faults.allSatisfy { fault in
-            guard let saved = savedCodes[fault.id], let code = codes[saved.row] else { return false }
-            return code.code == fault.code && code.module == saved.module && !saved.module.isEmpty
+            guard let saved = savedCodes[fault.id], let code = codes[saved.id] else { return false }
+            // Notities, omschrijving en ernst zijn van de gebruiker; de rest is wat de auto zei.
+            return code.code == fault.code && code.module == saved.module && !saved.module.isEmpty && code.status == saved.status && code.freezeFrame == saved.freezeFrame
         }
         guard isComplete else {
-            throw GarageError("Fault codes or their modules were changed in or removed from the saved scan. Read the car again and save it before you clear anything.", .obdNotSaved, detail: "codes", dataState: .unchanged)
+            throw GarageError("Fault codes were removed from the saved scan, or their module, status or freeze frame was changed. Read the car again and save it before you clear anything.", .obdNotSaved, detail: "codes", dataState: .unchanged)
         }
     }
 

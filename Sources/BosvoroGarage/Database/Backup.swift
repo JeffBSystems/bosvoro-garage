@@ -291,7 +291,7 @@ extension GarageStore {
         Project.self, ProjectTask.self,
         Modification.self, Accident.self,
         TripTemplate.self, TripTemplateItem.self, TripCheck.self, TripCheckItem.self,
-        FuelEntry.self, RecurringExpense.self, Expense.self,
+        FuelEntry.self, RecurringExpense.self, Expense.self, ScanOriginal.self,
     ]
 
     /// Leest elk record met de echte modellen in, zodat ongeldige waarden vóór het terugzetten opvallen.

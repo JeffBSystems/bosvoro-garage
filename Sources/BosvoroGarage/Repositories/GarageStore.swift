@@ -426,7 +426,7 @@ final class GarageStore: @unchecked Sendable {
     // MARK: Diagnostiek
 
     func saveDiagnostics(_ session: DiagnosticSession, codes: [DiagnosticCode], measurements: [DiagnosticMeasurement],
-                         monitors: [DiagnosticMonitor]) throws {
+                         monitors: [DiagnosticMonitor], original: ScanOriginal? = nil) throws {
         try transaction {
             var session = session
             if let old = try find(DiagnosticSession.self, session.id) { session.keepMarkers(of: old) }
@@ -440,6 +440,8 @@ final class GarageStore: @unchecked Sendable {
             try saveAll(codes.map { var code = $0; code.sessionId = session.id; code.code = DTC.normalize($0.code); return code })
             try saveAll(measurements.map { var value = $0; value.sessionId = session.id; return value })
             try saveAll(monitors.map { var monitor = $0; monitor.sessionId = session.id; return monitor })
+            // Alleen bij het bewaren van een uitlezing. Bewerken raakt het origineel nooit.
+            if let original { try save(original) }
         }
     }
 

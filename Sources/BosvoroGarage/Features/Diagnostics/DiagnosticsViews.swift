@@ -113,6 +113,7 @@ struct DiagnosticDetailView: View {
                     }
                 }
             } header: { Text(tr("Fault codes")) } footer: { Text(tr("A fault code is a starting point for investigation, not proof that a part is faulty.")) }
+            original
             if !others.isEmpty { comparison }
             if !draft.monitors.isEmpty {
                 Section {
@@ -141,6 +142,25 @@ struct DiagnosticDetailView: View {
         .navigationTitle(session.phase.label)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { Button(tr("Edit"), systemImage: "pencil") { model.sheet = .diagnostics(draft, isNew: false) } }
+    }
+
+    /// Alleen lezen, en los van wat hierboven te bewerken is.
+    @ViewBuilder private var original: some View {
+        if let row = try? model.store.original(of: session.id) {
+            Section {
+                if let evidence = row.evidence {
+                    DisclosureGroup(tr("Original scan")) {
+                        if !evidence.isComplete { Text(tr("Fault codes not (completely) read")).font(.subheadline).foregroundStyle(.secondary) } else if evidence.faults.isEmpty { Text(tr("No fault codes")).foregroundStyle(.secondary) }
+                        ForEach(evidence.faults, id: \.self) { fault in
+                            VStack(alignment: .leading, spacing: 4) {
+                                LabeledContent("\(fault.code) · \(fault.ecu)", value: fault.kinds.map(\.label).joined(separator: ", "))
+                                if !fault.freezeFrame.isEmpty { Text(fault.freezeFrame).font(.footnote).foregroundStyle(.secondary) }
+                            }
+                        }
+                    }
+                } else { WarningCard(text: tr("The original of this scan was changed outside the app, so it is not shown.")) }
+            } footer: { Text(tr("What the app read from the car. It stays the same when you edit the session.")) }
+        }
     }
 
     private var comparison: some View {

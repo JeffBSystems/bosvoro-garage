@@ -280,7 +280,7 @@ final class PartAuditTests: StoreTestCase {
         }
         try SQLDump.export(db, to: sql)
         try Schema.migrate(db)
-        XCTAssertEqual(try Schema.version(of: db), 14)
+        XCTAssertEqual(try Schema.version(of: db), 15)
         try Schema.migrate(db) // nog eens verandert niets
         try Schema.validateIntegrity(db)
         let upgraded = try RowCoding.decode(Part.self, from: XCTUnwrap(db.query("SELECT * FROM parts").first))
