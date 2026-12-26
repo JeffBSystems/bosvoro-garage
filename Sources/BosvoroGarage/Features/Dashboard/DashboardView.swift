@@ -9,6 +9,7 @@ import SwiftUI
 import UIKit
 
 struct DashboardView: View {
+    @Environment(LegalConsent.self) private var consent
     @Environment(AppModel.self) private var model
     @Environment(NavigationModel.self) private var navigation
 
@@ -110,7 +111,7 @@ struct DashboardView: View {
                     action(tr("Refill"), "fuelpump") { model.newFuel() }
                     action(tr("Pre-trip check"), "road.lanes") { if let id = model.startingVehicle(nil) { model.sheet = .startTrip(id) } }
                     action(tr("Defect"), "exclamationmark.triangle") { model.newDefect() }
-                    action("OBD2 scanner", "antenna.radiowaves.left.and.right", needsVehicle: false) { navigation.open(.maintenance, [.scanner]) }
+                    if consent.isScannerOn { action("OBD2 scanner", "antenna.radiowaves.left.and.right", needsVehicle: false) { navigation.open(.maintenance, [.scanner]) } }
                     action(tr("OBD2 fault code"), "cable.connector") { model.newDiagnostics(withCode: true) }
                 }
                 .padding(.vertical, 6)

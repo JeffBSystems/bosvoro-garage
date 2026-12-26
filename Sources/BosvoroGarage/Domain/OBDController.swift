@@ -38,6 +38,8 @@ final class OBDController {
     private(set) var info: OBDCarInfo?
     private(set) var adapterName = ""
     private(set) var isSimulated = false
+    /// Staat de scanner aan en zijn de voorwaarden geaccepteerd? De app vult dit in; zonder akkoord komt er nooit een verbinding, ook niet via een andere weg dan het scherm.
+    @ObservationIgnored var isAllowed: @MainActor () -> Bool = { true }
     /// De auto in de app waarvoor deze verbinding is gemaakt. Bewaren en wissen kan alleen daarvoor, welk scherm er ook open is.
     private(set) var vehicle: UUID?
     private(set) var scan: OBDScan?
@@ -115,6 +117,7 @@ final class OBDController {
         await disconnect()
         // Een nog nieuwere poging ging intussen voor.
         guard attempt == mine else { transport.close(); return }
+        guard isAllowed() else { transport.close(); state = .failed(GarageError("The OBD2 scanner is turned off.", .obdOff, dataState: .unchanged)); return }
         round += 1
         let current = round, session = OBDSession(transport, timing: timing)
         // Een uitlezing van dezelfde auto blijft te bewaren; van een andere auto of de nagebootste adapter niet.

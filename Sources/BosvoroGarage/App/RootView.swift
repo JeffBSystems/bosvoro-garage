@@ -82,8 +82,8 @@ struct RouteView: View {
         case .defects(let vehicle): DefectListView(vehicleId: vehicle)
         case .diagnostics(let vehicle): DiagnosticsListView(vehicleId: vehicle)
         case .adapter(let id):
-            if let vehicle = model.vehicle(id) { OBDView(vehicle: vehicle) } else { missing }
-        case .scanner: OBDView(vehicle: nil)
+            if let vehicle = model.vehicle(id) { ScannerGate(vehicle: vehicle) } else { missing }
+        case .scanner: ScannerGate(vehicle: nil)
         case .session(let id):
             if let session = model.sessions.first(where: { $0.id == id }) { DiagnosticDetailView(session: session) } else { missing }
         case .maintenanceRecord(let id):

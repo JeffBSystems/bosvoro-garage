@@ -36,6 +36,7 @@ A release tag follows only after the device checklist is complete.
 
 ## Ideas
 
+- iPad support, with a layout that uses the larger screen
 - Widgets and Live Activities
 - Sync between devices, possibly together with the web panel
 

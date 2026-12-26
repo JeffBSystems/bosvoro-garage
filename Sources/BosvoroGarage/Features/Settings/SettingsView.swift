@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(LegalConsent.self) private var consent
     @AppStorage(PreferenceKey.appearance) private var appearance = Appearance.system
     @AppStorage(PreferenceKey.lockEnabled) private var lockEnabled = false
     @AppStorage(PreferenceKey.lockDelay) private var lockDelay = 0
@@ -44,6 +45,9 @@ struct SettingsView: View {
                 EnumPicker(tr("Default fuel"), selection: $fuel)
                 EnumPicker(tr("Default category"), selection: $category)
             }
+            Section {
+                NavigationLink { ScannerConsentView() } label: { LabeledContent { Text(consent.isScannerOn ? tr("On") : tr("Off")) } label: { Label(tr("OBD2 scanner (Beta)"), systemImage: "antenna.radiowaves.left.and.right") } }
+            } footer: { Text(tr("Off by default. Turning it on asks you to accept a list of conditions first.")) }
             Section(tr("Data")) {
                 NavigationLink { DataManagementView() } label: { Label(tr("Backup, restore, import and export"), systemImage: "externaldrive") }
             }
@@ -57,8 +61,11 @@ struct SettingsView: View {
                 LabeledContent(tr("Inspection template"), value: tr("v\(model.template.version) · \(model.template.checklistItemCount) items"))
                 LabeledContent(tr("Brand"), value: Brand.parent)
                 LabeledContent(tr("Developer"), value: Brand.developer)
+                LabeledContent(tr("Copyright"), value: "© 2026 \(Brand.developer)")
                 Link(destination: URL(string: Brand.repository)!) { Label(tr("GitHub repository"), systemImage: "link") }
                 NavigationLink { ChangelogView() } label: { Label(tr("Changelog"), systemImage: "list.bullet.rectangle") }
+                NavigationLink { LegalPage(kind: .terms) } label: { Label(tr("Terms of use"), systemImage: "doc.plaintext") }
+                NavigationLink { LegalPage(kind: .privacy) } label: { Label(tr("Privacy policy"), systemImage: "hand.raised") }
                 NavigationLink { LicensesView() } label: { Label(tr("Licenses"), systemImage: "doc.text") }
                 NavigationLink { ExampleCreditsView() } label: { Label(tr("Example photos"), systemImage: "photo.on.rectangle") }
             }
@@ -82,6 +89,7 @@ private struct DataManagementView: View {
 
     @Environment(AppModel.self) private var model
     @Environment(RegionSettings.self) private var regions
+    @Environment(LegalConsent.self) private var consent
     @State private var exportFile: URL?
     @State private var missingInExport = 0
     @State private var showExporter = false
@@ -193,6 +201,7 @@ private struct DataManagementView: View {
         model.obd.deleteLiveLogs()
         model.obd.forget()
         for key in PreferenceKey.all { UserDefaults.standard.removeObject(forKey: key) }
+        consent.reset()
         model.navigation.reset()
         model.dataWasReplaced()
         regions.startOver(isErased: left == nil)

@@ -76,6 +76,7 @@
 1|Sources/BosvoroGarage/Domain/InputValidation.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/InspectionTemplate.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/JSONTree.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Domain/Legal.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/ListingImport.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/LockPolicy.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/MaintenanceReport.swift|Made by Jeffrey Boszhard
@@ -168,11 +169,13 @@
 1|Sources/BosvoroGarage/Features/Settings/AboutPages.swift|Brand.developer
 1|Sources/BosvoroGarage/Features/Settings/DiagnosticsLogView.swift|Made by Jeffrey Boszhard
 2|Sources/BosvoroGarage/Features/Settings/DiagnosticsLogView.swift|BrandFooter()
+1|Sources/BosvoroGarage/Features/Settings/LegalViews.swift|Made by Jeffrey Boszhard
+3|Sources/BosvoroGarage/Features/Settings/LegalViews.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Settings/NotificationSettingsView.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Settings/NotificationSettingsView.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Settings/SettingsView.swift|Made by Jeffrey Boszhard
 3|Sources/BosvoroGarage/Features/Settings/SettingsView.swift|BrandFooter()
-1|Sources/BosvoroGarage/Features/Settings/SettingsView.swift|Brand.developer
+2|Sources/BosvoroGarage/Features/Settings/SettingsView.swift|Brand.developer
 1|Sources/BosvoroGarage/Features/Vehicles/ComparisonView.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Vehicles/ListingImportSection.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Vehicles/PlateLookupSection.swift|Made by Jeffrey Boszhard
@@ -253,6 +256,7 @@
 1|Tests/GarageCoreTests/IssueRegressionTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/LanguageTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/LargeDataTests.swift|Made by Jeffrey Boszhard
+1|Tests/GarageCoreTests/LegalTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/ListingImportTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/MaintenanceReportTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/MaintenanceWorkTests.swift|Made by Jeffrey Boszhard

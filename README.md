@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.0.1</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.0.2</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -21,6 +21,7 @@
   <a href="#install">Install</a> ·
   <a href="#obd2-adapter">OBD2 adapter</a> ·
   <a href="#your-data-and-privacy">Privacy</a> ·
+  <a href="#terms-and-liability">Terms</a> ·
   <a href="#good-to-know">Good to know</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -37,6 +38,8 @@
 - **It doesn't pretend.** A scan that is incomplete is shown as incomplete, and a cost is counted once
 
 > **Status:** the app runs on an iPhone, and its logic is covered by automated tests. Not every screen has been checked on a real device yet, and the connection with an OBD2 adapter is in **beta**: so far it has only been tested with a simulated car. See [what has been tested](Documentation/Testing.md).
+
+> **Follow the project:** the [feature roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) is public. Everyone can open it, without an account, to see new ideas, what is planned, what is being built and what is finished.
 
 ## Features
 
@@ -73,6 +76,8 @@
 | **Live data** | Follow values while they change, with the lowest and highest *(beta)* |
 | **Clearing** | Only after saving and a confirmation, with the engine off and the car standing still *(beta)* |
 
+The OBD2 scanner is **off by default**. You turn it on under **Settings > OBD2 scanner**, after accepting its [conditions](#terms-and-liability).
+
 The app can read a car and clear fault codes. It **cannot** program, code or control anything in the car.
 
 ### Languages and countries
@@ -87,7 +92,9 @@ English, Dutch, German, French, Polish, Russian and Arabic (right to left). Metr
 
 ## Install
 
-You need an iPhone with **iOS 26** (iPhone 11, iPhone SE 2nd generation or newer). The app is not in the App Store; you build and install it yourself.
+> **Your iPhone must be up to date.** You need at least **iOS 26**; the app does not install on an older version. Check it under **Settings > General > Software Update** on your iPhone. iOS 26 works on the iPhone 11, the iPhone SE (2nd generation) and newer.
+
+The app is not in the App Store; you build and install it yourself.
 
 The supported way is Windows with WSL2 and a custom version of Xtool. Follow the **[complete guide](Documentation/Xtool-Build.md)** first; it covers the tools, the connection with your iPhone and signing. The custom Xtool is not available as a ready-made download yet.
 
@@ -128,6 +135,8 @@ Do not delete the app first, because that deletes your data, and keep using the 
 
 ## OBD2 adapter
 
+The scanner is a beta and is off by default. Turn it on under **Settings > OBD2 scanner** and read the [conditions](#terms-and-liability) first.
+
 You only need an adapter for reading a car over Bluetooth. Choose an ELM327 type with **Bluetooth Low Energy (BLE)**; Bluetooth Classic, Wi-Fi and USB do not work.
 
 The app is being developed for the **Vgate iCar Pro BLE 4.0** ([Amazon.nl](https://www.amazon.nl/dp/B071D8SYXN)). It has not been confirmed with a real one yet. Others may work too. You can try every screen with the simulated adapter in the app.
@@ -142,13 +151,36 @@ Setup, safety and limits: [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md)
 - **Not encrypted:** backups and PDFs can be read by anyone who has the file. On the iPhone, the data relies on the file protection of iOS
 - **App lock:** optional, with Face ID
 
-More: [Backup and restore](Documentation/Backup-Restore.md).
+Read the full [privacy policy](PRIVACY.md), and more about [backup and restore](Documentation/Backup-Restore.md).
+
+## Terms and liability
+
+By using the app you accept the [terms of use](TERMS.md). The app shows them when you open it for the first time, and you can only continue after accepting them. The most important ones:
+
+- **Reading a car with OBD2:** Using an adapter is your own choice and at your own risk. An adapter or a command can cause warnings, drain the battery, or disturb or damage the electronics of a car. Clearing fault codes repairs nothing, erases information and can affect an official inspection. Never operate the app while driving. This applies to every version of the scanner, in beta or not.
+- **No warranty:** The app comes as it is, without any warranty, as far as the law allows. Nobody promises that it works without errors, suits your car or stays available.
+- **Liability:** You use the app at your own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed to the app are not liable for any damage from using it. That includes damage to a car, adapter, iPhone or other property, injury, lost data, repair costs, fines, a failed inspection and a wrong purchase.
+- **Your legal rights:** These terms do not exclude liability that the law does not allow to be excluded, such as for intent or gross negligence. They do not limit your legal rights as a consumer.
+
+### Extra conditions for the OBD2 scanner
+
+The scanner only works after you turn it on and accept each of these conditions:
+
+1. The scanner is a beta. It has not been proven with a real adapter and car, and results can be wrong or incomplete.
+2. I use it only with the car standing still, and never operate the app while driving.
+3. I use it only on a car that is mine, or with permission of the owner.
+4. I know that an adapter or the scanner can cause warnings, drain the battery, or disturb or damage the electronics of the car.
+5. I know that clearing fault codes repairs nothing, erases information and can affect an official inspection.
+6. I do not decide on safety or repairs with this scanner alone, and ask a professional when in doubt.
+7. I use the scanner at my own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed are not liable for damage to my car, adapter or iPhone, or for other damage or costs.
+
+When the scanner leaves beta and is available without turning it on, the terms of use still apply to it.
 
 ## Good to know
 
 - An inspection in the app is a personal check. It does not replace an official inspection or a professional diagnosis
 - The purchase inspection is written for cars with a combustion engine; for an electric car, many checks do not apply
-- One iPhone, no sync and no iPad version
+- One iPhone and no sync. iPad support is an idea on the [roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap); there is no iPad version now
 - Reminders come on a date, around 9:00. Limits in kilometers are only shown in the app, based on the mileage you enter
 - The RDW gives the date of first registration, not the year of production, and no mileage or VIN
 - The AutoScout24 import and Autodoc depend on websites that can change. The app never looks up an Autodoc number by itself; you open the product
@@ -162,6 +194,7 @@ More: [Backup and restore](Documentation/Backup-Restore.md).
 | [Install on Windows](Documentation/Xtool-Build.md) | [Architecture](Documentation/Architecture.md) |
 | [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md) | [Database](Documentation/Database.md) |
 | [Backup and restore](Documentation/Backup-Restore.md) | [Testing](Documentation/Testing.md) |
+| [Terms of use](TERMS.md) and [privacy policy](PRIVACY.md) | |
 | [Changelog](CHANGELOG.md) | [Error handling](Documentation/Error-Handling.md) |
 | [Feature roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) and [notes](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |
 | | [Audits](Documentation/Audits/README.md) and [brand](Documentation/Branding.md) |
@@ -183,7 +216,7 @@ Bosvoro Garage is the first product of [Bosvoro Automotive](http://bosvoroautomo
 
 ## License and copyright
 
-Copyright © 2026 **Jeffrey Boszhard**.
+Copyright © 2026 **Jeffrey Boszhard**, the maker and owner of Bosvoro Garage. Bosvoro Automotive is the brand of the product.
 
 - **Code and documentation:** [GNU General Public License, version 3](LICENSE), with [additional terms](NOTICE.md#additional-terms). You may use, change and share the app. Keep the credit to Jeffrey Boszhard and Bosvoro Automotive, mark your changes, and share the source code of your version under the same license
 - **Names, logos and app icon** of Bosvoro Garage and Bosvoro Automotive: **not** part of that license. Your own version needs its own name, logo and icon. See [NOTICE.md](NOTICE.md)

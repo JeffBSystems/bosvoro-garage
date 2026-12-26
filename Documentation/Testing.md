@@ -1,14 +1,14 @@
 # Testing
 
-## Status of V1.0.1
+## Status of V1.0.2
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 553 of 555 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Core tests on Linux (Swift 6.2.4) | 558 of 560 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
 | Package manifest in iOS mode | Resolves to one library product |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit and CoreBluetooth |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
-| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for the previous Bosvoro Garage build (December 2026), with their own xtool. **Not done for the latest build**, so not for part scanning, invoices, languages, units, the Autodoc number, schema 15, the fixes of audits 4 to 6, the fixes of V1.0.1 or the fixes of the [third audit](Audits/3-Parts-and-Clearing.md) |
+| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for the previous Bosvoro Garage build (December 2026), with their own xtool. **Not done for the latest build**, so not for part scanning, invoices, languages, units, the Autodoc number, schema 15, the fixes of audits 4 to 6, the fixes of V1.0.1, the terms and scanner setting of V1.0.2 or the fixes of the [third audit](Audits/3-Parts-and-Clearing.md) |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
 | All other functions on an iPhone | **Not confirmed one by one**, see the checklist |
@@ -34,6 +34,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `Audit4Tests.swift` has a regression test for the findings of the [fourth audit](Audits/4-Modules-Invoices-and-Texts.md) about fuel, invoices, Autodoc, texts and numbers; those about OBD2 are in `OBDSafetyTests.swift`.
 `Audit5Tests.swift` does the same for the [fifth audit](Audits/5-Currencies-and-Numbers.md): invoices, numbers and the notes of a scan. The OBD2 tests are in `OBDSafetyTests.swift`, the one about listings in `ListingImportTests.swift`.
 `Audit6Tests.swift` does the same for the [sixth audit](Audits/6-Costs-Archive-and-Units.md).
+`LegalTests.swift` checks that the terms, privacy policy and conditions in the app equal `TERMS.md`, `PRIVACY.md` and the README, that the scanner is off until every condition is accepted, and that no connection is possible while it is off.
 `IssueRegressionTests.swift` has the regression tests of [GitHub Issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues), by issue number. Each was first run on the unchanged code to show the bug. The OBD2 ones use the simulated adapter. Tests about dates are also worth running with another clock, such as `TZ=Pacific/Auckland`.
 `BluetoothTests.swift` runs the Bluetooth code of the app against `Tests/CoreBluetoothFake`, a small stand-in with the names of Apple's framework. It checks the logic of the app, not the behavior of iOS or an adapter.
 `BG_LONG_TESTS=300 Scripts/test.sh --filter testLongRealTimeLiveSession` measures live data in real time for that many seconds; without it, this test is skipped.
@@ -128,10 +129,19 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.0.1; the changelog shows V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.0.2; the changelog shows V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.0.2**
+- [ ] First start: language first, then the terms in that language. **Accept and continue** only works after switching on the agreement
+- [ ] Update from an older version: the terms appear once, and all data is still there afterwards
+- [ ] Close the app without accepting: the terms are back at the next start
+- [ ] The scanner is off: no button on the dashboard, and Workshop and a vehicle show that it is off, also with the simulated adapter
+- [ ] Settings > OBD2 scanner: turning on only works after every condition; turning off disconnects the adapter
+- [ ] Erase all data: the terms are asked again and the scanner is off
+- [ ] Terms, privacy policy and conditions with the largest text, in Arabic and with VoiceOver
 
 **V1.0.1**
 - [ ] Install over V1.0: vehicles, stock, expenses and saved scans are all still there

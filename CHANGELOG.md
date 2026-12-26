@@ -2,6 +2,12 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.0.2
+
+- **Terms of use:** shown when you first open the app, in your own language. You can continue after accepting them ([text](TERMS.md))
+- **OBD2 scanner (Beta):** off by default. Turn it on under Settings, after accepting each condition. Turn it off again at any time
+- **Privacy policy:** in the app under Settings ([text](PRIVACY.md))
+
 ## V1.0.1
 
 ### Workshop and invoices

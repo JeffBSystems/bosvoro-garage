@@ -9,6 +9,7 @@ import SwiftUI
 
 struct WorkshopView: View {
     @Environment(AppModel.self) private var model
+    @Environment(LegalConsent.self) private var consent
 
     private var due: Int { model.tasks.filter { !model.isArchived($0.vehicleId) && [.overdue, .upcoming].contains(model.state(of: $0)) }.count }
     private var low: Int { model.stock.filter(\.isLow).count }
@@ -18,7 +19,7 @@ struct WorkshopView: View {
 
     var body: some View {
         List {
-            Section(tr("Diagnostics")) { link(.scanner, tr("OBD2 scanner (Beta)"), "antenna.radiowaves.left.and.right", model.obd.isConnected ? tr("Connected") : "") }
+            Section(tr("Diagnostics")) { link(.scanner, tr("OBD2 scanner (Beta)"), "antenna.radiowaves.left.and.right", !consent.isScannerOn ? tr("Off") : model.obd.isConnected ? tr("Connected") : "") }
             Section(tr("Work")) {
                 link(.maintenance, tr("Maintenance"), "wrench.and.screwdriver", due == 0 ? "" : tr("\(due) due"))
                 link(.finance(vehicle: nil), tr("Costs of all vehicles"), "eurosign.circle", "")

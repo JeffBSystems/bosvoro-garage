@@ -63,5 +63,7 @@ There is also an older private board. It is history: do not change it, copy from
 - Never edit a released database migration; add a new one with a test, see [Database](Documentation/Database.md)
 - Every new text in the app needs all languages in `Resources/Languages`; `TranslationTests` checks that
 - OBD2 only reads, and clears fault codes after confirmation. No programming, coding, flashing, actuator tests, security access or free commands. Clearing is never repeated automatically
+- The terms, privacy policy and scanner conditions are in `Domain/Legal.swift`, `TERMS.md`, `PRIVACY.md` and the README with the same words. Only the owner changes what they say; raise `termsVersion` or `scannerVersion` when a change matters, so that the app asks again
+- The OBD2 scanner stays off until someone turns it on and accepts every condition. Never go around that
 - The app works offline, without telemetry or uploads. OBD2 goes directly from the iPhone to the adapter
 - Do not reinstall or reset the custom xtool of the owner, and do not change the bundle identifier or signing

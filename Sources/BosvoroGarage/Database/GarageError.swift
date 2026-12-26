@@ -72,6 +72,7 @@ enum ErrorCode: String, Codable, CaseIterable, Sendable {
     case bluetoothOff = "BG-OBD-001", obdNotFound = "BG-OBD-002", obdLost = "BG-OBD-003", obdAdapterSilent = "BG-OBD-004", obdAdapterUnknown = "BG-OBD-005"
     case obdCarSilent = "BG-OBD-006", obdBusError = "BG-OBD-007", obdUnsupported = "BG-OBD-008", obdInvalidReply = "BG-OBD-009", obdRefused = "BG-OBD-010", obdClearUnconfirmed = "BG-OBD-011"
     case obdSyncLost = "BG-OBD-012", obdAdapterReset = "BG-OBD-013", obdUnknownDevice = "BG-OBD-014", obdEngineUnknown = "BG-OBD-015", obdWrongVehicle = "BG-OBD-016", obdNotSaved = "BG-OBD-017", obdConflictingVIN = "BG-OBD-018"
+    case obdOff = "BG-OBD-019"
     case unexpected = "BG-INTERNAL-001", resourceMissing = "BG-INTERNAL-002"
 
     struct Description { let category: ErrorCategory, severity: ErrorSeverity, canRetry: Bool, summary: String, recovery: String }
@@ -172,6 +173,7 @@ enum ErrorCode: String, Codable, CaseIterable, Sendable {
         case .obdWrongVehicle: make(.obd, .warning, false, "The connected car is not confirmed as this vehicle.", "Open the right vehicle, or correct its vehicle identification number.")
         case .obdNotSaved: make(.obd, .warning, false, "The original scan is not saved with this vehicle.", "Save the scan first.")
         case .obdConflictingVIN: make(.obd, .warning, false, "The modules of the car report different vehicle identification numbers.", "A module may have been replaced. Have this checked, and use another scanner to clear the fault codes.")
+        case .obdOff: make(.obd, .info, false, "The OBD2 scanner is turned off.", "Turn it on in Settings > OBD2 scanner, after accepting the conditions.")
         case .unexpected: make(.unexpected, .error, true, "Something unexpected went wrong.", "Try again. If it keeps failing, restart the app.")
         case .resourceMissing: make(.unexpected, .critical, false, "A file that belongs to the app is missing or invalid.", "Install the app again. Make a backup first.")
         }

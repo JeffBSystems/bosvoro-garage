@@ -17,6 +17,8 @@ The Vgate iCar Pro is expected to appear as `IOS-Vlink`, with service `18F0`, no
 
 ## How to use it
 
+The scanner is off by default. First open **Settings > OBD2 scanner (Beta)**, read the [conditions](../TERMS.md#extra-conditions-for-the-obd2-scanner), accept each one and turn it on. While it is off, `OBDController.connect` refuses every connection, also with the simulated adapter. This choice belongs to the iPhone and is not in a backup.
+
 1. Plug in the adapter and switch the ignition on. Do not pair it in the iPhone settings; close other apps that use it.
 2. Open **Workshop > OBD2 scanner (Beta)**, which needs no vehicle, or a vehicle and then **Read car with OBD2 adapter (Beta)**. Search.
 3. Choose the adapter, then **Read the car**.

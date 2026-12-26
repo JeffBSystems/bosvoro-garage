@@ -30,6 +30,11 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.0.2", headline: "Clear agreements.", items: [
+            new("doc.plaintext", "Terms of use", "Shown when you first open the app, in your own language."),
+            new("hand.raised", "Privacy policy", "What stays on your iPhone, and when the app uses the internet."),
+            improved("antenna.radiowaves.left.and.right", "OBD2 scanner (Beta)", "Off by default. Turn it on under Settings, after accepting each condition."),
+        ]),
         ReleaseNote(version: "V1.0.1", headline: "Stricter where it matters.", items: [
             new("doc.text", "Original scan", "What the app read from the car is kept apart from what you edit, and shown with the session."),
             improved("lock", "Clear fault codes", "Only possible when the original scan is unchanged and the saved codes still have their own module, status and freeze frame."),
