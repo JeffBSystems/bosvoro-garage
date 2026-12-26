@@ -30,6 +30,12 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.4.3", headline: "Live data that holds on.", items: [
+            fixed("dot.radiowaves.left.and.right", "Live data in the background", "It no longer stops when the car is silent for a moment, for example when the engine starts. The app keeps trying for five minutes and shows it."),
+            improved("arrow.trianglehead.2.clockwise", "Back by itself", "After a lost connection iOS can wake the app as soon as the adapter is there again, also with the iPhone locked."),
+            improved("battery.75percent", "Easier on the battery", "In the background the app asks the car for values twice per second instead of ten times."),
+            fixed("doc.text", "Live data log", "A new log can also start while the iPhone is locked."),
+        ], highlights: ["Live data in the background"]),
         ReleaseNote(version: "V1.4.2", headline: "Safer live data, and off is off.", items: [
             fixed("battery.75percent", "Car battery", "Live data also stops after one hour if the car says it gives the engine speed but does not. A lost connection no longer starts the time limits again."),
             fixed("arrow.trianglehead.2.clockwise", "Reconnecting", "Trying again ends after five minutes, also if the adapter answers just too late. If you remove the Live Activity while the app is in the background, it stops right away."),

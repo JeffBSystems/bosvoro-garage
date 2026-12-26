@@ -345,6 +345,7 @@ final class OBDSessionTests: StoreTestCase {
         await obd.connect(car, vehicle: vehicle.id)
         await obd.startLive([0x0C])
         await wait { !obd.readings.isEmpty }
+        obd.limits.silence = .milliseconds(600)
         car.replies["010C"] = "NO DATA"
         await wait { !obd.isLive }
         XCTAssertEqual(obd.problem?.code, .obdCarSilent)

@@ -70,7 +70,7 @@ struct DashboardView: View {
     private var liveSection: some View {
         Section(model.obd.isSimulated ? tr("Simulated adapter") : tr("Live data")) {
             Button { navigation.open(.maintenance, [.scanner]) } label: {
-                Label(model.obd.isReconnecting ? tr("Connection lost. Trying again…") : tr("Live data is running"), systemImage: "dot.radiowaves.left.and.right")
+                Label(model.obd.isReconnecting ? tr("Connection lost. Trying again…") : model.obd.isCarSilent ? tr("The car does not answer. Trying again…") : tr("Live data is running"), systemImage: "dot.radiowaves.left.and.right")
             }
             Button(tr("Stop"), systemImage: "stop.circle") { Task { await model.obd.stopLive() } }
         }

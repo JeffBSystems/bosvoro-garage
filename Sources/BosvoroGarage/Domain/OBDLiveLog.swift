@@ -47,8 +47,9 @@ final class OBDLiveLog {
                 }
             }
             url = target
-            _ = FileProtection.apply(to: url)
+            // Eerst openen: met een vergrendelde iPhone is een beschermd bestand niet meer te openen, wel verder te schrijven. Na opnieuw verbinden begint een nieuw bestand vaak vergrendeld.
             handle = try FileHandle(forWritingTo: url)
+            _ = FileProtection.apply(to: url)
             try handle?.seekToEnd()
         } catch {
             Diagnostics.record(GarageError.from(error, "Make the live data log"))

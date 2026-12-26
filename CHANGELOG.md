@@ -2,6 +2,21 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.4.3
+
+### Live data (Beta)
+
+- **A silent car no longer ends it:** when the car gave no values for about a second, for example when starting the engine, live data stopped for good. Now the app keeps trying for five minutes, says so, and goes on by itself (#50)
+- **Lost connection in the background:** one waiting attempt lasts the whole five minutes, so iOS can wake the app as soon as the adapter is back. Before, iOS could pause the app between two attempts and nothing woke it again (#50)
+- **Extra time:** while measuring in the background the app keeps asking iOS for extra time, so a short silence of the adapter does not pause it (#50)
+- **Calmer in the background:** twice per second instead of ten times, which is easier on the battery
+- **Live data log:** a new log can also start while the iPhone is locked
+- **Test report:** says how often and how long iOS paused the app
+
+### Known limits
+
+- The demo still stops about half a minute after you leave the app, because it has no Bluetooth to keep the app awake. The live data screen now says so
+
 ## V1.4.2
 
 Fixes for live data, widgets, erasing, the error log and SQL import. Your data, settings and backups keep working, and the database stays at version 16.

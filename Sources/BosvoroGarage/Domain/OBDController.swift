@@ -86,6 +86,12 @@ final class OBDController {
     @ObservationIgnored private var drive: OBDDemoDrive?
     /// Vraagt iOS om op de achtergrond even door te mogen: bij opnieuw verbinden, en voor de demo, die geen Bluetooth heeft om de app wakker te houden.
     @ObservationIgnored var keepAlive: @MainActor (Bool) -> Void = { _ in }
+    /// Vraagt iOS op de achtergrond om wat extra tijd. Bluetooth maakt de app bij elk antwoord wakker, maar zwijgt de adapter even, dan zou iOS de app stilzetten voordat die iets kan doen.
+    @ObservationIgnored var extendTime: @MainActor () -> Void = {}
+    @ObservationIgnored private var extended: ContinuousClock.Instant?
+    @ObservationIgnored private var pauses = OBDPauseWatch()
+    /// Live meten loopt, maar de auto geeft nu geen enkele waarde. De app blijft het proberen.
+    private(set) var isCarSilent = false
     @ObservationIgnored var reconnectPause = Duration.seconds(1)
     @ObservationIgnored private var isInBackground = false
     @ObservationIgnored private var wasInBackground = false
@@ -100,7 +106,7 @@ final class OBDController {
         let number: Int, adapter: String
         var vehicle: String
         let isSimulated: Bool
-        var firmware = "", connection = "", live = "", timing: [String] = [], passed: Set<Check> = []
+        var firmware = "", connection = "", live = "", pauses = "", timing: [String] = [], passed: Set<Check> = []
     }
     private(set) var records: [TestRecord] = []
     var passed: Set<Check> { records.last?.passed ?? [] }
@@ -260,10 +266,12 @@ final class OBDController {
         reconnection = Task {
             var wait = 1
             while mayTry() {
+                extend()
                 try? await Task.sleep(for: reconnectPause * wait)
                 guard !Task.isCancelled else { return }
                 guard mayTry() else { break }
-                wait = min(wait * 2, 15)
+                // Op de achtergrond nooit lang niets doen: zonder Bluetooth in de buurt zet iOS de app stil. Een lopende poging maakt hem wél weer wakker.
+                wait = min(wait * 2, isInBackground ? 3 : 15)
                 guard let transport = again() else { continue }
                 await open(transport, vehicle: vehicle, isSimulated: isSimulated, again: again)
                 guard !Task.isCancelled else { return }
@@ -285,7 +293,7 @@ final class OBDController {
                 if !isSameCar, isLive { carNotice = tr("The app could not confirm that this is still the same car, so the lowest and highest values started again.") }
                 liveCar = found
                 finishReconnecting()
-                if !isLive { stopTicker(quietly: false) }
+                if isLive { extend() } else { stopTicker(quietly: false) }
                 return
             }
             giveUp(error)
@@ -304,7 +312,7 @@ final class OBDController {
 
     private func finishReconnecting() {
         reconnectWatch?.cancel()
-        (reconnection, reconnectWatch, isReconnecting) = (nil, nil, false)
+        (reconnection, reconnectWatch, isReconnecting, extended) = (nil, nil, false, nil)
         keepAlive(false)
     }
 
@@ -353,7 +361,7 @@ final class OBDController {
         if isLive, mayGoOn() {
             wasInBackground = true
             // Zonder Bluetooth legt iOS de app na korte tijd stil; de widget krijgt de verzonnen rit daarom vooruit.
-            if let drive { keepAlive(true); widget?.foresee(drive, from: Date()) }
+            if let drive { keepAlive(true); widget?.foresee(drive, from: Date()) } else { extend() }
             return
         }
         await stopLive()
@@ -364,7 +372,14 @@ final class OBDController {
     func resume() {
         isInBackground = false
         widget?.hurry()
-        if !isReconnecting { keepAlive(false) }
+        if !isReconnecting { keepAlive(false); extended = nil }
+    }
+
+    /// Hooguit eens per vijf seconden. De demo heeft geen Bluetooth, dus daar geeft iOS niets extra's.
+    private func extend() {
+        guard isInBackground, drive == nil, extended.map({ ContinuousClock.now - $0 >= .seconds(5) }) ?? true else { return }
+        extended = .now
+        extendTime()
     }
 
     // MARK: Werk
@@ -543,7 +558,7 @@ final class OBDController {
         // Starten kan alleen op het scherm, dus de app is in beeld. Vóór het wachten, zodat intussen vergrendelen wel telt.
         isInBackground = false
         await stopLive()
-        (engine, liveCar) = (OBDEngineWatch(limits: limits), nil)
+        (engine, liveCar, pauses) = (OBDEngineWatch(limits: limits), nil, OBDPauseWatch())
         measure(LiveRequest(ids: ids, tiles: tiles, start: .now, widget: widgetIds), isResumed: false)
     }
 
@@ -565,6 +580,7 @@ final class OBDController {
         (isLive, problem, logNotice, stopNotice, carNotice) = (true, nil, "", "", "")
         if !isSameCar { readings = [] }
         monitor = OBDLiveMonitor(parameters.map(\.id), start: .now)
+        pauses.begin()
         liveLog = logFolder.flatMap { OBDLiveLog(folder: $0, isSimulated: isSimulated, append: logWriter) }
         if logFolder != nil, liveLog == nil { logNotice = tr("The live data log could not be made. Measuring goes on without it.") }
         if isResumed {
@@ -577,7 +593,7 @@ final class OBDController {
             while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(500)); self?.refresh() }
         }
         work = Task {
-            var silent = 0
+            var silent = 0, answeredAt = ContinuousClock.now
             do {
                 // Alleen nodig om na een weggevallen verbinding te weten of het nog dezelfde auto is.
                 if !isResumed, again != nil {
@@ -607,12 +623,16 @@ final class OBDController {
                         refresh()
                     }
                     monitor?.cycle = ContinuousClock.now - began
-                    silent = answered ? 0 : silent + 1
-                    if silent == 3 { throw GarageError("The adapter works, but the car does not answer.", .obdCarSilent, detail: "live data") }
+                    // Bij het starten van de motor, start-stop of een drukke auto komt er even niets. Pas na lange tijd is dat het einde.
+                    if answered { (silent, answeredAt) = (0, .now) } else { silent += 1 }
+                    if isCarSilent != (silent >= 3) { isCarSilent = silent >= 3 }
+                    extend()
+                    if silent >= 3, ContinuousClock.now - answeredAt >= limits.silence { throw GarageError("The adapter works, but the car does not answer.", .obdCarSilent, detail: "live data") }
                     if engine.isOffTooLong(rpm: rpm, speed: speed, at: .now) { stopNotice = tr("Stopped because the engine has been off for ten minutes, to spare the car battery."); break }
                     if engine.isBlindTooLong(at: .now) { stopNotice = tr("Stopped because the engine speed could not be read for one hour, to spare the car battery."); break }
-                    // Vaker dan tien rondes per seconde kost alleen stroom.
-                    try await Task.sleep(for: answered ? max(.zero, .milliseconds(100) - (ContinuousClock.now - began)) : .milliseconds(300))
+                    // Vaker dan tien rondes per seconde kost alleen stroom. Op de achtergrond is twee genoeg: het toegangsscherm ververst hooguit eens per seconde, en iOS stopt apps die daar te hard werken.
+                    let pace = Duration.milliseconds(isInBackground ? 500 : 100)
+                    try await Task.sleep(for: answered ? max(.zero, pace - (ContinuousClock.now - began)) : silent < 3 ? .milliseconds(300) : silent < 15 ? .seconds(1) : .seconds(3))
                 }
                 if round == mine, ContinuousClock.now - start >= limits.total { stopNotice = tr("Stopped after eight hours to save the batteries.") }
             } catch {
@@ -657,6 +677,8 @@ final class OBDController {
         ticker?.cancel()
         ticker = nil
         refresh()
+        isCarSilent = false
+        if extended != nil, !isReconnecting { extended = nil; keepAlive(false) }
         if isOnLockScreen, !isReconnecting {
             if let board { display?.end(board.state(readings, isEnded: true), immediately: quietly) }
             (isOnLockScreen, board) = (false, nil)
@@ -694,6 +716,7 @@ final class OBDController {
         noticeLogFailure()
         guard monitor != nil else { return }
         let now = ContinuousClock.now
+        if pauses.beat(now) { updateRecord { $0.pauses = pauses.summary } }
         monitor?.update(now)
         guard let monitor else { return }
         for index in readings.indices {
@@ -751,7 +774,7 @@ final class OBDController {
 
     private static func text(_ record: TestRecord) -> [String] {
         ["Connection \(record.number), \(record.vehicle)", "Adapter: \(record.adapter)", "Firmware: \(record.firmware.isEmpty ? "unknown" : record.firmware)", "Connection type: \(record.connection)"]
-            + (record.live.isEmpty ? [] : ["Live data: \(record.live)"] + record.timing) + Check.allCases.map { "[\(record.passed.contains($0) ? "x" : " ")] \($0.rawValue)" }
+            + (record.live.isEmpty ? [] : ["Live data: \(record.live)"] + (record.pauses.isEmpty ? [] : [record.pauses]) + record.timing) + Check.allCases.map { "[\(record.passed.contains($0) ? "x" : " ")] \($0.rawValue)" }
     }
 }
 
@@ -764,8 +787,27 @@ struct OBDLiveLimits: Equatable, Sendable {
     var engineOff = Duration.seconds(600)
     /// Zolang wordt opnieuw verbinden geprobeerd, met steeds meer tijd ertussen.
     var reconnect = Duration.seconds(300)
+    /// Zolang mag de auto zwijgen terwijl de adapter het nog doet.
+    var silence = Duration.seconds(300)
     /// Zo vaak wordt tijdens opnieuw verbinden gekeken of het nog mag.
     var check = Duration.seconds(1)
+}
+
+/// Ziet achteraf dat iOS de app op de achtergrond heeft stilgezet: normaal is er twee keer per seconde een teken. Voor het testverslag.
+struct OBDPauseWatch {
+    static let limit = Duration.seconds(10)
+    private(set) var count = 0, longest = Duration.zero
+    private var last: ContinuousClock.Instant?
+    var summary: String { count == 0 ? "" : "Paused by iOS: \(count) time(s), longest \(Int(longest / .seconds(1))) s" }
+
+    mutating func begin() { last = nil }
+    /// `true` als er net een pauze was.
+    mutating func beat(_ now: ContinuousClock.Instant) -> Bool {
+        defer { last = now }
+        guard let last, now - last >= Self.limit else { return false }
+        (count, longest) = (count + 1, max(longest, now - last))
+        return true
+    }
 }
 
 /// Ziet of de motor al te lang uit staat. Blijven vragen houdt de regelapparaten wakker en kan de accu van de auto leegtrekken.

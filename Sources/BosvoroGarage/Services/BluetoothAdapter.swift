@@ -159,8 +159,8 @@ final class BluetoothTransport: NSObject, OBDTransport {
         super.init()
     }
 
-    /// Met meer geduld: de adapter kan even zonder stroom zitten.
-    func renewed() -> BluetoothTransport { BluetoothTransport(central: central, peripheral: peripheral, name: name, allowUnknown: allowUnknown, patience: .seconds(120)) }
+    /// Met meer geduld dan de grens van opnieuw verbinden: één wachtende poging maakt de app op de achtergrond wakker zodra de adapter er weer is; een nieuwe poging kan dat pas als de app al wakker is.
+    func renewed() -> BluetoothTransport { BluetoothTransport(central: central, peripheral: peripheral, name: name, allowUnknown: allowUnknown, patience: .seconds(330)) }
 
     var summary: String {
         // Alleen soorten diensten, geen kenmerk van dit ene apparaat. Zonder dit is een onbekende adapter niet te onderzoeken.
@@ -219,7 +219,11 @@ final class BluetoothTransport: NSObject, OBDTransport {
     /// `false` als deze verbinding niet van dit transport is.
     func connected(_ peripheral: CBPeripheral) -> Bool {
         guard peripheral.identifier == self.peripheral.identifier, !isClosed else { return false }
-        if opening != nil, !isWaitingForOld { peripheral.discoverServices(nil) }
+        if opening != nil, !isWaitingForOld {
+            // De adapter is er; de rest hoort snel te gaan.
+            startTimer(.seconds(15)) { $0.ended(GarageError("The adapter could not be reached.", .obdNotFound, detail: "services timeout")) }
+            peripheral.discoverServices(nil)
+        }
         return true
     }
 

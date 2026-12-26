@@ -76,6 +76,7 @@ final class AppModel {
         }
         obd.display = LiveActivityDisplay()
         obd.keepAlive = { [grace] in grace.hold($0) }
+        obd.extendTime = { [grace] in grace.renew() }
         let folder = GarageWidgetStorage.folder()
         obd.widget = OBDLiveWidget(folder: { folder }, reload: { WidgetCenter.shared.reloadTimelines(ofKind: "LiveData") })
         obd.widget?.isAllowed = { AppModel.widgetOptions.isOn }

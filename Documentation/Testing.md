@@ -1,10 +1,10 @@
 # Testing
 
-## Status of V1.4.2
+## Status of V1.4.3
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 695 of 697 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Core tests on Linux (Swift 6.2.4) | 700 of 702 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
@@ -138,10 +138,16 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.4.2; the changelog shows V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.4.3; the changelog shows V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.4.3**
+
+- [ ] **Real adapter, engine on (#50):** start live data, open a navigation app for 15 minutes and lock the iPhone for 15 minutes. The Live Activity keeps changing. Then share the test report: it says whether iOS paused the app
+- [ ] **Real adapter (#50):** with live data running and the iPhone locked, switch the engine off and on again. The values come back by themselves
+- [ ] **Real adapter (#50):** iPhone locked, unplug the adapter for two minutes and plug it in again. The values come back by themselves
 
 **V1.4.2**
 

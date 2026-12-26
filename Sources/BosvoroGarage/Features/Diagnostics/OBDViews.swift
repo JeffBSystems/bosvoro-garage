@@ -348,10 +348,13 @@ struct OBDLiveView: View {
             if let problem = obd.problem { Section { ProblemLabel(error: problem) } }
             if obd.isLive, !tiles.ids.isEmpty { Section { OBDGauges(readings: obd.readings, ids: tiles.ids) } }
             Section {
-                if obd.isSimulated { WarningCard(text: tr("Simulated adapter. These values do not come from a car.")) }
+                if obd.isSimulated { 
+                    WarningCard(text: tr("Simulated adapter. These values do not come from a car."))
+                    Text(tr("The demo stops about half a minute after you leave the app, because iOS pauses it then. A real adapter keeps the app awake.")).font(.footnote).foregroundStyle(.secondary)
+                }
                 if obd.isLive {
                     Button(tr("Stop"), systemImage: "stop.circle") { Task { await obd.stopLive() } }
-                    if obd.readings.isEmpty { HStack(spacing: 12) { ProgressView(); Text(tr("Waiting for the car…")) } }
+                    if obd.isCarSilent { HStack(spacing: 12) { ProgressView(); Text(tr("The car does not answer. Trying again…")) } } else if obd.readings.isEmpty { HStack(spacing: 12) { ProgressView(); Text(tr("Waiting for the car…")) } }
                 } else {
                     Button(tr("Start"), systemImage: "play.circle") { Task { await obd.startLive(Array(chosen), tiles: showsActivity ? tiles.ids : [], widget: model.hasLiveWidget ? tiles.ids : []) } }
                         .disabled(!obd.isConnected || obd.isWorking || obd.isReconnecting || !available.contains { chosen.contains($0.id) || (showsActivity || model.hasLiveWidget) && tiles.ids.contains($0.id) })

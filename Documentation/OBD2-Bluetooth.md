@@ -92,6 +92,10 @@ Under **Live data > Lock Screen and CarPlay** you choose up to four values. Afte
 
 **Not yet proven:** this was only tested with a stand-in for iOS. Whether iOS keeps the connection going for a whole drive with the screen off, and how it looks in CarPlay, has to be checked on an iPhone and in a car.
 
+### What keeps it going in the background
+
+iOS wakes the app for every answer over Bluetooth and then gives it about ten seconds. So the app never waits longer than a few seconds without asking something, asks for extra time every five seconds, and leaves one Bluetooth attempt open after a lost connection: that attempt wakes the app when the adapter is back. If the adapter answers but the car does not, the app keeps trying for five minutes. In the background it asks for values at most twice per second. If iOS paused the app anyway, the test report says how often and how long.
+
 ## What is logged
 
 | What | Where | Contains |
