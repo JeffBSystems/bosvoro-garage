@@ -22,7 +22,7 @@ final class OBDLiveLog {
     private let start: ContinuousClock.Instant
     private var handle: FileHandle?
     typealias Append = (FileHandle, Data) throws -> Void
-    static let append: Append = { try $0.write(contentsOf: $1) }
+    nonisolated static func append(_ handle: FileHandle, _ data: Data) throws { try handle.write(contentsOf: data) }
     private let append: Append
 
     /// `nil` als het bestand niet te maken is, bijvoorbeeld bij volle opslag.

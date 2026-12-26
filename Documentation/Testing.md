@@ -8,7 +8,7 @@
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
-| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for the previous Bosvoro Garage build (December 2026), with their own xtool. **Not done for the latest build**, so not for part scanning, invoices, languages, units, the Autodoc number, schema 15, the fixes of audits 4 to 6, the fixes of V1.0.1, the terms and scanner setting of V1.0.2 or the fixes of the [third audit](Audits/3-Parts-and-Clearing.md) |
+| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.1.2 on December 26, 2026, with their own xtool. This says nothing yet about how the app works |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
 | All other functions on an iPhone | **Not confirmed one by one**, see the checklist |

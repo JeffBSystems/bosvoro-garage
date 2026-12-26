@@ -103,7 +103,7 @@ final class OBDController {
     @ObservationIgnored private let logFolder: URL?
     @ObservationIgnored private var liveLog: OBDLiveLog?
     /// Laat in tests het schrijven mislukken.
-    @ObservationIgnored var logWriter = OBDLiveLog.append
+    @ObservationIgnored var logWriter: OBDLiveLog.Append = OBDLiveLog.append
     /// Logboeken van live metingen, nieuwste eerst. Ze staan alleen op dit toestel.
     private(set) var liveLogs: [URL] = []
 
