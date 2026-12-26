@@ -443,7 +443,9 @@ final class OBDSession {
         case .success(let value): answers = value
         case .failure(let error): scan.parts[.freezeFrame] = .failed(error.detail.isEmpty ? error.code.rawValue : error.detail); return
         }
-        var problems = answers.isEmpty ? ["no answer"] : [], isRead = false
+        // Een regelapparaat met een foutcode dat zwijgt, zei niet dat het geen momentopname heeft. Alleen een weigering of een lege momentopname is een antwoord.
+        let silent = Set(scan.faults.map(\.ecu)).subtracting(answers.keys).sorted()
+        var problems = silent.map { "\($0) no answer" }, isRead = false
         var frames: [String: Int] = [:]
         for (ecu, outcome) in answers.sorted(by: { $0.key < $1.key }) {
             guard case .data(let messages) = outcome else { if !outcome.isUnsupported { problems.append("\(ecu) \(outcome.problem ?? "")") }; continue }
@@ -456,9 +458,12 @@ final class OBDSession {
         var texts: [String: [String]] = [:]
         if !frames.isEmpty {
             for id in OBDParameter.freezeFrame where frames.keys.contains(where: { info.supportedBy[$0]?.contains(id) == true }) {
-                guard let parameter = OBDParameter.byId[id], case .success(let answers) = try await soft({ try await self.query([2, id, 0]) }) else { continue }
-                for ecu in frames.keys {
-                    guard case .data(let messages)? = answers[ecu], messages.count == 1, let number = parameter.read(messages[0]) else { continue }
+                guard let parameter = OBDParameter.byId[id] else { continue }
+                // Een vraag die mislukt is iets anders dan een waarde die niet in de momentopname zit.
+                guard case .success(let answers) = try await soft({ try await self.query([2, id, 0]) }) else { problems.append("\(parameter.name) unreadable"); continue }
+                for ecu in frames.keys.sorted() {
+                    guard case .data(let messages)? = answers[ecu] else { continue }
+                    guard messages.count == 1, let number = parameter.read(messages[0]) else { problems.append("\(ecu) \(parameter.name) unreadable"); continue }
                     texts[ecu, default: []].append("\(tr(known: parameter.name)) \(Region.current.units.measured(parameter.text(number), parameter.unit))")
                 }
             }
