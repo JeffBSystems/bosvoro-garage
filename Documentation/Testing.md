@@ -150,8 +150,8 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] **Real adapter (#52):** choose only coolant temperature, turn off Lock Screen and widgets, engine off: live data stops after about ten minutes
 - [ ] **Real adapter (#53):** tap Connect and then Disconnect right away, several times: it stays disconnected
 - [ ] **Real adapter (#50, #56):** after 15 minutes in another app and 15 minutes locked, the test report has "Live data events"
-- [ ] Open each scanner and close it right away, ten times: the green camera dot of iOS goes off and no message appears later (#54)
-- [ ] Turn on the light in each scanner and close it with Cancel, by choosing and by going to the Home Screen: the light goes off (#57)
+- [x] Open each scanner and close it right away, ten times: the green camera dot of iOS goes off and no message appears later (#54) *(V1.4.7, reported by the owner)*
+- [x] Turn on the light in each scanner and close it with Cancel, by choosing and by going to the Home Screen: the light goes off (#57) *(V1.4.7, reported by the owner)*
 - [ ] The flashlight button still appears in all three scanners (#57)
 - [ ] Erase all data still works and nothing is reported afterwards (#55)
 
@@ -226,7 +226,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 
 **V1.1.2**
 - [ ] Make a full backup first, then install over V1.1.1: everything is still there
-- [ ] Wait for a maintenance notification and leave it in Notification Center. Erase all data: it disappears, and no other one comes
+- [x] Wait for a maintenance notification and leave it in Notification Center. Erase all data: it disappears, and no other one comes *(V1.4.7, reported by the owner)*
 - [ ] Erase all data: the first screen says that it worked. Only if something was left: the message stays through language and terms and after a restart, with **Try again** and **Later**
 - [ ] Cause an error with a window open, for example delete a recurring payment while storage is full: the message appears in that window, once, and after OK it does not come back when the window closes
 - [ ] Restore a backup in another currency: the amounts have that currency at once
@@ -263,7 +263,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] An invoice with a dash or minus before the amount: the line is under "Left out" with the reason
 - [ ] Type `12.50,00` as an amount: Save is off
 - [ ] Save a scan with the adapter, edit the session and open it again: "Original scan" still shows what was read
-- [ ] Set the iPhone to the time zone of Honolulu and back: recurring payments keep their day, in the list, the editor and the reminder
+- [ ] Set the iPhone to the time zone of Honolulu and back: recurring payments keep their day, in the list, the editor and the reminder *(V1.4.7: the dates stay the same after another time zone, reported by the owner; not yet each place on its own)*
 - [ ] Restore a backup of V1.0
 
 **Autodoc, lock and units**
