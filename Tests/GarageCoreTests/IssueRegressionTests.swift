@@ -177,6 +177,73 @@ final class IssueRegressionTests: StoreTestCase {
         }
         XCTAssertEqual(try store.photos(.vehicle, car.id).count, 40)
     }
+
+    // MARK: #7 Kalenderdagen in elke tijdzone
+
+    private func zone(_ name: String) throws -> Calendar { var value = Calendar(identifier: .gregorian); value.timeZone = try XCTUnwrap(TimeZone(identifier: name), name); return value }
+    private func day(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0, in calendar: Calendar) throws -> Date { try XCTUnwrap(calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))) }
+    private let zones = ["Europe/Amsterdam", "Europe/London", "UTC", "America/New_York", "America/Los_Angeles", "Pacific/Honolulu", "Pacific/Pago_Pago", "Asia/Kolkata", "Asia/Kathmandu", "Asia/Tokyo", "Australia/Sydney", "Pacific/Auckland", "Pacific/Chatham", "Pacific/Kiritimati", "America/St_Johns", "America/Santiago"]
+
+    func testRecurringPaymentsKeepTheirDayInEveryTimeZone() throws {
+        for from in zones {
+            let home = try zone(from), car = try makeVehicle()
+            for (month, date) in [(1, 31), (3, 29), (7, 15), (10, 25)] {
+                let value = RecurringExpense(vehicleId: car.id, category: "Tax", amount: 500, interval: .yearly, startDate: try day(2026, month, date, 15, in: home), isAutomatic: false, reminderDays: 0)
+                let now = try day(2026, 1, 2, 12, in: zone("UTC"))
+                try store.saveRecurring(value, now: now, calendar: home)
+                let stored = try store.required(RecurringExpense.self, value.id)
+                for to in zones {
+                    let there = try zone(to), due = try day(2026, month, date, in: there)
+                    XCTAssertEqual(stored.nextDueDate(after: now, calendar: there), due, "\(from) → \(to) \(month)-\(date)")
+                    let plan = try store.reminderPlan(topics: [.expenses], apkLeadDays: 0, now: now, calendar: there).filter { $0.id.contains(value.id.uuidString) }
+                    XCTAssertEqual(plan.first.map { there.dateComponents([.month, .day, .hour], from: $0.fireAt) }, DateComponents(month: month, day: date, hour: 9), "\(from) → \(to)")
+                }
+                // Een bevestigde termijn wordt overal herkend en komt niet nog eens op de lijst.
+                try store.confirm(value.id, due: day(2026, month, date, in: home), calendar: home)
+                for to in zones { XCTAssertThrowsError(try store.confirm(value.id, due: day(2026, month, date, in: zone(to)), calendar: zone(to)), "\(from) → \(to)") }
+                try store.delete(stored)
+            }
+        }
+    }
+
+    /// Datums van vóór deze versie staan als middernacht van toen in de database en worden niet herschreven.
+    func testOlderRecordsKeepTheirDay() throws {
+        for from in zones {
+            let home = try zone(from)
+            for (month, date) in [(1, 31), (3, 29), (7, 15), (10, 25), (12, 31)] {
+                let stored = try day(2026, month, date, in: home)
+                XCTAssertEqual(RecurringExpense.day(stored, home), stored, "thuis klopt het altijd: \(from)")
+                // Alleen deze twee gebieden delen hun middernacht met de andere kant van de datumgrens; daar kan een oude datum niet zeker zijn.
+                guard !["Pacific/Pago_Pago", "Pacific/Kiritimati"].contains(from) else { continue }
+                for to in zones where !["Pacific/Pago_Pago", "Pacific/Kiritimati"].contains(to) { XCTAssertEqual(try RecurringExpense.day(stored, zone(to)), try day(2026, month, date, in: zone(to)), "\(from) → \(to) \(month)-\(date)") }
+            }
+        }
+    }
+
+    func testEditingAndRestoringElsewhereMovesNothing() throws {
+        let car = try makeVehicle(), now = try day(2026, 6, 15, 12, in: zone("UTC"))
+        for from in ["Europe/Amsterdam", "Pacific/Auckland", "Pacific/Honolulu", "Pacific/Kiritimati"] {
+            let home = try zone(from)
+            let value = RecurringExpense(vehicleId: car.id, category: "Insurance", title: from, amount: 1_000, startDate: try day(2026, 1, 31, in: home), endDate: try day(2026, 12, 31, in: home))
+            try store.saveRecurring(value, now: now, calendar: home)
+            for to in zones {
+                // Zoals het scherm: de dagen van hier, een andere notitie, bewaren.
+                let there = try zone(to)
+                var edited = try store.required(RecurringExpense.self, value.id).local(there)
+                XCTAssertEqual(edited.startDate, try day(2026, 1, 31, in: there), "\(from) → \(to)"); XCTAssertEqual(edited.endDate, try day(2026, 12, 31, in: there), "\(from) → \(to)")
+                edited.notes = to
+                try store.saveRecurring(edited, now: now, calendar: there)
+                XCTAssertEqual(try store.costLines(now: now, calendar: there).filter { $0.title == from }.count, 5, "\(from) → \(to)")
+                XCTAssertTrue(try store.all(Expense.self).isEmpty, "een notitie legt geen betalingen vast")
+            }
+        }
+        let zip = file("reis.zip"); try store.createBackup(at: zip, appVersion: "test")
+        try store.resetAll(); try store.restore(store.prepareRestore(fromArchive: zip), appVersion: "test")
+        for to in zones {
+            let there = try zone(to)
+            XCTAssertEqual(Set(try store.all(RecurringExpense.self).map { $0.nextDueDate(after: now, calendar: there) }), [try day(2026, 6, 30, in: there)], to)
+        }
+    }
 }
 
 /// Met de nagebootste adapter: hier gaat nooit iets naar een echte auto.

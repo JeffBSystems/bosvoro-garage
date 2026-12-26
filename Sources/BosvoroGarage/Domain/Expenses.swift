@@ -49,8 +49,34 @@ extension RecurringExpense: DescribedRecord {
         ]),
     ]
 
-    /// De bedoelde kalenderdag van een bewaarde middernacht, ook als het toestel nu in een andere tijdzone staat.
-    static func day(_ stored: Date, _ calendar: Calendar) -> Date { calendar.startOfDay(for: stored.addingTimeInterval(10 * 3_600)) }
+    private static let utc: Calendar = { var value = Calendar(identifier: .gregorian); value.timeZone = TimeZone(secondsFromGMT: 0)!; return value }()
+    /// Middernacht tussen 10 en 12 uur UTC kan van twee dagen zijn: Hawaï of Kiribati, Samoa of Nieuw-Zeeland.
+    private static let unclear: ClosedRange<TimeInterval> = 10 * 3_600...12 * 3_600
+    private static func time(_ date: Date) -> TimeInterval { date.timeIntervalSince(utc.startOfDay(for: date)) }
+
+    /// De bedoelde kalenderdag van een bewaarde middernacht, waar die ook is ingevoerd en waar het toestel nu ook staat. De dag volgt uit het tijdstip zelf:
+    /// tot en met 10 uur UTC was het middernacht ten westen van Greenwich, daarna ten oosten ervan en dus een dag later.
+    /// Alleen een oude datum uit het gebied van `unclear` is niet zeker; is het hier precies middernacht, dan is hij waarschijnlijk hier ingevoerd.
+    static func day(_ stored: Date, _ calendar: Calendar) -> Date {
+        let time = time(stored)
+        if unclear.contains(time), calendar.startOfDay(for: stored) == stored { return stored }
+        let day = utc.dateComponents([.year, .month, .day], from: time > unclear.lowerBound ? stored.addingTimeInterval(86_400) : stored)
+        return calendar.date(from: day).map { calendar.startOfDay(for: $0) } ?? calendar.startOfDay(for: stored)
+    }
+    /// Zoals een dag wordt bewaard: middernacht hier, of middernacht UTC waar dat later twee dagen zou kunnen zijn. Elke nieuwe datum is zo overal dezelfde dag.
+    static func stable(_ day: Date, _ calendar: Calendar) -> Date {
+        guard unclear.contains(time(day)) else { return day }
+        return utc.date(from: calendar.dateComponents([.year, .month, .day], from: day)) ?? day
+    }
+    private func converted(_ date: (Date, Calendar) -> Date, _ calendar: Calendar) -> Self {
+        var value = self
+        value.startDate = date(startDate, calendar)
+        value.endDate = endDate.map { date($0, calendar) }
+        return value
+    }
+    /// Met de dagen als middernacht hier, om te tonen en te bewerken.
+    func local(_ calendar: Calendar = .garage) -> Self { converted(Self.day, calendar) }
+    fileprivate func stable(_ calendar: Calendar) -> Self { converted(Self.stable, calendar) }
     /// Dagen van termijnen die al als betaling zijn vastgelegd.
     static func recordedDays(_ expenses: [Expense], _ calendar: Calendar) -> [UUID: Set<Date>] {
         Dictionary(grouping: expenses.filter { $0.recurringId != nil }, by: { $0.recurringId! }).mapValues { Set($0.compactMap(\.dueDate).map { day($0, calendar) }) }
@@ -95,6 +121,7 @@ extension RecurringExpense: DescribedRecord {
 
     /// Of deze vaste last nu loopt. Na een wijziging is de begindatum de volgende termijn; met een eerdere betaling erbij loopt de reeks dan gewoon door.
     func isRunning(_ now: Date, hasPayments: Bool, calendar: Calendar = .garage) -> Bool {
+        let (startDate, endDate) = (Self.day(startDate, calendar), endDate.map { Self.day($0, calendar) })
         guard endDate.map({ $0 >= now }) ?? true else { return false }
         if startDate <= now { return true }
         guard hasPayments, let step, let next = calendar.date(byAdding: step.unit, value: step.value, to: now) else { return false }
@@ -128,7 +155,7 @@ extension GarageStore {
         guard !expense.category.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw GarageError("Choose a category.") }
         guard expense.amount > 0 || expense.status == .skipped else { throw GarageError("Enter an amount.") }
         var expense = expense
-        expense.dueDate = expense.dueDate.map { RecurringExpense.day($0, .garage) }
+        expense.dueDate = expense.dueDate.map { RecurringExpense.stable(RecurringExpense.day($0, .garage), .garage) }
         try save(expense)
     }
 
@@ -140,18 +167,18 @@ extension GarageStore {
         guard value.interval != .custom || RecurringExpense.validDays.contains(value.intervalDays ?? 0) else { throw GarageError("Enter the number of days between payments, from 1 to 36.500.") }
         guard calendar.component(.era, from: value.startDate) == 1, calendar.component(.year, from: value.startDate) >= 1900 else { throw GarageError("The first payment is too long ago. Check the year.") }
         try transaction {
-            let old = try find(RecurringExpense.self, value.id)
+            let raw = try find(RecurringExpense.self, value.id), old = raw?.local(calendar)
             var value = value
             // Een ongewijzigde datum houdt zijn dag, ook als hij in een andere tijdzone is ingevoerd.
             func day(_ date: Date, _ stored: Date?) -> Date { date == stored ? RecurringExpense.day(date, calendar) : calendar.startOfDay(for: date) }
-            value.startDate = day(value.startDate, old?.startDate)
-            value.endDate = value.endDate.map { day($0, old?.endDate) }
+            value.startDate = day(value.startDate, raw?.startDate)
+            value.endDate = value.endDate.map { day($0, raw?.endDate) }
             // Na een wijziging is de begindatum de volgende termijn; stoppen vóór die datum betekent dat er niets meer komt.
-            let stops = value.startDate > now && value.startDate == old.map { RecurringExpense.day($0.startDate, calendar) }
+            let stops = value.startDate > now && value.startDate == old?.startDate
             if let end = value.endDate, end < value.startDate, !stops { throw GarageError("The last payment cannot be before the first.") }
             if !correctsPast, let old {
                 let past = old.dueDates(through: now, calendar: calendar), wanted = value.dueDates(through: now, calendar: calendar), isChanged = old.terms(calendar) != value.terms(calendar)
-                guard isChanged || past != wanted else { return try save(value) }
+                guard isChanged || past != wanted else { return try save(value.stable(calendar)) }
                 try recordPast(old, past, calendar: calendar)
                 if value.startDate <= now {
                     if let next = value.nextDueDate(after: now, calendar: calendar) { value.startDate = next }
@@ -162,7 +189,7 @@ extension GarageStore {
                     else if isChanged, let last = past.last { (value.startDate, value.endDate) = (last, last) }
                 }
             }
-            try save(value)
+            try save(value.stable(calendar))
         }
     }
 
@@ -200,7 +227,7 @@ extension GarageStore {
     /// Alleen de laatste betaling verandert, dus geen bedrag uit het verleden komt erbij of gaat weg.
     private func stopRecurring(of vehicle: UUID, now: Date, calendar: Calendar) throws {
         for var value in try runningRecurring(of: vehicle, now: now, calendar: calendar) {
-            value.endDate = calendar.startOfDay(for: now)
+            value.endDate = RecurringExpense.stable(calendar.startOfDay(for: now), calendar)
             try save(value)
         }
     }
@@ -208,7 +235,7 @@ extension GarageStore {
     private func recordPast(_ value: RecurringExpense, _ dates: [Date], calendar: Calendar) throws {
         let known = RecurringExpense.recordedDays(try all(Expense.self, where: "recurring_id = ?", [.text(value.id.uuidString)]), calendar)[value.id] ?? []
         for date in dates where !known.contains(date) {
-            var payment = value.payment(on: date)
+            var payment = value.payment(on: date, calendar: calendar)
             if !value.isAutomatic { payment.status = .open }
             try save(payment)
         }
@@ -228,7 +255,7 @@ extension GarageStore {
     func confirm(_ id: UUID, due: Date, status: ExpenseStatus = .paid, calendar: Calendar = .garage) throws {
         let value = try required(RecurringExpense.self, id), day = RecurringExpense.day(due, calendar)
         guard try RecurringExpense.recordedDays(all(Expense.self, where: "recurring_id = ?", [.text(id.uuidString)]), calendar)[id]?.contains(day) != true else { throw GarageError("This payment has already been recorded.", .duplicatePayment) }
-        var payment = value.payment(on: day)
+        var payment = value.payment(on: day, calendar: calendar)
         payment.status = status
         try save(payment)
     }
@@ -251,7 +278,7 @@ extension RecurringExpense {
     fileprivate func terms(_ calendar: Calendar) -> [String] {
         ["\(amount) \(interval) \(intervalDays ?? 0) \(isAutomatic)", "\(Self.day(startDate, calendar))", category, title, supplier, paymentMethod.rawValue]
     }
-    func payment(on date: Date) -> Expense {
-        Expense(vehicleId: vehicleId, recurringId: id, dueDate: date, category: category, title: title, date: date, amount: amount, supplier: supplier, paymentMethod: paymentMethod)
+    func payment(on date: Date, calendar: Calendar = .garage) -> Expense {
+        Expense(vehicleId: vehicleId, recurringId: id, dueDate: Self.stable(date, calendar), category: category, title: title, date: date, amount: amount, supplier: supplier, paymentMethod: paymentMethod)
     }
 }

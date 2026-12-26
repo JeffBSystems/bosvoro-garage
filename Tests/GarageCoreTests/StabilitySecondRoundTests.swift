@@ -52,7 +52,7 @@ final class StabilitySecondRoundTests: StoreTestCase {
         value.endDate = day(2026, 3, 1)
         try store.saveRecurring(value, now: now)
         XCTAssertEqual(try paid(now).count, 6, "beëindigen is geen correctie")
-        XCTAssertEqual(try store.required(RecurringExpense.self, value.id).endDate, day(2026, 3, 1))
+        XCTAssertEqual(try store.required(RecurringExpense.self, value.id).local().endDate, day(2026, 3, 1))
         XCTAssertEqual(try paid(day(2027, 1, 1)).count, 6)
 
         var typo = RecurringExpense(vehicleId: car.id, category: "Tax", amount: 10, startDate: day(2026, 1, 10))
@@ -309,7 +309,7 @@ final class StabilitySecondRoundTests: StoreTestCase {
         value.amount = 2_000
         try store.saveRecurring(value, now: now)
         value = try store.required(RecurringExpense.self, value.id)
-        XCTAssertEqual(value.startDate, day(2026, 7, 10))
+        XCTAssertEqual(value.local().startDate, day(2026, 7, 10))
         value.endDate = day(2026, 6, 30)
         try store.saveRecurring(value, now: now)
         XCTAssertEqual(try paid(day(2027, 1, 1)), Array(repeating: 1_000, count: 6))

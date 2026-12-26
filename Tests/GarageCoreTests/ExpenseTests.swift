@@ -80,7 +80,7 @@ final class ExpenseTests: StoreTestCase {
         try store.saveRecurring(value, now: now)
         XCTAssertEqual(try total(now), 20_000)
         XCTAssertEqual(try total(day(2026, 5, 2)), 26_000)
-        XCTAssertEqual(try store.required(RecurringExpense.self, value.id).startDate, day(2026, 5, 1))
+        XCTAssertEqual(try store.required(RecurringExpense.self, value.id).local().startDate, day(2026, 5, 1))
         try store.deleteRecurring(try store.required(RecurringExpense.self, value.id), now: day(2026, 5, 2))
         XCTAssertEqual(try total(day(2026, 9, 1)), 26_000, "wat betaald is, blijft")
     }

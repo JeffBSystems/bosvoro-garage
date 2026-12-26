@@ -169,7 +169,7 @@ final class AppModel {
     }
     var costs: [CostLine] { cached(Self.costsKey, []) { try $0.costLines() } }
     var upcoming: [UpcomingExpense] { cached(Self.upcomingKey, []) { try $0.upcomingExpenses() } }
-    var recurring: [RecurringExpense] { all(RecurringExpense.self) }
+    var recurring: [RecurringExpense] { all(RecurringExpense.self).map { $0.local() } }
     func fuel(of vehicle: UUID) -> [FuelEntry] { all(FuelEntry.self, order: "date DESC").filter { $0.vehicleId == vehicle } }
     func expenses(of vehicle: UUID) -> [Expense] { all(Expense.self, order: "date DESC").filter { $0.vehicleId == vehicle } }
     var stock: [StockItem] { cached(Self.stockKey, []) { try $0.stockItems() } }
