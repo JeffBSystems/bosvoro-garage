@@ -2,6 +2,10 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.4.6
+
+- **Flashlight:** turning on the light froze the camera in every scanner. The light now goes on through the same camera as the scanner. If the camera stops anyway, the light goes off and scanning starts again (#51)
+
 ## V1.4.5
 
 - **Flashlight:** a button in the scanners for license plates, VINs and parts turns on a soft light. It goes off when you close the scanner. Taking photos and scanning documents already have the flash button of iOS

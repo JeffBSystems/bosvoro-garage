@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.4.6", headline: "Flashlight fix.", items: [
+            fixed("flashlight.on.fill", "Flashlight", "The camera should no longer freeze when you turn on the light in a scanner. If the light stops the camera anyway, it goes off and scanning starts again."),
+        ]),
         ReleaseNote(version: "V1.4.5", headline: "Light while you scan.", items: [
             new("flashlight.on.fill", "Flashlight", "Turn on a soft light while you scan a license plate, a VIN or a part. It goes off when you close the scanner."),
         ], highlights: ["Flashlight"]),

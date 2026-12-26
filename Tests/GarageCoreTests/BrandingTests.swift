@@ -89,7 +89,7 @@ final class BrandingTests: StoreTestCase {
     func testInfoAndLicense() throws {
         let info = try text("AppInfo.plist")
         XCTAssertTrue(info.contains("<key>CFBundleDisplayName</key><string>Bosvoro Garage</string>"))
-        XCTAssertTrue(info.contains("<key>CFBundleShortVersionString</key><string>1.4.5</string>"))
+        XCTAssertTrue(info.contains("<key>CFBundleShortVersionString</key><string>1.4.6</string>"))
         // De officiële tekst, letter voor letter; de extra voorwaarden staan in NOTICE.md.
         XCTAssertEqual(Attribution.fingerprint(Array(try text("LICENSE").utf8)), "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986")
         XCTAssertTrue(try text("THIRD-PARTY-NOTICES.md").contains("examples.json"))
@@ -105,7 +105,7 @@ final class BrandingTests: StoreTestCase {
         XCTAssertTrue(try text("NOTICE.md").contains("```text\n\(LicenseNote.terms)\n```"), "de extra voorwaarden staan in de app")
         for note in LicenseNote.others { XCTAssertEqual(URL(string: note.url)?.scheme, "https", note.name) }
         let notes = ReleaseNote.all
-        XCTAssertEqual(notes.map(\.version), ["V1.4.5", "V1.4.4", "V1.4.3", "V1.4.2", "V1.4.1", "V1.4", "V1.3", "V1.2", "V1.1.2", "V1.1.1", "V1.1", "V1.0.3", "V1.0.2", "V1.0.1", "V1.0", "V0.2.0", "V0.1.0"])
+        XCTAssertEqual(notes.map(\.version), ["V1.4.6", "V1.4.5", "V1.4.4", "V1.4.3", "V1.4.2", "V1.4.1", "V1.4", "V1.3", "V1.2", "V1.1.2", "V1.1.1", "V1.1", "V1.0.3", "V1.0.2", "V1.0.1", "V1.0", "V0.2.0", "V0.1.0"])
         XCTAssertTrue(try text("AppInfo.plist").contains("<string>\(notes[0].version.dropFirst())</string>"), "de nieuwste versie staat bovenaan")
         for note in notes {
             XCTAssertEqual(Set(note.items.map(\.id)).count, note.items.count, "\(note.version): dubbele titel")

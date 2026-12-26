@@ -29,8 +29,6 @@ struct PartScannerView: View {
     var body: some View {
         NavigationStack {
             CameraScanner(kind: .textAndBarcodes, fallback: Self.fallback, onChange: { if session.read($0) { Haptics.success() } }, onTap: { session.tap($0) }, onProblem: { problem = $0 })
-            .ignoresSafeArea()
-            .overlay(alignment: .topTrailing) { TorchButton() }
             .safeAreaInset(edge: .bottom) { panel }
             .navigationTitle(tr("Scan part"))
             .navigationBarTitleDisplayMode(.inline)
