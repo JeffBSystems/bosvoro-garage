@@ -120,7 +120,7 @@ struct MoneyField: View {
                     .multilineTextAlignment(.trailing)
                     .accessibilityLabel(tr("\(title) in \(Region.current.currency)"))
             }
-            if isInvalid { Text(tr("Invalid amount")).font(.caption).foregroundStyle(.red) }
+            if isInvalid { Text(Money.hasOtherCurrency(text) ? tr("Enter the amount in \(Region.current.currency). The app does not convert it.") : tr("Invalid amount")).font(.caption).foregroundStyle(.red) }
         }
         .onAppear { if !isInvalid { text = Money.input(value) } }
         .onChange(of: isInvalid) { _, isInvalid in validation?.set(id, isInvalid: isInvalid, row: row) }

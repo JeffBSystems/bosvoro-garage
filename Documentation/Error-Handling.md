@@ -24,7 +24,8 @@ An unknown error gets `BG-INTERNAL-001` instead of a code that only looks right.
 | `BackgroundRunner` | One heavy operation at a time, with a result for finished, failed, cancelled and busy |
 | `ImportReport` | Result per file, with exactly the files that still have to be added |
 | `ReminderSync` | Keeps the wanted and the applied notifications apart |
-| `ErrorQueue` | Alerts wait for each other; a new one never replaces the one on screen, and serious ones go first |
+| `ErrorQueue` | Alerts wait for each other; a new one never replaces the one on screen, and serious ones go first. Every window that uses the model has `showsErrors()`; only the top one shows the alert, because iOS does not show one from a window below it |
+| `EraseStore.swift` | Erasing everything. What is left is kept in `erase-incomplete.json` (only names the app makes itself), so the app still knows after a restart. A retry never removes anything newer than the erase |
 | `DiagnosticsLog` | The local log |
 
 ## What the user sees
@@ -129,12 +130,13 @@ A code never gets another meaning.
 | `BG-RESTORE-003` | Restore | Error | No | The checked files changed before they were restored. | Choose the backup file again. |
 | `BG-RESTORE-004` | Restore | Critical | Yes | The data was replaced but cannot be read. | Try again. Your previous data is in Safety backups. |
 | `BG-RESTORE-005` | Restore | Critical | No | Setting the database aside failed halfway. | Do not delete the app. The files are still on this device. |
-| `BG-RESTORE-006` | Restore | Error | Yes | The records are erased, but some files are left. | Erase all data again to remove the rest. |
+| `BG-RESTORE-006` | Restore | Error | Yes | The records are erased, but some files are left. | Tap Try again to remove the rest. You do not have to erase everything again. |
 | `BG-MIGRATION-001` | Migration | Error | No | The database was made by a newer app version. | Update the app first. |
 | `BG-MIGRATION-002` | Migration | Warning | Yes | The fixed texts of older inspections could not be translated. Results and notes are unchanged. | The app tries again at the next start. |
 | `BG-IMPORT-001` | Import | Warning | No | The imported content was not recognised. | – |
 | `BG-IMPORT-002` | Import | Warning | Yes | A part of the files could not be added. | – |
 | `BG-EXPORT-001` | Export | Error | Yes | The export failed. | Check the free storage and try again. |
+| `BG-EXPORT-002` | Export | Warning | No | There is too much data for one SQL file. | Make a full backup instead. |
 | `BG-NETWORK-001` | Network | Info | Yes | There was no internet connection. | Check your connection and try again, or fill in the details yourself. |
 | `BG-NETWORK-002` | Network | Warning | Yes | The website did not respond in time. | Check your connection and try again, or fill in the details yourself. |
 | `BG-NETWORK-003` | Network | Warning | Yes | The website could not be reached. | Check your connection and try again, or fill in the details yourself. |

@@ -172,7 +172,7 @@ struct PhotoSection: View {
             }
             .ignoresSafeArea()
         }
-        .fullScreenCover(item: $viewing) { PhotoViewer(photos: photos, current: $0.id).environment(model) }
+        .fullScreenCover(item: $viewing) { PhotoViewer(photos: photos, current: $0.id).showsErrors().environment(model) }
         .alert(tr("Photos"), isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK") {}
         } message: { Text(message ?? "") }

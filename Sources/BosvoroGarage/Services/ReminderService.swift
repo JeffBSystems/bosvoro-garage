@@ -49,6 +49,8 @@ struct SystemPermissionCenter: PermissionCenter {
 struct SystemReminderCenter: ReminderCenter {
     func pendingIDs() async -> [String] { await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier) }
     func remove(_ ids: [String]) async { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids) }
+    func deliveredIDs() async -> [String] { await UNUserNotificationCenter.current().deliveredNotifications().map(\.request.identifier) }
+    func removeDelivered(_ ids: [String]) async { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids) }
     func isAuthorized() async -> Bool { await SystemPermissionCenter().status() == .allowed }
 
     func add(_ reminder: PlannedReminder) async throws {

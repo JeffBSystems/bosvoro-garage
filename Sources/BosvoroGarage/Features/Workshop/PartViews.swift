@@ -47,7 +47,7 @@ struct PartListView: View {
         .searchable(text: $query, prompt: tr("Name, number or location"))
         .navigationTitle(tr("Parts"))
         // Pas na het sluiten van de camera: iOS toont geen twee vensters tegelijk.
-        .fullScreenCover(isPresented: $isScanning, onDismiss: showScanned) { PartScannerView(parts: model.stock.map(\.part)) { scanned = $0 } }
+        .fullScreenCover(isPresented: $isScanning, onDismiss: showScanned) { PartScannerView(parts: model.stock.map(\.part)) { scanned = $0 }.showsErrors() }
         .alert(tr("Scan a part"), isPresented: Binding(get: { cameraProblem != nil }, set: { if !$0 { cameraProblem = nil } })) { Button("OK") {} } message: { Text(cameraProblem ?? "") }
         .toolbar {
             Button(tr("Create PDF"), systemImage: "square.and.arrow.up") { model.sheet = .moduleReport(.parts) }.disabled(model.stock.isEmpty)

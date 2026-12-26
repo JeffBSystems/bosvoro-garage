@@ -526,6 +526,8 @@ private actor FaultyCenter: ReminderCenter {
     var scheduled: [String: PlannedReminder] = [:], refused: Set<String> = [], dropped: Set<String> = [], authorized = true, rounds = 0
     func pendingIDs() async -> [String] { Array(scheduled.keys) }
     func remove(_ ids: [String]) async { for id in ids { scheduled[id] = nil } }
+    func deliveredIDs() async -> [String] { [] }
+    func removeDelivered(_ ids: [String]) async {}
     func isAuthorized() async -> Bool { rounds += 1; return authorized }
     func add(_ reminder: PlannedReminder) async throws {
         if refused.contains(reminder.id) { throw GarageError("geweigerd") }

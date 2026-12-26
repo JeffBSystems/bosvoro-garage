@@ -23,8 +23,13 @@ enum SQLDump {
     static let formatMark = "-- export_format: ", endMark = "-- end_of_export: "
     /// Ruim boven elke tekst die in de app past. Zonder grens zou één waarde uit een vreemd bestand alsnog al het geheugen vragen.
     static let maxValue = 32 << 20
+    /// Zo groot mag een los SQL-bestand zijn, bij het exporteren én bij het importeren.
+    static let maxFile = 200 << 20
 
-    static func export(_ db: SQLiteConnection, to url: URL) throws {
+    /// `isImportable`: een los bestand is alleen iets waard als deze app het ook weer inleest, dus daarvoor gelden dezelfde grenzen als bij het importeren.
+    /// In een volledige back-up is het SQL-bestand alleen een extra kopie; die back-up wordt uit de database zelf teruggezet.
+    static func export(_ db: SQLiteConnection, to url: URL, isImportable: Bool = false, maxFile: Int = maxFile, maxValue: Int = maxValue) throws {
+        var size = 0
         try Data().write(to: url)
         let output = try FileHandle(forWritingTo: url)
         defer { try? output.close() }
@@ -35,6 +40,8 @@ enum SQLDump {
         }
         func flush() throws {
             try Task.checkCancellation()
+            size += buffer.utf8.count
+            guard !isImportable || size <= maxFile else { throw tooLarge }
             try output.write(contentsOf: Data(buffer.utf8))
             buffer = ""
         }
@@ -48,6 +55,7 @@ enum SQLDump {
             try db.forEachRow("SELECT \(columns.joined(separator: ", ")) FROM \(table)") {
                 try Task.checkCancellation()
                 rows += 1
+                guard !isImportable || $0.allSatisfy({ writtenSize($0) <= maxValue }) else { throw tooLarge }
                 try write(prefix + $0.map(literal).joined(separator: ", ") + ");\n")
             }
         }
@@ -73,14 +81,25 @@ enum SQLDump {
         case .blob(let data): return hex(data)
         }
     }
+    /// Hoeveel tekens de waarde tussen de aanhalingstekens krijgt; bij bytes is dat het dubbele.
+    private static func writtenSize(_ value: SQLValue) -> Int {
+        switch value {
+        case .text(let text): text.utf8.count * (text.utf8.contains(0) ? 2 : 1)
+        case .blob(let data): data.count * 2
+        default: 0
+        }
+    }
+    private static var tooLarge: GarageError {
+        GarageError("There is too much data for an SQL file that the app can read again, so it was not made. Make a full backup instead; that has no such limit.", .exportTooLarge, dataState: .unchanged)
+    }
     private static func hex(_ data: Data) -> String { "X'" + data.map { String(format: "%02X", $0) }.joined() + "'" }
 
     private static var incomplete: GarageError { GarageError("The SQL file is incomplete: a part is missing, for example because copying was interrupted. Nothing was changed.", .restoreInvalid) }
 
     /// Bouwt een nieuwe database op `destination` uit een exportbestand.
-    static func importFile(_ source: URL, into destination: URL) throws {
+    static func importFile(_ source: URL, into destination: URL, maxFile: Int = maxFile) throws {
         let size = (try FileManager.default.attributesOfItem(atPath: source.path)[.size] as? NSNumber)?.intValue ?? 0
-        guard size > 0, size <= 200 << 20 else { throw GarageError("The SQL file is empty or larger than 200 MB.", .restoreInvalid) }
+        guard size > 0, size <= maxFile else { throw GarageError("The SQL file is empty or larger than 200 MB.", .restoreInvalid) }
         var parser = try Parser(source)
         defer { parser.close() }
         guard let (version, format) = try parser.headerVersion() else { throw GarageError("This is not a \(Brand.name) SQL export.", .restoreInvalid) }

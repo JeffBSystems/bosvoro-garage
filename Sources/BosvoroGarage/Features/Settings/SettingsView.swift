@@ -115,6 +115,8 @@ private struct DataManagementView: View {
                 Text(tr("Choose a folder on your iPhone or in iCloud Drive. Only a full backup also contains your photos and documents."))
             }
 
+            if model.eraseProblem != nil { Section { EraseProblemSection() } }
+
             Section(tr("Demo and reset")) {
                 Button(tr("Load demo data"), systemImage: "sparkles") {
                     if model.perform({ try DemoData.load(into: model.store, template: model.template) }) { notice = tr("Three fictional vehicles have been added and marked as demo.") }
@@ -152,7 +154,7 @@ private struct DataManagementView: View {
             case .failure(let error): report(error)
             }
         }
-        .sheet(item: $candidate) { RestoreView(candidate: $0).environment(model).environment(regions) }
+        .sheet(item: $candidate) { RestoreView(candidate: $0).showsErrors().environment(model).environment(regions) }
         .alert(tr("Done"), isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) { Button("OK") {} } message: { Text(notice ?? "") }
     }
 
@@ -180,7 +182,7 @@ private struct DataManagementView: View {
     private func prepare(_ url: URL, _ kind: Import) async {
         let store = model.store
         candidate = await model.background(tr("Checking file…"), canCancel: true) {
-            let copy = try FileImport.localCopy(of: url)
+            let copy = try await FileImport.localCopy(of: url)
             defer { Diagnostics.tidy("Remove import copy") { try FileManager.default.removeItem(at: copy) } }
             return kind == .archive ? try store.prepareRestore(fromArchive: copy) : try store.prepareRestore(fromSQL: copy)
         }
@@ -190,32 +192,36 @@ private struct DataManagementView: View {
         guard !model.obd.isClearing else { return model.report(GarageError("The app is still clearing fault codes in the car.", .busy, dataState: .unchanged)) }
         // Eerst de adapter los: een uitlezing mag niet na het wissen alsnog binnenkomen.
         await model.obd.disconnect()
-        let left: GarageError?
-        do { left = try model.store.eraseEverything(temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log) { model.obd.deleteLiveLogs() } } catch {
-            model.report(error); model.reload(); return
-        }
+        do { try await model.eraseEverything() } catch { model.report(error); model.reload(); return }
         model.obd.forget()
         for key in PreferenceKey.all { UserDefaults.standard.removeObject(forKey: key) }
         consent.reset()
         model.navigation.reset()
         model.dataWasReplaced()
-        regions.startOver(isErased: left == nil)
-        if let left { model.report(left) }
+        // Bleef er iets liggen, dan zegt `EraseProblemBar` dat op het eerste scherm, met een knop om het opnieuw te proberen.
+        regions.startOver(isErased: model.eraseProblem == nil)
     }
 }
 
 enum FileImport {
     /// Kopieert een gekozen bestand naar de app; haalt het zo nodig eerst op uit iCloud Drive.
-    static func localCopy(of url: URL) throws -> URL {
+    /// Annuleren werkt ook tijdens het ophalen en het kopiëren.
+    static func localCopy(of url: URL) async throws -> URL {
+        nonisolated(unsafe) let coordinator = NSFileCoordinator()
+        return try await withTaskCancellationHandler { try copy(url, coordinator) } onCancel: { coordinator.cancel() }
+    }
+
+    private static func copy(_ url: URL, _ coordinator: NSFileCoordinator) throws -> URL {
+        try Task.checkCancellation()
         let hasAccess = url.startAccessingSecurityScopedResource()
         defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
         let target = FileManager.default.temporaryDirectory.appendingPathComponent("import-\(UUID().uuidString)")
         var coordinationError: NSError?, copyError: Error?
-        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { source in
-            do { try FileManager.default.copyItem(at: source, to: target) } catch { copyError = error }
+        coordinator.coordinate(readingItemAt: url, options: [], error: &coordinationError) { source in
+            do { try FileCopy.copy(source, to: target) } catch { copyError = error }
         }
         if let error = coordinationError ?? copyError {
-            if FileManager.default.fileExists(atPath: target.path) { Diagnostics.tidy("Remove import copy") { try FileManager.default.removeItem(at: target) } }
+            try Task.checkCancellation()
             throw error
         }
         guard FileManager.default.fileExists(atPath: target.path) else { throw GarageError("The file could not be read. If it is in iCloud Drive, download it first.", .fileRead) }
@@ -284,9 +290,8 @@ private struct RestoreView: View {
         // Niet te annuleren: vanaf de bevestiging is het alles of niets.
         switch await model.backgroundResult(tr("Restoring data…"), { try store.restore(candidate, appVersion: version) }) {
         case .finished:
-            // De valuta hoort bij de teruggezette bedragen; meldingen die hierna worden gepland, noemen die ook.
-            regions.use(currencyOf: store)
-            // Database en foto's staan er. Kan het scherm ze nog niet lezen, dan meldt de app dat apart.
+            // Database en foto's staan er. Dit leest eerst de valuta van de teruggezette bedragen. Is die of iets anders nog niet te lezen,
+            // dan toont de app geen gegevens maar een scherm om het opnieuw te proberen.
             model.dataWasReplaced()
             if !model.isBlocked { Haptics.success() }
             dismiss()
@@ -330,7 +335,7 @@ private struct SafetyBackupsView: View {
                 problem = GarageError("The safety backups could not be listed. This does not mean that there are none.", cause.code)
             }
         }
-        .sheet(item: $candidate) { RestoreView(candidate: $0).environment(model).environment(regions) }
+        .sheet(item: $candidate) { RestoreView(candidate: $0).showsErrors().environment(model).environment(regions) }
     }
 
     private func prepare(_ file: URL) async {

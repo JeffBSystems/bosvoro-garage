@@ -68,10 +68,10 @@ enum Money {
     }
 
     /// Eén valutateken of -code, vóór of achter het bedrag. Ertussen of dubbel is het een typefout: `1€2` is geen 12.
-    private static func withoutCurrency(_ text: String) -> String {
+    private static func withoutCurrency(_ text: String, _ marks: [String]) -> String {
         func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{200E}\u{200F}\u{061C}"))) }
         let text = trimmed(text)
-        for mark in ["€", Region.current.symbol, Region.current.currency] where !mark.isEmpty {
+        for mark in marks where !mark.isEmpty {
             if let range = text.range(of: mark, options: [.anchored, .caseInsensitive]) ?? text.range(of: mark, options: [.anchored, .backwards, .caseInsensitive]) {
                 return trimmed(text.replacingCharacters(in: range, with: ""))
             }
@@ -80,14 +80,23 @@ enum Money {
     }
 
     /// Een getypt bedrag. Strenger dan een gelezen bedrag: in yen of won bestaan geen centen, dus `12,50` is daar een typefout.
+    /// Het teken van een andere valuta is ook fout: de app rekent niet om, dus €12,50 is geen $12.50.
     static func entered(_ text: String) -> Int? {
-        guard let cents = parse(text), cents % 100 == 0 || !withoutCents.contains(Region.current.currency) else { return nil }
+        guard let cents = parse(text, marks: [Region.current.symbol, Region.current.currency]), cents % 100 == 0 || !withoutCents.contains(Region.current.currency) else { return nil }
         return cents
     }
 
     /// Accepteert "1250", "1.250", "1250,5", "1.250,50", "1250.50", "1,250.50" en "€ 1.250,-".
-    static func parse(_ text: String) -> Int? {
-        var value = withoutCurrency(text.latinDigits)
+    /// Bij het lezen van een factuur mag het euroteken er altijd bij staan; de factuurlezer kijkt zelf naar de valuta.
+    static func parse(_ text: String) -> Int? { parse(text, marks: ["€", Region.current.symbol, Region.current.currency]) }
+
+    /// Staat er een letter of valutateken bij dat niet van de eigen valuta is?
+    static func hasOtherCurrency(_ text: String) -> Bool {
+        withoutCurrency(text, [Region.current.symbol, Region.current.currency]).unicodeScalars.contains { $0.properties.generalCategory == .currencySymbol || $0.properties.isAlphabetic }
+    }
+
+    private static func parse(_ text: String, marks: [String]) -> Int? {
+        var value = withoutCurrency(text.latinDigits, marks)
         // Een spatie of apostrof mag alleen per duizend staan; "12 50" is een typefout en geen 1250.
         if Format.hasSpacedGroups(value) { value.removeAll { $0.isWhitespace || "’'".contains($0) } }
         guard !value.contains(where: { $0.isWhitespace || "’'".contains($0) }) else { return nil }

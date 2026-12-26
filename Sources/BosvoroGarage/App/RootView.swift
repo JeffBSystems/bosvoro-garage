@@ -28,7 +28,7 @@ struct RootView: View {
             Tab(tr("Settings"), systemImage: "gearshape", value: AppTab.settings) { stack(.settings) { SettingsView() } }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
-        .sheet(item: $model.sheet) { SheetContent(sheet: $0).environment(model).environment(navigation).environment(regions) }
+        .sheet(item: $model.sheet) { SheetContent(sheet: $0).showsErrors().environment(model).environment(navigation).environment(regions) }
         .overlay {
             if let running = model.running {
                 VStack(spacing: 16) {
@@ -42,17 +42,13 @@ struct RootView: View {
             }
         }
         .overlay { if model.isBlocked { UnreadableReplacementView().environment(model) } }
-        // Per fout een eigen melding: na OK verschijnt de volgende uit de wachtrij.
-        .alert(model.errors.current?.alertTitle ?? "", isPresented: Binding(get: { model.errors.current != nil && model.sheet == nil }, set: { if !$0 { model.dismissError() } })) {
-            Button("OK") {}
-        } message: { Text(model.errors.current?.alertText ?? "") }
         .overlay { if lock.isLocked { Color(uiColor: .systemBackground).ignoresSafeArea() } }
         .onChange(of: scenePhase, initial: true) { _, phase in
             lock.sceneChanged(to: phase)
             // Op de achtergrond stopt alles met Bluetooth, behalve live waarden die op het toegangsscherm staan.
             if phase == .background { model.bluetooth.stop(); Task { await model.obd.suspend() } }
             // Ook na terugkomst uit Instellingen: daar kunnen meldingen net zijn toegestaan.
-            if phase == .active { model.obd.resume(); model.refreshIfNeeded(); model.synchronizeReminders() }
+            if phase == .active { Diagnostics.log?.expire(); model.obd.resume(); model.refreshIfNeeded(); model.synchronizeReminders() }
         }
     }
 

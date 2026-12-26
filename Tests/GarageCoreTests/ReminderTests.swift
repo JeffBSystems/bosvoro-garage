@@ -15,6 +15,11 @@ private actor FakeCenter: ReminderCenter {
 
     func pendingIDs() async -> [String] { Array(scheduled.keys) + ["andere.app"] }
     func remove(_ ids: [String]) async { precondition(!ids.contains("andere.app")); for id in ids { scheduled[id] = nil } }
+    var delivered: Set<String> = [], isStubborn = false
+    func deliveredIDs() async -> [String] { Array(delivered) + ["andere.app"] }
+    func removeDelivered(_ ids: [String]) async { precondition(!ids.contains("andere.app")); if !isStubborn { delivered.subtract(ids) } }
+    func show(_ id: String) { scheduled[id] = nil; delivered.insert(id) }
+    func set(stubborn: Bool) { isStubborn = stubborn }
     func isAuthorized() async -> Bool { authorized }
     func add(_ reminder: PlannedReminder) async throws {
         if isBlocked { await withCheckedContinuation { gate = $0 } }
@@ -32,6 +37,38 @@ private actor FakeCenter: ReminderCenter {
 final class ReminderTests: XCTestCase {
     private func item(_ id: String, _ title: String = "x") -> PlannedReminder {
         PlannedReminder(id: PlannedReminder.prefix + id, title: title, body: "", fireAt: Date())
+    }
+
+    // MARK: #30 Alles wissen
+
+    @MainActor
+    func testErasingAlsoRemovesNotificationsThatWereAlreadyShown() async {
+        let center = FakeCenter(), sync = ReminderSync(center: center)
+        sync.submit([item("a"), item("b")]); await sync.finish()
+        await center.show(PlannedReminder.prefix + "a")
+        // Er loopt nog een ronde die iets plant; die mag na het wissen niets terugzetten.
+        await center.block()
+        sync.submit([item("b"), item("c")])
+        while !(await center.isWaiting()) { await Task.yield() }
+        let erase = Task { await sync.eraseAll() }
+        for _ in 0..<50 { await Task.yield() }
+        await center.open()
+        let isDone = await erase.value
+        XCTAssertTrue(isDone)
+        await sync.finish()
+        let (pending, delivered) = (await center.scheduled, await center.delivered)
+        XCTAssertEqual(pending.count, 0); XCTAssertEqual(delivered, [])
+        // Daarna werkt plannen weer, ook met precies hetzelfde plan.
+        sync.submit([item("b")]); await sync.finish()
+        let again = await center.scheduled
+        XCTAssertEqual(again.count, 1)
+        // Wat iOS niet weghaalt, wordt gemeld.
+        await center.show(PlannedReminder.prefix + "b"); await center.set(stubborn: true)
+        let failed = await sync.eraseAll()
+        XCTAssertFalse(failed)
+        await center.set(stubborn: false)
+        let retried = await sync.eraseAll()
+        XCTAssertTrue(retried)
     }
 
     func testPlanSkipsCompletedBeforeCounting() {

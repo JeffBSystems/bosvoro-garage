@@ -21,9 +21,15 @@ struct BosvoroGarageApp: App {
                 switch startup.state {
                 case .ready(let model):
                     // Eerst de taal, dan de voorwaarden in die taal.
-                    if startup.regions.needsSetup { SetupView(region: startup.regions.region, store: model.store) }
-                    else if !startup.consent.hasAcceptedTerms { TermsView() }
-                    else { RootView().environment(model).environment(model.navigation) }
+                    Group {
+                        if startup.regions.needsSetup { SetupView(region: startup.regions.region, store: model.store) }
+                        else if !startup.consent.hasAcceptedTerms { TermsView() }
+                        else { RootView().environment(model.navigation).disabled(model.isErasing) }
+                    }
+                    // Op elk eerste scherm, dus ook vóór het kiezen van de taal en de voorwaarden.
+                    .safeAreaInset(edge: .top, spacing: 0) { EraseProblemBar() }
+                    .showsErrors()
+                    .environment(model)
                 case .failed(let error): StartupFailureView(error: error, startup: startup)
                 }
             }
@@ -135,8 +141,8 @@ final class Startup {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             FileProtection.protect(directory, "app folder")
             let store = try GarageStore(directory: directory)
-            regions.use(currencyOf: store)
-            let model = try AppModel(store: store, template: InspectionTemplate.bundled())
+            try regions.use(currencyOf: store)
+            let model = try AppModel(store: store, template: InspectionTemplate.bundled()) { try regions.use(currencyOf: store) }
             model.obd.isAllowed = { consent.isScannerOn }
             return .ready(model)
         } catch {

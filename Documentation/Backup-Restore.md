@@ -43,6 +43,10 @@ The app only reports success when the database and the photos are both in place.
 
 Restore **replaces** all data; it does not merge. Stock, costs and mileage are worked out from the restored records, so restoring never deducts parts or counts expenses twice.
 
+## Limits of an SQL file
+
+An SQL file can be at most 200 MB, with at most 32 MB in one value. The export stops with `BG-EXPORT-002` if the app could not import the result, and an earlier file with that name stays. A full backup does not have these limits: it is restored from the database itself, not from the SQL copy in it.
+
 ## SQL import
 
 The app never executes SQL from a file. It recognises its own schema statements and reads the values from plain `INSERT` lines, then writes those to a separate database that goes through the same checks as above. Only exports from this app are accepted.
@@ -54,5 +58,7 @@ Every export has fixed parts in a fixed order: each schema statement once, one r
 If the database file is missing or empty although the app was used before, or if the database or a record in it cannot be read, the app offers to set it aside. The database and photos move to `Damaged-<date>/` inside the app, the app starts empty, and you can restore a safety backup or your own file. Erasing all data also deletes the damaged copy.
 
 ## Safety backups
+
+A sequence number at the end of the name (`-s12`) says which is the newest, not the clock. Copies from before V1.1.2 have no number and count as older. An older copy is only removed after the new one was read back.
 
 The latest three are kept in the app, and you can restore or share them from there. They disappear when you delete the app or erase all data, so also keep a backup elsewhere.

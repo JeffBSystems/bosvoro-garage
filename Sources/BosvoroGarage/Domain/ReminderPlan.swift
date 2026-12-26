@@ -33,6 +33,9 @@ struct PlannedReminder: Equatable, Sendable {
 protocol ReminderCenter: Sendable {
     func pendingIDs() async -> [String]
     func remove(_ ids: [String]) async
+    /// Al getoond en nog zichtbaar in Berichtencentrum.
+    func deliveredIDs() async -> [String]
+    func removeDelivered(_ ids: [String]) async
     func isAuthorized() async -> Bool
     func add(_ reminder: PlannedReminder) async throws
 }
@@ -133,6 +136,24 @@ final class ReminderSync {
     }
 
     func finish() async { await running?.value }
+
+    /// Bij alles wissen: ook meldingen die al zijn getoond, want daar staan namen en bedragen in. `false` als er daarna nog iets staat.
+    func eraseAll() async -> Bool {
+        // Een ronde die nog loopt, stopt en zet niets terug.
+        start([])
+        await finish()
+        (desired, applied, outcome, attempts) = (nil, nil, nil, 0)
+        func own(_ ids: [String]) -> [String] { ids.filter { $0.hasPrefix(PlannedReminder.prefix) } }
+        for attempt in 0..<4 {
+            // iOS verwerkt het weghalen op de achtergrond.
+            if attempt > 0 { try? await Task.sleep(for: .milliseconds(200)) }
+            let pending = own(await center.pendingIDs()), delivered = own(await center.deliveredIDs())
+            if pending.isEmpty, delivered.isEmpty { return true }
+            if !pending.isEmpty { await center.remove(pending) }
+            if !delivered.isEmpty { await center.removeDelivered(delivered) }
+        }
+        return false
+    }
 
     private func apply(_ plan: [PlannedReminder]) async {
         let isAuthorized = await center.isAuthorized()

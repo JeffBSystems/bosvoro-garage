@@ -53,10 +53,12 @@ final class AppModel {
     @ObservationIgnored private let reminderSync = ReminderSync(center: SystemReminderCenter())
     @ObservationIgnored private var openInspections: [UUID: InspectionSession] = [:]
 
-    init(store: GarageStore, template: InspectionTemplate) throws {
+    init(store: GarageStore, template: InspectionTemplate, readCurrency: @escaping () throws -> Void) throws {
         self.store = store
         self.template = template
         reader = GarageReader(store: store)
+        reader.prepare = readCurrency
+        eraseProblem = store.eraseLeftovers().map { _ in GarageStore.eraseReminder }
         translateInspections()
         stopArchivedRecurring()
         if let problem = reader.refresh() { throw problem }
@@ -79,6 +81,36 @@ final class AppModel {
     }
 
     func dismissError() { errors.dismiss() }
+    func windowOpened(_ window: UUID) { errors.opened(window) }
+    func windowClosed(_ window: UUID) { errors.closed(window) }
+
+    // MARK: Alles wissen
+
+    /// Wissen lukte niet helemaal; ook na een herstart nog bekend.
+    private(set) var eraseProblem: GarageError?
+    private(set) var isErasing = false
+    private var eraser: GarageEraser {
+        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd] in obd.deleteLiveLogs(before: $0) }, notifications: { [reminderSync] in await reminderSync.eraseAll() })
+    }
+
+    /// Gooit alleen een fout als er niets is gewist.
+    func eraseEverything() async throws {
+        isErasing = true
+        defer { isErasing = false }
+        eraseProblem = try await eraser.erase()
+        if let eraseProblem { Diagnostics.record(eraseProblem) }
+    }
+
+    /// `true` als nu alles weg is. Raakt nieuwe gegevens niet aan.
+    func retryErase() async -> Bool {
+        guard !isErasing else { return false }
+        isErasing = true
+        defer { isErasing = false }
+        eraseProblem = await eraser.retry()
+        // De meldingen van nieuwe gegevens horen er wel weer te staan.
+        synchronizeReminders()
+        return eraseProblem == nil
+    }
 
     /// Vaste teksten van oude Nederlandse inspecties. Het is één transactie: mislukt die, dan is er niets veranderd en volgt bij de volgende start een nieuwe poging.
     private func translateInspections() {
@@ -219,7 +251,7 @@ final class AppModel {
     var canEditSafely: Bool { staleProblem == nil && readProblem == nil }
 
     /// Zwaar werk op de achtergrond met een zichtbare voortgangsmelding. Meldt zelf waarom er geen resultaat is.
-    func background<T: Sendable>(_ message: String, canCancel: Bool = false, _ work: @escaping @Sendable () throws -> T) async -> T? {
+    func background<T: Sendable>(_ message: String, canCancel: Bool = false, _ work: @escaping @Sendable () async throws -> T) async -> T? {
         let result = await runner.run(message, canCancel: canCancel, work)
         switch result {
         case .finished, .cancelled: break

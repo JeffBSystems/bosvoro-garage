@@ -216,8 +216,12 @@ final class DataAccuracyTests: StoreTestCase {
                 for text in ["1€2", "€€12", "1€2,50", "12€50", "€ 12 €", "12€€", "€-12", "€", "1\(sign)2", "\(sign)\(sign)12", "\(sign) 12 \(sign)", "1\(sign)2.50", "1\(code)2", "\(code)\(code) 5", sign, code, "12,-,-", "12,50,-", "1.2.3", "--5", "5-", "1e5", "0x10", "½", "12 €uro"] {
                     XCTAssertNil(Money.parse(text), "\(country) \(text)"); XCTAssertNil(Money.entered(text), "\(country) \(text)")
                 }
-                for text in ["€12", "12 €", " € 12 ", "\(sign)12", "12\(sign)", "\(sign) 12", "12\u{00A0}\(sign)", "\(code) 12", "12 \(code.lowercased())", "12,-", "€ 12,-"] {
+                for text in ["\(sign)12", "12\(sign)", "\(sign) 12", "12\u{00A0}\(sign)", "\(code) 12", "12 \(code.lowercased())", "12,-", " \(sign) 12 ", "\(sign) 12,-"] {
                     XCTAssertEqual(Money.parse(text), 1_200, "\(country) \(text)"); XCTAssertEqual(Money.entered(text), 1_200, "\(country) \(text)")
+                }
+                // Het euroteken hoort bij facturen altijd te lezen te zijn, maar typen mag het alleen als de app in euro's rekent (issue #31).
+                for text in ["€12", "12 €", " € 12 ", "€ 12,-"] {
+                    XCTAssertEqual(Money.parse(text), 1_200, "\(country) \(text)"); XCTAssertEqual(Money.entered(text), code == "EUR" ? 1_200 : nil, "\(country) \(text)")
                 }
                 // Wat de app zelf toont, is altijd weer in te voeren.
                 for cents in [100, 1_200, 123_400, 123_456_700] { XCTAssertEqual(Money.entered(Money.format(cents)), cents, "\(country) \(language) \(Money.format(cents))") }

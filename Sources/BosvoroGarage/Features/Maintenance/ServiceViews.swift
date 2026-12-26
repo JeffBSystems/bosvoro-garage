@@ -28,7 +28,7 @@ struct ServiceSection: View {
                 Button(tr("Save as my own service"), systemImage: "star") { editing = ServiceTemplate(from: draft) }
             }
             NavigationLink { ServiceListView() } label: { Text(tr("All my services")) }
-                .sheet(item: $editing) { ServiceEditor(service: $0, isNew: true) }
+                .sheet(item: $editing) { ServiceEditor(service: $0, isNew: true).showsErrors() }
         } header: { Text(tr("My services")) } footer: {
             if model.services.isEmpty { Text(tr("Save a service you do more often. Next time you fill it in with one tap.")) }
         }
@@ -83,7 +83,7 @@ struct ServiceListView: View {
         .navigationTitle(tr("My services"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { Button(tr("New service"), systemImage: "plus") { isNew = true; editing = ServiceTemplate() } }
-        .sheet(item: $editing) { ServiceEditor(service: $0, isNew: isNew) }
+        .sheet(item: $editing) { ServiceEditor(service: $0, isNew: isNew).showsErrors() }
         .confirmationDialog(tr("Delete this service?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible, presenting: deleting) { service in
             Button(tr("Delete \(service.title)"), role: .destructive) { model.perform { try model.store.delete(service) } }

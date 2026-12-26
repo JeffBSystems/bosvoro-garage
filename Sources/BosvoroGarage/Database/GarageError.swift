@@ -57,7 +57,7 @@ enum ErrorCode: String, Codable, CaseIterable, Sendable {
     case setAsideIncomplete = "BG-RESTORE-005", resetIncomplete = "BG-RESTORE-006"
     case migrationNewer = "BG-MIGRATION-001", migrationTranslation = "BG-MIGRATION-002"
     case importInvalid = "BG-IMPORT-001", importPartial = "BG-IMPORT-002"
-    case exportFailed = "BG-EXPORT-001"
+    case exportFailed = "BG-EXPORT-001", exportTooLarge = "BG-EXPORT-002"
     case offline = "BG-NETWORK-001", timeout = "BG-NETWORK-002", unreachable = "BG-NETWORK-003", insecure = "BG-NETWORK-004", refused = "BG-NETWORK-005"
     case notFound = "BG-NETWORK-006", serverError = "BG-NETWORK-007", unexpectedResponse = "BG-NETWORK-008", responseTooLarge = "BG-NETWORK-009"
     case unsafeAddress = "BG-NETWORK-010", connectionLost = "BG-NETWORK-011", tooManyRequests = "BG-NETWORK-012", serverBusy = "BG-NETWORK-013"
@@ -112,12 +112,13 @@ enum ErrorCode: String, Codable, CaseIterable, Sendable {
         case .restoreChanged: make(.restore, .error, false, "The checked files changed before they were restored.", "Choose the backup file again.")
         case .restoreNotShown: make(.restore, .critical, true, "The data was replaced but cannot be read.", "Try again. Your previous data is in Safety backups.")
         case .setAsideIncomplete: make(.restore, .critical, false, "Setting the database aside failed halfway.", "Do not delete the app. The files are still on this device.")
-        case .resetIncomplete: make(.restore, .error, true, "The records are erased, but some files are left.", "Erase all data again to remove the rest.")
+        case .resetIncomplete: make(.restore, .error, true, "The records are erased, but some files are left.", "Tap Try again to remove the rest. You do not have to erase everything again.")
         case .migrationNewer: make(.migration, .error, false, "The database was made by a newer app version.", "Update the app first.")
         case .migrationTranslation: make(.migration, .warning, true, "The fixed texts of older inspections could not be translated. Results and notes are unchanged.", "The app tries again at the next start.")
         case .importInvalid: make(.importing, .warning, false, "The imported content was not recognised.")
         case .importPartial: make(.importing, .warning, true, "A part of the files could not be added.")
         case .exportFailed: make(.export, .error, true, "The export failed.", "Check the free storage and try again.")
+        case .exportTooLarge: make(.export, .warning, false, "There is too much data for one SQL file.", "Make a full backup instead.")
         case .offline: make(.network, .info, true, "There was no internet connection.", network)
         case .timeout: make(.network, .warning, true, "The website did not respond in time.", network)
         case .unreachable: make(.network, .warning, true, "The website could not be reached.", network)

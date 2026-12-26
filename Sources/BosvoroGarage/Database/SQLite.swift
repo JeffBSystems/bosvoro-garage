@@ -136,6 +136,30 @@ final class SQLiteConnection {
         return result ?? .null
     }
 
+    /// Eén lange opdracht, zoals een kopie van de hele database, stopt zo kort na het annuleren van de taak. Alleen voor werk dat zonder gevolgen mag
+    /// afbreken: een momentopname of een kopie die nog wordt gecontroleerd.
+    func interruptible<T>(_ work: () throws -> T) throws -> T {
+        try Task.checkCancellation()
+        // SQLite vraagt dit op de draad van de taak zelf, dus `Task.isCancelled` gaat over de juiste taak.
+        sqlite3_progress_handler(handle, 200, { _ in Task.isCancelled ? 1 : 0 }, nil)
+        defer { sqlite3_progress_handler(handle, 0, nil, nil) }
+        do { return try work() } catch {
+            try Task.checkCancellation()
+            throw error
+        }
+    }
+
+    /// Haalt gewiste inhoud ook uit de bestanden: VACUUM schrijft de database opnieuw zonder resten, maar in WAL-modus staat die nieuwe versie eerst
+    /// alleen in het logbestand ernaast. Pas na dit checkpoint zijn het databasebestand vervangen en het logbestand leeg.
+    /// Over het geheugen van het toestel zelf zegt dit niets; dat beheert iOS.
+    func scrub() throws {
+        try execute("VACUUM")
+        // Een bezette database is hier geen fout maar een kolom met 1. Zonder deze controle leek het gelukt.
+        guard let row = try query("PRAGMA wal_checkpoint(TRUNCATE)").first, row["busy"]?.int == 0 else {
+            throw GarageError("The database is busy with something else. Try again in a moment.", .databaseBusy, detail: "checkpoint")
+        }
+    }
+
     /// Bereidt één statement voor en voert het uit voor elke set argumenten.
     func runMany(_ sql: String, _ argumentSets: [[SQLValue]]) throws {
         let statement = try prepare(sql)

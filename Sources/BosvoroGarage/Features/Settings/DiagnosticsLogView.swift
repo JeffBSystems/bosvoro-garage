@@ -20,6 +20,8 @@ struct DiagnosticsLogView: View {
     @State private var problem: GarageError?
     @State private var confirmClear = false
     @State private var isSaved = true
+    /// Ook het bestand is leeg; een lege lijst alleen zegt dat niet.
+    @State private var isCleared = true
 
     private var shown: [DiagnosticsLog.Entry] { DiagnosticsLog.filter(entries, query: query, severity: severity, module: module, days: days) }
 
@@ -53,7 +55,7 @@ struct DiagnosticsLogView: View {
                 if let export { ShareLink(item: export) { Label(tr("Share diagnostics"), systemImage: "square.and.arrow.up") } }
                 if let problem { ProblemLabel(error: problem) }
                 Button(tr("Clear log"), systemImage: "trash", role: .destructive) { confirmClear = true }
-                    .disabled(entries.isEmpty)
+                    .disabled(isCleared)
                     .confirmationDialog(tr("Clear the error log?"), isPresented: $confirmClear, titleVisibility: .visible) {
                         Button(tr("Clear log"), role: .destructive) { clear() }
                     } message: { Text(tr("This only removes the log. Your vehicles and records are not touched.")) }
@@ -77,6 +79,7 @@ struct DiagnosticsLogView: View {
     private func load() {
         entries = Diagnostics.log?.entries ?? []
         isSaved = Diagnostics.log?.isSaved ?? false
+        isCleared = Diagnostics.log?.isCleared ?? true
         if let module, !entries.contains(where: { $0.module == module }) { self.module = nil }
     }
 
