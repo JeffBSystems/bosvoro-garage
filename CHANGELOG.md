@@ -2,6 +2,11 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.4.4
+
+- **Scan VIN:** the camera button next to the VIN of a vehicle reads the number as text or as a barcode, for example behind the windshield, on the sticker in the door or on the registration document. You choose the right one. No photo is made or sent
+- The letters I, O and Q are never in a VIN, so they are read as 1 and 0
+
 ## V1.4.3
 
 ### Live data (Beta)

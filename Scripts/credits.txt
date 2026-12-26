@@ -36,6 +36,7 @@
 1|Sources/BosvoroGarage/Components/Branding.swift|Brand.credit
 1|Sources/BosvoroGarage/Components/Branding.swift|Brand.developer
 1|Sources/BosvoroGarage/Components/CameraScanner.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Components/CandidateScannerView.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Components/Components.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Components/Documents.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Components/ExamplePhotoViews.swift|Made by Jeffrey Boszhard
@@ -123,6 +124,7 @@
 1|Sources/BosvoroGarage/Domain/Tires.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/Tools.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/Trips.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Domain/VINReader.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/VehicleLabels.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/VehicleSpecs.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/VehicleTimeline.swift|Made by Jeffrey Boszhard
@@ -193,6 +195,7 @@
 1|Sources/BosvoroGarage/Features/Vehicles/SpecsView.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Vehicles/TiresView.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Vehicles/TiresView.swift|BrandFooter()
+1|Sources/BosvoroGarage/Features/Vehicles/VINScannerView.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Vehicles/VehicleDetailView.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Vehicles/VehicleDetailView.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Vehicles/VehicleListView.swift|Made by Jeffrey Boszhard
@@ -311,6 +314,7 @@
 1|Tests/GarageCoreTests/ToolTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/TranslationTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/TripTests.swift|Made by Jeffrey Boszhard
+1|Tests/GarageCoreTests/VINReaderTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/VehicleLabelTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/WidgetTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/WorkflowTests.swift|Made by Jeffrey Boszhard

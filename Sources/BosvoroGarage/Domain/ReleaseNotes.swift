@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.4.4", headline: "Scan the VIN.", items: [
+            new("camera.viewfinder", "Scan VIN", "Tap the camera next to the VIN of a vehicle and point it at the number behind the windshield, on the sticker in the door or on the registration document. It reads text and barcodes, on your iPhone only."),
+        ], highlights: ["Scan VIN"]),
         ReleaseNote(version: "V1.4.3", headline: "Live data that holds on.", items: [
             fixed("dot.radiowaves.left.and.right", "Live data in the background", "It no longer stops when the car is silent for a moment, for example when the engine starts. The app keeps trying for five minutes and shows it."),
             improved("arrow.trianglehead.2.clockwise", "Back by itself", "After a lost connection iOS can wake the app as soon as the adapter is there again, also with the iPhone locked."),

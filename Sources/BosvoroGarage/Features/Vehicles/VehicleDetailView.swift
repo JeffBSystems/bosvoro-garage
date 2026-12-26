@@ -209,7 +209,7 @@ struct VehicleEditor: View {
                 EnumPicker(tr("Aspiration"), selection: $draft.aspiration)
             }
             Section {
-                TextField("VIN", text: $draft.vin).textInputAutocapitalization(.characters).autocorrectionDisabled()
+                VINField(vin: $draft.vin)
                 NumberField(tr("Mileage"), unit: "km", value: $draft.mileage)
                 OptionalDateField(tr("APK expiry date known"), date: $draft.apkDate)
             } header: { Text(tr("Registration")) } footer: {

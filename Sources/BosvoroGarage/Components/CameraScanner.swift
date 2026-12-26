@@ -13,7 +13,7 @@ import VisionKit
 
 /// Leest tekst en barcodes terwijl ze in beeld zijn. De herkenning gebeurt op het toestel; er wordt geen foto gemaakt, bewaard of verstuurd.
 struct CameraScanner: UIViewControllerRepresentable {
-    enum Kind { case text, textAndBarcodes }
+    enum Kind { case text, textAndBarcodes, vin }
     let kind: Kind
     /// Wat de gebruiker zelf kan doen als de camera niet werkt, bijvoorbeeld "Type the license plate."
     let fallback: String
@@ -35,6 +35,8 @@ struct CameraScanner: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> DataScannerViewController {
         var types: Set<DataScannerViewController.RecognizedDataType> = [.text()]
         if kind == .textAndBarcodes { types.insert(.barcode(symbologies: [.ean13, .ean8, .itf14, .code128, .code39, .dataMatrix])) }
+        // Op de sticker in de deur staat het chassisnummer vaak ook als code.
+        if kind == .vin { types.insert(.barcode(symbologies: [.code39, .code128, .dataMatrix, .qr, .pdf417])) }
         let controller = DataScannerViewController(recognizedDataTypes: types, qualityLevel: .accurate, recognizesMultipleItems: true, isHighFrameRateTrackingEnabled: false, isHighlightingEnabled: true)
         controller.delegate = context.coordinator
         return controller

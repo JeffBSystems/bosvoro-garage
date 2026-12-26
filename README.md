@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.4.3</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.4.4</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -45,7 +45,7 @@
 
 | Your cars | |
 | :--- | :--- |
-| **Vehicles** | Details, photos, documents, labels, archive, search and comparison. Fill in a new one from an AutoScout24 link or a license plate |
+| **Vehicles** | Details, photos, documents, labels, archive, search and comparison. Fill in a new one from an AutoScout24 link or a license plate, and scan the VIN with the camera |
 | **Specifications and tires** | Oil, pressures and torques at hand. Tire sets with tread depth, age, kilometers and when to switch |
 | **Mileage history** | Every reading in one list with a chart, averages and warnings |
 | **Timeline** | Everything that happened to a car, by date, with the total costs |

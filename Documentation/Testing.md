@@ -1,10 +1,10 @@
 # Testing
 
-## Status of V1.4.3
+## Status of V1.4.4
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 700 of 702 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Core tests on Linux (Swift 6.2.4) | 705 of 707 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
@@ -68,7 +68,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 
 `PartScanTests.swift` covers barcodes, reading boxes, and parts from an invoice. `PartAuditTests.swift` has a regression test for the findings of the [third audit](Audits/3-Parts-and-Clearing.md) about parts, plus the upgrade from schema 12 to 13. `WorldwideTests.swift` covers other calendars, digits and ways to write amounts. `RegionTests.swift` covers countries, units, currency, amounts in every language, and which Autodoc page belongs to a part. `TranslationTests.swift` checks that every text exists in all languages with the same values and the right plural forms; it cannot tell whether a translation reads well.
 
-`PlateReaderTests.swift` covers which part of the text in view is a license plate, for many countries. The camera and the text recognition of iOS itself are not covered.
+`VINReaderTests.swift` covers which part of the text and barcodes in view can be a VIN. `PlateReaderTests.swift` covers which part of the text in view is a license plate, for many countries. The camera and the text recognition of iOS itself are not covered.
 
 Not covered: the interface, downloads from AutoScout24 and the RDW themselves, HTTPS on iOS, camera, photo processing, notifications, the Face ID prompt itself, file pickers and PDF drawing.
 
@@ -138,10 +138,16 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.4.3; the changelog shows V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.4.4; the changelog shows V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.4.4**
+
+- [ ] Edit vehicle > camera button next to VIN: the number is read behind the windshield, on the sticker in the door and on the registration document, and every character is right
+- [ ] Without access to the camera the reason is shown, and typing still works
+- [ ] Scanning a license plate still works as before
 
 **V1.4.3**
 

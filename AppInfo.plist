@@ -10,8 +10,8 @@
 -->
 <plist version="1.0"><dict>
 <key>CFBundleDisplayName</key><string>Bosvoro Garage</string>
-<key>CFBundleShortVersionString</key><string>1.4.3</string>
-<key>CFBundleVersion</key><string>24</string>
+<key>CFBundleShortVersionString</key><string>1.4.4</string>
+<key>CFBundleVersion</key><string>25</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>en</string><string>nl</string><string>de</string><string>ar</string><string>fr</string><string>pl</string><string>ru</string></array>
 <key>UIDeviceFamily</key><array><integer>1</integer></array>
@@ -21,7 +21,7 @@
 <key>NSSupportsLiveActivities</key><true/>
 <key>UIBackgroundModes</key><array><string>bluetooth-central</string></array>
 <key>NSCameraUsageDescription</key>
-<string>Bosvoro Garage uses the camera to take photos, scan receipts, part labels and barcodes, and read license plates for vehicles, inspections, defects and maintenance.</string>
+<string>Bosvoro Garage uses the camera to take photos, scan receipts, part labels and barcodes, and read license plates and VINs for vehicles, inspections, defects and maintenance.</string>
 <key>NSFaceIDUsageDescription</key>
 <string>Unlock Bosvoro Garage to keep your vehicle data private.</string>
 </dict></plist>
