@@ -2,6 +2,42 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.1.2
+
+A release with only fixes. Your data, settings and backups keep working, and the database stays at version 16.
+
+### Privacy
+
+- **Erase all data:** the erased text is also removed from the database file and the file next to it, while the app is open. If the database is busy, the app says so and you can try again ([#28](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/28))
+- **Something left after erasing:** the app says so on every first screen and after a restart, until it is solved. **Try again** removes only the rest and keeps what you added in the meantime ([#16](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/16))
+- **Notifications:** ones that were already shown are removed too when you erase everything ([#30](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/30))
+- **Error log:** entries older than 90 days also leave the file ([#36](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/36)), and clearing can be tried again if it failed ([#26](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/26))
+
+### OBD2 scanner (Beta)
+
+- **Clearing fault codes:** nothing is cleared if a module answers for the first time during the last checks. The app reads the car again first ([#12](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/12))
+- **Live data log:** if the file cannot be written, you see it right away instead of after stopping. Measuring goes on ([#37](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/37))
+
+### Amounts
+
+- **Typing another currency:** €12.50 in an app that uses dollars is refused instead of becoming $12.50 ([#31](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/31))
+- **After a restore:** no amounts are shown until the currency of the backup is known, with a button to try again ([#32](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/32))
+
+### Backups
+
+- **Safety backups:** the latest three are kept in the order in which they were made, also after changing the clock ([#29](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/29))
+- **SQL export:** a file that is too large to import again is no longer made. The app says so and advises a full backup ([#33](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/33))
+- **Cancel:** also stops while the database or a chosen file is being copied ([#34](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/34))
+
+### Messages
+
+- **Problems in an open window:** the message appears right away in that window, once ([#35](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/35))
+
+### Known limits
+
+- Tested on Linux with a simulated adapter. Not yet tested with a real iPhone, adapter, CarPlay or car
+- Erasing removes the data from the files of the app. What iOS keeps in the storage of the iPhone itself cannot be checked by an app
+
 ## V1.1.1
 
 A release with only fixes. Your data, settings and older backups keep working. The database goes to version 16 by itself; a backup made with V1.1.1 cannot be opened in an older version.

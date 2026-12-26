@@ -1,10 +1,10 @@
 # Testing
 
-## Status of V1.1.1
+## Status of V1.1.2
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 610 of 612 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Core tests on Linux (Swift 6.2.4) | 633 of 635 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
@@ -27,6 +27,8 @@ Scripts/test.sh --parallel
 They cover the database and migrations, direct saving, progress, defects, costs, OBD2, maintenance, template, demo data, SQL import and export, backup and restore (including damaged and malicious files) and report contents. They also cover the lock rules, drafts and recovery from a damaged database. They use a separate `.build-host` folder.
 
 `SQLExportTests.swift`, `OBDEvidenceTests.swift` and `DataAccuracyTests.swift` hold the regression tests for issues #9 to #24, fixed in V1.1.1. The faults were reproduced on an unchanged copy of V1.1 first.
+
+`EraseTests.swift` holds the regression tests for V1.1.2 (issues #16, #26 and #28 to #36), with more in `OBDEvidenceTests.swift` (#12, #37) and `ReminderTests.swift` (#30). The faults of #12, #26, #28, #29, #31, #33, #34 and #36 were reproduced on an unchanged copy of V1.1.1 first; the others follow from the code of that version.
 
 `AuditTests.swift` holds the regression tests from the source audit, and `ErrorHandlingTests.swift` covers failures such as full storage and unreadable data.
 
@@ -133,10 +135,20 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.1.1; the changelog shows V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.1.2; the changelog shows V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.1.2**
+- [ ] Make a full backup first, then install over V1.1.1: everything is still there
+- [ ] Wait for a maintenance notification and leave it in Notification Center. Erase all data: it disappears, and no other one comes
+- [ ] Erase all data: the first screen says that it worked. Only if something was left: the message stays through language and terms and after a restart, with **Try again** and **Later**
+- [ ] Cause an error with a window open, for example delete a recurring payment while storage is full: the message appears in that window, once, and after OK it does not come back when the window closes
+- [ ] Restore a backup in another currency: the amounts have that currency at once
+- [ ] Type `€5` in an app that uses dollars: Save is off and the field says which currency to use
+- [ ] Import a large backup from iCloud Drive and tap Cancel while it is being fetched: it stops within a moment
+- [ ] Live data for five minutes: no message about the log, and the file is complete. **With the real adapter**
 
 **V1.1.1**
 - [ ] Make a full backup first, then install over V1.1: vehicles, costs, recurring payments, settings and scans are all still there

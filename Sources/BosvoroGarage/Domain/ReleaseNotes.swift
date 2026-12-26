@@ -30,6 +30,17 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.1.2", headline: "Clear about what went wrong.", items: [
+            fixed("trash.slash", "Erase all data", "Erased text is also removed from the database file itself, and notifications that were already shown disappear too. If something is left, the app keeps saying so, also after a restart, and Try again removes only the rest."),
+            fixed("checkmark.shield", "Clearing fault codes", "Nothing is cleared if a module answers for the first time during the last checks. The app reads the car again first."),
+            fixed("dollarsign.circle", "Currency", "An amount in another currency, such as €12.50 in an app that uses dollars, is refused instead of taken over. After a restore, no amounts are shown until the currency is known."),
+            fixed("clock.arrow.2.circlepath", "Safety backups", "The latest three are always kept, also after changing the clock."),
+            fixed("externaldrive.badge.checkmark", "SQL export", "The app no longer makes a file that is too large to import again. It says so and advises a full backup."),
+            fixed("exclamationmark.bubble", "Problems in an open window", "A message appears right away in the window you are using, not only after closing it."),
+            improved("xmark.circle", "Cancel", "Also stops while a large database or file is being copied."),
+            fixed("list.bullet.clipboard", "Error log", "Entries older than 90 days also leave the file, and clearing can be tried again if it failed."),
+            fixed("waveform.path.ecg", "Live data log", "If the file cannot be written, you see it right away. Measuring goes on."),
+        ], highlights: ["Erase all data", "Clearing fault codes"]),
         ReleaseNote(version: "V1.1.1", headline: "Reliable to the last detail.", items: [
             fixed("checkmark.shield", "Clearing fault codes", "Only after every module gave its stored and pending codes. The app reads them once more just before clearing, and stops if they changed."),
             fixed("externaldrive.badge.checkmark", "SQL backups", "An incomplete or damaged file is refused before anything changes. Large files need less memory, and Cancel stops right away."),
