@@ -145,7 +145,8 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 
 **V1.4.6 and V1.4.5**
 
-- [ ] Flashlight (#51, froze the camera in V1.4.5) button when scanning a license plate, a VIN and a part: the light goes on and off, scanning goes on, and it goes off after choosing or Cancel
+- [x] Flashlight on when scanning a license plate, a VIN and a part: the camera no longer freezes (#51) *(V1.4.6, reported by the owner)*
+- [ ] The light goes off after choosing or Cancel
 - [ ] Light on, then to the Home Screen and back: the button shows what the light really does
 - [ ] The flash button of iOS is there when taking a photo and scanning a receipt
 
