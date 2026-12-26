@@ -32,6 +32,7 @@ struct OBDTileChoice: Equatable, RawRepresentable {
     init(rawValue: String) { self.init(rawValue.split(separator: ",").compactMap { UInt8($0) }) }
     var rawValue: String { ids.map(String.init).joined(separator: ",") }
 
+    var isStandard: Bool { self == Self.standard }
     var isFull: Bool { ids.count >= Self.most }
     func position(of id: UInt8) -> Int? { ids.firstIndex(of: id).map { $0 + 1 } }
     mutating func toggle(_ id: UInt8) { self = OBDTileChoice(ids.contains(id) ? ids.filter { $0 != id } : ids + [id]) }

@@ -441,6 +441,7 @@ struct OBDGauges: View {
 
 /// Welke waarden op het toegangsscherm en in CarPlay staan. Het nummer is de plek.
 struct OBDTilesView: View {
+    @Environment(AppModel.self) private var model
     @Binding var tiles: OBDTileChoice
     let available: [OBDParameter]
 
@@ -462,8 +463,13 @@ struct OBDTilesView: View {
                     .accessibilityAddTraits(position == nil ? [] : .isSelected)
                 }
             } footer: { Text(tr("Choose up to four, in the order in which you want to see them. Fewer values update faster.")) }
+            Section {
+                Button(tr("Reset to default"), systemImage: "arrow.counterclockwise") { tiles = .standard; model.clearLiveWidget() }.disabled(tiles.isStandard)
+            } footer: { Text(OBDTileChoice.standard.ids.compactMap { OBDParameter.byId[$0].map { tr(known: $0.name) } }.joined(separator: ", ") + "\n\n" + tr("Your choice is used the next time you press Start.")) }
         }
-        .navigationTitle(tr("Lock Screen and CarPlay"))
+        // Wat nu wordt gemeten, ligt vast tot Stop.
+        .disabled(model.obd.isLive || model.obd.isReconnecting)
+        .navigationTitle(tr("Live values"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

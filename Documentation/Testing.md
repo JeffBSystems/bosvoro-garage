@@ -1,6 +1,6 @@
 # Testing
 
-## Status of V1.4
+## Status of V1.4.1
 
 | Check | Result |
 | --- | --- |
@@ -138,13 +138,14 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.4; the changelog shows V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.4.1; the changelog shows V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
 
-**V1.4**
+**V1.4.1 and V1.4**
 
+- [ ] Settings > Widgets > Live values > Reset to default: the four standard values are back, and the widget shows them after the next Start
 - [ ] Simulated adapter: engine speed, speed and temperatures change together in the app, on the Lock Screen and in the Dynamic Island
 - [ ] Start the demo and go to the Home Screen: the Live data widget keeps changing for about ten minutes, and then says when the last value was. How often it really changes is written down
 - [ ] Open another screen while live data runs: it goes on, the Dashboard shows it, and Stop there works

@@ -136,6 +136,9 @@ final class OBDLiveDisplayTests: XCTestCase {
         XCTAssertEqual(choice.ids, [5, 12, 13, 4]); XCTAssertTrue(choice.isFull)
         choice.toggle(5)
         XCTAssertEqual(choice.rawValue, "12,13,4"); XCTAssertEqual(choice.position(of: 13), 2); XCTAssertEqual(OBDTileChoice(rawValue: choice.rawValue), choice)
+        // Terugzetten: toerental, snelheid, koelwater en olie, in die volgorde.
+        XCTAssertFalse(choice.isStandard); choice = .standard
+        XCTAssertTrue(choice.isStandard); XCTAssertEqual(choice.ids, [0x0C, 0x0D, 0x05, 0x5C]); XCTAssertFalse(OBDTileChoice([0x0D, 0x0C, 0x05, 0x5C]).isStandard)
     }
 
     /// iOS weigert een uitbreiding met een andere versie dan de app, en zonder deze sleutels verschijnt er niets.

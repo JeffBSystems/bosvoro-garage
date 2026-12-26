@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.4.1", headline: "Back to the standard values.", items: [
+            new("arrow.counterclockwise", "Reset live values", "One tap brings back engine RPM, vehicle speed, coolant temperature and oil temperature for the Live data widget, the Lock Screen and CarPlay. Also under Settings > Widgets > Live values."),
+        ], highlights: ["Reset live values"]),
         ReleaseNote(version: "V1.4", headline: "Live data keeps going.", items: [
             new("arrow.trianglehead.2.clockwise", "Reconnects by itself", "If the connection with the adapter is lost during live data, the app tries again for five minutes and goes on with the same values."),
             new("gauge.with.dots.needle.67percent", "Gauges", "Your chosen values are large at the top of the live data screen."),

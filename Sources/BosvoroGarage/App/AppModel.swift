@@ -310,6 +310,8 @@ final class AppModel {
 
     /// De widget met live waarden doet mee: dan worden de waarden daarvan ook gemeten.
     var hasLiveWidget: Bool { hasWidgets && widgetOptions.isOn }
+    /// Na het terugzetten van de keuze: anders blijven de oude waarden op de widget staan tot de volgende meting.
+    func clearLiveWidget() { if !obd.isLive { widgets.eraseLive() } }
     private var widgetOptions: WidgetOptions { WidgetOptions(.standard, on: PreferenceKey.widgets, payments: PreferenceKey.widgetPayments, car: PreferenceKey.widgetCar) }
 
     /// Ook hier: bij een leesfout blijft staan wat er stond.

@@ -2,6 +2,11 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.4.1
+
+- **Reset to default:** one tap brings back engine RPM, vehicle speed, coolant temperature and oil temperature for the Live data widget, the Lock Screen and CarPlay
+- **Settings > Widgets > Live values:** choose these values without an adapter connected
+
 ## V1.4
 
 Live data keeps going, and the demo really drives. Your data, settings and backups keep working, and the database stays at version 16.

@@ -13,6 +13,7 @@ struct WidgetSettingsView: View {
     @AppStorage(PreferenceKey.widgetPayments) private var showsPayments = true
     /// Leeg: de app kiest.
     @AppStorage(PreferenceKey.widgetCar) private var car = ""
+    @AppStorage(PreferenceKey.liveTiles) private var tiles = OBDTileChoice.standard
 
     var body: some View {
         Form {
@@ -29,6 +30,11 @@ struct WidgetSettingsView: View {
                     }
                 }
             } footer: { Text(tr("Widgets show the names of your cars, what is due and when, some specifications and the last live data. That is also visible when the app is locked and, for a widget on the Lock Screen, when your iPhone is locked. License plates, amounts and notes are never on them.")) }
+            Section {
+                NavigationLink { OBDTilesView(tiles: $tiles, available: []) } label: {
+                    LabeledContent(tr("Live values"), value: tiles.ids.compactMap { OBDParameter.byId[$0].map { tr(known: $0.name) } }.joined(separator: ", "))
+                }
+            } footer: { Text(tr("For the widget Live data, the Lock Screen and CarPlay.")) }
             Section(tr("Add a widget")) {
                 Label(tr("Home Screen: hold an empty spot, tap Edit, then Add Widget, and search for Bosvoro Garage."), systemImage: "apps.iphone")
                 Label(tr("Lock Screen: hold the Lock Screen, tap Customize and then the space for widgets."), systemImage: "lock.iphone")
