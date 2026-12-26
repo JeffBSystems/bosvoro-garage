@@ -1,0 +1,135 @@
+# OBD2 with Bluetooth (Beta)
+
+The app talks directly to an ELM327-type adapter with Bluetooth LE. No account, server or internet is involved.
+
+> **Status:** tested on Linux with a simulated adapter and a stand-in for CoreBluetooth only. Not yet tested with a real adapter, car or iPhone.
+
+## Which adapter
+
+| Adapter | Works? |
+| --- | --- |
+| Bluetooth LE (4.0 or later), ELM327 type, such as the Vgate iCar Pro Bluetooth 4.0 | Intended; not yet proven |
+| Classic Bluetooth (2.0 / 3.0) | No, iOS does not allow it for these adapters |
+| USB, such as ELM327 V1.5 with CH340 | No, an iPhone app cannot use USB serial devices |
+| Wi-Fi | Not built |
+
+The Vgate iCar Pro is expected to appear as `IOS-Vlink`, with service `18F0`, notify `2AF0` and write `2AF1`. This comes from public reports by other users and has not been checked here.
+
+## How to use it
+
+1. Plug in the adapter and switch the ignition on. Do not pair it in the iPhone settings; close other apps that use it.
+2. Open **Workshop > OBD2 scanner (Beta)**, which needs no vehicle, or a vehicle and then **Read car with OBD2 adapter (Beta)**. Search.
+3. Choose the adapter, then **Read the car**.
+4. Check the car. If the vehicle identification number differs from the stored one, saving and clearing are blocked until you open the right vehicle or correct the number. If the car gives no number, you confirm it yourself.
+5. Save the result with the car. Only then can fault codes be cleared, with the engine off and the ignition on.
+
+## What it does and does not do
+
+- Reads the emission-related data of standard OBD2 (SAE J1979): services 01, 02, 03, 07, 09 and 0A. Clears with service 04
+- ABS, airbag and comfort systems use commands of the manufacturer and are not read
+- `OBDCommand.isAllowed` is the only gate to the adapter: the Bluetooth code only accepts an `OBDRequest`, which cannot be made for anything else. Programming, coding and actuator tests are impossible
+- Only freeze frame 0 is read, of every module that has one
+- Clearing is not possible in a car that does not report RPM or speed, because the app then cannot establish that the engine is off and the car stands still
+- A module that first answers after the fault codes were read is asked for them once more. If it stays silent, the scan is incomplete and clearing is blocked, or reported as not verified
+- When a list is asked twice, the second valid answer of a module replaces its first. A code that is gone then is kept as "seen once", on the screen, in the notes and in the test report. No answer, a refusal or a damaged answer never removes a code
+- Before clearing, the saved scan must still have every code with exactly the module it was read from. A module that was changed or emptied by hand blocks clearing
+- Clearing is not possible when modules report different vehicle identification numbers, also not after confirming the vehicle. Saving the scan is possible
+- Clearing also erases the freeze frame and resets the readiness monitors. Permanent codes disappear only when the car itself finds that the fault is gone
+- Diesel cars before 2004, petrol cars before 2001 and electric cars may not answer at all
+
+## How it is built
+
+| Part | File | Tested on Linux |
+| --- | --- | --- |
+| Allowed commands, frames, codes, values, monitors | `Domain/OBDMessages.swift` | Yes |
+| Texts of common codes | `Domain/OBDCodes.swift` | Yes |
+| One question at a time, time limits, choice of channel | `Domain/OBDLink.swift` | Yes |
+| Connect, read, clear | `Domain/OBDSession.swift` | Yes |
+| State of the screen, test report | `Domain/OBDController.swift` | Yes |
+| Age and rate of live values | `Domain/OBDLive.swift` | Yes |
+| Simulated adapter | `Domain/OBDSimulator.swift` | Yes |
+| CoreBluetooth | `Services/BluetoothAdapter.swift` | Its logic, with a stand-in for CoreBluetooth |
+| Screens | `Features/Diagnostics/OBDViews.swift` | Only type-checked with stand-ins |
+
+After a time-out, a stop or unexpected data, nothing is sent until the adapter answers a check correctly. If it does not, the connection is closed. Answers that do not repeat the question are refused.
+
+## What the results mean
+
+| Shown | Meaning |
+| --- | --- |
+| No fault codes found | Every module answered completely, for stored and pending codes |
+| Partial scan | Something was refused, missing or damaged; the part and module are named |
+| Failed scan | The stored codes could not be read; says nothing about the car |
+| Not live | The last good value of this item is too old, or the car stopped giving it |
+| Cleared and checked | Confirmed, and afterwards every module reported no stored or pending codes |
+| Not confirmed | The command may have reached the car. Read again before doing anything else |
+| Nothing was cleared | The command was certainly not sent, or every module refused it |
+
+## How fast live data updates
+
+ELM327 adapters answer one request at a time, so the app asks for the chosen values one after another. The app goes round all of them at most ten times per second. The real speed depends on the car and the adapter and has not been measured yet. The screen shows it for each value.
+
+As an expectation: with 50 to 150 ms for each answer, one value updates about 6 to 10 times per second, and the seven standard values each about 1 to 3 times per second. Choose fewer values for a faster update. A value that stops is marked "Not live" after two missed answers, or when it is older than 5 to 15 seconds.
+
+## What is logged
+
+| What | Where | Contains |
+| --- | --- | --- |
+| Live data log | Adapter screen > Live data logs | CSV with each value, clock time, module, response time, missed values and the reason it stopped |
+| Test report | Adapter screen > Share test report | Bluetooth services found, kind of writes, protocol, modules, supported values, response times, last commands with raw answers |
+| Error log | Settings | Errors with their code |
+
+None of these has a licence plate, vehicle identification number or mileage, and nothing is sent by itself. The live data log does show when and how fast the car drove.
+
+## First test with the real adapter
+
+Parked:
+
+1. Build and install at home first, and check that the app opens. Try the simulated adapter once
+2. Close other OBD2 apps. Plug in the adapter, start the engine and only then connect: starting the engine can restart the adapter
+3. Connect in **Workshop > OBD2 scanner (Beta)**. Share the test report right away, also if connecting fails
+4. **Read the car**. Do not clear anything. Share the report again
+5. Live data with only RPM for one minute, then with the standard values for five minutes. Note the updates per second
+
+Driving:
+
+6. Fix the iPhone in a holder. Open Live data and press **Start** while parked. Do not touch the phone while driving, or let a passenger do it
+7. Keep the screen of live data open. A phone call, locking the iPhone or another app stops live data
+8. Park, press **Stop**, and share the live data log and the test report
+
+Save both files before you install a new version or restart the app: the test report is only kept in memory.
+
+| Problem | Look at |
+| --- | --- |
+| Adapter not in the list | Turn on **Show all Bluetooth devices**; is another app or phone connected to it? |
+| `BG-OBD-014` or "no usable channel" | "Services found" in the test report |
+| `BG-OBD-004`, `BG-OBD-012` | The last commands and their times in the test report |
+| `BG-OBD-006`, `BG-OBD-007` | Ignition, protocol, and the answer to `0100` |
+| Values missing or slow | "without value" and "ms on average" in the test report |
+| Connection lost while driving | Last line of the live data log, with the time |
+
+## From beta to final
+
+Do these on the iPhone with the real adapter. Afterwards use **Share test report**; the first six are ticked there automatically, for each connection separately.
+
+- [ ] Adapter connected and recognised
+- [ ] Car answered
+- [ ] Fault codes read, and equal to those of another scanner or app
+- [ ] Values read
+- [ ] Live data for 30 seconds
+- [ ] Fault codes cleared and checked (only when there is a code that may be cleared)
+- [ ] The list of values is plausible: coolant temperature, RPM equal to the dashboard
+- [ ] Pull out the adapter during live data: a clear message, no frozen values
+- [ ] Switch Bluetooth off during a connection: a clear message, and connecting works again afterwards
+- [ ] Refuse the Bluetooth permission: a clear message
+- [ ] Disconnect and connect again right away
+- [ ] Put the app in the background and return
+- [ ] The saved session is with the right car
+- [ ] The report says which service, characteristics and kind of writes the adapter uses (expected: `18F0`, `2AF0`, `2AF1`)
+- [ ] Stop during reading reacts at once, and reading again works
+- [ ] Live data for five minutes, and once until the phone locks or the app goes to the background
+- [ ] Clearing with the engine running is refused
+- [ ] A vehicle with another VIN: saving and clearing are blocked
+- [ ] Leave the adapter plugged in until it sleeps, then connect again
+
+When all of this works, remove "(Beta)" in `SettingsView.swift`, `OBDViews.swift`, `VehicleDetailView.swift`, `DiagnosticsViews.swift` and the documentation.

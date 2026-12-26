@@ -1,0 +1,160 @@
+# Changelog
+
+Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
+
+## V1.0
+
+Everything that was numbered V3.0 to V4.0.4 before is now V1.0. OBD2 with an adapter is in beta: it was tested with a simulated car, **not with a real adapter or car**. Not every screen has been checked on an iPhone; see [Testing](Documentation/Testing.md).
+
+### Name and design
+
+- **Bosvoro Garage**, a Bosvoro Automotive product, made by Jeffrey Boszhard, with its own logo, icon and colors
+- **Links at the bottom:** tap Jeffrey Boszhard for GitHub or Bosvoro Automotive for the website
+- New pages for the changelog and the licenses
+
+### Languages, countries and units
+
+- **Seven languages:** English, Dutch, German, Arabic (right to left), French, Polish and Russian, for the screens, messages, notifications, inspection and every PDF. What you type yourself is never translated
+- **Units:** metric, UK or US, chosen by country and free to change. Stored values do not change
+- **Currency** by country, also currencies without cents. Existing amounts are never converted
+- **Name of the technical inspection** per country, such as APK, MOT or HU. License plate lookup only in the Netherlands
+- Numbers with a point, comma, space or apostrophe are read the same way everywhere, also in other scripts and calendars. A space in the wrong place is refused
+
+### OBD2 (Beta)
+
+- **Bluetooth LE adapters** of the ELM327 type: stored, pending and permanent fault codes, freeze frame, readiness monitors and the vehicle identification number, with or without a vehicle in the app
+- **Live data** with the lowest and highest value, the module and the rate, saved in a log on the iPhone
+- **Clearing** only after saving and a confirmation, with the engine off and the car standing still. The saved scan must have every code of every module. The command is sent once and never repeated, and the app reads again afterwards
+- **Clear about what is missing:** an answer that is late, damaged or refused is never shown as "no fault codes", and an incomplete scan stays marked as incomplete
+- **Comparing two scans** by code and module
+- Another car, an unknown engine state or a scan that was not saved stops the app before anything is sent
+- Simulated adapter and a test report without personal details
+- There is no command for programming, coding or controlling parts of the car
+
+### Vehicles
+
+- **Specifications:** oil, other fluids, tire pressure, torques, spark plugs and battery
+- **Tires:** sets with tread depth, age, kilometers, storage place and history
+- **Mileage history:** every reading in one list with a chart, averages, warnings and corrections
+- **Accidents and modifications** with costs, photos, documents and a PDF
+- **Labels**, for example for a car of a family member, and scanning a license plate with the camera
+- **Archive:** archiving stops the recurring expenses of a vehicle and keeps what was paid
+- **Timeline** with everything that happened to a car and the total costs
+
+### Workshop
+
+- **Parts:** stock, reservations, minimum, value and history. Parts used in maintenance are taken from stock once
+- **Scan parts:** barcode, article number and brand from a box. The app never mixes two boxes
+- **Autodoc:** search a part and keep its Autodoc number. It is the only shop that works with the inventory for now
+- **Parts from an invoice**, a first version: you check every line. Repeated invoices, returns, other currencies and prices that are not clear are reported
+- **Tools:** status, lending, inspections, calibration and value
+- **Procedures** with steps, photos and revisions, and **repair projects** with tasks, parts, budget and photos
+- **My services:** fill in a service with one tap
+- **Pre-trip checks:** quick, standard, long journey or your own
+
+### Costs, reports and reminders
+
+- **Fuel and expenses:** consumption, recurring and upcoming payments, cost per kilometer and an estimate per year. Every cost counts once
+- **Sales dossier** for a buyer, and PDF files of parts, tools, costs, mileage and more
+- **Notifications** for payments, tires, tools, stock, warranty, projects and checks, each with its own switch. A reminder moves along with the date of the next service
+- **Dashboard** with projects, payments, stock, tools and recent activity
+
+### Data and errors
+
+- **Clear errors:** what went wrong, whether your data was saved and what you can do. The error log stays on the iPhone and holds no personal details
+- **Safer backup and restore,** also when storage is full or files are missing. Large tasks can be cancelled
+- A failed read is never shown as zero costs or an empty list
+- **Erase all data** also disconnects the adapter and removes temporary files
+- **Database schema 14.** Backups made since V0.1.0 can be restored; a backup from this version cannot be restored in an older one
+- The findings of six audits are fixed; see [Audits](Documentation/Audits/README.md)
+
+## V0.2.0
+
+### Added
+
+- **AutoScout24:** paste a listing link when adding a vehicle; the app fills in the details, the seller's text and up to 10 photos
+- **RDW licence plate lookup:** enter a Dutch plate for a new or saved vehicle; the app fills in brand, model, year of first registration, fuel, power, engine size and APK date. It warns about an illogical odometer, open recall, expired APK, export or taxi
+- **Plate from AutoScout24:** when a listing from the Netherlands shows the plate, the app looks it up at the RDW right away
+- **Maintenance PDF:** all maintenance of a vehicle, or the jobs you choose, to show a buyer: who did it, date, mileage, parts, photos and the last time per component. You choose whether costs, notes, plate and VIN are included; the app points out missing or decreasing mileage first
+- **Several jobs in one service:** tick everything that was done, with "Small service" and "Large service" as a quick start and a field for other work. The title is filled in if you leave it empty. Database schema 2; existing records are kept
+- **Receipts and invoices:** keep PDFs with a vehicle, defect or maintenance record, chosen from Files or scanned with the camera. They are included in full backups and can be added to the maintenance PDF
+- **APK reminder:** for purchased vehicles, 2 weeks, 1 month or 2 months ahead plus a last one a week before; an APK that expires within 60 days is on the dashboard
+- **New vehicle:** photos can be added before the first save
+- **Example photos:** 145 photos of car parts with 180 checks, also in existing inspections and without internet. Tap a photo to view it full screen and zoom
+- **Photo credits:** maker and licence below each photo and under Settings > Example photos
+- **Animations:** smoother expanding, status buttons, counters and progress bars; toned down when Reduce Motion is on
+
+### Changed after the source audit
+
+AutoScout24 import:
+
+- **Limits:** a page can be at most 5 MB and a photo 8 MB, counted after unpacking; at most three photos are downloaded and processed at once
+- **Addresses:** only HTTPS to AutoScout24 is allowed, and every redirect is checked before the app connects to it
+- **Confirmation:** the app lists the fields that would change and asks first; you can also fill only the empty fields
+- **Other car:** after you confirm, all details and photos of the previous car are removed, including your own photos. Your own photos count as input, so the app asks first
+- **Price:** only taken over when the page shows that it is in euros
+- **Production year:** only filled in when the listing gives it; the first registration goes in the notes
+- **Turbo:** only set for engine names that always mean a turbo; no longer for PureTech or TGI, 3.0 TFSI or the word "turbo" alone
+- **Changed pages:** unknown or damaged page data gives a clear message; a second place in the page is tried first
+- **Stop button**, and closing the editor stops the download
+
+Rest of the app:
+
+- **Drafts:** "Start over" also removes new photos, and the app warns when a draft cannot be stored
+- **Photos:** a failed save also removes photo files that were already written; images with extreme dimensions are refused
+- **PDF:** the file name limit now counts bytes, because one visible character can take up many
+- **Damaged database:** if moving the files back also fails, the app says where they are; two attempts never share a folder
+- **Reminders:** completed tasks no longer take up one of the 60 places, a reminder later in the current minute still fires, valid reminders stay in place during an update, and permission given in Settings is picked up
+- **Backups:** two safety backups in the same second no longer replace each other, and an existing file stays until the new one is ready
+- **File window:** cancelling is no longer shown as an error
+
+### Fixed
+
+First called V0.1.1.
+
+- **Dashboard:** the "Add vehicle" button on the empty dashboard was stretched and had no text
+- **Dashboard:** quick actions keep their normal size and always show icon and text
+- **OBD2:** if live data cannot be read, the app shows an error instead of an empty session that would erase the data when saved
+- **Double tap:** tapping Save or Start twice no longer stores photos or inspections twice
+- **Start:** if iOS loads the app while the iPhone is locked, the database is opened again as soon as the app becomes active
+- **Reminders:** shown while the app is open, no longer restored by an older update running at the same time, and a refusal by iOS is reported
+- **Errors:** clear Dutch messages for full storage, an unreadable database and deleted vehicles; photo loading errors are shown
+- **Damaged database:** also offered when single records are unreadable; if setting files aside fails, everything is moved back
+- **Import:** refuses values that are valid but written differently from what the app stores, such as lowercase IDs
+- **PDF:** a very long vehicle name no longer prevents the report from being created
+
+## V0.1.0
+
+First version. Builds and starts on an iPhone, but most functions are not yet tested there; see [Testing](Documentation/Testing.md).
+
+### Added
+
+- Dashboard, Vehicles, Inspections, Maintenance and Settings tabs, with a Dutch interface and English component names
+- Vehicle records with photos, archive, search, filters, sorting and side-by-side comparison
+- Used-car inspection with 24 sections and 320 checklist items (template version 1), saved to SQLite on every tap
+- Measurements with assessment, DOT tyre dates, red flags, repair cost estimates and a purchase decision
+- Defect registration, linked to inspection items without duplicates
+- Manually entered OBD2 sessions: trouble codes, live data, readiness monitors and before/after comparison
+- Maintenance history, planning by date and mileage, intervals and local reminders
+- Local photos with captions; location metadata is removed
+- PDF reports: full, defects only and purchase summary
+- SQL export and validated SQL import; full backup and restore including photos
+- Optional Face ID lock with device passcode fallback
+- Removable demo data
+
+### Fixed during the source audit (before release)
+
+- **Restore:** existing photos are never overwritten. A photo with the same name but other contents gets a new name, so a failure or a killed app leaves the old data complete
+- **Restore and import:** the file list must match the manifest exactly, photos are compared by SHA-256, impossible numbers and dates are refused, and hidden schema objects and overlapping ZIP entries are detected
+- **Backup:** checksums and writing the ZIP no longer block the interface
+- **Damaged database:** the app can set it aside and start empty, so that a backup can be restored
+- **Lock:** only successful authentication unlocks the app. Data is now also covered when the app switcher opens
+- **DOT code:** week 53 is accepted in years that have one in the US or the ISO week numbering, and refused in other years
+- **Critical findings:** a defect that was raised to critical is no longer hidden behind a Fail item that is not critical itself
+- **Drafts:** a restored draft only applies the fields you changed, so it cannot overwrite newer data
+- **Input:** an editor with an invalid amount cannot be saved; implausible measurements are flagged instead of rated good
+- **Percentages:** no longer 1% too low through floating-point rounding
+- **Maintenance:** the suggested next service follows a changed date or mileage
+- **Photos and PDF:** lower memory use when importing, viewing and creating reports
+- **Privacy:** temporary exports, PDFs and import copies are removed at the next start
+- **Template:** corrected the Dutch ownership transfer and insurance instructions, tyre, oil level, temperature and idle guidance, and one red flag name

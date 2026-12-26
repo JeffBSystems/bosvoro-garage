@@ -1,0 +1,73 @@
+# Architecture
+
+```
+SwiftUI views (Features, Components)
+        │ reads state, calls actions
+AppModel / InspectionSession / NavigationModel   (@MainActor, @Observable)
+        │
+GarageStore   (one lock, synchronous)  ──  Attachments/, SafetyBackups/
+        │
+SQLite (system library)
+```
+
+## Folders in `Sources/BosvoroGarage`
+
+Names, logo shapes and file prefixes of the brand are in `Domain/Brand.swift`, the reusable views in `Components/Branding.swift`.
+
+| Folder | Contents | Host-tested |
+| --- | --- | --- |
+| `Models` | Records and enums | yes |
+| `Database` | SQLite wrapper, row coding, schema, SQL export/import, backup | yes |
+| `Repositories` | `GarageStore`, the only access to database and photo files | yes |
+| `Domain` | Reading for the screens, error log, progress, costs, schedules, template, OBD2 reference, report contents, ZIP | yes |
+| `Network` | Downloader with limits, AutoScout24 link, RDW licence plate | yes, against a local server |
+| `Services` | Photos, reminders, PDF drawing, lock, haptics | no |
+| `App`, `Features`, `Components`, `DesignSystem` | Interface | no |
+
+`Sources/CGarageSupport` holds the CRC-32 and SHA-256 code. `Sources/CSQLite` is only used by the Linux tests.
+
+## Decisions
+
+**One app target.** Xtool needs a single library product. With `BG_HOST_TESTS=1`, `Package.swift` builds only the platform-independent folders, so the same source files can be tested in WSL2.
+
+**A lock instead of an actor.** `GarageStore` is synchronous and serialised by a lock. A status change is on disk before the tap has been handled, and fast consecutive taps cannot overtake each other. Backup, export and PDF creation run in background tasks. A backup only holds the lock while it takes a snapshot and hard-links the photos.
+
+**The database leads.** `AppModel` only holds copies that it has read. Item changes update a single record; larger actions reload. `GarageReader` reads a complete snapshot before anything on screen changes, and remembers what could not be read.
+
+**Errors.** One type, `GarageError`, with a stable code, advice and what happened to the data. They are kept in a local log without personal details. See [Error-Handling.md](Error-Handling.md).
+
+**Mileage.** `MileageHistory` reads the readings from the records they belong to (`MileageBearing`); only readings entered by hand have their own table. Editing or deleting a record therefore always changes the history as well, and nothing can appear twice. `GarageStore.save` works out the current mileage again: the latest reading that raises no doubt, and never lower than the undated mileage from before the history.
+
+**Scanning parts.** `CameraScanner` shows the camera of iOS and passes on texts and barcodes. `PartBarcode` checks and normalizes the code, `PartTextReader` suggests numbers, brand and kind, `PartScanSession` keeps two boxes apart, and `Part.matches` looks for the same part in the inventory; with more than one candidate the user chooses. There is no product database online: free ones do not know car parts well enough, and Autodoc has no public interface, so the app cannot look anything up by itself. `PartShopBrowser` shows the website of Autodoc inside the app; on a product page `PartShop.Page` takes the item number from the address, and only fills it in by itself when the EAN, or the brand with the article number, is on the page. `PartInvoiceReader` is a first version, tested with made-up lines; adjust it to the real layout when there is an invoice.
+
+**Stock.** There is no stored balance. Stock is the sum of `stock_movements` minus the consumed `part_usages`; reserved is the sum of the reserved ones. Saving work replaces its usages, so saving twice or restoring a backup cannot deduct twice. Every change is checked against negative stock in the same transaction and written to `stock_log`. When a vehicle or work is deleted, its consumption becomes a normal stock-out; for work you can choose to put the parts back. Opening stock is only booked for a part without movements. A part with any history can only be archived.
+
+**Notifications are worked out, not stored.** After every change the app makes the list of notifications that should exist and `ReminderSync` makes iOS match it. There is no second administration that can go out of step.
+
+**Drafts.** Editors save unfinished input in `app_settings` under `draft.*` and restore it the next time the same editor opens. The draft includes the record it started from, so only changed fields are applied (`DraftMerge`). Tab, navigation path, filters and search text are kept in `UserDefaults`.
+
+**Network.** Only `Network` uses the internet, after the user pastes a link or looks up a licence plate. `PartShop` only makes the address with a part number for the web view. `Downloader` checks each address and redirect before connecting and counts the received bytes. `Listing` decides what is taken over and which fields need confirmation. Unknown JSON is read through `JSONTree`, where a missing or changed field is simply empty.
+
+**RDW.** `RDWService` sends only the plate to `opendata.rdw.nl` (open data, no key). `RDWVehicle` fills empty fields only; the RDW's APK date always wins. A plate of another brand fills in nothing. `RDWFill` removes the details of an earlier lookup when the plate turns out to be wrong.
+
+**Languages.** The English sentence is the key: `tr("\(count) of \(total)")` looks up `{1} of {2}` in `Resources/Languages/<code>.json`. `\(n, "part", "parts")` becomes `{1|# part|# parts}`, and a translation has as many forms as its language needs (Arabic six). A missing key shows English; `TranslationTests` finds every text in the source and fails when one is not translated. Texts from the database or a fixed list go through `tr(known:)`; identifiers, file names and log entries are never translated.
+
+**Country and units.** `Region.current` holds the country, language, units and currency. The country decides about the RDW, the name of the inspection (`APK` in every key and translation is replaced) and the Autodoc shop.
+
+**Documents.** Receipts and invoices are attachments with the extension `.pdf` in the same table as photos, so no migration was needed and backups include them. `Attachment.isDocument` keeps the two apart.
+
+**APK.** `ApkSchedule` works out the notifications from the APK date; nothing is stored except the chosen number of days. `AppModel` plans them again when a vehicle changes.
+
+**Example photos.** Bundled with the app and linked to checks by template item ID. They are never stored in the database or in backups.
+
+**Reminders.** `PlannedReminder` decides which notifications should exist. `ReminderSync` runs one round at a time and always continues with the newest plan.
+
+**Lock screen.** It uses its own window so that it also covers open sheets. It appears as soon as the app becomes inactive. iOS performs the authentication, and the app stores no biometric data. The rules are in `LockPolicy`: only a successful result unlocks, including when no passcode is set.
+
+**Liquid Glass.** Only native controls and APIs, such as `TabView`, `glassEffect` and the glass button styles. The system handles reduced transparency and contrast.
+
+**Swift 5 language mode** is set with the Swift 6.2 tools.
+
+## Room for later
+
+OBD2 sessions are independent of how the values arrive (`DiagnosticSession`, codes, measurements and monitors), and the Bluetooth adapter fills the same records. `OBDSession` only knows the protocol `OBDTransport`; CoreBluetooth and the simulated adapter both implement it. `OBDLine` handles one request at a time and sends nothing while it is unsure whether the adapter is in step; `OBDRequest` exists only for allowed commands. `OBDController` ties a connection to one vehicle and checks the database before clearing; `OBDLiveMonitor` keeps the age of each value and works with given times, so it can be tested without waiting. An incomplete scan is marked with a fixed sentence in the notes of the session, so the schema did not change. See [OBD2 with Bluetooth](OBD2-Bluetooth.md). All records have UUIDs, and editable ones have timestamps, which leaves room for a sync or Bosvoro Connect link. None of that is implemented.

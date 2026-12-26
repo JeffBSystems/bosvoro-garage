@@ -1,0 +1,39 @@
+# Build
+.build/
+.build-host/
+.swiftpm/
+.bsp/
+/Packages
+/xtool/
+DerivedData/
+xcuserdata/
+*.app/
+*.ipa
+*.dSYM/
+
+# Signing en authenticatie
+*.p12
+*.p8
+*.cer
+*.pem
+*.key
+*.mobileprovision
+.netrc
+.env
+.env.*
+
+# Persoonlijke data
+*.sqlite
+*.sqlite-*
+*.db
+*.sql
+*.bgbackup
+*.zip
+# Testback-ups met verzonnen gegevens, gemaakt door oudere versies
+!Tests/GarageCoreTests/Fixtures/V0.*.zip
+private/
+
+# Overig
+.DS_Store
+*.tmp
+*.log

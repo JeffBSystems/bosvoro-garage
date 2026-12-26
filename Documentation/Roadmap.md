@@ -1,0 +1,53 @@
+# Roadmap
+
+Nothing on this page is in the app, unless it says so. The owner keeps the planning on a private board.
+
+## Before the first release
+
+- Complete the [device checklist](Testing.md#device-checklist)
+- Fix what that turns up, then tag the version
+
+## Planned
+
+### V1.0
+
+Everything in the [changelog](../CHANGELOG.md) is built and tested on Linux. Still open: the [device checklist](Testing.md#device-checklist), and the [test with a real adapter](OBD2-Bluetooth.md#from-beta-to-final) before OBD2 can leave beta.
+
+Choices that hold for everything that follows:
+
+- One source for every fact. Mileage readings, costs and stock levels are worked out from the records they come from, so editing or restoring can never count something twice
+- The fields of a record type are described once and used by the editor, the detail screen and the PDF
+- New data gets its own migration, tested on data from an older version
+
+"Built" means: in the source code and tested on Linux. It does not mean tested on an iPhone.
+
+### Later
+
+1. **History check** – enter the result of a carVertical report: date, mileage readings, damage, theft and number of owners, with a warning when a mileage reading goes down
+2. **Encrypted backups** – optional password; without it the backup cannot be opened.
+3. **Reading Autodoc invoices precisely** – the first version is in V1.0; adjust it to the real layout when there is an invoice, and read scanned invoices too
+4. **Web panel** – a complete web version connected to the app, that syncs your inventory, parts list and vehicles, with everything the app can do except OBD scanning. It needs a server, accounts and a safe way to sync, so it stays optional: the app keeps working offline without it
+5. **iOS 18 as well as iOS 26** – look into one app that keeps Liquid Glass on iOS 26 and has the normal look on iOS 18. That would add the iPhone XR, XS and XS Max. For now only iOS 26 and up is supported
+6. **License plate lookup in more countries** – where a government offers one. The United Kingdom (DVLA) needs a key, so a server or a key of your own; other countries are still to be looked into
+7. **More shops** – next to Autodoc, for the inventory
+8. **Translations checked by native speakers**, and more languages
+
+A release tag follows only after the device checklist is complete.
+
+## Ideas
+
+- Widgets and Live Activities
+- Sync between devices, possibly together with the web panel
+
+## Bosvoro ecosystem
+
+Future plans, not in the app. No architecture and no date have been decided.
+
+- Finish the new name and logo in the app of **Bosvoro Connect**
+- One visual identity for both products; see [Branding.md](Branding.md)
+- Look into integration between Bosvoro Garage and Bosvoro Connect
+- Look into whether both should become modules in one app
+- Look into shared vehicle records and data from connected vehicles
+- Look into optional synchronization and what backend that would need
+
+Whatever is chosen, two things stay: Bosvoro Garage works on its own and offline, and the iPhone talks to the OBD2 adapter directly over Bluetooth, without a server or Bosvoro Connect.

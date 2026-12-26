@@ -1,0 +1,1790 @@
+{
+ "photos": [
+  {
+   "id": "underbody-13",
+   "caption": "Chassis number in the floor, under a flap",
+   "author": "Pava",
+   "license": "CC BY-SA 3.0 it",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/it/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:%22_12_-_ITALY_-_chassis_code_-_codice_telaio_Alfa_Romeo_Mito_ZAR_955.JPG"
+  },
+  {
+   "id": "engine-bay-31",
+   "caption": "Engine bay of a modern car",
+   "author": "StefanNWiki",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Motorraum_VW_Caddy_(2K)_EcoFuel.jpg"
+  },
+  {
+   "id": "engine-bay-5",
+   "caption": "Engine bay, coolant reservoir at the bottom left",
+   "author": "Acgskup",
+   "license": "CC BY 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Engine_bay_of_a_Toyota_Yaris_Hybrid_GR_Sport.jpg"
+  },
+  {
+   "id": "timing-belt-3",
+   "caption": "Timing belt, removed from the engine",
+   "author": "Riccardo Nicola",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Cinghia_distribuzione.JPG"
+  },
+  {
+   "id": "timing-chain-7",
+   "caption": "Timing belt with sprockets and tensioners",
+   "author": "The RedBurn",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Timing_belt_drive_components.jpg"
+  },
+  {
+   "id": "timing-chain-5",
+   "caption": "Timing chain on an opened engine",
+   "author": "Logansenf",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Timing_Chain.jpg"
+  },
+  {
+   "id": "timing-chain-0",
+   "caption": "Timing chain with sprockets",
+   "author": "Kolossos",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Nockenwellenantrieb.jpg"
+  },
+  {
+   "id": "serpentine-belt-0",
+   "caption": "Serpentine belt over the pulleys",
+   "author": "Hans Haase",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Keilrippenriemen_Servopumpe_Spannrollen_VW_T4_IMG_20160922_135213.jpg"
+  },
+  {
+   "id": "valve-cover-6",
+   "caption": "Valve cover (drawing)",
+   "author": "Sebastian Hirnschall (planex2d.org)",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Valve_cover_of_an_inline-four_engine,_3D_CAD_model.png"
+  },
+  {
+   "id": "engine-oil-10",
+   "caption": "Oil cap with oil residue around it",
+   "author": "Frettie",
+   "license": "CC BY 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cover_of_refill_oil_tank_in_1,2_HTP_engine_in_%C5%A0koda_Fabia_I.jpg"
+  },
+  {
+   "id": "head-gasket-1",
+   "caption": "Head gaskets, removed from the engine",
+   "author": "Auge=mit",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Zylinderkopfdichtungen_Motorsport_noBG.jpg"
+  },
+  {
+   "id": "radiator-8",
+   "caption": "Clean green coolant, hose with clamp",
+   "author": "EvelynGiggles",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Antifreeze_in_the_radiator.jpg"
+  },
+  {
+   "id": "radiator-6",
+   "caption": "New radiator in its box",
+   "author": "Zydorczuk",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ch%C5%82odnica.JPG"
+  },
+  {
+   "id": "air-intake-5",
+   "caption": "Air intake with open filter on the engine",
+   "author": "Sandstorm",
+   "license": "CC BY-SA 2.5",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:Airbox2l16v.jpg"
+  },
+  {
+   "id": "air-intake-6",
+   "caption": "Intake manifold",
+   "author": "user:Yones",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Manifold_(Toyota_3A-U).JPG"
+  },
+  {
+   "id": "air-filter-3",
+   "caption": "Air filter in the filter box",
+   "author": "Filipograf",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Soucastka_15.JPG"
+  },
+  {
+   "id": "air-filter-0",
+   "caption": "Dirty air filter",
+   "author": "Filipograf",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Soucastka_01.JPG"
+  },
+  {
+   "id": "battery-10",
+   "caption": "Battery in the engine bay",
+   "author": "dave_7 from Lethbridge, Canada",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Disconnect_negative_battery_cable_(4144787843).jpg"
+  },
+  {
+   "id": "battery-15",
+   "caption": "Heavy corrosion on a battery terminal",
+   "author": "MarkBuckawicki",
+   "license": "CC0",
+   "licenseURL": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Battery_Terminal_Corrision.jpg"
+  },
+  {
+   "id": "alternator-15",
+   "caption": "Alternator with pulley and belt",
+   "author": "Angelsharum",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Alternator.jpg"
+  },
+  {
+   "id": "alternator-35",
+   "caption": "Lit warning lights with a faulty alternator",
+   "author": "Danielrayyan09",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Toyota_Wish_Alternator_failure.jpg"
+  },
+  {
+   "id": "oil-leak-1",
+   "caption": "Engine and drivetrain from below",
+   "author": "Suazar2024",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Oil_pan.jpg"
+  },
+  {
+   "id": "engine-oil-3",
+   "caption": "Dark, used oil while draining",
+   "author": "Dvortygirl",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Draining_motor_oil.jpg"
+  },
+  {
+   "id": "engine-oil-17",
+   "caption": "Topping up oil",
+   "author": "Santeri Viinamäki",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Pouring_engine_oil_to_motor.jpg"
+  },
+  {
+   "id": "dipstick-7",
+   "caption": "Pulling the oil dipstick",
+   "author": "Dvortygirl",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Engine_oil_dipstick.JPG"
+  },
+  {
+   "id": "dipstick-10",
+   "caption": "Yellow handle of the oil dipstick",
+   "author": "Frettie",
+   "license": "CC BY 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Oil_dipstick_in_%C5%A0koda_Fabia_I,_engine_1,2_HTP.jpg"
+  },
+  {
+   "id": "emulsion-1",
+   "caption": "Black oil residue on the camshafts",
+   "author": "Ethan Tyrer",
+   "license": "CC BY 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Oil_sludge_Vauxhall_Corsa_1.2_Z12XE.jpg"
+  },
+  {
+   "id": "wiring-3",
+   "caption": "Wiring harness with connectors",
+   "author": "Ildar Sagdejev (Specious)",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2008-04-17_Geo_Storm_instrument_cluster_wiring_harness.jpg"
+  },
+  {
+   "id": "turbocharger-26",
+   "caption": "Turbocharger, removed from the engine",
+   "author": "Pippi",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Turbo_charger_1.jpg"
+  },
+  {
+   "id": "turbocharger-14",
+   "caption": "Turbocharger behind a heat shield",
+   "author": "Chris1287",
+   "license": "CC0",
+   "licenseURL": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:M271_turbo.JPG"
+  },
+  {
+   "id": "intercooler-2",
+   "caption": "Intercooler, removed from the car",
+   "author": "Steev Selby from Wollongong, Australia",
+   "license": "CC BY-SA 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Intercooler-2_Stage_system.jpg"
+  },
+  {
+   "id": "intercooler-7",
+   "caption": "Intercooler at the front with the boost hoses",
+   "author": "Originally uploaded by Freonr2 (Transferred by Alison)",
+   "license": "CC BY 2.5",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:Sti-fmic.jpg"
+  },
+  {
+   "id": "tachometer-18",
+   "caption": "Rev counter",
+   "author": "Custom Motorcycles",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cuentavueltas_Seat_Ronda_%2782.jpg"
+  },
+  {
+   "id": "tachometer-39",
+   "caption": "Instrument cluster",
+   "author": "The Bushranger",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:102_degrees_in_Tallahassee.jpg"
+  },
+  {
+   "id": "exhaust-smoke-3",
+   "caption": "Visible vapor from the exhaust",
+   "author": "Ruben de Rijcke",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Automobile_exhaust_gas.jpg"
+  },
+  {
+   "id": "brake-disc-0",
+   "caption": "Ventilated brake disc with wear",
+   "author": "Johann H. Addicks",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Bremsscheibe_PKW_innenbel%C3%BCftet,_defekt_wegen_Rissen_(Teelicht_zum_Gr%C3%B6%C3%9Fenvergleich).jpg"
+  },
+  {
+   "id": "brake-disc-5",
+   "caption": "Worn brake disc with grooves",
+   "author": "Raimond Spekking",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Worn_out_brake_disk_of_a_Citro%C3%ABn_Jumper_(2006)-0280.jpg"
+  },
+  {
+   "id": "brake-disc-25",
+   "caption": "Rust on a brake disc",
+   "author": "Shixart1985",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Rusty_brake_disc_seen_on_a_car_located_in_a_garage_during_the_afternoon_hours_on_a_well-worn_gravel_surface.jpg"
+  },
+  {
+   "id": "brake-disc-worn-9",
+   "caption": "Brake disc and caliper on the rear axle",
+   "author": "PCI-Support-Bernhard",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bremsscheibe_%2B_Bremssattel_HA_1.jpg"
+  },
+  {
+   "id": "brake-disc-worn-11",
+   "caption": "Heavily rusted brake disc",
+   "author": "Shixart1985",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Rusty_brake_disc_and_caliper_shown_on_a_vehicle_parked_on_gravel_near_a_road.jpg"
+  },
+  {
+   "id": "brake-pads-0",
+   "caption": "Brake pads, back side with spring clip",
+   "author": "A7N8X",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Brake_pads_fitted_with_spring_anchor.jpg"
+  },
+  {
+   "id": "brake-caliper-17",
+   "caption": "Brake disc with caliper",
+   "author": "Just a Man",
+   "license": "CC BY 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Discos_de_freno_de_Renault_Clio_-_(4).jpg"
+  },
+  {
+   "id": "brake-drum-21",
+   "caption": "Drum brake without the drum",
+   "author": "Kakoula10",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Frein_tambour_arri%C3%A8re_Citroen_C15D_2005_origine_120000km_drum_brake.jpg"
+  },
+  {
+   "id": "brake-drum-14",
+   "caption": "Brake shoes in an old drum brake",
+   "author": "dave_7 from Lethbridge, Canada",
+   "license": "CC BY-SA 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Before_(6924900813).jpg"
+  },
+  {
+   "id": "brake-line-0",
+   "caption": "Parking brake light",
+   "author": "User:Mattes",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Warnleuchte_Handbremse.JPG"
+  },
+  {
+   "id": "pedals-26",
+   "caption": "Clutch, brake and throttle",
+   "author": "Happiraphael",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Pedales_de_voitures.jpg"
+  },
+  {
+   "id": "pedals-22",
+   "caption": "Brake and throttle of an automatic",
+   "author": "Bindydad123",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2019_Volkswagen_Polo_1.6_(89).jpg"
+  },
+  {
+   "id": "strut-mount-0",
+   "caption": "Strut in the wheel arch",
+   "author": "Bukk",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Federbein_Seicento.JPG"
+  },
+  {
+   "id": "strut-mount-1",
+   "caption": "Strut with hub and brake disc",
+   "author": "Bukk",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Federbein.JPG"
+  },
+  {
+   "id": "control-arm-1",
+   "caption": "Control arm under the car",
+   "author": "Hans Haase",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Querlenker_IMG_0529.JPG"
+  },
+  {
+   "id": "ball-joint-1",
+   "caption": "Ball joints of drop link and control arm",
+   "author": "Cschirp",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ball_joints_in_running_gear.JPG"
+  },
+  {
+   "id": "tie-rod-2",
+   "caption": "Tie rod end",
+   "author": "Craig Howell",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tie_rod_end.jpeg"
+  },
+  {
+   "id": "anti-roll-bar-7",
+   "caption": "Anti-roll bar (yellow) and drop link (red)",
+   "author": "Hans Haase",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Stabilisatorkoppelstange_mit_Gummid%C3%A4mpfer_BWCM_IMG_20160202_1601.jpg"
+  },
+  {
+   "id": "anti-roll-bar-8",
+   "caption": "Long drop link (red) to the strut",
+   "author": "Hans Haase",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Stabilisatorkoppelstange_mit_Kugelgelenken_BWCM_IMG_20160202_1602.jpg"
+  },
+  {
+   "id": "anti-roll-bar-9",
+   "caption": "Short drop link (red) on the anti-roll bar",
+   "author": "Hans Haase",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Stabilisatorkoppelstange_mit_Gummid%C3%A4mpfer_VW_T4_BWCM_IMG_20160922_1353.jpg"
+  },
+  {
+   "id": "cv-joint-2",
+   "caption": "CV joint, removed",
+   "author": "Nutzdatenbegleiter (talk)",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gelenk-liegend.jpg"
+  },
+  {
+   "id": "cv-joint-3",
+   "caption": "CV joint on the driveshaft",
+   "author": "Nutzdatenbegleiter (talk)",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gelenk-welle.jpg"
+  },
+  {
+   "id": "cv-joint-4",
+   "caption": "CV boot with clamp",
+   "author": "Ildar Sagdejev (Specious)",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2008-04-23_Cracked_CV_boot.jpg"
+  },
+  {
+   "id": "cv-joint-5",
+   "caption": "Driveshaft with boot",
+   "author": "BiH",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:CV_joint_half_axle.jpg"
+  },
+  {
+   "id": "clutch-17",
+   "caption": "Pressure plate and clutch disc",
+   "author": "Евген196",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D1%86%D0%B5%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5.jpg"
+  },
+  {
+   "id": "clutch-27",
+   "caption": "Used pressure plate and clutch disc",
+   "author": "Schekinov Alexey Victorovich",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%98%D0%B7%D0%BD%D0%BE%D1%88%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D0%B4%D0%B8%D1%81%D0%BA_%D1%81%D1%86%D0%B5%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F_%D0%BD%D0%B0_%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%BE%D0%B1%D0%B8%D0%BB%D1%8C_%D0%A8%D0%9A%D0%9E%D0%94%D0%90-%D0%A4%D0%90%D0%91%D0%98%D0%AF_3._%D0%A4%D0%BE%D1%82%D0%BE_%D0%90._%D0%A9%D0%B5%D0%BA%D0%B8%D0%BD%D0%BE%D0%B2%D0%B0.jpg"
+  },
+  {
+   "id": "clutch-1",
+   "caption": "Clutch on the flywheel",
+   "author": "Ton1~commonswiki",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:VolantmoteurBMWV6.JPG"
+  },
+  {
+   "id": "clutch-15",
+   "caption": "Cutaway dual-mass flywheel with clutch",
+   "author": "Cschirp",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Zweimassenschwungrad_und_kupplung_aufgeschnitten.jpg"
+  },
+  {
+   "id": "gearbox-23",
+   "caption": "Cutaway manual gearbox",
+   "author": "Thomas Vogt",
+   "license": "CC BY 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Fiat_Getriebe_(55558326532).jpg"
+  },
+  {
+   "id": "gearbox-2",
+   "caption": "Gears in a gearbox",
+   "author": "Piero at Dutch Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Versnellingsbak_BMW01.JPG"
+  },
+  {
+   "id": "automatic-lever-2",
+   "caption": "Selector lever of an automatic",
+   "author": "Acgskup",
+   "license": "CC BY 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Automatic_gear_selector_and_center_console_of_a_Toyota_Yaris_GR_Sport,_with_red_stitching_details.jpg"
+  },
+  {
+   "id": "gear-lever-18",
+   "caption": "Selector lever with center console",
+   "author": "Acgskup",
+   "license": "CC BY 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Volkswagen_Passat_B8_(2017)_%E2%80%93_DSG_gear_selector_and_center_console_(interior).jpg"
+  },
+  {
+   "id": "automatic-gearbox-9",
+   "caption": "Automatic transmission, removed",
+   "author": "Beemwej",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:740_d_5HP-30.JPG"
+  },
+  {
+   "id": "automatic-gearbox-13",
+   "caption": "Automatic from below, without oil pan",
+   "author": "Hans Haase",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Installiert_%C3%96lfilter_in_einem_Automatikgetriebe_IMG_6756.JPG"
+  },
+  {
+   "id": "tyre-tread-5",
+   "caption": "Tread of a tire",
+   "author": "National Rural Knowledge Exchange from UK",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tyre_tread_(1112468465).jpg"
+  },
+  {
+   "id": "tyre-tread-20",
+   "caption": "Wear indicators in the tread",
+   "author": "VVVN",
+   "license": "CC BY 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tread_Wear_Indicators_of_Studless_Tire.jpg"
+  },
+  {
+   "id": "tyre-worn-1",
+   "caption": "Completely worn tire",
+   "author": "PookieFugglestein",
+   "license": "CC0",
+   "licenseURL": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Bald_tyre.jpg"
+  },
+  {
+   "id": "dot-code-0",
+   "caption": "Markings on the sidewall of a spare wheel",
+   "author": "Schumi4ever",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tire_code.jpg"
+  },
+  {
+   "id": "tyre-cracks-0",
+   "caption": "Dry cracks in the rubber",
+   "author": "Griffinstorm",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Weather-cracked_Tire.JPG"
+  },
+  {
+   "id": "tyre-bulge-31",
+   "caption": "Hole in the sidewall of a tire",
+   "author": "Santeri Viinamäki",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Hole_in_car_tire_20190604.jpg"
+  },
+  {
+   "id": "tyre-bulge-34",
+   "caption": "Cut in the sidewall of a tire",
+   "author": "Bearas",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cut_in_the_tire.jpg"
+  },
+  {
+   "id": "tyre-damage-39",
+   "caption": "Flat tire",
+   "author": "Famartin",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2022-12-24_11_38_45_A_flat_tire_in_a_driveway_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg"
+  },
+  {
+   "id": "rim-8",
+   "caption": "Alloy rim",
+   "author": "William J Sisti from Morristown, NJ, USA",
+   "license": "CC BY-SA 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Mini_Wheels_Close_Up_(2337994172).jpg"
+  },
+  {
+   "id": "wheel-bolts-8",
+   "caption": "Wheel bolts, the locking bolt is circled",
+   "author": "SweetWood",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Leichtmetallrad_mit_Felgenschloss.jpg"
+  },
+  {
+   "id": "spare-wheel-30",
+   "caption": "Spare wheel on the car",
+   "author": "frankieleon from Belgium",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:My_Honda_Donut_(3489384529).jpg"
+  },
+  {
+   "id": "spare-wheel-33",
+   "caption": "Spare wheel with jack and wrench",
+   "author": "Steve Rainwater from Irving, US",
+   "license": "CC BY-SA 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Spare_Tire_Changing_Kit_(40359111403).jpg"
+  },
+  {
+   "id": "sill-rust-31",
+   "caption": "Rusted-through wheel arch edge",
+   "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+   "license": "CC BY 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:025_Durchgerostet_Karosserie_-_car_bodywork_rusted_through_in_BMW_318i_E46.jpg"
+  },
+  {
+   "id": "sill-rust-5",
+   "caption": "Rusted-through beam",
+   "author": "Snoopy1974",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Corrosion_r44.JPG"
+  },
+  {
+   "id": "sill-rust-3",
+   "caption": "Heavy rust at a mounting point",
+   "author": "Snoopy1974",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Corrosion_r42.JPG"
+  },
+  {
+   "id": "sill-rust-6",
+   "caption": "Rust in a floor panel",
+   "author": "Snoopy1974",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Corrosion_r46.JPG"
+  },
+  {
+   "id": "underbody-7",
+   "caption": "Underside of a car",
+   "author": "Cschirp",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bodengruppe_Ford_Focus_2011.jpg"
+  },
+  {
+   "id": "panel-gap-6",
+   "caption": "Rust on a removed door",
+   "author": "Snoopy1974",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:144_Porte_avant_pon%C3%A7age.JPG"
+  },
+  {
+   "id": "windshield-21",
+   "caption": "Badly cracked windshield",
+   "author": "Geolina163",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Autoglas_gesplittert_01.jpg"
+  },
+  {
+   "id": "door-seal-26",
+   "caption": "Open door with the door edge",
+   "author": "Pava, Milano",
+   "license": "CC BY-SA 3.0 it",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/it/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:%22_15_-_ITALY_-_Fiat_500X_with_open_doors_-_interior_views.jpg"
+  },
+  {
+   "id": "trunk-30",
+   "caption": "Open trunk",
+   "author": "オーバードライブ83",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2020_Toyota_Corolla_Cross_1.8_ZSG10R_trunk_(20201113).jpg"
+  },
+  {
+   "id": "trunk-23",
+   "caption": "Inside of the trunk",
+   "author": "Greg Gjerdingen from Willmar, USA",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:1999_Chrysler_Sebring_LXi_(22401013643).jpg"
+  },
+  {
+   "id": "hood-36",
+   "caption": "Open hood with support",
+   "author": "Bull-Doser",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:%2713_Suzuki_SX4_Hatchback_(MIAS_%2713).jpg"
+  },
+  {
+   "id": "exhaust-manifold-25",
+   "caption": "Exhaust manifold, removed",
+   "author": "L.C. Nøttaasen",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Skoda_Fabia_manifold.jpg"
+  },
+  {
+   "id": "catalytic-16",
+   "caption": "Catalytic converter, removed",
+   "author": "Santeri Viinamäki",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Catalytic_converter_20230510.jpg"
+  },
+  {
+   "id": "catalytic-1",
+   "caption": "Inside of a catalytic converter",
+   "author": "The RedBurn",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Pot_catalytique_vue_de_la_structure.jpg"
+  },
+  {
+   "id": "exhaust-hanger-29",
+   "caption": "Exhaust under a car on the lift",
+   "author": "Shixart1985",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:A_vehicle_is_lifted_on_a_garage_lift.jpg"
+  },
+  {
+   "id": "flex-pipe-0",
+   "caption": "Rear muffler with tailpipes",
+   "author": "KeysPhotography.com",
+   "license": "CC BY 2.5",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:Exhaust_pipe_muffler.JPG"
+  },
+  {
+   "id": "door-lock-34",
+   "caption": "Door handle with lock",
+   "author": "Margeorge",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Car_Handle.jpg"
+  },
+  {
+   "id": "window-switch-0",
+   "caption": "Window controls in the door",
+   "author": "Pumpmeup",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Power_window_controls.JPG"
+  },
+  {
+   "id": "window-switch-3",
+   "caption": "Window controls in the center console",
+   "author": "Users Interiot, Ballista on en.wikipedia",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Electric_window_controls.JPG"
+  },
+  {
+   "id": "mirror-27",
+   "caption": "Exterior mirror",
+   "author": "Maral Amani",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:On_the_way_2.jpg"
+  },
+  {
+   "id": "climate-0",
+   "caption": "Automatic climate control",
+   "author": "User Ballista on en.wikipedia",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Climate_control_system.JPG"
+  },
+  {
+   "id": "climate-1",
+   "caption": "Rotary knobs for climate control",
+   "author": "Szkodnik 0526 at Polish Wikipedia",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Climate_control_panel-Renault_Laguna.jpg"
+  },
+  {
+   "id": "head-unit-8",
+   "caption": "Car radio in the dashboard",
+   "author": "Zoidy at German Wikipedia",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Autoradio_panasonic.jpg"
+  },
+  {
+   "id": "head-unit-15",
+   "caption": "Display of a built-in radio",
+   "author": "freestocks.org from Olsztyn, Poland",
+   "license": "CC0",
+   "licenseURL": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Car_audio_(23241143039).jpg"
+  },
+  {
+   "id": "speaker-0",
+   "caption": "Speaker in the car",
+   "author": "Sobinsiril",
+   "license": "CC0",
+   "licenseURL": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Car_speaker_10cm.jpg"
+  },
+  {
+   "id": "cruise-12",
+   "caption": "Cruise control stalk",
+   "author": "Santeri Viinamäki",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cruise_control_Citroen_Xsara.jpg"
+  },
+  {
+   "id": "cruise-21",
+   "caption": "Cruise control behind the steering wheel (circled)",
+   "author": "TS Eriksson",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Farth%C3%A5llare.jpg"
+  },
+  {
+   "id": "horn-30",
+   "caption": "Horn, removed",
+   "author": "Riccardo Nicola",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Clacson.JPG"
+  },
+  {
+   "id": "horn-3",
+   "caption": "Two horns behind the grille",
+   "author": "Zuzu",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Hella_Supertones_85115_horns_installed.jpeg"
+  },
+  {
+   "id": "wiper-34",
+   "caption": "Windshield wipers on the windshield",
+   "author": "RG72",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Masko_en_a%C5%ADto.jpg"
+  },
+  {
+   "id": "wiper-23",
+   "caption": "Wiper motor with linkage",
+   "author": "Mkamara9540",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Windshield_wiper_motor.JPG"
+  },
+  {
+   "id": "rear-window-2",
+   "caption": "Heating wires in the rear window",
+   "author": "Santeri Viinamäki",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Rear_window_heating_20180405.jpg"
+  },
+  {
+   "id": "fuel-gauge-8",
+   "caption": "Fuel gauge",
+   "author": "Santeri Viinamäki",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Citroen_Xsara_fuel_gauge.jpg"
+  },
+  {
+   "id": "temp-gauge-5",
+   "caption": "Coolant temperature gauge with a cold engine",
+   "author": "Santeri Viinamäki",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Car_coolant_temperature_gauge.jpg"
+  },
+  {
+   "id": "temp-gauge-10",
+   "caption": "Coolant temperature gauge at operating temperature",
+   "author": "Ivan Radic",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_temperature_gauge_on_car_dashboard_(49006317368).jpg"
+  },
+  {
+   "id": "interior-light-8",
+   "caption": "Interior light on the ceiling",
+   "author": "Lionel Allorge",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Dome_light_Citroen_C3.jpg"
+  },
+  {
+   "id": "interior-light-0",
+   "caption": "Light in the trunk",
+   "author": "Frettie",
+   "license": "CC BY 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Indoor_light_of_baggage_hold_in_%C5%A0koda_Fabia_I.jpg"
+  },
+  {
+   "id": "seat-2",
+   "caption": "Front seats",
+   "author": "Pava",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:-_01_Alfa_Romeo_Giulietta_Car_seat_(_seats_).jpg"
+  },
+  {
+   "id": "seat-belt-31",
+   "caption": "Seat belt with buckle",
+   "author": "Santeri Viinamäki",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Car_seat_belt_20160810.jpg"
+  },
+  {
+   "id": "headlight-20",
+   "caption": "Headlight",
+   "author": "Pava",
+   "license": "CC BY-SA 3.0 it",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/it/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:%22_12_-_ITALY_-_FIAT_Freemont_headlamps.jpg"
+  },
+  {
+   "id": "high-beam-23",
+   "caption": "Headlight with lens",
+   "author": "Shixart1985",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Car_headlights_illuminated_with_raindrops_on_a_rainy_day_in_an_urban_environment.jpg"
+  },
+  {
+   "id": "high-beam-16",
+   "caption": "Road in the light of the headlights",
+   "author": "Tony Webster from Minneapolis, Minnesota, United States",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Headlights_-_Night_Driving_on_the_Gunflint_Trail,_Minnesota_(41329948150).jpg"
+  },
+  {
+   "id": "drl-3",
+   "caption": "LED daytime running lights",
+   "author": "Thermos",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:LED_DaytimeRunningLights.jpg"
+  },
+  {
+   "id": "drl-8",
+   "caption": "Daytime running light and fog light in the bumper",
+   "author": "U2em",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Hyundai_Accent_RB_2015_VGT_CRDi_4Door_Modern_3.JPG"
+  },
+  {
+   "id": "headlight-17",
+   "caption": "Amber turn signal next to the headlights",
+   "author": "Pava",
+   "license": "CC BY-SA 3.0 it",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/it/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:%22_12_-_ITALY_-_Headlamp.jpg"
+  },
+  {
+   "id": "rear-light-12",
+   "caption": "Tail light",
+   "author": "Curri",
+   "license": "CC BY-SA 3.0 it",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/it/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:%22_12_-_ITALY_-_rear_light.jpg"
+  },
+  {
+   "id": "rear-light-29",
+   "caption": "Tail light with LED edge",
+   "author": "Pava, Milano ( from IT WIKI )",
+   "license": "CC BY-SA 3.0 it",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/it/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:%22_15_-_ITALY_-_Fiat_500_restyling_in_Sempione_Park_(Sforzesco_Castle)_in_Milan_-_world_premier_2015_Hatchbacks_purple_lounge_and_white_sport_01.jpg"
+  },
+  {
+   "id": "third-brake-7",
+   "caption": "All three brake lights are lit",
+   "author": "Pava",
+   "license": "CC BY-SA 3.0 it",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/it/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:%22_12_-_ITALY_-_FIAT_Panda_4x4_-_third_brake_light_and_rear_window_03.jpg"
+  },
+  {
+   "id": "third-brake-4",
+   "caption": "Third brake light",
+   "author": "Jan",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:996_Carrera_4S_third_brake_light_(8082600430).jpg"
+  },
+  {
+   "id": "light-moisture-3",
+   "caption": "Clear headlight without moisture: as it should be",
+   "author": "Marcus Quigmire from Florida, USA",
+   "license": "CC BY-SA 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Headlight_(2966062110).jpg"
+  },
+  {
+   "id": "warning-lights-9",
+   "caption": "Engine light and battery light, ignition on",
+   "author": "Shixart1985",
+   "license": "CC BY 2.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Warning_lights_on_a_vehicle%27s_dashboard_glow_brightly,_indicating_possible_engine_problems._The_display_shows_the_time_as_1806_on_September_4,_2020,_creating_urgency.jpg"
+  },
+  {
+   "id": "warning-lights-1",
+   "caption": "Lit engine light",
+   "author": ".kkursor",
+   "license": "CC0",
+   "licenseURL": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Check_Engine.jpg"
+  },
+  {
+   "id": "obd-port-8",
+   "caption": "OBD2 port under the dashboard (circled)",
+   "author": "Losch",
+   "license": "CC BY 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:OBD2-Buchse_am_Mercedes-Benz_IMG_1701.jpg"
+  },
+  {
+   "id": "obd-port-2",
+   "caption": "OBD2 port close up",
+   "author": "Saitobesho",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:OBD2%E3%82%B3%E3%83%8D%E3%82%AF%E3%82%BF%E9%81%8B%E8%BB%A2%E5%B8%AD.JPG"
+  },
+  {
+   "id": "abs-module-11",
+   "caption": "Hydraulic part of the ABS unit, removed",
+   "author": "Samf4u",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:ABS_HCU_April_2018.jpg"
+  },
+  {
+   "id": "abs-module-12",
+   "caption": "Electronic part of the ABS unit, removed",
+   "author": "Samf4u",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:ABS_module_April,_2018.jpg"
+  },
+  {
+   "id": "abs-module-0",
+   "caption": "ABS sensor at the wheel",
+   "author": "User:NSX-Racer",
+   "license": "CC BY-SA 2.5",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:ABS-Sensor.jpg"
+  },
+  {
+   "id": "airbag-16",
+   "caption": "Airbag in the dashboard",
+   "author": "Frettie",
+   "license": "CC BY 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Air_bag_of_front_passenger_seat_in_%C5%A0koda_Fabia_I.jpg"
+  },
+  {
+   "id": "spark-plug-10",
+   "caption": "Spark plugs, used and new",
+   "author": "A7N8X",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Elettrodi_candele.jpg"
+  },
+  {
+   "id": "spark-plug-6",
+   "caption": "Black deposits on spark plugs",
+   "author": "A7N8X",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Candela_rotta.jpg"
+  },
+  {
+   "id": "oil-filter-16",
+   "caption": "Oil filter with sealing ring",
+   "author": "Voton.cz autodíly",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Olejov%C3%BD_filtr_s_t%C4%9Bsn%C4%9Bn%C3%ADm.jpg"
+  },
+  {
+   "id": "oil-filter-15",
+   "caption": "Spin-on oil filter",
+   "author": "Elwood",
+   "license": "Public domain",
+   "licenseURL": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Filtro_olio_avvitabile.JPG"
+  },
+  {
+   "id": "cabin-filter-1",
+   "caption": "Cabin air filter, new and dirty",
+   "author": "Evitomotua",
+   "license": "CC BY-SA 2.5",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:Kabinenluftfilter_Vergleich_neu_alt.JPG"
+  },
+  {
+   "id": "cabin-filter-5",
+   "caption": "Cabin air filter full of leaves",
+   "author": "UnifiedFunctionality",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:A_dirty_cabin_filter.jpg"
+  }
+ ],
+ "items": {
+  "s03.vin-controleren": [
+   "underbody-13"
+  ],
+  "s03.laatste-engine-oil-change-controleren": [
+   "engine-oil-3"
+  ],
+  "s03.laatste-timing-belt-replacement-controleren": [
+   "timing-belt-3",
+   "timing-chain-7"
+  ],
+  "s04.cold-engine": [
+   "engine-bay-31"
+  ],
+  "s04.timing-belt": [
+   "timing-belt-3",
+   "timing-chain-7"
+  ],
+  "s04.timing-chain": [
+   "timing-chain-5",
+   "timing-chain-0"
+  ],
+  "s04.serpentine-belt": [
+   "serpentine-belt-0"
+  ],
+  "s04.valve-cover-gasket": [
+   "engine-oil-10",
+   "valve-cover-6"
+  ],
+  "s04.head-gasket-symptoms": [
+   "head-gasket-1"
+  ],
+  "s04.coolant-hoses": [
+   "radiator-8"
+  ],
+  "s04.radiator": [
+   "radiator-6",
+   "radiator-8"
+  ],
+  "s04.expansion-tank": [
+   "engine-bay-5"
+  ],
+  "s04.air-intake": [
+   "air-intake-5",
+   "air-intake-6"
+  ],
+  "s04.air-filter": [
+   "air-filter-3",
+   "air-filter-0"
+  ],
+  "s04.battery": [
+   "battery-10"
+  ],
+  "s04.alternator": [
+   "alternator-15"
+  ],
+  "s04.engine-oil-leaks": [
+   "engine-oil-10",
+   "oil-leak-1"
+  ],
+  "s04.wiring-harness-condition": [
+   "wiring-3"
+  ],
+  "s05.turbocharger": [
+   "turbocharger-26",
+   "turbocharger-14"
+  ],
+  "s05.boost-hoses": [
+   "intercooler-7"
+  ],
+  "s05.intercooler": [
+   "intercooler-2",
+   "intercooler-7"
+  ],
+  "s05.abnormal-turbo-noise": [
+   "turbocharger-14"
+  ],
+  "s06.engine-oil-level": [
+   "dipstick-7",
+   "dipstick-10"
+  ],
+  "s06.engine-oil-condition": [
+   "engine-oil-3",
+   "engine-oil-17",
+   "emulsion-1"
+  ],
+  "s06.oil-dipstick": [
+   "dipstick-10",
+   "dipstick-7"
+  ],
+  "s06.oil-filler-cap": [
+   "engine-oil-10",
+   "engine-oil-17"
+  ],
+  "s06.coolant-level": [
+   "engine-bay-5"
+  ],
+  "s06.coolant-condition": [
+   "radiator-8"
+  ],
+  "s06.transmission-fluid-leakage": [
+   "oil-leak-1"
+  ],
+  "s06.fluid-leaks-underneath-vehicle": [
+   "oil-leak-1",
+   "underbody-7"
+  ],
+  "s07.idle-rpm": [
+   "tachometer-18"
+  ],
+  "s07.misfires": [
+   "spark-plug-10",
+   "spark-plug-6"
+  ],
+  "s07.timing-chain-rattle": [
+   "timing-chain-5"
+  ],
+  "s07.white-exhaust-smoke": [
+   "exhaust-smoke-3"
+  ],
+  "s08.battery-terminals": [
+   "battery-15"
+  ],
+  "s08.battery-condition": [
+   "battery-10",
+   "battery-15"
+  ],
+  "s08.battery-voltage": [
+   "battery-10"
+  ],
+  "s08.alternator-charging-voltage": [
+   "alternator-15",
+   "alternator-35"
+  ],
+  "s09.front-brake-discs": [
+   "brake-caliper-17",
+   "brake-disc-0"
+  ],
+  "s09.rear-brake-discs": [
+   "brake-disc-worn-9"
+  ],
+  "s09.brake-disc-grooves": [
+   "brake-disc-5",
+   "brake-disc-0"
+  ],
+  "s09.brake-disc-corrosion": [
+   "brake-disc-worn-11",
+   "brake-disc-25"
+  ],
+  "s09.front-brake-pads": [
+   "brake-pads-0"
+  ],
+  "s09.rear-brake-pads": [
+   "brake-pads-0"
+  ],
+  "s09.brake-calipers": [
+   "brake-caliper-17",
+   "brake-disc-worn-9"
+  ],
+  "s09.brake-drums": [
+   "brake-drum-21",
+   "brake-drum-14"
+  ],
+  "s09.parking-brake": [
+   "brake-line-0"
+  ],
+  "s09.brake-pedal-feel": [
+   "pedals-26",
+   "pedals-22"
+  ],
+  "s09.grinding-noises": [
+   "brake-disc-5"
+  ],
+  "s10.shock-absorbers": [
+   "strut-mount-1",
+   "strut-mount-0"
+  ],
+  "s10.coil-springs": [
+   "strut-mount-0",
+   "strut-mount-1"
+  ],
+  "s10.control-arms": [
+   "control-arm-1"
+  ],
+  "s10.suspension-bushings": [
+   "control-arm-1"
+  ],
+  "s10.ball-joints": [
+   "ball-joint-1"
+  ],
+  "s10.tie-rod-ends": [
+   "tie-rod-2"
+  ],
+  "s10.anti-roll-bar": [
+   "anti-roll-bar-7",
+   "anti-roll-bar-9"
+  ],
+  "s10.drop-links": [
+   "anti-roll-bar-8",
+   "anti-roll-bar-9"
+  ],
+  "s10.strut-mounts": [
+   "strut-mount-0"
+  ],
+  "s10.wheel-bearings": [
+   "strut-mount-1"
+  ],
+  "s10.steering-play": [
+   "tie-rod-2"
+  ],
+  "s11.driveshafts-cv-axles": [
+   "cv-joint-5",
+   "cv-joint-3"
+  ],
+  "s11.cv-joints": [
+   "cv-joint-3",
+   "cv-joint-2"
+  ],
+  "s11.cv-boots": [
+   "cv-joint-4",
+   "cv-joint-5"
+  ],
+  "s11.clutch": [
+   "clutch-17",
+   "clutch-27",
+   "clutch-1"
+  ],
+  "s11.gearbox": [
+   "gearbox-23",
+   "gearbox-2"
+  ],
+  "s11.flywheel-symptoms": [
+   "clutch-15",
+   "clutch-1"
+  ],
+  "s11.gearbox-oil-leaks": [
+   "oil-leak-1"
+  ],
+  "s11.automatic-transmission-engagement": [
+   "automatic-lever-2",
+   "gear-lever-18"
+  ],
+  "s11.automatic-transmission-shifting": [
+   "automatic-gearbox-9",
+   "automatic-gearbox-13"
+  ],
+  "s12.front-left-tread": [
+   "tyre-tread-5",
+   "tyre-tread-20",
+   "tyre-worn-1"
+  ],
+  "s12.front-right-tread": [
+   "tyre-tread-5",
+   "tyre-tread-20",
+   "tyre-worn-1"
+  ],
+  "s12.rear-left-tread": [
+   "tyre-tread-5",
+   "tyre-tread-20",
+   "tyre-worn-1"
+  ],
+  "s12.rear-right-tread": [
+   "tyre-tread-5",
+   "tyre-tread-20",
+   "tyre-worn-1"
+  ],
+  "s12.front-left-dot": [
+   "dot-code-0"
+  ],
+  "s12.front-right-dot": [
+   "dot-code-0"
+  ],
+  "s12.rear-left-dot": [
+   "dot-code-0"
+  ],
+  "s12.rear-right-dot": [
+   "dot-code-0"
+  ],
+  "s12.tire-sidewalls": [
+   "dot-code-0",
+   "tyre-bulge-31"
+  ],
+  "s12.tire-cracks": [
+   "tyre-cracks-0"
+  ],
+  "s12.tire-damage": [
+   "tyre-bulge-31",
+   "tyre-bulge-34",
+   "tyre-damage-39"
+  ],
+  "s12.uneven-tire-wear": [
+   "tyre-worn-1"
+  ],
+  "s12.rims": [
+   "rim-8"
+  ],
+  "s12.wheel-bolts": [
+   "wheel-bolts-8"
+  ],
+  "s12.spare-wheel-or-tire-repair-kit": [
+   "spare-wheel-33",
+   "spare-wheel-30"
+  ],
+  "s13.side-sills": [
+   "sill-rust-5"
+  ],
+  "s13.wheel-arches": [
+   "sill-rust-31"
+  ],
+  "s13.subframe": [
+   "underbody-7"
+  ],
+  "s13.chassis": [
+   "sill-rust-3",
+   "sill-rust-5"
+  ],
+  "s13.floor-pan": [
+   "underbody-7",
+   "sill-rust-6"
+  ],
+  "s13.door-corrosion": [
+   "panel-gap-6"
+  ],
+  "s13.windshield": [
+   "windshield-21"
+  ],
+  "s13.door-seals": [
+   "door-seal-26"
+  ],
+  "s13.trunk-moisture": [
+   "trunk-23"
+  ],
+  "s13.door-operation": [
+   "door-seal-26"
+  ],
+  "s13.hood-operation": [
+   "hood-36"
+  ],
+  "s13.trunk-operation": [
+   "trunk-30"
+  ],
+  "s14.exhaust-manifold": [
+   "exhaust-manifold-25"
+  ],
+  "s14.catalytic-converter": [
+   "catalytic-16",
+   "catalytic-1"
+  ],
+  "s14.exhaust-hangers": [
+   "exhaust-hanger-29"
+  ],
+  "s14.muffler": [
+   "flex-pipe-0"
+  ],
+  "s15.central-locking": [
+   "door-lock-34"
+  ],
+  "s15.power-windows": [
+   "window-switch-0",
+   "window-switch-3"
+  ],
+  "s15.power-mirrors": [
+   "mirror-27"
+  ],
+  "s15.mirror-heating": [
+   "mirror-27"
+  ],
+  "s15.air-conditioning": [
+   "climate-0",
+   "climate-1"
+  ],
+  "s15.heating": [
+   "climate-1",
+   "climate-0"
+  ],
+  "s15.blower-motor": [
+   "climate-1"
+  ],
+  "s15.head-unit": [
+   "head-unit-15",
+   "head-unit-8"
+  ],
+  "s15.speakers": [
+   "speaker-0"
+  ],
+  "s15.cruise-control": [
+   "cruise-21",
+   "cruise-12"
+  ],
+  "s15.horn": [
+   "horn-30",
+   "horn-3"
+  ],
+  "s15.windshield-wipers": [
+   "wiper-34",
+   "wiper-23"
+  ],
+  "s15.windshield-washers": [
+   "wiper-34"
+  ],
+  "s15.rear-window-heating": [
+   "rear-window-2"
+  ],
+  "s15.instrument-cluster": [
+   "tachometer-39"
+  ],
+  "s15.fuel-gauge": [
+   "fuel-gauge-8"
+  ],
+  "s15.temperature-gauge": [
+   "temp-gauge-10",
+   "temp-gauge-5"
+  ],
+  "s15.interior-lights": [
+   "interior-light-8",
+   "interior-light-0"
+  ],
+  "s15.seat-adjustment": [
+   "seat-2"
+  ],
+  "s15.seat-belts": [
+   "seat-belt-31"
+  ],
+  "s15.trunk-release": [
+   "trunk-30"
+  ],
+  "s16.headlights": [
+   "headlight-20",
+   "high-beam-23"
+  ],
+  "s16.high-beams": [
+   "high-beam-16"
+  ],
+  "s16.daytime-running-lights": [
+   "drl-3",
+   "drl-8"
+  ],
+  "s16.front-turn-signals": [
+   "headlight-17"
+  ],
+  "s16.rear-turn-signals": [
+   "rear-light-12"
+  ],
+  "s16.brake-lights": [
+   "third-brake-7",
+   "rear-light-29"
+  ],
+  "s16.third-brake-light": [
+   "third-brake-4",
+   "third-brake-7"
+  ],
+  "s16.reverse-lights": [
+   "rear-light-12"
+  ],
+  "s16.fog-lights": [
+   "drl-8"
+  ],
+  "s16.light-housing-condition": [
+   "light-moisture-3",
+   "rear-light-29"
+  ],
+  "s16.excessive-moisture-inside-light-housings": [
+   "light-moisture-3"
+  ],
+  "s17.check-engine-light": [
+   "warning-lights-1",
+   "warning-lights-9"
+  ],
+  "s17.battery-light": [
+   "warning-lights-9",
+   "alternator-35"
+  ],
+  "s17.brake-warning-light": [
+   "brake-line-0"
+  ],
+  "s18.obd2-scanner-connected": [
+   "obd-port-8",
+   "obd-port-2"
+  ],
+  "s18.engine-rpm": [
+   "tachometer-18"
+  ],
+  "s18.coolant-temperature": [
+   "temp-gauge-10"
+  ],
+  "s18.misfire-counters": [
+   "spark-plug-10"
+  ],
+  "s18.battery-voltage": [
+   "battery-10"
+  ],
+  "s18.abs-module": [
+   "abs-module-11",
+   "abs-module-12",
+   "abs-module-0"
+  ],
+  "s18.airbag-module": [
+   "airbag-16"
+  ],
+  "s18.transmission-module": [
+   "automatic-gearbox-13"
+  ],
+  "s19.mirror-adjustment": [
+   "mirror-27"
+  ],
+  "s19.seat-belt": [
+   "seat-belt-31"
+  ],
+  "s19.brake-pedal": [
+   "pedals-26",
+   "pedals-22"
+  ],
+  "s19.parking-brake-release": [
+   "brake-line-0"
+  ],
+  "s19.clutch-engagement": [
+   "pedals-26",
+   "clutch-17"
+  ],
+  "s19.gearbox-grinding": [
+   "gearbox-2"
+  ],
+  "s19.clutch-slipping": [
+   "clutch-27"
+  ],
+  "s19.cv-joint-noises": [
+   "cv-joint-3",
+   "cv-joint-4"
+  ],
+  "s19.steering-play": [
+   "tie-rod-2"
+  ],
+  "s19.brake-response": [
+   "brake-caliper-17"
+  ],
+  "s19.stable-engine-temperature": [
+   "temp-gauge-10"
+  ],
+  "s19.turbocharger-power-delivery": [
+   "turbocharger-26"
+  ],
+  "s19.exhaust-smoke": [
+   "exhaust-smoke-3"
+  ],
+  "s19.warning-lights": [
+   "warning-lights-9",
+   "warning-lights-1"
+  ],
+  "s19.cruise-control": [
+   "cruise-21"
+  ],
+  "s19.engine-bay-leakage-inspection": [
+   "engine-oil-10"
+  ],
+  "s19.ground-leakage-inspection": [
+   "oil-leak-1"
+  ],
+  "s19.repeat-obd2-scan": [
+   "obd-port-8"
+  ],
+  "s20.overheating": [
+   "temp-gauge-10"
+  ],
+  "s20.flashing-check-engine-light": [
+   "warning-lights-1"
+  ],
+  "s20.severe-misfires": [
+   "spark-plug-6"
+  ],
+  "s20.oil-in-coolant": [
+   "radiator-8"
+  ],
+  "s20.severe-engine-oil-leaks": [
+   "engine-oil-10"
+  ],
+  "s20.insufficient-braking": [
+   "brake-disc-worn-11",
+   "brake-disc-5"
+  ],
+  "s20.severe-steering-play": [
+   "tie-rod-2"
+  ],
+  "s20.broken-coil-springs": [
+   "strut-mount-0"
+  ],
+  "s20.structural-corrosion": [
+   "sill-rust-5",
+   "sill-rust-3"
+  ],
+  "s20.severe-gearbox-problems": [
+   "gearbox-2"
+  ],
+  "s20.vin-inconsistencies": [
+   "underbody-13"
+  ],
+  "s23.inspect-spark-plugs": [
+   "spark-plug-10",
+   "spark-plug-6"
+  ],
+  "s23.replace-spark-plugs-if-necessary": [
+   "spark-plug-10"
+  ],
+  "s23.replace-engine-oil": [
+   "engine-oil-17",
+   "engine-oil-3"
+  ],
+  "s23.replace-oil-filter": [
+   "oil-filter-16",
+   "oil-filter-15"
+  ],
+  "s23.inspect-air-filter": [
+   "air-filter-3",
+   "air-filter-0"
+  ],
+  "s23.inspect-cabin-air-filter": [
+   "cabin-filter-1",
+   "cabin-filter-5"
+  ],
+  "s23.recheck-fluids": [
+   "dipstick-7"
+  ],
+  "s23.plan-timing-belt-replacement-if-required": [
+   "timing-belt-3",
+   "timing-chain-7"
+  ]
+ }
+}

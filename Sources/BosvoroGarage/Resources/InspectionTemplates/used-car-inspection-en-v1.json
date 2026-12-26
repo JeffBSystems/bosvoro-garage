@@ -1,0 +1,3417 @@
+{
+  "id": "used-car-inspection-en",
+  "version": 1,
+  "language": "en",
+  "title": "Used car purchase inspection",
+  "sections": [
+    {
+      "id": "s01",
+      "order": 1,
+      "title": "Vehicle information",
+      "symbol": "info.circle",
+      "summary": "Basic details of the vehicle. These fields do not count as checks.",
+      "items": [
+        {
+          "id": "s01.brand",
+          "order": 1,
+          "name": "Brand",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the brand."
+        },
+        {
+          "id": "s01.model",
+          "order": 2,
+          "name": "Model",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the model."
+        },
+        {
+          "id": "s01.trim",
+          "order": 3,
+          "name": "Trim",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the trim level."
+        },
+        {
+          "id": "s01.engine",
+          "order": 4,
+          "name": "Engine",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the engine, for example 1.4 T-Jet."
+        },
+        {
+          "id": "s01.engine-code",
+          "order": 5,
+          "name": "Engine code",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Find the engine code on the registration certificate, in the service book or on the engine itself."
+        },
+        {
+          "id": "s01.horsepower",
+          "order": 6,
+          "name": "Horsepower",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the power in hp."
+        },
+        {
+          "id": "s01.production-year",
+          "order": 7,
+          "name": "Production year",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the production year."
+        },
+        {
+          "id": "s01.registration-number",
+          "order": 8,
+          "name": "Registration number",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the license plate."
+        },
+        {
+          "id": "s01.vin",
+          "order": 9,
+          "name": "VIN",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Copy the full VIN (17 characters) from the vehicle."
+        },
+        {
+          "id": "s01.mileage",
+          "order": 10,
+          "name": "Mileage",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Note the mileage shown on the instrument cluster."
+        },
+        {
+          "id": "s01.asking-price",
+          "order": 11,
+          "name": "Asking price",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the asking price."
+        },
+        {
+          "id": "s01.negotiated-price",
+          "order": 12,
+          "name": "Negotiated price",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the negotiated price."
+        },
+        {
+          "id": "s01.seller",
+          "order": 13,
+          "name": "Seller",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Note the name and contact details of the seller."
+        },
+        {
+          "id": "s01.purchase-date",
+          "order": 14,
+          "name": "Purchase date",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the purchase date once the car has been bought."
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "order": 2,
+      "title": "Equipment",
+      "symbol": "wrench.and.screwdriver",
+      "summary": "Bring these to the viewing.",
+      "items": [
+        {
+          "id": "s02.rijbewijs",
+          "order": 1,
+          "name": "Driver's license",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Bring a valid driver's license for the test drive."
+        },
+        {
+          "id": "s02.obd2-scanner",
+          "order": 2,
+          "name": "OBD2 scanner",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Check beforehand that the scanner works and connects to your phone or tablet."
+        },
+        {
+          "id": "s02.multimeter",
+          "order": 3,
+          "name": "Multimeter",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Bring a multimeter to measure the battery voltage. Set it to DC volts."
+        },
+        {
+          "id": "s02.flashlight",
+          "order": 4,
+          "name": "Flashlight",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Bring a bright flashlight for the engine bay, wheel arches and underside."
+        },
+        {
+          "id": "s02.inspection-mirror",
+          "order": 5,
+          "name": "Inspection mirror",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Use an inspection mirror to look behind and under parts."
+        },
+        {
+          "id": "s02.tire-tread-depth-gauge",
+          "order": 6,
+          "name": "Tire tread depth gauge",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Use a tread depth gauge for an accurate measurement."
+        },
+        {
+          "id": "s02.werkhandschoenen",
+          "order": 7,
+          "name": "Work gloves",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Protect your hands from sharp edges, dirt and hot parts."
+        },
+        {
+          "id": "s02.keukenpapier",
+          "order": 8,
+          "name": "Paper towels",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Useful for wiping the oil dipstick and spotting leaks."
+        },
+        {
+          "id": "s02.telefoon",
+          "order": 9,
+          "name": "Phone",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Make sure you have enough storage for photos."
+        },
+        {
+          "id": "s02.powerbank",
+          "order": 10,
+          "name": "Powerbank",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Charge the power bank beforehand."
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "order": 3,
+      "title": "Documentation & history",
+      "symbol": "doc.text.magnifyingglass",
+      "summary": "Check papers, history and running costs before you drive.",
+      "items": [
+        {
+          "id": "s03.rdw-kentekencheck",
+          "order": 1,
+          "name": "RDW license plate check",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look up the license plate at the RDW. Compare brand, model, color, date of first admission, recalls, and whether it is listed as WOK (requires inspection after damage), stolen or exported."
+        },
+        {
+          "id": "s03.vin-controleren",
+          "order": 2,
+          "name": "Check the VIN",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Compare the VIN on the vehicle with the registration certificate. All characters must match and the area around it must show no signs of tampering.",
+          "explanation": "The VIN is the unique identification number of 17 characters.",
+          "location": "Often behind the windshield, in a door pillar, under the front seat or in the engine bay.",
+          "symptoms": "Different characters, grinding marks or a loose plate."
+        },
+        {
+          "id": "s03.kilometerhistorie-controleren",
+          "order": 3,
+          "name": "Check the mileage history",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Request the odometer verdict and compare it with invoices, APK reports and the wear of the interior."
+        },
+        {
+          "id": "s03.apk-vervaldatum-controleren",
+          "order": 4,
+          "name": "Check the APK expiry date",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check the expiry date at the RDW and look at earlier failures and advisories."
+        },
+        {
+          "id": "s03.onderhoudshistorie-bekijken",
+          "order": 5,
+          "name": "Review the service history",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Look at the service book or the digital record. Watch for gaps in dates and mileage."
+        },
+        {
+          "id": "s03.onderhoudsfacturen-bekijken",
+          "order": 6,
+          "name": "Review the maintenance invoices",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Compare invoices with the service book. Check license plate, date, mileage and work done."
+        },
+        {
+          "id": "s03.laatste-engine-oil-change-controleren",
+          "order": 7,
+          "name": "Check the last engine oil change",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Find the date, mileage and oil specification of the last service."
+        },
+        {
+          "id": "s03.laatste-timing-belt-replacement-controleren",
+          "order": 8,
+          "name": "Check the last timing belt replacement",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Ask for an invoice with date and mileage and compare it with the manufacturer's interval for this engine code. Choose N/A for a timing chain."
+        },
+        {
+          "id": "s03.laatste-grote-onderhoudsbeurt-controleren",
+          "order": 9,
+          "name": "Check the last large service",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check when the last large service was done and what was replaced."
+        },
+        {
+          "id": "s03.aantal-sleutels-controleren",
+          "order": 10,
+          "name": "Check the number of keys",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Ask for all keys and any codes. Test later whether every key works."
+        },
+        {
+          "id": "s03.bekende-problemen-van-de-engine-code-opzoeken",
+          "order": 11,
+          "name": "Look up known problems of the engine code",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Look up known weak points of this engine code beforehand and check them specifically during the viewing."
+        },
+        {
+          "id": "s03.verzekeringspremie-controleren",
+          "order": 12,
+          "name": "Check the insurance premium",
+          "type": "check",
+          "severity": "informational",
+          "instructions": "Calculate the premium for your situation beforehand and note it at the vehicle."
+        },
+        {
+          "id": "s03.wegenbelasting-controleren",
+          "order": 13,
+          "name": "Check the road tax",
+          "type": "check",
+          "severity": "informational",
+          "instructions": "Calculate the road tax for your province and note it at the vehicle."
+        },
+        {
+          "id": "s03.vragen-naar-technische-gebreken",
+          "order": 14,
+          "name": "Ask about technical defects",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Ask directly which defects are known and note the answer."
+        },
+        {
+          "id": "s03.vragen-naar-eerdere-reparaties",
+          "order": 15,
+          "name": "Ask about earlier repairs",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Ask about damage and major repairs, and ask for invoices or photos."
+        },
+        {
+          "id": "s03.vragen-naar-engine-oil-consumption",
+          "order": 16,
+          "name": "Ask about engine oil consumption",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Ask how much engine oil is topped up between services. Compare the answer with the oil level."
+        },
+        {
+          "id": "s03.vragen-naar-coolant-consumption",
+          "order": 17,
+          "name": "Ask about coolant consumption",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Ask whether coolant has ever been topped up. A closed system should not normally lose coolant regularly."
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "order": 4,
+      "title": "Engine bay",
+      "symbol": "engine.combustion",
+      "summary": "First look at the engine bay with a cold, switched-off engine.",
+      "warning": "Keep hands, hair and clothing away from moving and hot parts. The cooling fan can start even after switching off. Never touch the orange high-voltage cables of a hybrid or electric car.",
+      "items": [
+        {
+          "id": "s04.cold-engine",
+          "order": 1,
+          "name": "Cold engine",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Carefully feel near the engine whether it is really cold. Ask the seller beforehand not to start the car.",
+          "explanation": "A cold engine shows starting problems, smoke and rattles best.",
+          "location": "The whole engine bay.",
+          "symptoms": "An engine that is already warm can hide starting problems."
+        },
+        {
+          "id": "s04.timing-belt",
+          "order": 2,
+          "name": "Timing belt",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Only check if safely visible with the engine off. Look for cracks, fraying and oil contamination. A visual inspection does not prove that the belt has enough life left.",
+          "explanation": "Toothed belt that keeps crankshaft and camshaft turning in sync.",
+          "location": "Behind a plastic cover on the side of the engine; often not visible. Some engines have a belt that runs in the engine oil.",
+          "symptoms": "Cracks, fraying, oil on the belt or an unknown replacement date. A break can cause severe engine damage."
+        },
+        {
+          "id": "s04.timing-chain",
+          "order": 3,
+          "name": "Timing chain",
+          "type": "check",
+          "severity": "major",
+          "instructions": "During the cold start, listen for an unusual, persistent metallic rattle.",
+          "explanation": "Metal chain that keeps crankshaft and camshaft turning in sync.",
+          "location": "Inside the engine; not visible.",
+          "symptoms": "Persistent rattle after a cold start, a Check Engine Light or correlation fault codes."
+        },
+        {
+          "id": "s04.serpentine-belt",
+          "order": 4,
+          "name": "Serpentine belt",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "With the engine off, check the belt for cracks, fraying, glazing and missing ribs.",
+          "explanation": "Long belt that drives the alternator and air conditioning compressor, among others.",
+          "location": "On the side of the engine, around several pulleys.",
+          "symptoms": "Squealing, cracks or a failing alternator."
+        },
+        {
+          "id": "s04.engine-mounts",
+          "order": 5,
+          "name": "Engine mounts",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check visible rubber for cracks. When starting and stopping, watch for excessive engine movement.",
+          "explanation": "Metal and rubber supports that carry the engine and dampen vibrations.",
+          "location": "Between engine or gearbox and the body or subframe.",
+          "symptoms": "Vibrations, a thud when starting, shifting or lifting off the throttle."
+        },
+        {
+          "id": "s04.valve-cover-gasket",
+          "order": 6,
+          "name": "Valve cover gasket",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check the edge of the valve cover for fresh or caked oil.",
+          "explanation": "Seal between the valve cover and the cylinder head.",
+          "location": "On top of the engine.",
+          "symptoms": "Oil leaking down the engine and a burning oil smell."
+        },
+        {
+          "id": "s04.head-gasket-symptoms",
+          "order": 7,
+          "name": "Head gasket symptoms",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Check for coolant loss, overheating, oil in the coolant and persistent white smoke with a warm engine. Only open the reservoir when the engine is cold.",
+          "explanation": "Seal between cylinder head and engine block.",
+          "location": "Between cylinder head and engine block; not directly visible.",
+          "symptoms": "Coolant loss, overheating, oil in the coolant and persistent white smoke with a warm engine."
+        },
+        {
+          "id": "s04.coolant-hoses",
+          "order": 8,
+          "name": "Coolant hoses",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "With a cold engine, check the hoses and connections for cracks, swelling and dried coolant.",
+          "explanation": "Rubber hoses that carry coolant between engine, radiator and heater.",
+          "location": "Around the engine and to the radiator.",
+          "symptoms": "Hardened or swollen hoses, white or colored residue and coolant loss."
+        },
+        {
+          "id": "s04.radiator",
+          "order": 9,
+          "name": "Radiator",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check visible parts for leaks, damaged fins and corrosion.",
+          "explanation": "Cools the coolant with airflow and the cooling fan.",
+          "location": "Behind the front bumper and grille.",
+          "symptoms": "Damp spots, residue, coolant smell or a rising temperature."
+        },
+        {
+          "id": "s04.expansion-tank",
+          "order": 10,
+          "name": "Expansion tank",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "With a cold engine, check for cracks, dried coolant, contamination and an unusual fluid level.",
+          "explanation": "Plastic coolant reservoir that takes up the expansion of the coolant.",
+          "location": "In the engine bay, usually a translucent reservoir with MIN and MAX marks.",
+          "symptoms": "Cracks, residue around the cap, brown sludge or a low level."
+        },
+        {
+          "id": "s04.air-intake",
+          "order": 11,
+          "name": "Air intake",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check for cracks, loose connections and damage.",
+          "explanation": "Air duct between the air filter box and the engine or turbocharger.",
+          "location": "Between the air filter box and the throttle body or turbocharger.",
+          "symptoms": "Hissing sound, irregular idle RPM or loss of power."
+        },
+        {
+          "id": "s04.air-filter",
+          "order": 12,
+          "name": "Air filter",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Only inspect when easily accessible and with the seller's permission. Look for dirt, moisture and oil.",
+          "explanation": "Filters the intake air.",
+          "location": "In the air filter box in the engine bay.",
+          "symptoms": "A very dirty filter can point to overdue maintenance."
+        },
+        {
+          "id": "s04.battery",
+          "order": 13,
+          "name": "Battery",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check the mounting, housing and date code. Look for swelling, leaks and white or green residue.",
+          "explanation": "Battery that powers the starter motor and electronics.",
+          "location": "Usually in the engine bay, sometimes in the trunk or under a seat.",
+          "symptoms": "Slow starting, swelling or corrosion."
+        },
+        {
+          "id": "s04.alternator",
+          "order": 14,
+          "name": "Alternator",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "With the engine running, listen for whining or grinding and measure the charging voltage in chapter 08.",
+          "explanation": "Generator that supplies electricity and charges the battery.",
+          "location": "On the side of the engine, driven by the serpentine belt.",
+          "symptoms": "Battery Light, dimming lights or a low charging voltage."
+        },
+        {
+          "id": "s04.engine-oil-leaks",
+          "order": 15,
+          "name": "Engine oil leaks",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Use a flashlight to look for fresh oil around the valve cover, oil filter, oil pan and seams.",
+          "explanation": "Oil that ends up outside the engine.",
+          "location": "On and under the engine.",
+          "symptoms": "Wet spots, drops, burning smell or smoke from the engine bay."
+        },
+        {
+          "id": "s04.coolant-leaks",
+          "order": 16,
+          "name": "Coolant leaks",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look for wet spots and colored or white residue around hoses, radiator and water pump.",
+          "explanation": "Coolant escaping from the closed system.",
+          "location": "Around hoses, radiator, water pump and under the car.",
+          "symptoms": "Sweet smell, residue, a dropping level or overheating."
+        },
+        {
+          "id": "s04.fuel-smell",
+          "order": 17,
+          "name": "Fuel smell",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "With the hood open, smell for petrol or diesel. Do not start the car if there is a strong smell or a visible leak.",
+          "explanation": "A fuel smell can point to a leak in the fuel system.",
+          "location": "Around injectors, fuel rail, lines and tank.",
+          "symptoms": "Persistent fuel smell or wet spots. Fire hazard."
+        },
+        {
+          "id": "s04.wiring-harness-condition",
+          "order": 18,
+          "name": "Wiring harness condition",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check wiring and connectors for tape, bare wires, bite marks and loose connections.",
+          "explanation": "Bundles of wiring to sensors and components.",
+          "location": "Throughout the engine bay.",
+          "symptoms": "Damaged insulation, malfunctions or fault codes."
+        },
+        {
+          "id": "s04.improvised-repairs",
+          "order": 19,
+          "name": "Improvised repairs",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look for cable ties, sealant, tape, bolts that do not fit and missing covers where they do not belong.",
+          "explanation": "Makeshift repairs that can hide a bigger defect.",
+          "location": "The whole engine bay.",
+          "symptoms": "Sealant residue, homemade brackets or missing parts."
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "order": 5,
+      "title": "Turbocharger system",
+      "symbol": "wind",
+      "summary": "Only applies to an engine with a turbocharger.",
+      "warning": "After heavy load, let a turbocharger idle briefly. Do not touch hot parts.",
+      "allowsSectionNA": true,
+      "items": [
+        {
+          "id": "s05.turbocharger",
+          "order": 1,
+          "name": "Turbocharger",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check visible parts for oil and damage. During the test drive, listen for unusual whistling or scraping.",
+          "explanation": "Turbine driven by exhaust gas that forces extra air into the engine.",
+          "location": "On the exhaust manifold.",
+          "symptoms": "Blue smoke, loss of power, whining or oil in the intake."
+        },
+        {
+          "id": "s05.boost-hoses",
+          "order": 2,
+          "name": "Boost hoses",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check for cracks, loose clamps and leaks. A light oil film can occur; wet oil should not.",
+          "explanation": "Thick hoses between turbocharger, intercooler and intake.",
+          "location": "From the turbocharger to the intercooler and on to the intake.",
+          "symptoms": "A hissing sound and loss of power can point to a boost leak."
+        },
+        {
+          "id": "s05.intercooler",
+          "order": 3,
+          "name": "Intercooler",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check visible parts for damage and leaks.",
+          "explanation": "Cools the compressed air from the turbocharger.",
+          "location": "Usually behind the front bumper.",
+          "symptoms": "Damaged fins, oil around connections or loss of power."
+        },
+        {
+          "id": "s05.boost-pressure",
+          "order": 4,
+          "name": "Boost pressure",
+          "type": "measurement",
+          "severity": "moderate",
+          "measurement": "pressure",
+          "unit": "bar",
+          "instructions": "Compare actual boost with requested boost if the scanner supports this. Note whether you read absolute or gauge pressure: at sea level, absolute pressure is about 1 bar higher.",
+          "explanation": "The pressure at which air is forced into the engine.",
+          "location": "Can be read with an OBD2 scanner during gentle acceleration.",
+          "symptoms": "A large difference between requested and actual boost."
+        },
+        {
+          "id": "s05.abnormal-turbo-noise",
+          "order": 5,
+          "name": "Abnormal turbo noise",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Have a passenger listen during normal acceleration. A light whistle can be normal.",
+          "explanation": "Unusual sound from the turbocharger.",
+          "location": "Audible from the engine bay.",
+          "symptoms": "Siren-like whining, scraping or ticking that follows engine speed."
+        },
+        {
+          "id": "s05.loss-of-power",
+          "order": 6,
+          "name": "Loss of power",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Notice whether the car accelerates evenly and does not fall back into limp mode.",
+          "explanation": "Less power than expected.",
+          "location": "Noticeable during the test drive.",
+          "symptoms": "Limp mode, hesitation, fault codes or slow acceleration."
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "order": 6,
+      "title": "Fluids",
+      "symbol": "drop",
+      "summary": "Check on level ground.",
+      "warning": "NEVER open the coolant reservoir with a warm engine. Hot coolant is under pressure and can cause severe burns.",
+      "items": [
+        {
+          "id": "s06.engine-oil-level",
+          "order": 1,
+          "name": "Engine oil level",
+          "type": "check",
+          "severity": "major",
+          "instructions": "With the engine off, pull the dipstick, wipe it, put it back and read the level between MIN and MAX. Some manufacturers require measuring with a warm engine; then wait a few minutes after switching off."
+        },
+        {
+          "id": "s06.engine-oil-condition",
+          "order": 2,
+          "name": "Engine oil condition",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Look at color and texture. Dark oil can be normal; metal particles or a milky color are not."
+        },
+        {
+          "id": "s06.oil-dipstick",
+          "order": 3,
+          "name": "Oil dipstick",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check the dipstick for damage, rust and milky residue.",
+          "explanation": "Stick used to read the oil level.",
+          "location": "In the engine bay, often with a yellow or orange handle. Some cars only measure electronically.",
+          "symptoms": "Hard to read, broken or a milky layer."
+        },
+        {
+          "id": "s06.oil-filler-cap",
+          "order": 4,
+          "name": "Oil filler cap",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "With the engine off, unscrew the cap and look at the inside. Light condensation can occur with short trips.",
+          "explanation": "Cap on the oil filler opening.",
+          "location": "On top of the engine, usually with an oil can symbol.",
+          "symptoms": "Thick, mayonnaise-like emulsion or a lot of black residue."
+        },
+        {
+          "id": "s06.coolant-level",
+          "order": 5,
+          "name": "Coolant level",
+          "type": "check",
+          "severity": "major",
+          "instructions": "With a cold engine, read the level on the outside of the reservoir, between MIN and MAX."
+        },
+        {
+          "id": "s06.coolant-condition",
+          "order": 6,
+          "name": "Coolant condition",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look at color and clarity through the reservoir. Only open it with a completely cold engine.",
+          "explanation": "Coolant protects against overheating, frost and corrosion.",
+          "location": "In the expansion tank.",
+          "symptoms": "Oil film, rusty brown color or sludge."
+        },
+        {
+          "id": "s06.brake-fluid-level",
+          "order": 7,
+          "name": "Brake fluid level",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Read the level between MIN and MAX. A low level can point to worn brake pads or a leak.",
+          "explanation": "Fluid that transfers the pedal force to the brakes.",
+          "location": "Small translucent reservoir, usually at the firewall on the driver's side.",
+          "symptoms": "Low level, very dark color or a soft pedal."
+        },
+        {
+          "id": "s06.power-steering-fluid",
+          "order": 8,
+          "name": "Power steering fluid",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check the level if there is a reservoir. Choose N/A for electric power steering.",
+          "explanation": "Hydraulic fluid for the power steering.",
+          "location": "Reservoir in the engine bay, if present.",
+          "symptoms": "Whining when steering, heavy steering or leaks."
+        },
+        {
+          "id": "s06.windshield-washer-fluid",
+          "order": 9,
+          "name": "Windshield washer fluid",
+          "type": "check",
+          "severity": "informational",
+          "instructions": "Check the level and whether the pump works."
+        },
+        {
+          "id": "s06.transmission-fluid-leakage",
+          "order": 10,
+          "name": "Transmission fluid leakage",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check visible parts of the gearbox and driveshaft connections for leaks. The level often cannot be checked without extra work.",
+          "explanation": "Fluid that lubricates the gearbox.",
+          "location": "In the gearbox, under or next to the engine.",
+          "symptoms": "Oil traces around the gearbox or driveshafts and difficult shifting."
+        },
+        {
+          "id": "s06.fluid-leaks-underneath-vehicle",
+          "order": 11,
+          "name": "Fluid leaks underneath vehicle",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look at the ground under the car for fresh drops. Water from the air conditioning is normal."
+        }
+      ]
+    },
+    {
+      "id": "s07",
+      "order": 7,
+      "title": "Cold start",
+      "symbol": "snowflake",
+      "summary": "Start the completely cold engine, and listen and look from the first second.",
+      "warning": "Switch the engine off immediately if there is clear engine knocking or a lit Oil Pressure Light. Never start in an enclosed space.",
+      "items": [
+        {
+          "id": "s07.starting-behavior",
+          "order": 1,
+          "name": "Starting behavior",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "The engine should start promptly without long cranking or extra throttle."
+        },
+        {
+          "id": "s07.idle-rpm",
+          "order": 2,
+          "name": "Idle RPM",
+          "type": "measurement",
+          "severity": "moderate",
+          "measurement": "rpm",
+          "unit": "rpm",
+          "instructions": "Read the idle RPM. A cold engine temporarily runs faster and should then gradually drop and stay stable. When warm it is often around 600–900 rpm."
+        },
+        {
+          "id": "s07.misfires",
+          "order": 3,
+          "name": "Misfires",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Watch for jerking, rough running and a flashing Check Engine Light.",
+          "explanation": "One or more cylinders do not burn the mixture properly.",
+          "location": "In the engine; causes include ignition, injection or compression.",
+          "symptoms": "Jerking, irregular idle and loss of power."
+        },
+        {
+          "id": "s07.excessive-vibrations",
+          "order": 4,
+          "name": "Excessive vibrations",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Feel at the steering wheel and seat whether there are more vibrations than you would expect from a cold engine."
+        },
+        {
+          "id": "s07.timing-chain-rattle",
+          "order": 5,
+          "name": "Timing chain rattle",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Listen right after starting. A sound of less than a second can occur; a persistent rattle should not.",
+          "explanation": "Rattle caused by a stretched timing chain or a weak chain tensioner.",
+          "location": "Audible on the timing cover side.",
+          "symptoms": "Persistent metallic rattle after a cold start."
+        },
+        {
+          "id": "s07.fuel-smell",
+          "order": 6,
+          "name": "Fuel smell",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "After starting, smell for fuel outside and inside. Switch off if there is a strong smell or a visible leak."
+        },
+        {
+          "id": "s07.engine-knocking",
+          "order": 7,
+          "name": "Engine knocking",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Listen for heavy metallic knocking that follows engine speed. Switch the engine off if knocking is clear.",
+          "explanation": "Heavy metallic knocking from the engine.",
+          "location": "Low in the engine, for example around the crankshaft bearings.",
+          "symptoms": "Can point to severe internal engine wear."
+        },
+        {
+          "id": "s07.engine-ticking",
+          "order": 8,
+          "name": "Engine ticking",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Listen for light, fast ticking. Injector ticking can be normal; loud or persistently unusual ticking is not.",
+          "explanation": "Light and fast ticking sound.",
+          "location": "At the top of the engine, at the injectors and valvetrain.",
+          "symptoms": "Loud or unusual ticking can point to lubrication or valvetrain problems."
+        },
+        {
+          "id": "s07.blue-exhaust-smoke",
+          "order": 9,
+          "name": "Blue exhaust smoke",
+          "type": "check",
+          "severity": "major",
+          "instructions": "When starting and after idling for a while, look for blue smoke.",
+          "explanation": "Blue smoke may point to burning oil.",
+          "location": "At the end of the exhaust.",
+          "symptoms": "Blue haze and oil consumption."
+        },
+        {
+          "id": "s07.white-exhaust-smoke",
+          "order": 10,
+          "name": "White exhaust smoke",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Light condensation with a cold engine can be normal. Assess again with a warm engine.",
+          "explanation": "Persistent thick white smoke can point to burning coolant.",
+          "location": "At the end of the exhaust.",
+          "symptoms": "Thick white smoke with a warm engine, sweet smell and coolant loss."
+        },
+        {
+          "id": "s07.black-exhaust-smoke",
+          "order": 11,
+          "name": "Black exhaust smoke",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Watch for black smoke when starting and accelerating.",
+          "explanation": "Black smoke may point to a mixture that is too rich.",
+          "location": "At the end of the exhaust.",
+          "symptoms": "Black smoke, soot and high fuel consumption."
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "order": 8,
+      "title": "Battery & charging system",
+      "symbol": "minus.plus.batteryblock",
+      "summary": "Measure with the multimeter on DC volts, red on plus and black on minus.",
+      "warning": "Never short-circuit the battery terminals. Do not wear metal jewelry.",
+      "items": [
+        {
+          "id": "s08.battery-terminals",
+          "order": 1,
+          "name": "Battery terminals",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check that the clamps are tight and free of white or green residue.",
+          "explanation": "Connection points of the battery.",
+          "location": "On top of the battery: plus (+) and minus (−).",
+          "symptoms": "Loose clamps, corrosion and poor starting."
+        },
+        {
+          "id": "s08.battery-condition",
+          "order": 2,
+          "name": "Battery condition",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check the housing for swelling and leaks and find the production date."
+        },
+        {
+          "id": "s08.battery-voltage",
+          "order": 3,
+          "name": "Battery voltage",
+          "type": "measurement",
+          "severity": "moderate",
+          "measurement": "batteryVoltage",
+          "unit": "V",
+          "instructions": "Measure at rest with the engine off. Indication: 12.6–12.8 V well charged, 12.4 V partly discharged, 12.2 V considerably discharged, 12.0 V or lower deeply discharged. Right after driving the value is temporarily too high; preferably measure after a few hours at rest.",
+          "explanation": "The resting voltage says something about the state of charge. A low value alone does not prove that the battery is faulty.",
+          "location": "Between the battery terminals.",
+          "symptoms": "A low voltage after standing overnight, or slow starting."
+        },
+        {
+          "id": "s08.alternator-charging-voltage",
+          "order": 4,
+          "name": "Alternator charging voltage",
+          "type": "measurement",
+          "severity": "major",
+          "measurement": "chargingVoltage",
+          "unit": "V",
+          "instructions": "Measure with the engine running. For a conventional system about 13.5–14.8 V is usual. Smart charging systems can deviate from this.",
+          "explanation": "The voltage at which the alternator charges the battery.",
+          "location": "Between the battery terminals, with the engine running.",
+          "symptoms": "Battery Light, a battery that keeps going flat or a very unusual voltage."
+        }
+      ]
+    },
+    {
+      "id": "s09",
+      "order": 9,
+      "title": "Braking system",
+      "symbol": "exclamationmark.brakesignal",
+      "summary": "Only check parts that are visible without disassembly. The wheels do not have to come off.",
+      "warning": "Do not drive with insufficient or unreliable braking.",
+      "items": [
+        {
+          "id": "s09.front-brake-discs",
+          "order": 1,
+          "name": "Front brake discs",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look at the discs through the rims. Watch for a thick lip on the outer edge and blue discoloration.",
+          "explanation": "Metal discs that the brake pads clamp against.",
+          "location": "Behind the front wheels.",
+          "symptoms": "Thick wear lip, vibrations or deep grooves."
+        },
+        {
+          "id": "s09.rear-brake-discs",
+          "order": 2,
+          "name": "Rear brake discs",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look at the discs through the rims. Choose N/A for brake drums.",
+          "explanation": "Metal discs that the brake pads clamp against.",
+          "location": "Behind the rear wheels.",
+          "symptoms": "Wear lip, rust or deep grooves."
+        },
+        {
+          "id": "s09.brake-disc-grooves",
+          "order": 3,
+          "name": "Brake disc grooves",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check the friction surface for deep grooves you could feel. Do not touch hot discs."
+        },
+        {
+          "id": "s09.brake-disc-cracks",
+          "order": 4,
+          "name": "Brake disc cracks",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Look for cracks in the friction surface and towards the edge."
+        },
+        {
+          "id": "s09.brake-disc-corrosion",
+          "order": 5,
+          "name": "Brake disc corrosion",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "A light film of rust after rain is normal and disappears after a few stops. Deep rust on the friction surface is not."
+        },
+        {
+          "id": "s09.front-brake-pads",
+          "order": 6,
+          "name": "Front brake pads",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Estimate the remaining thickness of the friction material through the rim.",
+          "explanation": "Pads that clamp onto the brake disc.",
+          "location": "In the brake calipers at the front wheels.",
+          "symptoms": "Thin friction material, squealing or a warning light."
+        },
+        {
+          "id": "s09.rear-brake-pads",
+          "order": 7,
+          "name": "Rear brake pads",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Estimate the remaining thickness through the rim. Choose N/A for brake drums.",
+          "explanation": "Pads that clamp onto the brake disc.",
+          "location": "In the brake calipers at the rear wheels.",
+          "symptoms": "Thin friction material or a grinding sound."
+        },
+        {
+          "id": "s09.brake-calipers",
+          "order": 8,
+          "name": "Brake calipers",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check visible parts for leaks, rust and unevenly worn pads.",
+          "explanation": "Calipers that press the brake pads against the disc.",
+          "location": "Around the brake discs.",
+          "symptoms": "A hot wheel, pulling to one side or uneven wear."
+        },
+        {
+          "id": "s09.brake-drums",
+          "order": 9,
+          "name": "Brake drums",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Only check the outside for moisture and serious rust. Disassembly is not needed. Choose N/A for brake discs all round.",
+          "explanation": "Drums with internal brake shoes.",
+          "location": "Sometimes behind the rear wheels.",
+          "symptoms": "Traces of moisture, scraping or a weak parking brake."
+        },
+        {
+          "id": "s09.brake-lines",
+          "order": 10,
+          "name": "Brake lines",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Check visible metal lines for rust, kinks and moisture.",
+          "explanation": "Metal lines for brake fluid.",
+          "location": "Along the underside and in the wheel arches.",
+          "symptoms": "Rust blisters, moisture or dropping brake fluid."
+        },
+        {
+          "id": "s09.brake-hoses",
+          "order": 11,
+          "name": "Brake hoses",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Check visible flexible hoses for cracks, swelling and moisture.",
+          "explanation": "Flexible brake hoses to the brake calipers.",
+          "location": "At the wheels.",
+          "symptoms": "Dry cracks, swelling or leaks."
+        },
+        {
+          "id": "s09.parking-brake",
+          "order": 12,
+          "name": "Parking brake",
+          "type": "check",
+          "severity": "major",
+          "instructions": "In a safe place, test whether the car stays put on a slight slope and the brake releases fully."
+        },
+        {
+          "id": "s09.brake-pedal-feel",
+          "order": 13,
+          "name": "Brake pedal feel",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Press firmly with the engine running. The pedal should be firm and not slowly sink."
+        },
+        {
+          "id": "s09.braking-vibrations",
+          "order": 14,
+          "name": "Braking vibrations",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "On a quiet road, brake evenly and feel at the pedal and steering wheel."
+        },
+        {
+          "id": "s09.pulling-during-braking",
+          "order": 15,
+          "name": "Pulling during braking",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Brake in a controlled way on a straight, level and quiet road. The car should stay straight."
+        },
+        {
+          "id": "s09.grinding-noises",
+          "order": 16,
+          "name": "Grinding noises",
+          "type": "check",
+          "severity": "major",
+          "instructions": "With the window open at low speed, listen for scraping or grinding sounds while braking."
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "order": 10,
+      "title": "Suspension & steering",
+      "symbol": "car.side",
+      "summary": "Look, listen and feel. Disassembly or a lift is not needed.",
+      "warning": "Internal play in joints and bushings cannot be ruled out reliably with a visual check alone. If in doubt, have it measured on a lift.",
+      "items": [
+        {
+          "id": "s10.shock-absorbers",
+          "order": 1,
+          "name": "Shock absorbers",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look for oil on the damper. Push down a corner of the car; it should not keep bouncing.",
+          "explanation": "Dampers that control the movement of the coil springs.",
+          "location": "At each wheel, often together with the coil spring.",
+          "symptoms": "Oil leak, bouncing on or uneven tire wear."
+        },
+        {
+          "id": "s10.coil-springs",
+          "order": 2,
+          "name": "Coil springs",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Check for broken coils, serious rust and uneven ride height.",
+          "explanation": "Metal coil springs that carry the weight of the vehicle.",
+          "location": "At the wheels, often around the shock absorbers.",
+          "symptoms": "A broken end, leaning to one side or a creaking sound."
+        },
+        {
+          "id": "s10.control-arms",
+          "order": 3,
+          "name": "Control arms",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check visible parts for damage and serious corrosion.",
+          "explanation": "Metal arms between chassis or subframe and wheel hub.",
+          "location": "On the inner side of the wheels, under the car.",
+          "symptoms": "Thudding, pulling to one side or visible deformation."
+        },
+        {
+          "id": "s10.suspension-bushings",
+          "order": 4,
+          "name": "Suspension bushings",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check visible rubber for cracks and separation.",
+          "explanation": "Rubber joints that absorb movement and vibrations.",
+          "location": "At the ends of the control arms, among others.",
+          "symptoms": "Thudding, vague steering or torn rubber."
+        },
+        {
+          "id": "s10.ball-joints",
+          "order": 5,
+          "name": "Ball joints",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check visible rubber boots for cracks. While driving, watch for thudding and steering play.",
+          "explanation": "Moving joints between control arms and wheel hubs.",
+          "location": "At the end of the control arms.",
+          "symptoms": "Thudding and steering play can point to wear."
+        },
+        {
+          "id": "s10.tie-rod-ends",
+          "order": 6,
+          "name": "Tie rod ends",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check visible boots for cracks and loss of grease.",
+          "explanation": "Connect the steering rack to the wheel hubs.",
+          "location": "On the inner side of the front wheels.",
+          "symptoms": "Wear can cause steering play and uneven tire wear."
+        },
+        {
+          "id": "s10.anti-roll-bar",
+          "order": 7,
+          "name": "Anti-roll bar",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check visible parts and rubbers for rust and damage.",
+          "explanation": "Metal bar between the left and right side of the suspension. Reduces body roll.",
+          "location": "Across the underside of the car, on the subframe.",
+          "symptoms": "Thudding or excessive body roll."
+        },
+        {
+          "id": "s10.drop-links",
+          "order": 8,
+          "name": "Drop links",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Look at the rubber boots and listen for knocking at low speed.",
+          "explanation": "Short connecting rods between anti-roll bar and suspension.",
+          "location": "At the wheels, vertical next to the shock absorber.",
+          "symptoms": "Wear can cause knocking over speed bumps."
+        },
+        {
+          "id": "s10.strut-mounts",
+          "order": 9,
+          "name": "Strut mounts",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "With the car standing still, have someone turn the steering wheel and listen for creaking and thudding.",
+          "explanation": "Upper mounts of the suspension struts.",
+          "location": "At the front often visible under the hood, on top of the strut towers.",
+          "symptoms": "Damaged rubber, creaking and thudding."
+        },
+        {
+          "id": "s10.wheel-bearings",
+          "order": 10,
+          "name": "Wheel bearings",
+          "type": "check",
+          "severity": "major",
+          "instructions": "While driving, listen for a humming sound that follows road speed.",
+          "explanation": "Bearings on which the wheel hubs turn.",
+          "location": "In every wheel hub.",
+          "symptoms": "Humming or droning that changes in corners."
+        },
+        {
+          "id": "s10.uneven-ride-height",
+          "order": 11,
+          "name": "Uneven ride height",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look at the car from the front, rear and side on level ground and compare the distance between wheel and wheel arch."
+        },
+        {
+          "id": "s10.suspension-noises",
+          "order": 12,
+          "name": "Suspension noises",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Drive calmly over a normal speed bump with the radio off and listen for thudding, knocking and creaking."
+        },
+        {
+          "id": "s10.steering-play",
+          "order": 13,
+          "name": "Steering play",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "With the engine running and the car standing still, move the steering wheel lightly back and forth. The wheels should respond almost immediately."
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "order": 11,
+      "title": "Drivetrain & transmission",
+      "symbol": "gearshape.2",
+      "summary": "Items are shown based on the transmission chosen at the vehicle.",
+      "warning": "Do not force the gearbox and do not perform aggressive load tests.",
+      "items": [
+        {
+          "id": "s11.driveshafts-cv-axles",
+          "order": 1,
+          "name": "Driveshafts / CV axles",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check visible parts for damage and grease.",
+          "explanation": "Shafts that bring drive to the driven wheels.",
+          "location": "Between gearbox or differential and the driven wheels.",
+          "symptoms": "Vibrations when accelerating or clicking in corners."
+        },
+        {
+          "id": "s11.cv-joints",
+          "order": 2,
+          "name": "CV joints",
+          "type": "check",
+          "severity": "major",
+          "instructions": "In a safe, empty place, slowly drive a wide turn and accelerate gently. Listen for repeated clicking.",
+          "explanation": "Moving joints at the ends of driveshafts.",
+          "location": "On the inner and outer side of each driveshaft.",
+          "symptoms": "Repeated clicking during gentle acceleration in a corner can point to wear."
+        },
+        {
+          "id": "s11.cv-boots",
+          "order": 3,
+          "name": "CV boots",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check for cracks, loose clamps and grease thrown around.",
+          "explanation": "Rubber bellows that protect the CV joints.",
+          "location": "Around both ends of the driveshafts.",
+          "symptoms": "Grease splatter on the inside of the wheel and torn rubber."
+        },
+        {
+          "id": "s11.clutch",
+          "order": 4,
+          "name": "Clutch",
+          "type": "check",
+          "severity": "major",
+          "appliesTo": "manual",
+          "instructions": "Notice where the clutch bites. Accelerate gently in a higher gear: RPM should not rise independently of speed.",
+          "explanation": "Connects engine and gearbox.",
+          "location": "Between engine and gearbox.",
+          "symptoms": "RPM rising without matching acceleration can point to clutch slipping."
+        },
+        {
+          "id": "s11.gearbox",
+          "order": 5,
+          "name": "Gearbox",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Watch for difficult shifting, grinding, whining and jumping out of gear.",
+          "explanation": "Provides different gear ratios.",
+          "location": "Attached to the engine.",
+          "symptoms": "Grinding, whining, or a gear that does not stay engaged."
+        },
+        {
+          "id": "s11.flywheel-symptoms",
+          "order": 6,
+          "name": "Flywheel symptoms",
+          "type": "check",
+          "severity": "major",
+          "instructions": "When starting, idling and switching off, listen for rattling and thudding.",
+          "explanation": "Heavy disc that dampens engine vibrations.",
+          "location": "Between engine and clutch or transmission; not visible without disassembly.",
+          "symptoms": "Rattling, vibrations and thudding when starting or switching off."
+        },
+        {
+          "id": "s11.gearbox-oil-leaks",
+          "order": 7,
+          "name": "Gearbox oil leaks",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look for oil on the underside of the gearbox and at the driveshaft connections."
+        },
+        {
+          "id": "s11.drivetrain-vibrations",
+          "order": 8,
+          "name": "Drivetrain vibrations",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Watch for vibrations that only occur under load."
+        },
+        {
+          "id": "s11.acceleration-noises",
+          "order": 9,
+          "name": "Acceleration noises",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "During gentle acceleration, listen for humming, ticking and whining."
+        },
+        {
+          "id": "s11.deceleration-noises",
+          "order": 10,
+          "name": "Deceleration noises",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Lift off the throttle and listen for whining, thudding or ticking."
+        },
+        {
+          "id": "s11.automatic-transmission-engagement",
+          "order": 11,
+          "name": "Automatic transmission engagement",
+          "type": "check",
+          "severity": "major",
+          "appliesTo": "automatic",
+          "instructions": "With the brake pressed, shift from P to R and D. It should engage promptly and without a hard thud."
+        },
+        {
+          "id": "s11.automatic-transmission-shifting",
+          "order": 12,
+          "name": "Automatic transmission shifting",
+          "type": "check",
+          "severity": "major",
+          "appliesTo": "automatic",
+          "instructions": "During normal driving, watch for smooth shifting up and down, without slipping, jerking or hunting."
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "order": 12,
+      "title": "Wheels & tires",
+      "symbol": "tire",
+      "summary": "Measure at the lowest point of the main grooves.",
+      "warning": "Do not drive with a tire with a bulge, visible cords or too little tread.",
+      "items": [
+        {
+          "id": "s12.front-left-tread",
+          "order": 1,
+          "name": "Front left tire tread depth",
+          "type": "measurement",
+          "severity": "major",
+          "measurement": "treadDepth",
+          "unit": "mm",
+          "instructions": "Measure in several places and note the lowest value. Legal minimum in the Netherlands: 1.6 mm. Consider replacing summer tires from about 3 mm and winter tires from about 4 mm."
+        },
+        {
+          "id": "s12.front-right-tread",
+          "order": 2,
+          "name": "Front right tire tread depth",
+          "type": "measurement",
+          "severity": "major",
+          "measurement": "treadDepth",
+          "unit": "mm",
+          "instructions": "Measure in several places and note the lowest value. Legal minimum in the Netherlands: 1.6 mm. Consider replacing summer tires from about 3 mm and winter tires from about 4 mm."
+        },
+        {
+          "id": "s12.rear-left-tread",
+          "order": 3,
+          "name": "Rear left tire tread depth",
+          "type": "measurement",
+          "severity": "major",
+          "measurement": "treadDepth",
+          "unit": "mm",
+          "instructions": "Measure in several places and note the lowest value. Legal minimum in the Netherlands: 1.6 mm. Consider replacing summer tires from about 3 mm and winter tires from about 4 mm."
+        },
+        {
+          "id": "s12.rear-right-tread",
+          "order": 4,
+          "name": "Rear right tire tread depth",
+          "type": "measurement",
+          "severity": "major",
+          "measurement": "treadDepth",
+          "unit": "mm",
+          "instructions": "Measure in several places and note the lowest value. Legal minimum in the Netherlands: 1.6 mm. Consider replacing summer tires from about 3 mm and winter tires from about 4 mm."
+        },
+        {
+          "id": "s12.front-left-dot",
+          "order": 5,
+          "name": "Front left DOT code",
+          "type": "measurement",
+          "severity": "minor",
+          "measurement": "dotCode",
+          "instructions": "Enter the last four digits of the DOT code. 2522 means week 25 of 2022.",
+          "explanation": "Production date of the tire.",
+          "location": "On the tire sidewall, sometimes only on the inner side.",
+          "symptoms": "Old tires can harden and crack, even with enough tread."
+        },
+        {
+          "id": "s12.front-right-dot",
+          "order": 6,
+          "name": "Front right DOT code",
+          "type": "measurement",
+          "severity": "minor",
+          "measurement": "dotCode",
+          "instructions": "Enter the last four digits of the DOT code. 2522 means week 25 of 2022.",
+          "explanation": "Production date of the tire.",
+          "location": "On the tire sidewall, sometimes only on the inner side.",
+          "symptoms": "Old tires can harden and crack, even with enough tread."
+        },
+        {
+          "id": "s12.rear-left-dot",
+          "order": 7,
+          "name": "Rear left DOT code",
+          "type": "measurement",
+          "severity": "minor",
+          "measurement": "dotCode",
+          "instructions": "Enter the last four digits of the DOT code. 2522 means week 25 of 2022.",
+          "explanation": "Production date of the tire.",
+          "location": "On the tire sidewall, sometimes only on the inner side.",
+          "symptoms": "Old tires can harden and crack, even with enough tread."
+        },
+        {
+          "id": "s12.rear-right-dot",
+          "order": 8,
+          "name": "Rear right DOT code",
+          "type": "measurement",
+          "severity": "minor",
+          "measurement": "dotCode",
+          "instructions": "Enter the last four digits of the DOT code. 2522 means week 25 of 2022.",
+          "explanation": "Production date of the tire.",
+          "location": "On the tire sidewall, sometimes only on the inner side.",
+          "symptoms": "Old tires can harden and crack, even with enough tread."
+        },
+        {
+          "id": "s12.tire-sidewalls",
+          "order": 9,
+          "name": "Tire sidewalls",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check the sidewalls all around for cuts, scuffs and deformation."
+        },
+        {
+          "id": "s12.tire-cracks",
+          "order": 10,
+          "name": "Tire cracks",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Look for small dry cracks in the sidewalls and between the tread."
+        },
+        {
+          "id": "s12.tire-bulges",
+          "order": 11,
+          "name": "Tire bulges",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Look and carefully feel for bulges in the sidewall. A bulge means that the tire is damaged internally."
+        },
+        {
+          "id": "s12.tire-damage",
+          "order": 12,
+          "name": "Tire damage",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look for nails, screws, cuts and old repairs."
+        },
+        {
+          "id": "s12.uneven-tire-wear",
+          "order": 13,
+          "name": "Uneven tire wear",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Compare the inside, middle and outside of each tire.",
+          "explanation": "Uneven wear of the tread.",
+          "location": "Across the width of the tire.",
+          "symptoms": "Can point to alignment, suspension or tire pressure problems."
+        },
+        {
+          "id": "s12.rims",
+          "order": 14,
+          "name": "Rims",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check for cracks, deformation and serious damage.",
+          "explanation": "Metal rims that the tires sit on.",
+          "location": "On every wheel.",
+          "symptoms": "Vibrations, air loss or visible dents."
+        },
+        {
+          "id": "s12.wheel-alignment",
+          "order": 15,
+          "name": "Wheel alignment",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "On a straight, level and quiet road, hold the steering wheel very lightly. The car should drive straight with a straight steering wheel.",
+          "explanation": "The position of the wheels relative to the car.",
+          "location": "Adjustment of the suspension and steering.",
+          "symptoms": "Pulling to one side, an off-center steering wheel or uneven wear."
+        },
+        {
+          "id": "s12.wheel-bolts",
+          "order": 16,
+          "name": "Wheel bolts",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check that all wheel bolts are present and undamaged and that the locking key is included."
+        },
+        {
+          "id": "s12.spare-wheel-or-tire-repair-kit",
+          "order": 17,
+          "name": "Spare wheel or tire repair kit",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check that a spare wheel with jack, or a tire repair kit that has not expired, is present."
+        }
+      ]
+    },
+    {
+      "id": "s13",
+      "order": 13,
+      "title": "Bodywork & underbody",
+      "symbol": "car",
+      "summary": "Look at the car clean, dry and in daylight.",
+      "warning": "NEVER crawl under a car that is not properly supported or only stands on a jack.",
+      "items": [
+        {
+          "id": "s13.side-sills",
+          "order": 1,
+          "name": "Side sills",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Check for rust, holes and deformation. Also look at the lower edge and for freshly applied coating.",
+          "explanation": "Long body parts directly under the doors. Often load-bearing.",
+          "location": "Between front and rear wheel, under the doors.",
+          "symptoms": "Rust bubbles, holes or thick layers of fresh coating."
+        },
+        {
+          "id": "s13.wheel-arches",
+          "order": 2,
+          "name": "Wheel arches",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check inner edges for rust and paint bubbles.",
+          "explanation": "Body edges around the wheels.",
+          "location": "Around every wheel.",
+          "symptoms": "Paint bubbles, rust or filler."
+        },
+        {
+          "id": "s13.jacking-points",
+          "order": 3,
+          "name": "Jacking points",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check for serious rust and deformation.",
+          "explanation": "Reinforced points for a jack.",
+          "location": "On the lower edge of the side sills.",
+          "symptoms": "Dented metal, rust or holes."
+        },
+        {
+          "id": "s13.subframe",
+          "order": 4,
+          "name": "Subframe",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Use a flashlight to check visible parts for serious rust, cracks and deformation.",
+          "explanation": "Metal support structure that suspension parts, among others, are attached to.",
+          "location": "Under the front and often also the rear.",
+          "symptoms": "Rust perforation, cracks or fresh coating."
+        },
+        {
+          "id": "s13.chassis",
+          "order": 5,
+          "name": "Chassis",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Check visible parts for structural rust, deformation and suspicious repairs.",
+          "explanation": "The load-bearing structure of the vehicle.",
+          "location": "The base of the body, including along the underside.",
+          "symptoms": "Welds in unusual places, creases or rust perforation."
+        },
+        {
+          "id": "s13.floor-pan",
+          "order": 6,
+          "name": "Floor pan",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check visible parts and, if accessible, the trunk floor.",
+          "explanation": "The metal floor of the body.",
+          "location": "Under the floor covering and visible from the underside.",
+          "symptoms": "Moisture, rust, holes or welded plates."
+        },
+        {
+          "id": "s13.panel-gaps",
+          "order": 7,
+          "name": "Panel gaps",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Compare the gaps between panels left and right. They should be even."
+        },
+        {
+          "id": "s13.paint-color-differences",
+          "order": 8,
+          "name": "Paint color differences",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Look at panels from different angles for differences in color and texture, and overspray."
+        },
+        {
+          "id": "s13.door-corrosion",
+          "order": 9,
+          "name": "Door corrosion",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Open all doors and check the lower edges and folds for rust."
+        },
+        {
+          "id": "s13.windshield",
+          "order": 10,
+          "name": "Windshield",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Look for cracks and stone chips, especially in the driver's view."
+        },
+        {
+          "id": "s13.door-seals",
+          "order": 11,
+          "name": "Door seals",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check door rubbers for cracks, deformation and separation."
+        },
+        {
+          "id": "s13.trunk-moisture",
+          "order": 12,
+          "name": "Trunk moisture",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Lift the floor mat and feel for moisture in the spare wheel well."
+        },
+        {
+          "id": "s13.interior-moisture",
+          "order": 13,
+          "name": "Interior moisture",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Feel under the floor mats and smell for musty air. Watch for fogged windows."
+        },
+        {
+          "id": "s13.interior-mold",
+          "order": 14,
+          "name": "Interior mold",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Look for mold on seat belts, seats and upholstery."
+        },
+        {
+          "id": "s13.door-operation",
+          "order": 15,
+          "name": "Door operation",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Open and close every door, also from the inside. Test the child lock."
+        },
+        {
+          "id": "s13.hood-operation",
+          "order": 16,
+          "name": "Hood operation",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check the release, safety catch and support of the hood."
+        },
+        {
+          "id": "s13.trunk-operation",
+          "order": 17,
+          "name": "Trunk operation",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check that the trunk opens smoothly, stays open and closes well."
+        }
+      ]
+    },
+    {
+      "id": "s14",
+      "order": 14,
+      "title": "Exhaust system",
+      "symbol": "smoke",
+      "summary": "Only check with the exhaust cooled down, from the outside.",
+      "warning": "Exhaust gases are poisonous. Never run the engine in an enclosed space.",
+      "items": [
+        {
+          "id": "s14.exhaust-manifold",
+          "order": 1,
+          "name": "Exhaust manifold",
+          "type": "check",
+          "severity": "major",
+          "instructions": "During a cold start, listen for ticking or puffing that fades as the engine warms up.",
+          "explanation": "Collects exhaust gases from the cylinders.",
+          "location": "Directly on the cylinder head.",
+          "symptoms": "Ticking sound, soot marks or exhaust smell."
+        },
+        {
+          "id": "s14.catalytic-converter",
+          "order": 2,
+          "name": "Catalytic converter",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check that it is present and listen for rattling. For a diesel with a factory-fitted particulate filter, check that it has not been removed: without the filter the car fails the APK.",
+          "explanation": "Converts harmful exhaust gases.",
+          "location": "In the exhaust, close to the engine or under the car.",
+          "symptoms": "Rattling, loss of power or a fault code for catalyst efficiency."
+        },
+        {
+          "id": "s14.exhaust-hangers",
+          "order": 3,
+          "name": "Exhaust hangers",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check that the exhaust hangs firmly and the rubbers are not torn.",
+          "explanation": "Rubber mounting points of the exhaust.",
+          "location": "Under the car, at several points.",
+          "symptoms": "Rattling or a low-hanging exhaust."
+        },
+        {
+          "id": "s14.flex-pipe",
+          "order": 4,
+          "name": "Flex pipe",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check if visible and listen for leaks when starting.",
+          "explanation": "Flexible braided metal section of the exhaust pipe. Absorbs engine movement.",
+          "location": "Between engine and the fixed part of the exhaust.",
+          "symptoms": "Cracks can cause exhaust leaks and extra noise."
+        },
+        {
+          "id": "s14.muffler",
+          "order": 5,
+          "name": "Muffler",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check for holes, serious rust and loose mountings.",
+          "explanation": "Silencer of the exhaust.",
+          "location": "Usually under the rear of the car.",
+          "symptoms": "Loud noise, rust holes or rattling."
+        },
+        {
+          "id": "s14.excessive-exhaust-noise",
+          "order": 6,
+          "name": "Excessive exhaust noise",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Outside, while idling and lightly accelerating, listen for blowing, popping or droning."
+        },
+        {
+          "id": "s14.exhaust-smell-inside-cabin",
+          "order": 7,
+          "name": "Exhaust smell inside cabin",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "While idling and driving, smell for exhaust gas in the cabin. If you smell exhaust, open the windows and stop."
+        }
+      ]
+    },
+    {
+      "id": "s15",
+      "order": 15,
+      "title": "Electronics & interior",
+      "symbol": "power",
+      "summary": "Test every function, preferably with the engine running.",
+      "items": [
+        {
+          "id": "s15.central-locking",
+          "order": 1,
+          "name": "Central locking",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Lock and unlock all doors and the trunk."
+        },
+        {
+          "id": "s15.remote-key-fob",
+          "order": 2,
+          "name": "Remote key fob",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Test every button of every key fob from a few meters away."
+        },
+        {
+          "id": "s15.all-keys",
+          "order": 3,
+          "name": "All keys",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Test whether every key opens the door and starts the engine."
+        },
+        {
+          "id": "s15.power-windows",
+          "order": 4,
+          "name": "Power windows",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Fully open and close every window and listen for strange noises."
+        },
+        {
+          "id": "s15.power-mirrors",
+          "order": 5,
+          "name": "Power mirrors",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Adjust both mirrors in all directions and test folding if present."
+        },
+        {
+          "id": "s15.mirror-heating",
+          "order": 6,
+          "name": "Mirror heating",
+          "type": "check",
+          "severity": "informational",
+          "instructions": "Switch it on and after a few minutes carefully feel whether the glass gets warmer."
+        },
+        {
+          "id": "s15.air-conditioning",
+          "order": 7,
+          "name": "Air conditioning",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Set the lowest temperature and check whether clearly cold air comes out after a few minutes."
+        },
+        {
+          "id": "s15.heating",
+          "order": 8,
+          "name": "Heating",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "With a warm engine, check whether warm air comes out. Cold air can point to a coolant problem."
+        },
+        {
+          "id": "s15.blower-motor",
+          "order": 9,
+          "name": "Blower motor",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Test all speeds and air directions and listen for squeaking."
+        },
+        {
+          "id": "s15.head-unit",
+          "order": 10,
+          "name": "Head unit",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Test radio, screen, Bluetooth and navigation."
+        },
+        {
+          "id": "s15.speakers",
+          "order": 11,
+          "name": "Speakers",
+          "type": "check",
+          "severity": "informational",
+          "instructions": "Test each speaker for crackling with balance and fader."
+        },
+        {
+          "id": "s15.cruise-control",
+          "order": 12,
+          "name": "Cruise control",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check that the function can be switched on. Only test how it works during the test drive."
+        },
+        {
+          "id": "s15.horn",
+          "order": 13,
+          "name": "Horn",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Briefly test the horn."
+        },
+        {
+          "id": "s15.windshield-wipers",
+          "order": 14,
+          "name": "Windshield wipers",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Test all settings and check for streaks and chattering."
+        },
+        {
+          "id": "s15.windshield-washers",
+          "order": 15,
+          "name": "Windshield washers",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check that enough fluid reaches the windshield."
+        },
+        {
+          "id": "s15.rear-window-heating",
+          "order": 16,
+          "name": "Rear window heating",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Switch it on and check that condensation disappears in strips."
+        },
+        {
+          "id": "s15.instrument-cluster",
+          "order": 17,
+          "name": "Instrument cluster",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check gauges, display, lighting and missing pixels."
+        },
+        {
+          "id": "s15.fuel-gauge",
+          "order": 18,
+          "name": "Fuel gauge",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check that the reading is plausible and stays stable."
+        },
+        {
+          "id": "s15.temperature-gauge",
+          "order": 19,
+          "name": "Temperature gauge",
+          "type": "check",
+          "severity": "major",
+          "instructions": "The temperature should rise gradually and then stay stable."
+        },
+        {
+          "id": "s15.12v-socket",
+          "order": 20,
+          "name": "12V socket",
+          "type": "check",
+          "severity": "informational",
+          "instructions": "Use a charger to test whether it has power."
+        },
+        {
+          "id": "s15.interior-lights",
+          "order": 21,
+          "name": "Interior lights",
+          "type": "check",
+          "severity": "informational",
+          "instructions": "Test ceiling, dashboard and trunk lights."
+        },
+        {
+          "id": "s15.seat-adjustment",
+          "order": 22,
+          "name": "Seat adjustment",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Adjust the seats in all directions and check that they lock properly."
+        },
+        {
+          "id": "s15.seat-belts",
+          "order": 23,
+          "name": "Seat belts",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Pull every seat belt out completely, check for fraying and test that the buckle clicks and the locking works."
+        },
+        {
+          "id": "s15.trunk-release",
+          "order": 24,
+          "name": "Trunk release",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Test opening with the button, key fob and handle."
+        }
+      ]
+    },
+    {
+      "id": "s16",
+      "order": 16,
+      "title": "Exterior lighting",
+      "symbol": "headlight.high.beam",
+      "summary": "Walk around the car or ask someone to watch.",
+      "items": [
+        {
+          "id": "s16.headlights",
+          "order": 1,
+          "name": "Headlights",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Check that both sides work and are equally bright."
+        },
+        {
+          "id": "s16.high-beams",
+          "order": 2,
+          "name": "High beams",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Test both sides and the blue indicator."
+        },
+        {
+          "id": "s16.daytime-running-lights",
+          "order": 3,
+          "name": "Daytime running lights",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check that both sides are lit."
+        },
+        {
+          "id": "s16.front-turn-signals",
+          "order": 4,
+          "name": "Front turn signals",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check left and right. Fast flashing often points to a faulty bulb."
+        },
+        {
+          "id": "s16.rear-turn-signals",
+          "order": 5,
+          "name": "Rear turn signals",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check left and right."
+        },
+        {
+          "id": "s16.hazard-lights",
+          "order": 6,
+          "name": "Hazard lights",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check that all turn signals flash at the same time."
+        },
+        {
+          "id": "s16.brake-lights",
+          "order": 7,
+          "name": "Brake lights",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Have someone press the pedal or use a reflecting wall."
+        },
+        {
+          "id": "s16.third-brake-light",
+          "order": 8,
+          "name": "Third brake light",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Check that the high brake light is fully lit."
+        },
+        {
+          "id": "s16.reverse-lights",
+          "order": 9,
+          "name": "Reverse lights",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "With the brake pressed, shift into reverse."
+        },
+        {
+          "id": "s16.fog-lights",
+          "order": 10,
+          "name": "Fog lights",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Test front and rear and the indicator."
+        },
+        {
+          "id": "s16.license-plate-lights",
+          "order": 11,
+          "name": "License plate lights",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check that the license plate is readable in the dark."
+        },
+        {
+          "id": "s16.light-housing-condition",
+          "order": 12,
+          "name": "Light housing condition",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Check for cracks, discoloration and broken mountings."
+        },
+        {
+          "id": "s16.excessive-moisture-inside-light-housings",
+          "order": 13,
+          "name": "Excessive moisture inside light housings",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "A light haze can be normal. Drops or water in the housing are not."
+        }
+      ]
+    },
+    {
+      "id": "s17",
+      "order": 17,
+      "title": "Dashboard warning lights",
+      "symbol": "exclamationmark.triangle",
+      "summary": "Switch on the ignition without starting: most lights should come on briefly as a self-test. After starting they should go out within a few seconds.",
+      "warning": "A light that does not come on at all during the self-test may be faulty or removed. A light for an applied parking brake or an open door, for example, may stay on.",
+      "items": [
+        {
+          "id": "s17.check-engine-light",
+          "order": 1,
+          "name": "Check Engine Light",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Should be on with the ignition on and go out after starting. Flashing points to severe misfires: reduce the load and stop.",
+          "explanation": "Warning from the ECU about a malfunction in the engine or emissions system.",
+          "location": "In the instrument cluster; engine symbol.",
+          "symptoms": "Stays on or flashes."
+        },
+        {
+          "id": "s17.oil-pressure-light",
+          "order": 2,
+          "name": "Oil Pressure Light",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Should go out right after starting. If the light is on with the engine running: switch off immediately.",
+          "explanation": "Warns of low oil pressure.",
+          "location": "In the instrument cluster; red oil can.",
+          "symptoms": "On or flickering with the engine running. Critical."
+        },
+        {
+          "id": "s17.coolant-temperature-light",
+          "order": 3,
+          "name": "Coolant Temperature Light",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Must not be on after starting or while driving. Stop safely if there is a red warning.",
+          "explanation": "Warns of a coolant temperature that is too high.",
+          "location": "In the instrument cluster; thermometer symbol. On many cars blue only means a cold engine.",
+          "symptoms": "Red light or a rising temperature."
+        },
+        {
+          "id": "s17.battery-light",
+          "order": 4,
+          "name": "Battery Light",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Should go out after starting. If it stays on, measure the charging voltage."
+        },
+        {
+          "id": "s17.abs-light",
+          "order": 5,
+          "name": "ABS Light",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Should go out after the self-test, at the latest after driving a few meters."
+        },
+        {
+          "id": "s17.airbag-light",
+          "order": 6,
+          "name": "Airbag Light",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Should come on and go out after a few seconds. Airbags may not work if the light stays on."
+        },
+        {
+          "id": "s17.brake-warning-light",
+          "order": 7,
+          "name": "Brake Warning Light",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "May be on with the parking brake applied. If it stays on afterwards, check the brake fluid and do not drive on."
+        },
+        {
+          "id": "s17.esc-esp-light",
+          "order": 8,
+          "name": "ESC / ESP Light",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Should go out after the self-test. Flashing while driving means the system is intervening."
+        },
+        {
+          "id": "s17.tpms-light",
+          "order": 9,
+          "name": "TPMS Light",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Should go out after the self-test. Otherwise check the tire pressure and sensors."
+        },
+        {
+          "id": "s17.power-steering-light",
+          "order": 10,
+          "name": "Power Steering Light",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Should go out after starting. Also watch for heavy steering."
+        }
+      ]
+    },
+    {
+      "id": "s18",
+      "order": 18,
+      "title": "OBD2 diagnostics",
+      "symbol": "cable.connector",
+      "summary": "Record codes, monitors and live data in a diagnostic session with this inspection. Codes: P = Powertrain, B = Body, C = Chassis, U = Network communication.",
+      "warning": "Do not clear fault codes during a viewing. A fault code alone does not prove that a specific part must be replaced.",
+      "items": [
+        {
+          "id": "s18.obd2-scanner-connected",
+          "order": 1,
+          "name": "OBD2 scanner connected",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Connect the scanner to the OBD2 port and switch on the ignition.",
+          "explanation": "Standardized diagnostic port with 16 pins.",
+          "location": "Usually under the dashboard on the driver's side.",
+          "symptoms": "No connection can point to a fuse, wiring or scanner problem."
+        },
+        {
+          "id": "s18.ecu-scanned",
+          "order": 2,
+          "name": "ECU scanned",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Run a full scan of the engine ECU and note the result.",
+          "explanation": "Engine Control Unit: the computer that controls the engine.",
+          "location": "Can be read via the OBD2 port.",
+          "symptoms": "No communication with the ECU."
+        },
+        {
+          "id": "s18.active-dtcs",
+          "order": 3,
+          "name": "Active DTCs",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Record all active codes in a diagnostic session.",
+          "explanation": "Diagnostic Trouble Codes that are active now.",
+          "location": "In the memory of the ECU.",
+          "symptoms": "A lit Check Engine Light."
+        },
+        {
+          "id": "s18.stored-dtcs",
+          "order": 4,
+          "name": "Stored DTCs",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Record all stored codes and ask the seller about the background."
+        },
+        {
+          "id": "s18.pending-dtcs",
+          "order": 5,
+          "name": "Pending DTCs",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Record codes that have been observed but not yet confirmed."
+        },
+        {
+          "id": "s18.permanent-dtcs",
+          "order": 6,
+          "name": "Permanent DTCs",
+          "type": "check",
+          "severity": "moderate",
+          "instructions": "Record permanent codes. They only disappear after the ECU itself has established that the problem is gone."
+        },
+        {
+          "id": "s18.freeze-frame-data",
+          "order": 7,
+          "name": "Freeze frame data",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Note the conditions in which the code occurred, such as RPM, speed and temperature.",
+          "explanation": "Snapshot of measured values at the moment a code occurred.",
+          "location": "With the fault code in the scanner.",
+          "symptoms": "No data available although there is a code: the code may have been cleared recently."
+        },
+        {
+          "id": "s18.readiness-monitors",
+          "order": 8,
+          "name": "Readiness monitors",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Note Ready, Not Ready or Unsupported. Several incomplete monitors can point to recently cleared fault codes or a disconnected battery.",
+          "explanation": "Self-tests of emissions-related systems.",
+          "location": "Under Readiness or I/M in the scanner.",
+          "symptoms": "Several monitors on Not Ready."
+        },
+        {
+          "id": "s18.engine-rpm",
+          "order": 9,
+          "name": "Engine RPM",
+          "type": "measurement",
+          "severity": "moderate",
+          "measurement": "rpm",
+          "unit": "rpm",
+          "instructions": "Read the idle RPM with a warm engine and check that it is stable. Often about 600–900 rpm."
+        },
+        {
+          "id": "s18.coolant-temperature",
+          "order": 10,
+          "name": "Coolant temperature",
+          "type": "measurement",
+          "severity": "major",
+          "measurement": "temperature",
+          "unit": "°C",
+          "instructions": "Read the coolant temperature with a warm engine and check that it stays stable. For many engines it is between about 85 and 105 °C."
+        },
+        {
+          "id": "s18.misfire-counters",
+          "order": 11,
+          "name": "Misfire counters",
+          "type": "check",
+          "severity": "major",
+          "instructions": "If supported, read the misfire counters per cylinder."
+        },
+        {
+          "id": "s18.stft",
+          "order": 12,
+          "name": "STFT",
+          "type": "measurement",
+          "severity": "moderate",
+          "measurement": "percentage",
+          "unit": "%",
+          "instructions": "Measure with a warm engine in closed loop. Positive: the ECU adds fuel. Negative: the ECU reduces fuel. Assess together with LTFT.",
+          "explanation": "Short Term Fuel Trim: immediate fuel correction by the ECU.",
+          "location": "In the live data of the engine ECU.",
+          "symptoms": "Around 0% little correction, within about ±5% usually normal, persistently more than about ±10% investigate. These are not universal manufacturer specifications."
+        },
+        {
+          "id": "s18.ltft",
+          "order": 13,
+          "name": "LTFT",
+          "type": "measurement",
+          "severity": "moderate",
+          "measurement": "percentage",
+          "unit": "%",
+          "instructions": "Measure with a warm engine in closed loop. Always assess together with STFT.",
+          "explanation": "Long Term Fuel Trim: long-term, learned fuel correction.",
+          "location": "In the live data of the engine ECU.",
+          "symptoms": "Around 0% little correction, within about ±5% usually normal, persistently more than about ±10% investigate. These are not universal manufacturer specifications."
+        },
+        {
+          "id": "s18.boost-pressure",
+          "order": 14,
+          "name": "Boost pressure",
+          "type": "measurement",
+          "severity": "moderate",
+          "measurement": "pressure",
+          "unit": "bar",
+          "instructions": "Compare actual with requested boost. Note whether it is absolute or gauge pressure. Choose N/A without a turbocharger."
+        },
+        {
+          "id": "s18.battery-voltage",
+          "order": 15,
+          "name": "Battery voltage",
+          "type": "measurement",
+          "severity": "minor",
+          "measurement": "batteryVoltage",
+          "unit": "V",
+          "instructions": "Read the voltage with the ignition on and the engine off. This indication is less accurate than a measurement at the battery."
+        },
+        {
+          "id": "s18.abs-module",
+          "order": 16,
+          "name": "ABS module",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Scan the ABS module if supported and record fault codes."
+        },
+        {
+          "id": "s18.airbag-module",
+          "order": 17,
+          "name": "Airbag module",
+          "type": "check",
+          "severity": "critical",
+          "instructions": "Scan the airbag module if supported and record fault codes."
+        },
+        {
+          "id": "s18.body-control-module",
+          "order": 18,
+          "name": "Body Control Module",
+          "type": "check",
+          "severity": "minor",
+          "instructions": "Scan the Body Control Module if supported.",
+          "explanation": "Module for lighting, windows and locking, among others.",
+          "location": "Can be read via the OBD2 port.",
+          "symptoms": "Malfunctions in lighting, windows or locking, or a flat battery after standing."
+        },
+        {
+          "id": "s18.transmission-module",
+          "order": 19,
+          "name": "Transmission module",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Scan the transmission module if present and supported."
+        },
+        {
+          "id": "s18.post-test-drive-scan",
+          "order": 20,
+          "name": "Post-test-drive scan",
+          "type": "check",
+          "severity": "major",
+          "instructions": "Scan again after the test drive and compare the codes with the scan from before the drive."
+        }
+      ]
+    },
+    {
+      "id": "s19",
+      "order": 19,
+      "title": "Test drive",
+      "symbol": "steeringwheel",
+      "summary": "Drive calmly with the radio off. Have a passenger take the measurements.",
+      "warning": "Follow the traffic rules. Do not perform dangerous maneuvers or heavy load tests, and stop if you doubt the safety.",
+      "items": [
+        {
+          "id": "s19.seller-permission",
+          "order": 1,
+          "name": "Seller permission",
+          "type": "task",
+          "severity": "moderate",
+          "group": "Before departure",
+          "instructions": "Explicitly ask permission for the test drive and agree on a route."
+        },
+        {
+          "id": "s19.insurance-coverage",
+          "order": 2,
+          "name": "Insurance coverage",
+          "type": "task",
+          "severity": "major",
+          "group": "Before departure",
+          "instructions": "Check that the car is insured and that you may drive it."
+        },
+        {
+          "id": "s19.mirror-adjustment",
+          "order": 3,
+          "name": "Mirror adjustment",
+          "type": "task",
+          "severity": "minor",
+          "group": "Before departure",
+          "instructions": "Adjust the mirrors and seat before departure."
+        },
+        {
+          "id": "s19.seat-belt",
+          "order": 4,
+          "name": "Seat belt",
+          "type": "check",
+          "severity": "major",
+          "group": "Before departure",
+          "instructions": "Check that your seat belt locks properly and pulls tight."
+        },
+        {
+          "id": "s19.brake-pedal",
+          "order": 5,
+          "name": "Brake pedal",
+          "type": "check",
+          "severity": "critical",
+          "group": "Before departure",
+          "instructions": "Test the brake pedal at standstill and right after driving off at low speed."
+        },
+        {
+          "id": "s19.parking-brake-release",
+          "order": 6,
+          "name": "Parking brake release",
+          "type": "check",
+          "severity": "moderate",
+          "group": "Before departure",
+          "instructions": "Check that the parking brake releases fully and the light goes out."
+        },
+        {
+          "id": "s19.gentle-departure",
+          "order": 7,
+          "name": "Gentle departure",
+          "type": "check",
+          "severity": "minor",
+          "group": "Cold engine",
+          "instructions": "Drive off gently and watch for jerking and vibrations."
+        },
+        {
+          "id": "s19.avoid-high-rpm-and-heavy-load",
+          "order": 8,
+          "name": "Avoid high RPM and heavy load",
+          "type": "task",
+          "severity": "minor",
+          "group": "Cold engine",
+          "instructions": "Keep the RPM low until the engine has warmed up."
+        },
+        {
+          "id": "s19.clutch-engagement",
+          "order": 9,
+          "name": "Clutch engagement",
+          "type": "check",
+          "severity": "major",
+          "group": "Cold engine",
+          "appliesTo": "manual",
+          "instructions": "Let the clutch up gently. It should engage evenly, without jerking."
+        },
+        {
+          "id": "s19.steering-response",
+          "order": 10,
+          "name": "Steering response",
+          "type": "check",
+          "severity": "major",
+          "group": "Cold engine",
+          "instructions": "The car should respond directly and predictably to the steering wheel."
+        },
+        {
+          "id": "s19.cold-abnormal-noises",
+          "order": 11,
+          "name": "Abnormal noises",
+          "type": "check",
+          "severity": "moderate",
+          "group": "Cold engine",
+          "instructions": "With the radio off, listen for ticking, rattling and humming."
+        },
+        {
+          "id": "s19.all-gears-where-safe",
+          "order": 12,
+          "name": "All gears where safe",
+          "type": "check",
+          "severity": "major",
+          "group": "Normal driving",
+          "instructions": "Use all gears as far as safe and permitted."
+        },
+        {
+          "id": "s19.reverse-gear",
+          "order": 13,
+          "name": "Reverse gear",
+          "type": "check",
+          "severity": "major",
+          "group": "Normal driving",
+          "instructions": "Test reverse gear in a safe place."
+        },
+        {
+          "id": "s19.gearbox-grinding",
+          "order": 14,
+          "name": "Gearbox grinding",
+          "type": "check",
+          "severity": "major",
+          "group": "Normal driving",
+          "instructions": "Watch for grinding when shifting up and down."
+        },
+        {
+          "id": "s19.clutch-slipping",
+          "order": 15,
+          "name": "Clutch slipping",
+          "type": "check",
+          "severity": "major",
+          "group": "Normal driving",
+          "appliesTo": "manual",
+          "instructions": "Accelerate gently in a higher gear. RPM should rise together with speed."
+        },
+        {
+          "id": "s19.cv-joint-noises",
+          "order": 16,
+          "name": "CV joint noises",
+          "type": "check",
+          "severity": "major",
+          "group": "Normal driving",
+          "instructions": "In a wide, slow corner, listen for repeated clicking."
+        },
+        {
+          "id": "s19.wheel-bearing-noises",
+          "order": 17,
+          "name": "Wheel bearing noises",
+          "type": "check",
+          "severity": "major",
+          "group": "Normal driving",
+          "instructions": "Listen for humming that follows speed and changes in corners."
+        },
+        {
+          "id": "s19.suspension-over-normal-speed-bumps",
+          "order": 18,
+          "name": "Suspension over normal speed bumps",
+          "type": "check",
+          "severity": "moderate",
+          "group": "Normal driving",
+          "instructions": "Drive calmly over a normal speed bump and listen for thudding."
+        },
+        {
+          "id": "s19.knocking-and-creaking",
+          "order": 19,
+          "name": "Knocking and creaking",
+          "type": "check",
+          "severity": "moderate",
+          "group": "Normal driving",
+          "instructions": "Watch for knocking and creaking when steering, braking and on bumps."
+        },
+        {
+          "id": "s19.steering-play",
+          "order": 20,
+          "name": "Steering play",
+          "type": "check",
+          "severity": "critical",
+          "group": "Normal driving",
+          "instructions": "The car should respond immediately, without a dead zone in the center."
+        },
+        {
+          "id": "s19.vehicle-pulling",
+          "order": 21,
+          "name": "Vehicle pulling",
+          "type": "check",
+          "severity": "moderate",
+          "group": "Normal driving",
+          "instructions": "On a level, straight and quiet road, check that the car drives straight."
+        },
+        {
+          "id": "s19.vibrations",
+          "order": 22,
+          "name": "Vibrations",
+          "type": "check",
+          "severity": "moderate",
+          "group": "Normal driving",
+          "instructions": "Notice at which speed vibrations occur in the steering wheel or seat."
+        },
+        {
+          "id": "s19.brake-response",
+          "order": 23,
+          "name": "Brake response",
+          "type": "check",
+          "severity": "critical",
+          "group": "Normal driving",
+          "instructions": "Brake in a controlled way on a quiet road. The brakes should work immediately and evenly."
+        },
+        {
+          "id": "s19.braking-vibrations",
+          "order": 24,
+          "name": "Braking vibrations",
+          "type": "check",
+          "severity": "moderate",
+          "group": "Normal driving",
+          "instructions": "Watch for a vibrating pedal or steering wheel while braking."
+        },
+        {
+          "id": "s19.pulling-during-braking",
+          "order": 25,
+          "name": "Pulling during braking",
+          "type": "check",
+          "severity": "major",
+          "group": "Normal driving",
+          "instructions": "The car should stay straight while braking."
+        },
+        {
+          "id": "s19.stable-engine-temperature",
+          "order": 26,
+          "name": "Stable engine temperature",
+          "type": "check",
+          "severity": "critical",
+          "group": "Warm engine",
+          "instructions": "The temperature should stay stable after warming up, also in slow traffic."
+        },
+        {
+          "id": "s19.normal-acceleration",
+          "order": 27,
+          "name": "Normal acceleration",
+          "type": "check",
+          "severity": "moderate",
+          "group": "Warm engine",
+          "instructions": "Accelerate normally. The engine should pull evenly and without hesitation."
+        },
+        {
+          "id": "s19.turbocharger-power-delivery",
+          "order": 28,
+          "name": "Turbocharger power delivery",
+          "type": "check",
+          "severity": "moderate",
+          "group": "Warm engine",
+          "instructions": "Watch for an even build-up of power. Choose N/A without a turbocharger."
+        },
+        {
+          "id": "s19.misfires",
+          "order": 29,
+          "name": "Misfires",
+          "type": "check",
+          "severity": "major",
+          "group": "Warm engine",
+          "instructions": "Watch for jerking, hesitation and a flashing Check Engine Light."
+        },
+        {
+          "id": "s19.exhaust-smoke",
+          "order": 30,
+          "name": "Exhaust smoke",
+          "type": "check",
+          "severity": "major",
+          "group": "Warm engine",
+          "instructions": "Have the passenger or someone outside watch for persistent smoke."
+        },
+        {
+          "id": "s19.warning-lights",
+          "order": 31,
+          "name": "Warning lights",
+          "type": "check",
+          "severity": "major",
+          "group": "Warm engine",
+          "instructions": "Check whether any lights came on during the drive."
+        },
+        {
+          "id": "s19.cruise-control",
+          "order": 32,
+          "name": "Cruise control",
+          "type": "check",
+          "severity": "minor",
+          "group": "Warm engine",
+          "instructions": "Test on a quiet road where this is safe and permitted."
+        },
+        {
+          "id": "s19.city-driving",
+          "order": 33,
+          "name": "City driving",
+          "type": "check",
+          "severity": "minor",
+          "group": "Warm engine",
+          "instructions": "Watch the clutch, brakes and idling in slow traffic."
+        },
+        {
+          "id": "s19.highway-driving-where-possible",
+          "order": 34,
+          "name": "Highway driving where possible",
+          "type": "check",
+          "severity": "moderate",
+          "group": "Warm engine",
+          "instructions": "If possible, drive a stretch at normal highway speed and watch noise, vibrations and temperature."
+        },
+        {
+          "id": "s19.idle-operation",
+          "order": 35,
+          "name": "Idle operation",
+          "type": "check",
+          "severity": "moderate",
+          "group": "After the test drive",
+          "instructions": "Check that the warm engine idles calmly and stably."
+        },
+        {
+          "id": "s19.after-abnormal-noises",
+          "order": 36,
+          "name": "Abnormal noises",
+          "type": "check",
+          "severity": "moderate",
+          "group": "After the test drive",
+          "instructions": "With the hood open, listen again for ticking, knocking and rattling."
+        },
+        {
+          "id": "s19.engine-shutdown",
+          "order": 37,
+          "name": "Engine shutdown",
+          "type": "check",
+          "severity": "moderate",
+          "group": "After the test drive",
+          "instructions": "The engine should stop immediately and without a hard thud."
+        },
+        {
+          "id": "s19.warm-start",
+          "order": 38,
+          "name": "Warm start",
+          "type": "check",
+          "severity": "moderate",
+          "group": "After the test drive",
+          "instructions": "Start again after a few minutes. It should start promptly."
+        },
+        {
+          "id": "s19.engine-bay-leakage-inspection",
+          "order": 39,
+          "name": "Engine bay leakage inspection",
+          "type": "check",
+          "severity": "major",
+          "group": "After the test drive",
+          "instructions": "Look again for fresh oil, coolant and fuel."
+        },
+        {
+          "id": "s19.ground-leakage-inspection",
+          "order": 40,
+          "name": "Ground leakage inspection",
+          "type": "check",
+          "severity": "major",
+          "group": "After the test drive",
+          "instructions": "Look under the car for new drops. Water from the air conditioning is normal."
+        },
+        {
+          "id": "s19.repeat-obd2-scan",
+          "order": 41,
+          "name": "Repeat OBD2 scan",
+          "type": "check",
+          "severity": "major",
+          "group": "After the test drive",
+          "instructions": "Run a second scan and record it as an After test drive session."
+        },
+        {
+          "id": "s19.register-new-dtcs",
+          "order": 42,
+          "name": "Register new DTCs",
+          "type": "task",
+          "severity": "moderate",
+          "group": "After the test drive",
+          "instructions": "Record new codes and compare them with the first scan."
+        }
+      ]
+    },
+    {
+      "id": "s20",
+      "order": 20,
+      "title": "Red flags",
+      "symbol": "flag",
+      "summary": "A red flag that is found is always a critical defect, however well the rest scores.",
+      "warning": "If a red flag is found, get a professional diagnosis first and do not drive if the car may be unsafe.",
+      "items": [
+        {
+          "id": "s20.severe-engine-knocking",
+          "order": 1,
+          "name": "Severe engine knocking",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Is there clear heavy metallic knocking from the engine? Switch the engine off."
+        },
+        {
+          "id": "s20.persistent-oil-pressure-warning",
+          "order": 2,
+          "name": "Persistent oil pressure warning",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Does the Oil Pressure Light stay on or flicker with the engine running? Switch off immediately."
+        },
+        {
+          "id": "s20.overheating",
+          "order": 3,
+          "name": "Overheating",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Does the temperature rise above normal or does a red temperature warning appear? Stop safely."
+        },
+        {
+          "id": "s20.severe-misfires",
+          "order": 4,
+          "name": "Severe misfires",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Does the engine jerk badly or lose power?"
+        },
+        {
+          "id": "s20.flashing-check-engine-light",
+          "order": 5,
+          "name": "Flashing Check Engine Light",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Is the Check Engine Light flashing? Reduce the load and stop safely."
+        },
+        {
+          "id": "s20.persistent-blue-smoke",
+          "order": 6,
+          "name": "Persistent blue smoke",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Does blue smoke keep coming from the exhaust?"
+        },
+        {
+          "id": "s20.persistent-thick-white-smoke-with-warm-engine",
+          "order": 7,
+          "name": "Persistent thick white smoke with warm engine",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Does thick white smoke keep coming while the engine is warm?"
+        },
+        {
+          "id": "s20.oil-in-coolant",
+          "order": 8,
+          "name": "Oil in coolant",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Is an oil film or brown emulsion visible in the coolant? Only check with a cold engine."
+        },
+        {
+          "id": "s20.severe-engine-oil-leaks",
+          "order": 9,
+          "name": "Severe engine oil leaks",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Is oil dripping or is the engine clearly wet with fresh oil?"
+        },
+        {
+          "id": "s20.fuel-leaks",
+          "order": 10,
+          "name": "Fuel leaks",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Is fuel visible or do you smell a strong fuel odor? Do not start the engine: fire hazard."
+        },
+        {
+          "id": "s20.brake-fluid-leaks",
+          "order": 11,
+          "name": "Brake fluid leaks",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Is there moisture at brake lines, hoses or wheels, or is the level dropping? Do not drive."
+        },
+        {
+          "id": "s20.insufficient-braking",
+          "order": 12,
+          "name": "Insufficient braking",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Is the braking weak, delayed or unpredictable? Do not drive on."
+        },
+        {
+          "id": "s20.severe-steering-play",
+          "order": 13,
+          "name": "Severe steering play",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Does the car only respond after clear free play of the steering wheel? Do not drive on."
+        },
+        {
+          "id": "s20.broken-coil-springs",
+          "order": 14,
+          "name": "Broken coil springs",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Is a coil broken or does the car clearly lean to one side?"
+        },
+        {
+          "id": "s20.structural-corrosion",
+          "order": 15,
+          "name": "Structural corrosion",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Are load-bearing parts such as side sills, subframe or chassis rusted through?"
+        },
+        {
+          "id": "s20.severe-gearbox-problems",
+          "order": 16,
+          "name": "Severe gearbox problems",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Does the gearbox slip, grind or jump out of gear?"
+        },
+        {
+          "id": "s20.tire-bulges",
+          "order": 17,
+          "name": "Tire bulges",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Is there a bulge in a tire sidewall? Do not drive with this tire."
+        },
+        {
+          "id": "s20.vin-inconsistencies",
+          "order": 18,
+          "name": "VIN inconsistencies",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Does the VIN differ from the papers or are there signs of tampering? Do not buy the car until this has been cleared up."
+        },
+        {
+          "id": "s20.suspicious-mileage-history",
+          "order": 19,
+          "name": "Suspicious mileage history",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Is the odometer verdict illogical or does the wear not match the mileage?"
+        },
+        {
+          "id": "s20.unreasonable-refusal",
+          "order": 20,
+          "name": "Unreasonable refusal of cold start, test drive or inspection",
+          "type": "redFlag",
+          "severity": "critical",
+          "instructions": "Does the seller refuse a cold start, test drive or inspection without good reason?"
+        }
+      ]
+    },
+    {
+      "id": "s21",
+      "order": 21,
+      "title": "Purchase decision",
+      "symbol": "eurosign.circle",
+      "summary": "Enter the estimates and your decision on the decision screen. The decision always remains yours.",
+      "items": [
+        {
+          "id": "s21.findings",
+          "order": 1,
+          "name": "Findings",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Summarize the main findings."
+        },
+        {
+          "id": "s21.diagnostic-codes",
+          "order": 2,
+          "name": "Diagnostic codes",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Summarize the main diagnostic codes."
+        },
+        {
+          "id": "s21.estimated-engine-repair-costs",
+          "order": 3,
+          "name": "Estimated engine repair costs",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Estimate the costs for the engine."
+        },
+        {
+          "id": "s21.estimated-braking-repair-costs",
+          "order": 4,
+          "name": "Estimated braking repair costs",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Estimate the costs for the braking system."
+        },
+        {
+          "id": "s21.estimated-suspension-repair-costs",
+          "order": 5,
+          "name": "Estimated suspension repair costs",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Estimate the costs for suspension and steering."
+        },
+        {
+          "id": "s21.estimated-drivetrain-repair-costs",
+          "order": 6,
+          "name": "Estimated drivetrain repair costs",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Estimate the costs for drivetrain and transmission."
+        },
+        {
+          "id": "s21.estimated-wheel-and-tire-costs",
+          "order": 7,
+          "name": "Estimated wheel and tire costs",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Estimate the costs for wheels and tires."
+        },
+        {
+          "id": "s21.estimated-electronics-repair-costs",
+          "order": 8,
+          "name": "Estimated electronics repair costs",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Estimate the costs for electronics."
+        },
+        {
+          "id": "s21.estimated-overdue-maintenance-costs",
+          "order": 9,
+          "name": "Estimated overdue maintenance costs",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Estimate the costs for overdue maintenance."
+        },
+        {
+          "id": "s21.other-estimated-costs",
+          "order": 10,
+          "name": "Other estimated costs",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Estimate the other costs."
+        },
+        {
+          "id": "s21.total-estimated-repair-costs",
+          "order": 11,
+          "name": "Total estimated repair costs",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Calculated automatically."
+        },
+        {
+          "id": "s21.asking-price",
+          "order": 12,
+          "name": "Asking price",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Taken from the vehicle details."
+        },
+        {
+          "id": "s21.negotiated-price",
+          "order": 13,
+          "name": "Negotiated price",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Enter the negotiated price."
+        },
+        {
+          "id": "s21.total-expected-initial-investment",
+          "order": 14,
+          "name": "Total expected initial investment",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Calculated automatically: price plus estimated repair costs."
+        },
+        {
+          "id": "s21.final-notes",
+          "order": 15,
+          "name": "Final notes",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Note your considerations."
+        },
+        {
+          "id": "s21.purchase-decision",
+          "order": 16,
+          "name": "Purchase decision",
+          "type": "field",
+          "severity": "informational",
+          "instructions": "Choose Buy, Negotiate, Professional inspection needed or Reject."
+        }
+      ]
+    },
+    {
+      "id": "s22",
+      "order": 22,
+      "title": "Purchase completion",
+      "symbol": "checkmark.seal",
+      "summary": "Tick these off once the purchase is being completed.",
+      "items": [
+        {
+          "id": "s22.definitive-price-agreed",
+          "order": 1,
+          "name": "Definitive price agreed",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Put the final price and agreements in writing."
+        },
+        {
+          "id": "s22.payment-arranged",
+          "order": 2,
+          "name": "Payment arranged",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Arrange a safe payment method and ask for proof of payment."
+        },
+        {
+          "id": "s22.vehicle-ownership-transferred",
+          "order": 3,
+          "name": "Vehicle ownership transferred",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Have the vehicle transferred to your name and check the registration report (tenaamstellingsverslag). The indemnity certificate (vrijwaringsbewijs) is for the seller."
+        },
+        {
+          "id": "s22.insurance-activated",
+          "order": 4,
+          "name": "Insurance activated",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Have the insurance start at the moment of transfer. From registration you must be insured, even if you do not drive yet."
+        },
+        {
+          "id": "s22.valid-apk-confirmed",
+          "order": 5,
+          "name": "Valid APK confirmed",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Check at the RDW that the APK is valid."
+        },
+        {
+          "id": "s22.registration-transfer-documents-received",
+          "order": 6,
+          "name": "Registration transfer documents received",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Take the registration card (kentekencard) and the registration report. Keep both parts of the registration code (tenaamstellingscode); the second part follows by post."
+        },
+        {
+          "id": "s22.all-keys-received",
+          "order": 7,
+          "name": "All keys received",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Take all keys, key fobs and any codes."
+        },
+        {
+          "id": "s22.maintenance-documentation-received",
+          "order": 8,
+          "name": "Maintenance documentation received",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Take service books, invoices and APK reports."
+        },
+        {
+          "id": "s22.purchase-agreement-received",
+          "order": 9,
+          "name": "Purchase agreement received",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Keep a purchase agreement signed by both parties."
+        },
+        {
+          "id": "s22.vehicle-driven-home-if-technically-safe",
+          "order": 10,
+          "name": "Vehicle driven home if technically safe",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Only drive home yourself if the car is technically safe. Otherwise arrange transport."
+        }
+      ]
+    },
+    {
+      "id": "s23",
+      "order": 23,
+      "title": "Initial maintenance at home",
+      "symbol": "house",
+      "summary": "First maintenance after purchase. Turn tasks into a maintenance record.",
+      "warning": "Only work under a properly supported car and let the engine cool down first.",
+      "items": [
+        {
+          "id": "s23.register-mileage",
+          "order": 1,
+          "name": "Register mileage",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "other",
+          "instructions": "Note the mileage at the vehicle."
+        },
+        {
+          "id": "s23.register-purchase-date",
+          "order": 2,
+          "name": "Register purchase date",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Note the purchase date at the vehicle."
+        },
+        {
+          "id": "s23.take-vehicle-photos",
+          "order": 3,
+          "name": "Take vehicle photos",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Take photos of all sides, the interior and existing damage."
+        },
+        {
+          "id": "s23.perform-baseline-obd2-scan",
+          "order": 4,
+          "name": "Perform baseline OBD2 scan",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "diagnostics",
+          "instructions": "Take a baseline scan and save it as a diagnostic session."
+        },
+        {
+          "id": "s23.inspect-spark-plugs",
+          "order": 5,
+          "name": "Inspect spark plugs",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "sparkPlugs",
+          "instructions": "Let the engine cool down and assess color and wear. Choose N/A for a diesel."
+        },
+        {
+          "id": "s23.replace-spark-plugs-if-necessary",
+          "order": 6,
+          "name": "Replace spark plugs if necessary",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "sparkPlugs",
+          "instructions": "Use the prescribed type and tightening torque."
+        },
+        {
+          "id": "s23.replace-engine-oil",
+          "order": 7,
+          "name": "Replace engine oil",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "engineOil",
+          "instructions": "Use the specification and quantity prescribed by the manufacturer."
+        },
+        {
+          "id": "s23.replace-oil-filter",
+          "order": 8,
+          "name": "Replace oil filter",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "oilFilter",
+          "instructions": "Replace the oil filter together with the engine oil."
+        },
+        {
+          "id": "s23.inspect-air-filter",
+          "order": 9,
+          "name": "Inspect air filter",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "airFilter",
+          "instructions": "Replace the filter if visibly dirty."
+        },
+        {
+          "id": "s23.inspect-cabin-air-filter",
+          "order": 10,
+          "name": "Inspect cabin air filter",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "cabinAirFilter",
+          "instructions": "Replace the filter if it is dirty or there is a musty smell."
+        },
+        {
+          "id": "s23.check-tire-pressure",
+          "order": 11,
+          "name": "Check tire pressure",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "tires",
+          "instructions": "Check with cold tires and use the value on the sticker in the door pillar or fuel flap."
+        },
+        {
+          "id": "s23.recheck-fluids",
+          "order": 12,
+          "name": "Recheck fluids",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "other",
+          "instructions": "Check all fluids again after a few drives."
+        },
+        {
+          "id": "s23.plan-timing-belt-replacement-if-required",
+          "order": 13,
+          "name": "Plan timing belt replacement if required",
+          "type": "task",
+          "severity": "informational",
+          "maintenanceCategory": "timingBelt",
+          "instructions": "Plan replacement if the history is missing or the manufacturer's interval has been reached."
+        },
+        {
+          "id": "s23.register-defects",
+          "order": 14,
+          "name": "Register defects",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Record all defects found."
+        },
+        {
+          "id": "s23.create-maintenance-plan",
+          "order": 15,
+          "name": "Create maintenance plan",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Enter the intervals from the manufacturer's service schedule."
+        },
+        {
+          "id": "s23.register-maintenance-documentation",
+          "order": 16,
+          "name": "Register maintenance documentation",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Add photos of invoices to the maintenance records."
+        }
+      ]
+    },
+    {
+      "id": "s24",
+      "order": 24,
+      "title": "Future upgrades",
+      "symbol": "star",
+      "summary": "Optional wishes. Keep the daily car mechanically reliable and largely original.",
+      "warning": "Only consider Bosvoro Connect integration after successful tests on a separate project vehicle.",
+      "items": [
+        {
+          "id": "s24.apple-carplay-head-unit",
+          "order": 1,
+          "name": "Apple CarPlay head unit",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Check the mounting size, steering wheel controls and CAN bus adapter."
+        },
+        {
+          "id": "s24.speakers",
+          "order": 2,
+          "name": "Speakers",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Check size, impedance and mounting depth."
+        },
+        {
+          "id": "s24.subwoofer",
+          "order": 3,
+          "name": "Subwoofer",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Determine space, power and a safe mounting."
+        },
+        {
+          "id": "s24.amplifier",
+          "order": 4,
+          "name": "Amplifier",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Use a fused power cable with sufficient cross-section."
+        },
+        {
+          "id": "s24.boszhard-connect-integration",
+          "order": 5,
+          "name": "Bosvoro Connect integration",
+          "type": "task",
+          "severity": "informational",
+          "instructions": "Only consider this after successful tests on a separate project vehicle."
+        }
+      ]
+    }
+  ]
+}

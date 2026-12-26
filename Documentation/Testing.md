@@ -1,0 +1,252 @@
+# Testing
+
+## Status of V1.0
+
+| Check | Result |
+| --- | --- |
+| Core tests on Linux (Swift 6.2.4) | 530 of 532 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Package manifest in iOS mode | Resolves to one library product |
+| Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit and CoreBluetooth |
+| OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
+| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for the previous Bosvoro Garage build (December 2026), with their own xtool. **Not done for the latest build**, so not for part scanning, invoices, languages, units, the Autodoc number, schema 14, the fixes of audits 4 to 6 or the fixes of the [third audit](Audits/3-Parts-and-Clearing.md) |
+| Start on an iPhone | The previous Bosvoro Garage build starts |
+| Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
+| All other functions on an iPhone | **Not confirmed one by one**, see the checklist |
+| iOS Simulator | **Not done** |
+
+The type check finds mistakes in the app's own code. It does not prove that every Apple API is used correctly, and it cannot show layout problems.
+
+## Core tests
+
+```bash
+sudo apt install libsqlite3-dev
+Scripts/test.sh --parallel
+```
+
+They cover the database and migrations, direct saving, progress, defects, costs, OBD2, maintenance, template, demo data, SQL import and export, backup and restore (including damaged and malicious files) and report contents. They also cover the lock rules, drafts and recovery from a damaged database. They use a separate `.build-host` folder.
+
+`AuditTests.swift` holds the regression tests from the source audit, and `ErrorHandlingTests.swift` covers failures such as full storage and unreadable data.
+
+`ListingImportTests.swift` covers reading an AutoScout24 page, with an invented car in the structure of real pages. `DownloadTests.swift` uses a small local web server for redirects, size limits, parallel downloads and cancelling. `RDWTests.swift` covers plates, RDW answers and filling in the form, with invented cars. `MaintenanceReportTests.swift` checks what is and is not in the maintenance PDF. `DocumentTests.swift` covers receipts, their backup and the APK reminder. `LanguageTests.swift` covers the two languages, the conversion of older inspections and the order of safety backups. `CarRecordTests.swift` covers specifications, tires, own services, the timeline and what is and is not in the sales dossier. `ReminderTests.swift` uses a stand-in for the iOS notification centre. `ExamplePhotoTests.swift` checks that every example photo exists, has a maker and licence, and belongs to an existing check.
+
+`OBDTests.swift` covers the OBD2 adapter: reading and refusing answers, connecting, live data, saving, clearing, and losing the connection at the worst moment, all with a simulated adapter.
+`OBDSafetyTests.swift` has a regression test for the findings of the [OBD2 audit](Audits/2-OBD2.md): damaged answers, late and expired commands, several modules, wrong car, unknown engine state, deleted scans, background and privacy.
+`Audit4Tests.swift` has a regression test for the findings of the [fourth audit](Audits/4-Modules-Invoices-and-Texts.md) about fuel, invoices, Autodoc, texts and numbers; those about OBD2 are in `OBDSafetyTests.swift`.
+`Audit5Tests.swift` does the same for the [fifth audit](Audits/5-Currencies-and-Numbers.md): invoices, numbers and the notes of a scan. The OBD2 tests are in `OBDSafetyTests.swift`, the one about listings in `ListingImportTests.swift`.
+`Audit6Tests.swift` does the same for the [sixth audit](Audits/6-Costs-Archive-and-Units.md).
+`BluetoothTests.swift` runs the Bluetooth code of the app against `Tests/CoreBluetoothFake`, a small stand-in with the names of Apple's framework. It checks the logic of the app, not the behavior of iOS or an adapter.
+`BG_LONG_TESTS=300 Scripts/test.sh --filter testLongRealTimeLiveSession` measures live data in real time for that many seconds; without it, this test is skipped.
+`MileageTests.swift` covers the mileage history, the current mileage, corrections, distances, the tire history and the upgrade from schema 3.
+`PartTests.swift` covers stock, reservations, use in maintenance, editing and deleting without double deduction, and what is private in the PDF.
+`ToolTests.swift` covers lending, calibration, warnings and what is private in the PDF.
+`ProcedureTests.swift` covers steps, revisions, copies and links of procedures.
+`ProjectTests.swift` covers reservations, completion, conversion to maintenance without double counting, deletion and privacy of projects.
+`ModificationTests.swift` and `AccidentTests.swift` cover history, single counting of costs and privacy. `testReleasedMigrationsNeverChange` compares every migration with a stored fingerprint.
+`TripTests.swift` covers check templates, copies, single defects, facts and privacy of pre-trip checks.
+`ExpenseTests.swift` covers fuel calculations, consumption, recurring terms, the cost ledger, filters and privacy.
+`ErrorArchitectureTests.swift` and `FaultInjectionTests.swift` let reads, writes, commits, file moves, downloads and notifications fail on purpose; see [Error-Handling.md](Error-Handling.md).
+`StabilityTests.swift` and `StabilitySecondRoundTests.swift` have a regression test for every finding of the [stability audit](Audits/1-Stability.md) that can be tested without an iPhone.
+`TimelineTests.swift` compares the timeline with the cost ledger and checks that nothing appears twice.
+`NotificationTests.swift` covers when each notification comes and goes, and what the sales dossier may contain.
+`OldBackupTests.swift` restores backups made by the real code of V0.1.0, V0.2.0 and V0.2.1 (invented data, in `Fixtures`), updates those databases in place and imports their SQL. `WorkflowTests.swift` follows one repair from procedure to maintenance record with backups in between. `LargeDataTests.swift` uses ten years of data for three cars.
+
+`BrandingTests.swift` checks that the old name is only left where it is needed, that the bundle ID and data folder do not change by accident, that old backups and SQL exports can be restored, and that the logo in the app equals the files in `Branding`.
+`AttributionTests.swift` checks the copyright, maker credit and brand in the app and the documents; see [NOTICE.md](../NOTICE.md).
+
+`Scripts/check-credits.sh` runs with every build and stops it if "Made by Jeffrey Boszhard" is missing in one of the places of `Scripts/credits.txt`. If you moved a screen or file, change its line there.
+
+`PartScanTests.swift` covers barcodes, reading boxes, and parts from an invoice. `PartAuditTests.swift` has a regression test for the findings of the [third audit](Audits/3-Parts-and-Clearing.md) about parts, plus the upgrade from schema 12 to 13. `WorldwideTests.swift` covers other calendars, digits and ways to write amounts. `RegionTests.swift` covers countries, units, currency, amounts in every language, and which Autodoc page belongs to a part. `TranslationTests.swift` checks that every text exists in all languages with the same values and the right plural forms; it cannot tell whether a translation reads well.
+
+`PlateReaderTests.swift` covers which part of the text in view is a license plate, for many countries. The camera and the text recognition of iOS itself are not covered.
+
+Not covered: the interface, downloads from AutoScout24 and the RDW themselves, HTTPS on iOS, camera, photo processing, notifications, the Face ID prompt itself, file pickers and PDF drawing.
+
+## Device checklist
+
+**Start and data**
+- [ ] The empty dashboard shows a normal "Add vehicle" button; with a vehicle, all quick actions show icon and text
+- [ ] Icon, name and all five tabs are correct
+- [x] Install the app and restore a backup made under its earlier name *(previous build, reported by the owner)*
+- [ ] The same with the latest build, and check that every vehicle, photo and document is there
+- [ ] The new app asks for Bluetooth, camera and notifications itself, and the app lock can be turned on
+- [ ] The logo is sharp and readable on the lock screen, the empty dashboard and in Settings > About, in light and dark, and with the largest text
+- [ ] "Made by Jeffrey Boszhard" and "A Bosvoro Automotive product" are the last lines of lists and scroll along; they never cover a button, field or live value
+- [ ] VoiceOver reads the logo once, as "Bosvoro Garage"
+- [ ] A PDF has the mark at the top and the brand line at the bottom; nothing overlaps, in both languages
+- [ ] Load and remove demo data
+- [ ] Create, edit, archive and delete a vehicle
+- [ ] Paste an AutoScout24 link in a new vehicle; details and photos are filled in and still there after saving
+- [ ] The same without internet, and with a link to another site: a clear message, nothing lost
+- [ ] Enter a Dutch plate and tap **Look up at RDW**: details and APK date are filled in; also for a saved vehicle
+- [ ] Paste a Dutch AutoScout24 link with a plate: the RDW result appears by itself
+- [ ] Look up a wrong plate, then the right one: nothing of the first car is left
+- [ ] Type a mileage first, then paste a link: the app asks before replacing it; try both answers
+- [ ] Paste a link to a second car: after confirming, no details or photos of the first car are left
+- [ ] Tap **Stop** during the photos, and close the editor while loading
+- [ ] Example photos: small photo next to a check, large cards when expanded, full screen with zoom and swiping
+- [ ] Animations run smoothly while scrolling a long chapter, and stay calm with Reduce Motion on
+- [ ] Close the app during entry and reopen the editor: the draft is back and the photos can be fetched again
+
+**Inspection**
+- [ ] After updating: an inspection you started in Dutch now shows English questions, with all results, notes and photos
+- [ ] Start an inspection, tap several statuses quickly, force quit, and find everything back in the same place
+- [ ] Enter a measurement, a DOT code, a note and a cost
+- [ ] Type an invalid amount in an editor; **Save** is disabled
+- [ ] Mark a red flag and see it as critical on the dashboard
+- [ ] Create a defect from a Fail; a second tap opens the same defect
+
+**iPhone functions**
+- [ ] Take and choose photos; deny camera access and see a clear message
+- [ ] Scan a receipt of two pages, and choose a PDF from Files: open, rename and delete it; also in a new maintenance record before saving
+- [ ] Documents do not appear among the photos; they are back after restoring a full backup
+- [ ] Add receipts to the maintenance PDF: all pages are upright, complete and sharp
+- [ ] Set the APK reminder with an APK date 8 days ahead: a notification comes the next morning at 9:00; it disappears after setting it to off
+- [ ] After updating, existing vehicles, maintenance and photos are all still there
+- [ ] Add one service with several jobs ticked, one of your own and no title; edit it afterwards
+- [ ] Create, view and share the maintenance PDF with photos, for all jobs, three chosen jobs and one job; switch off costs, plate and VIN and check that they are gone
+- [ ] Create, view and share all three inspection PDFs, including one with 20 or more photos
+- [ ] Receive a maintenance reminder, once with the app open and once with it closed
+- [ ] Face ID: succeed, cancel, use the passcode, and check that an open sheet and the app switcher show no data
+
+- [ ] Fill in specifications; find them back after closing the app
+- [ ] Add a summer and a winter set, type a tread depth of 25 (refused), put the other set on the car and check the kilometers
+- [ ] Plan the next tire switch with a reminder
+- [ ] Save a service as your own, use it in a new record with one tap, then change the mileage: the next service moves along
+- [ ] Open the timeline, filter it and tap each kind of item
+- [ ] Create the sales dossier with everything on and with everything off; check that the seller, purchase price and purchase decision are never in it
+- [ ] Make each PDF once in Dutch and once in English: headings, parts and page numbers follow the choice
+
+**Costs, archive and footer**
+- [ ] Footer: "Made by Jeffrey Boszhard" opens GitHub and "A Bosvoro Automotive product" opens the website, each only its own page; also in Arabic, with the largest text and with VoiceOver. On the lock screen both are plain text
+- [ ] New maintenance and new diagnostic session: choose another vehicle and the mileage changes; type a mileage first and it stays
+- [ ] Archive a vehicle with a recurring expense: the app asks first, the expense ends today and the costs stay
+- [ ] Erase all data with the simulated adapter connected: it disconnects and the scanner screen is empty
+- [ ] Restore a backup in another currency: the payment reminders use that currency
+- [ ] Tap Start twice quickly for a pre-trip check: only one is made
+- [ ] An invoice with a price of 1000 or more: read completely, or empty with a warning
+- [ ] A known part with another price on the invoice: the switch for the new price appears
+
+**Several currencies and clearing**
+- [ ] Settings shows V1.0; the changelog shows V1.0, V0.2.0 and V0.1.0
+- [ ] "Modified version" is not shown anywhere, also not in a PDF
+- [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
+- [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**Autodoc, lock and units**
+- [ ] Open a part on Autodoc: the right product is recognized or can be confirmed; a product with yours only as a recommendation is not recognized; switching product inside the page works
+- [ ] Change the language with the app lock on: no new Face ID; leave the app and return: it still locks
+- [ ] Erase all data: the first screen says that it worked
+- [ ] Edit the notes of an incomplete scan: it is still marked as incomplete
+- [ ] Units US: change petrol to electricity and back while entering a refill; the numbers on the screen stay the same
+
+**Languages, countries and units**
+- [ ] First start and first start after the update: language, country and units are asked once, and the text follows the chosen language right away
+- [ ] Go through every tab in each language: nothing is cut off; Arabic runs from right to left, also in a PDF
+- [ ] Units UK and US: enter a mileage and a refill, switch to metric and back; the numbers stay right
+- [ ] Country Germany: no RDW lookup, and the inspection is called HU; country Netherlands: both as before
+- [ ] Restore an old backup: amounts are still in euros
+
+**OBD2 (Beta)**
+- [ ] Vehicle > Read car with OBD2 adapter (Beta) > Try with a simulated adapter: read, live data and clearing work; nothing can be saved
+- [ ] Workshop > OBD2 scanner (Beta) without any vehicle: read and live data work; a vehicle can be added or chosen afterwards
+- [ ] New vehicle > camera button: read a Dutch, a foreign and a square license plate, in daylight and in the dark; refuse the camera permission once
+- [ ] Read a car, go to Live data and back: a typed mileage is still there
+- [ ] Read again without saving: the app asks first
+- [ ] Open another vehicle while connected: the app says which vehicle the adapter is connected for
+- [ ] The complete list for the real adapter in [OBD2 with Bluetooth](OBD2-Bluetooth.md#from-beta-to-final)
+
+**Workshop, mileage and costs**
+- [ ] After updating: every car still has the same mileage; the mounted tires are in Mileage history
+- [ ] Mileage history: add maintenance with a higher mileage, correct it, delete it; the current mileage follows each time
+- [ ] Enter a reading that is 100.000 km too high: it is marked **Please check** and does not change the current mileage until you verify it
+- [ ] Mileage charts per month and year are readable in light and dark and with the largest text
+- [ ] Create the mileage PDF in both languages
+- [ ] Workshop tab: every row opens, and Maintenance from a vehicle opens the right car
+- [ ] Add a part with 4,5 L in stock, use 1,5 L in maintenance, change that to 2 L, then delete the record: the stock is right after every step
+- [ ] Use more than there is in stock: saving is refused with a clear message
+- [ ] Low stock is marked in the list and in Workshop
+- [ ] Parts PDF with and without prices
+- [ ] Scan an oil filter box and an oil bottle: the barcode, article number and brand are right; scan the same box again and the saved part opens
+- [ ] Scan from the form of an existing part: typed details stay, scanned codes are replaced
+- [ ] Search on Autodoc by EAN, by an article number with a space or slash, and by OEM number: the website opens inside the app and shows the results
+- [ ] Open the right product: the Autodoc number is filled in and works in the Autodoc app. Open another product: the app only offers "Use number"
+- [ ] Add parts from a real invoice (PDF with text) and compare every line; import a scanned PDF and a PDF with a password: a clear message
+- [ ] Scan two boxes after each other, and two next to each other: the app asks if it is the same box, or asks for one box, and never mixes brand, number and barcode
+- [ ] Scan a known part without a barcode: "Open and save this barcode with it" saves it
+- [ ] Give a new part the barcode of another part: the warning appears, and saving needs a choice
+- [ ] Add the same invoice twice: the app warns and asks before adding it again
+- [ ] An invoice with a return line and a credit note: nothing of it is added, and "Left out" shows the line
+- [ ] Type a wrong price in an invoice line and switch the line off, or remove a used part with a wrong amount: Save works again
+- [ ] An invoice of more than 30 pages: the app says which pages were not read
+- [ ] Changelog and Licenses in light, dark and the largest text size, and with VoiceOver
+- [ ] Add a tool, lend it out with a return date in the past: the list shows it in red; mark it as returned
+- [ ] Add a calibration with a next date and find it in the history
+- [ ] Tools PDF: loans, prices and serial numbers only appear with private details on
+- [ ] Make a procedure of three steps, change the order by dragging and with the menu, add a photo to a step
+- [ ] Change a step: a new revision appears and the old one can still be read
+- [ ] Procedure PDF: warnings and steps are complete and in order
+- [ ] Start a project from a procedure, reserve the parts, tick off tasks, complete it and add it to the maintenance history; stock and costs change once
+- [ ] Drag tasks into another order and use the menu to move them
+- [ ] Project photos: before, during and after each keep their own photos
+- [ ] Learning project: no button to add it to the maintenance history
+- [ ] Modification: plan one, install it, remove it; it stays under Removed and both mileages are in the mileage history
+- [ ] Accident without an exact date; then one with a date and time
+- [ ] Link an accident to a project: the costs are counted once
+- [ ] Accident PDF without private details: no location, insurer, claim number, other vehicles or costs
+- [ ] Pre-trip quick check: start, set a few results, close the app halfway and continue; nothing is lost
+- [ ] Fail a critical check: a clear warning appears; record the defect twice, there is still one
+- [ ] Duplicate a template, change it, mark it as favorite; it is at the top when you start
+- [ ] Refill: enter liters and price, then the total appears; enter three amounts that do not match and read the message
+- [ ] Two complete refills with mileage: the consumption appears; add a partial one in between
+- [ ] Recurring insurance started last year: the totals include it; change the amount and check that the past stays the same
+- [ ] Cost overview: change period and category, touch a bar in the chart, compare with the list
+- [ ] Cost PDF of one month, with and without all payments
+- [ ] Timeline: filter on type and on a date range; every row opens the right screen
+- [ ] Dashboard: complete a project and mark a payment as paid; both disappear from it
+- [ ] Vehicle page: every link in Checks, Work and History and costs opens, also with large text
+- [ ] Sales dossier with mileage, accidents, modifications and projects on: no costs, insurer or personal notes; with accidents off a warning appears
+- [ ] Choose a PDF with more than 200 pages and a damaged PDF: both are refused with a clear message
+- [ ] Notifications screen: switch a type on for the first time (iOS asks for permission), refuse once and read the message
+- [ ] Add an expense to pay tomorrow and get a notification at 9:00; mark another one as paid and get none
+- [ ] Leave the app open overnight and open it again: upcoming payments and recent activity are up to date
+- [ ] Delete a vehicle with projects, refills and parts used: the question names them, and the stock stays right
+- [ ] Give a car the label "Sister": it appears in the list, the filter finds it, and Costs of all vehicles can show only that car or only cars without a label
+
+**Backup**
+- [ ] Make a full backup, change something, restore it and check photos
+- [ ] Export and import SQL
+- [ ] Turn off the iPhone passcode with the lock on; the app stays locked and explains why
+- [ ] Try a random ZIP; it is refused and nothing changes
+- [ ] Install an update over the app; the data is still there
+
+**Display**
+- [ ] Light and dark, largest text size, VoiceOver, Reduce Transparency
+- [ ] Everything except the AutoScout24 link and the RDW lookup works in airplane mode
+- [ ] Change the amount of a recurring expense that already ended: the total does not change
+- [ ] Delete maintenance, a project and a modification with used parts: both choices appear, and the stock follows your choice
+- [ ] Cost per kilometer of a month without a reading on the first and last day: marked as estimated, with the days it was measured over
+- [ ] Enter 11 labels: a red message appears and saving is refused; nothing disappears
+- [ ] Enter a refill with a mileage that is too low: the statistics name one reading that was left out
+- [ ] Costs → All costs in this selection → a cost → back returns to the list; repeat after restarting the app
+- [ ] Costs of all vehicles: choose a category, then a label without it: all costs of that label appear
+- [ ] Cost PDF with a category chosen: only that category
+- [ ] Set the last payment of a recurring expense to a date in the past: the total does not change; with *Also correct earlier payments* it does
+- [ ] Delete a recurring expense with unpaid payments: both choices appear and do what they say
+- [ ] Complete a project on a date before its start: a clear message, and the project stays open
+- [ ] Cancelled project: no button to reserve or use parts
+- [ ] Part that was used in deleted maintenance: only Archive is offered, with the explanation
+- [ ] Dutch PDF: *Voertuiginspectie en onderhoud* above every page
+
+**Errors and recovery**
+- [ ] Settings › Diagnostics & Error Log: opens, filters and search work, copy and share work, clear asks first
+- [ ] Look up a plate in airplane mode: a message about the connection, and what you typed is still there
+- [ ] Refuse notifications, then choose a reminder: the message says where to allow them; allow them and reopen the app: the notification arrives
+- [ ] Start a full backup with many photos and tap Cancel: the message disappears, no file is offered, and a new backup works
+- [ ] Start a backup and put the app in the background; return: finished or a clear error, never busy forever
+- [ ] Add ten photos including one that is only in iCloud, without internet: the numbers are right and *Try the remaining* adds only the missing ones
+- [ ] Add a PDF with a password: a message that reports cannot show it
+- [ ] Restore a backup: afterwards all screens show the restored data
+- [ ] Nearly full iPhone: make a backup and a PDF; clear messages, and the old backup still works
+- [ ] Face ID: cancel, fail five times, switch apps during the prompt, and lock with a sheet and a PDF open; nothing is visible until you unlock
+- [ ] Erase all data: the error log is empty afterwards
+- [ ] A long error message with the largest text size and with VoiceOver: readable, and the button can be reached

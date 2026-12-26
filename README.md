@@ -1,0 +1,185 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Branding/svg/bosvoro-garage-logo-detailed-on-dark.svg">
+    <img src="Branding/svg/bosvoro-garage-logo-detailed-on-light.svg" alt="Bosvoro Garage – A Bosvoro Automotive product – Made by Jeffrey Boszhard" width="560">
+  </picture>
+</p>
+
+<h3 align="center">Your vehicle. Under control.</h3>
+
+<p align="center">
+  The iPhone app for your cars: maintenance, costs, parts, inspections and OBD2 diagnostics.<br>
+  Offline, without an account, ads or tracking.
+</p>
+
+<p align="center">
+  <b>V1.0</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#obd2-adapter">OBD2 adapter</a> ·
+  <a href="#your-data-and-privacy">Privacy</a> ·
+  <a href="#good-to-know">Good to know</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+---
+
+## Why Bosvoro Garage
+
+- **Everything about a car in one place**, from the day you go and look at it until the day you sell it
+- **It stays yours.** Your data is on your iPhone and in the backups you make
+- **It doesn't pretend.** A scan that is incomplete is shown as incomplete, and a cost is counted once
+
+> **Status:** the app runs on an iPhone, and its logic is covered by automated tests. Not every screen has been checked on a real device yet, and the connection with an OBD2 adapter is in **beta**: so far it has only been tested with a simulated car. See [what has been tested](Documentation/Testing.md).
+
+## Features
+
+| Your cars | |
+| :--- | :--- |
+| **Vehicles** | Details, photos, documents, labels, archive, search and comparison. Fill in a new one from an AutoScout24 link or a license plate |
+| **Specifications and tires** | Oil, pressures and torques at hand. Tire sets with tread depth, age, kilometers and when to switch |
+| **Mileage history** | Every reading in one list with a chart, averages and warnings |
+| **Timeline** | Everything that happened to a car, by date, with the total costs |
+| **Accidents and modifications** | Damage, repairs and claims. Parts you installed, removed or still want |
+
+| Buying and checking | |
+| :--- | :--- |
+| **Purchase inspection** | 24 sections and 320 checks with explanations, example photos, notes, measurements and repair costs |
+| **Red flags and defects** | Critical findings stay visible. The decision is always yours |
+| **Pre-trip checks** | A quick look before you drive or a complete check before a long journey |
+| **Technical inspection** | APK, MOT, HU and others by country, with the days left and a reminder |
+
+| Maintenance and workshop | |
+| :--- | :--- |
+| **Maintenance** | Several jobs in one service, history, intervals by date or mileage, reminders, receipts and invoices |
+| **Parts** | Stock, reservations, minimum and value. Scan the barcode of a box, read parts from a PDF invoice, or search a part on Autodoc |
+| **Tools** | Where a tool is, who borrowed it and when it needs an inspection or calibration |
+| **Procedures and projects** | Your own step-by-step instructions, and repairs with tasks, parts, budget and photos |
+
+| Costs and reports | |
+| :--- | :--- |
+| **Fuel and expenses** | Consumption, recurring payments, cost per kilometer and an estimate per year |
+| **PDF reports** | Inspection, maintenance, costs or a sales dossier for a buyer, in every language of the app |
+
+| Diagnostics | |
+| :--- | :--- |
+| **Fault codes** | Type them in, or read stored, pending and permanent codes with a Bluetooth adapter *(beta)* |
+| **Live data** | Follow values while they change, with the lowest and highest *(beta)* |
+| **Clearing** | Only after saving and a confirmation, with the engine off and the car standing still *(beta)* |
+
+The app can read a car and clear fault codes. It **cannot** program, code or control anything in the car.
+
+### Languages and countries
+
+English, Dutch, German, French, Polish, Russian and Arabic (right to left). Metric, UK or US units, and your own currency. The translations still have to be checked by native speakers; corrections are welcome.
+
+| Service | Works with |
+| --- | --- |
+| License plate lookup | The Netherlands (RDW) |
+| Listing import | AutoScout24, checked with autoscout24.nl |
+| Parts shop | Autodoc in your country, otherwise the British shop |
+
+## Install
+
+You need an iPhone with **iOS 26** (iPhone 11, iPhone SE 2nd generation or newer). The app is not in the App Store; you build and install it yourself.
+
+The supported way is Windows with WSL2 and a custom version of Xtool. Follow the **[complete guide](Documentation/Xtool-Build.md)** first; it covers the tools, the connection with your iPhone and signing. The custom Xtool is not available as a ready-made download yet.
+
+With everything in place:
+
+```bash
+git clone https://github.com/JeffreyBoszhard/bosvoro-garage.git Bosvoro-Garage
+cd Bosvoro-Garage
+xtool-custom dev build
+xtool-custom dev run --usb
+```
+
+### Update
+
+Make a full backup in the app and store it outside your iPhone. Then:
+
+```bash
+git pull --ff-only origin main
+xtool-custom dev run --usb
+```
+
+Do not delete the app first, because that deletes your data, and keep using the same Apple ID.
+
+<details>
+<summary><b>Something goes wrong</b></summary>
+
+| Problem | What to do |
+| --- | --- |
+| iPhone not found | Unlock it, accept **Trust** and open Apple Devices. See the [guide](Documentation/Xtool-Build.md) |
+| Login or anisette error | See [troubleshooting](Documentation/Xtool-Build.md#6-troubleshooting) |
+| SDK or compiler version error | The Swift version must match the installed iPhoneOS SDK |
+| The app no longer opens after about 7 days | Normal with a free Apple ID. Install it again without deleting it |
+| The database is damaged | Start with an empty database and restore a backup. The damaged files are kept |
+| The database was made by a newer version | Install that newer version again. Your data has not changed |
+| No notifications | Allow them in iOS Settings, and check **Settings > Notifications** in the app |
+
+</details>
+
+## OBD2 adapter
+
+You only need an adapter for reading a car over Bluetooth. Choose an ELM327 type with **Bluetooth Low Energy (BLE)**; Bluetooth Classic, Wi-Fi and USB do not work.
+
+The app is being developed for the **Vgate iCar Pro BLE 4.0** ([Amazon.nl](https://www.amazon.nl/dp/B071D8SYXN)). It has not been confirmed with a real one yet. Others may work too. You can try every screen with the simulated adapter in the app.
+
+Setup, safety and limits: [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md).
+
+## Your data and privacy
+
+- **No account, server, ads or analytics.** The adapter talks directly to your iPhone
+- **Internet only when you ask for it:** opening an AutoScout24 link, looking up a Dutch plate at the RDW (only the plate is sent) and opening Autodoc, GitHub or the website. Autodoc has its own privacy policy and cookies
+- **Backups:** one ZIP with everything, including photos, under **Settings > Backup, restore, import and export**. Before a restore, the app checks the file and makes a safety backup
+- **Not encrypted:** backups and PDFs can be read by anyone who has the file. On the iPhone, the data relies on the file protection of iOS
+- **App lock:** optional, with Face ID
+
+More: [Backup and restore](Documentation/Backup-Restore.md).
+
+## Good to know
+
+- An inspection in the app is a personal check. It does not replace an official inspection or a professional diagnosis
+- The purchase inspection is written for cars with a combustion engine; for an electric car, many checks do not apply
+- One iPhone, no sync and no iPad version
+- Reminders come on a date, around 9:00. Limits in kilometers are only shown in the app, based on the mileage you enter
+- The RDW gives the date of first registration, not the year of production, and no mileage or VIN
+- The AutoScout24 import and Autodoc depend on websites that can change. The app never looks up an Autodoc number by itself; you open the product
+- Reading parts from an invoice is a first version. Check every line before you add it
+- Fuel consumption needs two complete refills with a mileage
+
+## Documentation
+
+| For users | For developers |
+| --- | --- |
+| [Install on Windows](Documentation/Xtool-Build.md) | [Architecture](Documentation/Architecture.md) |
+| [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md) | [Database](Documentation/Database.md) |
+| [Backup and restore](Documentation/Backup-Restore.md) | [Testing](Documentation/Testing.md) |
+| [Changelog](CHANGELOG.md) | [Error handling](Documentation/Error-Handling.md) |
+| [Roadmap](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |
+| | [Audits](Documentation/Audits/README.md) and [brand](Documentation/Branding.md) |
+
+## Contribute
+
+Found a bug or have an idea? Open an [issue](https://github.com/JeffreyBoszhard/bosvoro-garage/issues) with the version, the steps and what you expected. Leave out license plates, VINs and other personal data.
+
+Pull requests are welcome. Read [AGENTS.md](AGENTS.md) first, add a test and leave the attribution as it is. New source files start with the same notice as the others, and your contribution falls under the same license and additional terms. Run the tests on Linux or WSL2 with `Scripts/test.sh --parallel`.
+
+## Bosvoro Automotive
+
+Bosvoro Garage is the first product of [Bosvoro Automotive](http://bosvoroautomotive.nl/). In development or planned: **Connect** for connected vehicles, **Garage Pro** with extra modules, a **web panel** and the **website**. Whatever comes, Bosvoro Garage keeps working on its own and offline.
+
+## License and copyright
+
+Copyright © 2026 **Jeffrey Boszhard**.
+
+- **Code and documentation:** [GNU General Public License, version 3](LICENSE), with [additional terms](NOTICE.md#additional-terms). You may use, change and share the app. Keep the credit to Jeffrey Boszhard and Bosvoro Automotive, mark your changes, and share the source code of your version under the same license
+- **Names, logos and app icon** of Bosvoro Garage and Bosvoro Automotive: **not** part of that license. Your own version needs its own name, logo and icon. See [NOTICE.md](NOTICE.md)
+- **Example photos** and other parts of third parties: their own licenses, see [third-party notices](THIRD-PARTY-NOTICES.md)
+
+<p align="center"><b><a href="https://github.com/JeffreyBoszhard">Made by Jeffrey Boszhard</a></b><br><a href="http://bosvoroautomotive.nl/">A Bosvoro Automotive product</a></p>

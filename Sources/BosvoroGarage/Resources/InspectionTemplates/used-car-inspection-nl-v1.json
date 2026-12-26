@@ -1,0 +1,3417 @@
+{
+ "id": "used-car-inspection-nl",
+ "version": 1,
+ "language": "nl",
+ "title": "Aankoopinspectie occasion",
+ "sections": [
+  {
+   "id": "s01",
+   "order": 1,
+   "title": "Vehicle information",
+   "symbol": "info.circle",
+   "summary": "Basisgegevens van het voertuig. Deze velden tellen niet mee als controle.",
+   "items": [
+    {
+     "id": "s01.brand",
+     "order": 1,
+     "name": "Brand",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul het merk in."
+    },
+    {
+     "id": "s01.model",
+     "order": 2,
+     "name": "Model",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul het model in."
+    },
+    {
+     "id": "s01.trim",
+     "order": 3,
+     "name": "Trim",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul de uitvoering in."
+    },
+    {
+     "id": "s01.engine",
+     "order": 4,
+     "name": "Engine",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul de engine in, bijvoorbeeld 1.4 T-Jet."
+    },
+    {
+     "id": "s01.engine-code",
+     "order": 5,
+     "name": "Engine code",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Zoek de engine code op via het kentekenbewijs, het onderhoudsboekje of de engine zelf."
+    },
+    {
+     "id": "s01.horsepower",
+     "order": 6,
+     "name": "Horsepower",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul het vermogen in pk in."
+    },
+    {
+     "id": "s01.production-year",
+     "order": 7,
+     "name": "Production year",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul het bouwjaar in."
+    },
+    {
+     "id": "s01.registration-number",
+     "order": 8,
+     "name": "Registration number",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul het kenteken in."
+    },
+    {
+     "id": "s01.vin",
+     "order": 9,
+     "name": "VIN",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Neem het volledige VIN (17 tekens) over van het voertuig."
+    },
+    {
+     "id": "s01.mileage",
+     "order": 10,
+     "name": "Mileage",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Noteer de kilometerstand van het instrument cluster."
+    },
+    {
+     "id": "s01.asking-price",
+     "order": 11,
+     "name": "Asking price",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul de vraagprijs in."
+    },
+    {
+     "id": "s01.negotiated-price",
+     "order": 12,
+     "name": "Negotiated price",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul de onderhandelde prijs in."
+    },
+    {
+     "id": "s01.seller",
+     "order": 13,
+     "name": "Seller",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Noteer naam en contactgegevens van de verkoper."
+    },
+    {
+     "id": "s01.purchase-date",
+     "order": 14,
+     "name": "Purchase date",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul de aankoopdatum in zodra de auto is gekocht."
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "order": 2,
+   "title": "Equipment",
+   "symbol": "wrench.and.screwdriver",
+   "summary": "Neem dit mee naar de bezichtiging.",
+   "items": [
+    {
+     "id": "s02.rijbewijs",
+     "order": 1,
+     "name": "Rijbewijs",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Neem een geldig rijbewijs mee voor de proefrit."
+    },
+    {
+     "id": "s02.obd2-scanner",
+     "order": 2,
+     "name": "OBD2 scanner",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Controleer vooraf of de scanner werkt en met je telefoon of tablet verbinding maakt."
+    },
+    {
+     "id": "s02.multimeter",
+     "order": 3,
+     "name": "Multimeter",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Neem een multimeter mee om de battery voltage te meten. Zet hem op DC-volt."
+    },
+    {
+     "id": "s02.flashlight",
+     "order": 4,
+     "name": "Flashlight",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Neem een felle zaklamp mee voor de engine bay, wheel arches en onderzijde."
+    },
+    {
+     "id": "s02.inspection-mirror",
+     "order": 5,
+     "name": "Inspection mirror",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Gebruik een inspectiespiegel om achter en onder onderdelen te kijken."
+    },
+    {
+     "id": "s02.tire-tread-depth-gauge",
+     "order": 6,
+     "name": "Tire tread depth gauge",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Gebruik een profieldieptemeter voor een nauwkeurige meting."
+    },
+    {
+     "id": "s02.werkhandschoenen",
+     "order": 7,
+     "name": "Werkhandschoenen",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Bescherm je handen tegen scherpe randen, vuil en hete onderdelen."
+    },
+    {
+     "id": "s02.keukenpapier",
+     "order": 8,
+     "name": "Keukenpapier",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Handig om de oil dipstick af te vegen en lekkages te herkennen."
+    },
+    {
+     "id": "s02.telefoon",
+     "order": 9,
+     "name": "Telefoon",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Zorg voor voldoende opslagruimte voor foto's."
+    },
+    {
+     "id": "s02.powerbank",
+     "order": 10,
+     "name": "Powerbank",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Laad de powerbank vooraf op."
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "order": 3,
+   "title": "Documentation & history",
+   "symbol": "doc.text.magnifyingglass",
+   "summary": "Controleer papieren, historie en vaste lasten voordat je gaat rijden.",
+   "items": [
+    {
+     "id": "s03.rdw-kentekencheck",
+     "order": 1,
+     "name": "RDW kentekencheck",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Zoek het kenteken op bij de RDW. Vergelijk merk, model, kleur, datum eerste toelating, terugroepacties en de status WOK, gestolen of geëxporteerd."
+    },
+    {
+     "id": "s03.vin-controleren",
+     "order": 2,
+     "name": "VIN controleren",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Vergelijk het VIN op het voertuig met het kentekenbewijs. Alle tekens moeten gelijk zijn en de omgeving mag geen sporen van bewerking tonen.",
+     "explanation": "Het VIN is het unieke identificatienummer van 17 tekens.",
+     "location": "Vaak achter de windshield, in een deurstijl, onder de voorstoel of in de engine bay.",
+     "symptoms": "Afwijkende tekens, slijpsporen of een los plaatje."
+    },
+    {
+     "id": "s03.kilometerhistorie-controleren",
+     "order": 3,
+     "name": "Kilometerhistorie controleren",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Vraag het tellerstandoordeel op en vergelijk het met facturen, APK-rapporten en de slijtage van het interieur."
+    },
+    {
+     "id": "s03.apk-vervaldatum-controleren",
+     "order": 4,
+     "name": "APK-vervaldatum controleren",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer de vervaldatum bij de RDW en bekijk eerdere afkeur- en adviespunten."
+    },
+    {
+     "id": "s03.onderhoudshistorie-bekijken",
+     "order": 5,
+     "name": "Onderhoudshistorie bekijken",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk het onderhoudsboekje of het digitale overzicht. Let op gaten in datums en kilometerstanden."
+    },
+    {
+     "id": "s03.onderhoudsfacturen-bekijken",
+     "order": 6,
+     "name": "Onderhoudsfacturen bekijken",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Vergelijk facturen met het boekje. Controleer kenteken, datum, kilometerstand en werkzaamheden."
+    },
+    {
+     "id": "s03.laatste-engine-oil-change-controleren",
+     "order": 7,
+     "name": "Laatste engine oil change controleren",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Zoek de datum, kilometerstand en gebruikte oliespecificatie van de laatste beurt op."
+    },
+    {
+     "id": "s03.laatste-timing-belt-replacement-controleren",
+     "order": 8,
+     "name": "Laatste timing belt replacement controleren",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Vraag om een factuur met datum en kilometerstand en vergelijk die met het interval van de fabrikant voor deze engine code. Kies N/A bij een timing chain."
+    },
+    {
+     "id": "s03.laatste-grote-onderhoudsbeurt-controleren",
+     "order": 9,
+     "name": "Laatste grote onderhoudsbeurt controleren",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer wanneer de laatste grote beurt is uitgevoerd en wat daarbij is vervangen."
+    },
+    {
+     "id": "s03.aantal-sleutels-controleren",
+     "order": 10,
+     "name": "Aantal sleutels controleren",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Vraag naar alle sleutels en eventuele codes. Test later of elke sleutel werkt."
+    },
+    {
+     "id": "s03.bekende-problemen-van-de-engine-code-opzoeken",
+     "order": 11,
+     "name": "Bekende problemen van de engine code opzoeken",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Zoek vooraf bekende zwakke punten van deze engine code op en controleer die gericht tijdens de bezichtiging."
+    },
+    {
+     "id": "s03.verzekeringspremie-controleren",
+     "order": 12,
+     "name": "Verzekeringspremie controleren",
+     "type": "check",
+     "severity": "informational",
+     "instructions": "Bereken vooraf de premie voor jouw situatie en noteer deze bij het voertuig."
+    },
+    {
+     "id": "s03.wegenbelasting-controleren",
+     "order": 13,
+     "name": "Wegenbelasting controleren",
+     "type": "check",
+     "severity": "informational",
+     "instructions": "Bereken de wegenbelasting voor jouw provincie en noteer deze bij het voertuig."
+    },
+    {
+     "id": "s03.vragen-naar-technische-gebreken",
+     "order": 14,
+     "name": "Vragen naar technische gebreken",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Vraag rechtstreeks welke gebreken bekend zijn en noteer het antwoord."
+    },
+    {
+     "id": "s03.vragen-naar-eerdere-reparaties",
+     "order": 15,
+     "name": "Vragen naar eerdere reparaties",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Vraag naar schade en grote reparaties en vraag om facturen of foto's."
+    },
+    {
+     "id": "s03.vragen-naar-engine-oil-consumption",
+     "order": 16,
+     "name": "Vragen naar engine oil consumption",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Vraag hoeveel engine oil tussen de beurten wordt bijgevuld. Vergelijk het antwoord met het oliepeil."
+    },
+    {
+     "id": "s03.vragen-naar-coolant-consumption",
+     "order": 17,
+     "name": "Vragen naar coolant consumption",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Vraag of er ooit coolant is bijgevuld. Een gesloten systeem hoort normaal niet regelmatig coolant te verliezen."
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "order": 4,
+   "title": "Engine bay",
+   "symbol": "engine.combustion",
+   "summary": "Bekijk de engine bay eerst met een koude, uitgeschakelde engine.",
+   "warning": "Houd handen, haar en kleding uit de buurt van bewegende en hete delen. De cooling fan kan ook na uitschakelen starten. Raak oranje hoogspanningskabels van een hybride of elektrische auto nooit aan.",
+   "items": [
+    {
+     "id": "s04.cold-engine",
+     "order": 1,
+     "name": "Cold engine",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Voel voorzichtig in de buurt van de engine of deze echt koud is. Vraag de verkoper vooraf om de auto niet te starten.",
+     "explanation": "Een koude engine laat startproblemen, rook en geratel het beste zien.",
+     "location": "De hele engine bay.",
+     "symptoms": "Een al warme engine kan startproblemen verbergen."
+    },
+    {
+     "id": "s04.timing-belt",
+     "order": 2,
+     "name": "Timing belt",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Alleen controleren indien veilig zichtbaar bij uitgeschakelde engine. Let op scheuren, rafels en olievervuiling. Visuele inspectie bewijst niet dat de belt nog voldoende levensduur heeft.",
+     "explanation": "Getande riem die crankshaft en camshaft synchroon laat draaien.",
+     "location": "Achter een kunststof kap aan de zijkant van de engine; vaak niet zichtbaar. Sommige engines hebben een belt die in de engine oil loopt.",
+     "symptoms": "Scheuren, rafels, olie op de belt of een onbekende vervangingsdatum. Breuk kan ernstige motorschade veroorzaken."
+    },
+    {
+     "id": "s04.timing-chain",
+     "order": 3,
+     "name": "Timing chain",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Luister tijdens de cold start naar afwijkend, aanhoudend metaalachtig geratel.",
+     "explanation": "Metalen ketting die crankshaft en camshaft synchroon laat draaien.",
+     "location": "Inwendig in de engine; niet zichtbaar.",
+     "symptoms": "Aanhoudend geratel na een cold start, een Check Engine Light of correlation-foutcodes."
+    },
+    {
+     "id": "s04.serpentine-belt",
+     "order": 4,
+     "name": "Serpentine belt",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk de belt bij uitgeschakelde engine op scheuren, rafels, glans en ontbrekende ribben.",
+     "explanation": "Lange riem die onder meer de alternator en airconditioning compressor aandrijft.",
+     "location": "Aan de zijkant van de engine, rond meerdere pulleys.",
+     "symptoms": "Piepen, scheuren of uitval van de alternator."
+    },
+    {
+     "id": "s04.engine-mounts",
+     "order": 5,
+     "name": "Engine mounts",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk zichtbaar rubber op scheuren. Let bij starten en stoppen op overmatig bewegen van de engine.",
+     "explanation": "Steunen van metaal en rubber die de engine dragen en trillingen dempen.",
+     "location": "Tussen engine of gearbox en de carrosserie of subframe.",
+     "symptoms": "Trillingen, een klap bij starten, schakelen of gas loslaten."
+    },
+    {
+     "id": "s04.valve-cover-gasket",
+     "order": 6,
+     "name": "Valve cover gasket",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk de rand van de valve cover op verse of aangekoekte olie.",
+     "explanation": "Afdichting tussen de valve cover en de cylinder head.",
+     "location": "Bovenop de engine.",
+     "symptoms": "Olielekkage langs de engine en een brandlucht van olie."
+    },
+    {
+     "id": "s04.head-gasket-symptoms",
+     "order": 7,
+     "name": "Head gasket symptoms",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Controleer op coolantverlies, oververhitting, olie in de coolant en aanhoudende witte rook bij warme engine. Open het reservoir uitsluitend bij koude engine.",
+     "explanation": "Afdichting tussen cylinder head en engine block.",
+     "location": "Tussen cylinder head en engine block; niet direct zichtbaar.",
+     "symptoms": "Coolantverlies, oververhitting, olie in coolant en aanhoudende witte rook bij warme engine."
+    },
+    {
+     "id": "s04.coolant-hoses",
+     "order": 8,
+     "name": "Coolant hoses",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk de slangen en aansluitingen bij koude engine op scheuren, zwelling en opgedroogde coolant.",
+     "explanation": "Rubberen slangen die coolant tussen engine, radiator en heater transporteren.",
+     "location": "Rond de engine en naar de radiator.",
+     "symptoms": "Verharde of gezwollen slangen, witte of gekleurde aanslag en coolantverlies."
+    },
+    {
+     "id": "s04.radiator",
+     "order": 9,
+     "name": "Radiator",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk zichtbare delen op lekkage, beschadigde lamellen en corrosie.",
+     "explanation": "Koelt de coolant met rijwind en de cooling fan.",
+     "location": "Achter de voorbumper en grille.",
+     "symptoms": "Vochtplekken, aanslag, coolantlucht of een oplopende temperatuur."
+    },
+    {
+     "id": "s04.expansion-tank",
+     "order": 10,
+     "name": "Expansion tank",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer bij koude engine op scheuren, opgedroogde coolant, vervuiling en afwijkend vloeistofniveau.",
+     "explanation": "Kunststof coolantreservoir dat uitzetting van de coolant opvangt.",
+     "location": "In de engine bay, meestal een doorzichtig reservoir met MIN- en MAX-markering.",
+     "symptoms": "Scheuren, aanslag rond de dop, bruine drab of een te laag niveau."
+    },
+    {
+     "id": "s04.air-intake",
+     "order": 11,
+     "name": "Air intake",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer op scheuren, losse aansluitingen en beschadigingen.",
+     "explanation": "Luchtleiding tussen air filter box en engine of turbocharger.",
+     "location": "Tussen air filter box en throttle body of turbocharger.",
+     "symptoms": "Sissend geluid, onregelmatig idle RPM of vermogensverlies."
+    },
+    {
+     "id": "s04.air-filter",
+     "order": 12,
+     "name": "Air filter",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Alleen inspecteren wanneer eenvoudig toegankelijk en met toestemming van de verkoper. Let op vuil, vocht en olie.",
+     "explanation": "Filtert de aangezogen lucht.",
+     "location": "In de air filter box in de engine bay.",
+     "symptoms": "Een sterk vervuild filter kan wijzen op achterstallig onderhoud."
+    },
+    {
+     "id": "s04.battery",
+     "order": 13,
+     "name": "Battery",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer bevestiging, behuizing en datumcode. Let op zwelling, lekkage en witte of groene aanslag.",
+     "explanation": "Accu die de startmotor en elektronica voedt.",
+     "location": "Meestal in de engine bay, soms in de trunk of onder een stoel.",
+     "symptoms": "Traag starten, zwelling of corrosie."
+    },
+    {
+     "id": "s04.alternator",
+     "order": 14,
+     "name": "Alternator",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Luister bij draaiende engine naar gejank of geknars en meet de charging voltage in hoofdstuk 08.",
+     "explanation": "Dynamo die elektriciteit levert en de battery laadt.",
+     "location": "Aan de zijkant van de engine, aangedreven door de serpentine belt.",
+     "symptoms": "Battery Light, dimmende verlichting of een lage laadspanning."
+    },
+    {
+     "id": "s04.engine-oil-leaks",
+     "order": 15,
+     "name": "Engine oil leaks",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Zoek met een zaklamp naar verse olie rond de valve cover, oil filter, oil pan en naden.",
+     "explanation": "Olie die buiten de engine terechtkomt.",
+     "location": "Op en onder de engine.",
+     "symptoms": "Natte plekken, druppels, brandlucht of rook uit de engine bay."
+    },
+    {
+     "id": "s04.coolant-leaks",
+     "order": 16,
+     "name": "Coolant leaks",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Zoek naar natte plekken en gekleurde of witte aanslag rond slangen, radiator en water pump.",
+     "explanation": "Koelvloeistof die uit het gesloten systeem ontsnapt.",
+     "location": "Rond slangen, radiator, water pump en onder de auto.",
+     "symptoms": "Zoete geur, aanslag, een dalend niveau of oververhitting."
+    },
+    {
+     "id": "s04.fuel-smell",
+     "order": 17,
+     "name": "Fuel smell",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Ruik met open hood naar benzine- of diesellucht. Start de auto niet bij een sterke geur of zichtbare lekkage.",
+     "explanation": "Brandstoflucht kan wijzen op een lek in het brandstofsysteem.",
+     "location": "Rond injectors, fuel rail, leidingen en tank.",
+     "symptoms": "Aanhoudende brandstoflucht of natte plekken. Brandgevaar."
+    },
+    {
+     "id": "s04.wiring-harness-condition",
+     "order": 18,
+     "name": "Wiring harness condition",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk bedrading en stekkers op tape, blanke draden, knaagsporen en losse verbindingen.",
+     "explanation": "Bundels bedrading naar sensoren en componenten.",
+     "location": "Door de hele engine bay.",
+     "symptoms": "Beschadigde isolatie, storingen of foutcodes."
+    },
+    {
+     "id": "s04.improvised-repairs",
+     "order": 19,
+     "name": "Improvised repairs",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Let op tiewraps, kit, tape, niet-passende bouten en ontbrekende kappen op plaatsen waar ze niet horen.",
+     "explanation": "Provisorische reparaties die een groter gebrek kunnen verbergen.",
+     "location": "De hele engine bay.",
+     "symptoms": "Kitresten, zelfgemaakte beugels of ontbrekende onderdelen."
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "order": 5,
+   "title": "Turbocharger system",
+   "symbol": "wind",
+   "summary": "Alleen van toepassing bij een engine met turbocharger.",
+   "warning": "Laat een turbocharger na flinke belasting kort stationair draaien. Raak hete delen niet aan.",
+   "allowsSectionNA": true,
+   "items": [
+    {
+     "id": "s05.turbocharger",
+     "order": 1,
+     "name": "Turbocharger",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Bekijk zichtbare delen op olie en schade. Luister tijdens de proefrit naar afwijkend gefluit of geschraap.",
+     "explanation": "Turbine die door uitlaatgas wordt aangedreven en extra lucht in de engine perst.",
+     "location": "Aan de exhaust manifold.",
+     "symptoms": "Blauwe rook, vermogensverlies, gejank of olie in de inlaat."
+    },
+    {
+     "id": "s05.boost-hoses",
+     "order": 2,
+     "name": "Boost hoses",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer op scheuren, losse clamps en lekkages. Een licht olielaagje kan voorkomen; natte olie niet.",
+     "explanation": "Dikke slangen tussen turbocharger, intercooler en intake.",
+     "location": "Van de turbocharger naar de intercooler en verder naar de intake.",
+     "symptoms": "Sissend geluid en vermogensverlies kunnen wijzen op een boost leak."
+    },
+    {
+     "id": "s05.intercooler",
+     "order": 3,
+     "name": "Intercooler",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer zichtbare delen op beschadigingen en lekkage.",
+     "explanation": "Koelt samengeperste lucht van de turbocharger.",
+     "location": "Meestal achter de voorbumper.",
+     "symptoms": "Beschadigde lamellen, olie rond aansluitingen of vermogensverlies."
+    },
+    {
+     "id": "s05.boost-pressure",
+     "order": 4,
+     "name": "Boost pressure",
+     "type": "measurement",
+     "severity": "moderate",
+     "measurement": "pressure",
+     "unit": "bar",
+     "instructions": "Vergelijk actual boost met requested boost indien de scanner dit ondersteunt. Noteer of je absolute pressure of gauge pressure afleest: absolute pressure ligt op zeeniveau circa 1 bar hoger.",
+     "explanation": "De druk waarmee lucht de engine in wordt geperst.",
+     "location": "Uit te lezen met een OBD2 scanner tijdens een rustige acceleratie.",
+     "symptoms": "Een groot verschil tussen requested en actual boost."
+    },
+    {
+     "id": "s05.abnormal-turbo-noise",
+     "order": 5,
+     "name": "Abnormal turbo noise",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Laat een passagier luisteren tijdens een normale acceleratie. Een lichte fluittoon kan normaal zijn.",
+     "explanation": "Afwijkend geluid van de turbocharger.",
+     "location": "Hoorbaar vanuit de engine bay.",
+     "symptoms": "Sirene-achtig gejank, geschraap of getik dat met het toerental meeloopt."
+    },
+    {
+     "id": "s05.loss-of-power",
+     "order": 6,
+     "name": "Loss of power",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Let op of de auto gelijkmatig optrekt en niet terugvalt naar een noodloop.",
+     "explanation": "Minder vermogen dan verwacht.",
+     "location": "Merkbaar tijdens de proefrit.",
+     "symptoms": "Limp mode, haperen, foutcodes of traag optrekken."
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "order": 6,
+   "title": "Fluids",
+   "symbol": "drop",
+   "summary": "Controleer op een vlakke ondergrond.",
+   "warning": "Open het coolantreservoir NOOIT bij een warme engine. Hete coolant staat onder druk en kan ernstige brandwonden veroorzaken.",
+   "items": [
+    {
+     "id": "s06.engine-oil-level",
+     "order": 1,
+     "name": "Engine oil level",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Trek bij uitgeschakelde engine de dipstick uit, veeg hem af, steek hem terug en lees het niveau tussen MIN en MAX af. Sommige fabrikanten schrijven meten bij warme engine voor; wacht dan enkele minuten na het uitschakelen."
+    },
+    {
+     "id": "s06.engine-oil-condition",
+     "order": 2,
+     "name": "Engine oil condition",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk kleur en structuur. Donkere olie kan normaal zijn; metaaldeeltjes of een melkachtige kleur niet."
+    },
+    {
+     "id": "s06.oil-dipstick",
+     "order": 3,
+     "name": "Oil dipstick",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer de dipstick op schade, roest en melkachtige aanslag.",
+     "explanation": "Peilstok waarmee je het oliepeil afleest.",
+     "location": "In de engine bay, vaak met een gele of oranje greep. Sommige auto's meten alleen elektronisch.",
+     "symptoms": "Moeilijk afleesbaar, gebroken of een melkachtige laag."
+    },
+    {
+     "id": "s06.oil-filler-cap",
+     "order": 4,
+     "name": "Oil filler cap",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Draai bij uitgeschakelde engine de dop los en bekijk de binnenkant. Lichte condens kan bij korte ritten voorkomen.",
+     "explanation": "Dop op de olievulopening.",
+     "location": "Bovenop de engine, meestal met een oliekan-symbool.",
+     "symptoms": "Dikke, mayonaise-achtige emulsie of veel zwarte aanslag."
+    },
+    {
+     "id": "s06.coolant-level",
+     "order": 5,
+     "name": "Coolant level",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Lees bij koude engine het niveau af aan de buitenkant van het reservoir, tussen MIN en MAX."
+    },
+    {
+     "id": "s06.coolant-condition",
+     "order": 6,
+     "name": "Coolant condition",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Bekijk kleur en helderheid door het reservoir. Open het alleen bij een volledig koude engine.",
+     "explanation": "Koelvloeistof beschermt tegen oververhitting, vorst en corrosie.",
+     "location": "In de expansion tank.",
+     "symptoms": "Olielaagje, roestbruine kleur of drab."
+    },
+    {
+     "id": "s06.brake-fluid-level",
+     "order": 7,
+     "name": "Brake fluid level",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Lees het niveau af tussen MIN en MAX. Een laag niveau kan wijzen op versleten brake pads of lekkage.",
+     "explanation": "Vloeistof die de pedaalkracht naar de remmen overbrengt.",
+     "location": "Klein doorzichtig reservoir, meestal bij de firewall aan bestuurderszijde.",
+     "symptoms": "Laag niveau, zeer donkere kleur of een zacht pedaal."
+    },
+    {
+     "id": "s06.power-steering-fluid",
+     "order": 8,
+     "name": "Power steering fluid",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer het niveau als er een reservoir is. Kies N/A bij elektrische stuurbekrachtiging.",
+     "explanation": "Hydraulische vloeistof voor de stuurbekrachtiging.",
+     "location": "Reservoir in de engine bay, indien aanwezig.",
+     "symptoms": "Gejank bij sturen, zwaar sturen of lekkage."
+    },
+    {
+     "id": "s06.windshield-washer-fluid",
+     "order": 9,
+     "name": "Windshield washer fluid",
+     "type": "check",
+     "severity": "informational",
+     "instructions": "Controleer het niveau en of de pomp werkt."
+    },
+    {
+     "id": "s06.transmission-fluid-leakage",
+     "order": 10,
+     "name": "Transmission fluid leakage",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Controleer zichtbare delen van de gearbox en driveshaft-aansluitingen op lekkage. Het niveau is vaak niet praktisch te controleren zonder aanvullende werkzaamheden.",
+     "explanation": "Vloeistof die de gearbox smeert.",
+     "location": "In de gearbox, onder of naast de engine.",
+     "symptoms": "Oliesporen rond de gearbox of driveshafts en moeilijk schakelen."
+    },
+    {
+     "id": "s06.fluid-leaks-underneath-vehicle",
+     "order": 11,
+     "name": "Fluid leaks underneath vehicle",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Kijk op de grond onder de auto naar verse druppels. Water van de airconditioning is normaal."
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "order": 7,
+   "title": "Cold start",
+   "symbol": "snowflake",
+   "summary": "Start de volledig koude engine en luister en kijk vanaf de eerste seconde.",
+   "warning": "Schakel de engine direct uit bij duidelijk engine knocking of een brandende Oil Pressure Light. Start nooit in een afgesloten ruimte.",
+   "items": [
+    {
+     "id": "s07.starting-behavior",
+     "order": 1,
+     "name": "Starting behavior",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "De engine hoort vlot aan te slaan zonder lang starten of extra gas."
+    },
+    {
+     "id": "s07.idle-rpm",
+     "order": 2,
+     "name": "Idle RPM",
+     "type": "measurement",
+     "severity": "moderate",
+     "measurement": "rpm",
+     "unit": "rpm",
+     "instructions": "Lees het stationaire toerental af. Een koude engine draait tijdelijk hoger en hoort daarna geleidelijk te zakken en stabiel te blijven. Warm ligt het vaak rond 600–900 rpm."
+    },
+    {
+     "id": "s07.misfires",
+     "order": 3,
+     "name": "Misfires",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Let op schokken, een onregelmatige loop en een knipperende Check Engine Light.",
+     "explanation": "Een of meer cylinders verbranden het mengsel niet goed.",
+     "location": "In de engine; oorzaak kan onder meer ontsteking, injectie of compressie zijn.",
+     "symptoms": "Schokken, onregelmatig stationair draaien en vermogensverlies."
+    },
+    {
+     "id": "s07.excessive-vibrations",
+     "order": 4,
+     "name": "Excessive vibrations",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Voel aan steering wheel en stoel of er meer trillingen zijn dan je van een koude engine verwacht."
+    },
+    {
+     "id": "s07.timing-chain-rattle",
+     "order": 5,
+     "name": "Timing chain rattle",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Luister direct na het starten. Een geluid van minder dan een seconde kan voorkomen; aanhoudend geratel niet.",
+     "explanation": "Geratel door een opgerekte timing chain of een zwakke chain tensioner.",
+     "location": "Hoorbaar aan de zijde van de timing cover.",
+     "symptoms": "Aanhoudend metaalachtig geratel na een cold start."
+    },
+    {
+     "id": "s07.fuel-smell",
+     "order": 6,
+     "name": "Fuel smell",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Ruik na het starten buiten en binnen naar brandstof. Schakel uit bij een sterke lucht of zichtbare lekkage."
+    },
+    {
+     "id": "s07.engine-knocking",
+     "order": 7,
+     "name": "Engine knocking",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Luister naar zwaar metaalachtig kloppen dat met het toerental meeloopt. Schakel bij duidelijke knocking de engine uit.",
+     "explanation": "Zwaar metaalachtig kloppen uit de engine.",
+     "location": "Laag in de engine, bijvoorbeeld rond de crankshaft bearings.",
+     "symptoms": "Kan wijzen op ernstige interne motorslijtage."
+    },
+    {
+     "id": "s07.engine-ticking",
+     "order": 8,
+     "name": "Engine ticking",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Luister naar licht, snel tikken. Injector ticking kan normaal zijn; hard of aanhoudend afwijkend tikken niet.",
+     "explanation": "Licht en snel tikkend geluid.",
+     "location": "Boven in de engine bij injectors en valvetrain.",
+     "symptoms": "Hard of afwijkend tikken kan wijzen op smerings- of valvetrain-problemen."
+    },
+    {
+     "id": "s07.blue-exhaust-smoke",
+     "order": 9,
+     "name": "Blue exhaust smoke",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Kijk bij het starten en na even stationair draaien naar blauwe rook.",
+     "explanation": "Blauwe rook wijst mogelijk op olieverbranding.",
+     "location": "Aan het einde van de exhaust.",
+     "symptoms": "Blauwe walm en olieverbruik."
+    },
+    {
+     "id": "s07.white-exhaust-smoke",
+     "order": 10,
+     "name": "White exhaust smoke",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Lichte condens bij een koude engine kan normaal zijn. Beoordeel opnieuw bij warme engine.",
+     "explanation": "Aanhoudende dikke witte rook kan wijzen op coolantverbranding.",
+     "location": "Aan het einde van de exhaust.",
+     "symptoms": "Dikke witte rook bij warme engine, zoete geur en coolantverlies."
+    },
+    {
+     "id": "s07.black-exhaust-smoke",
+     "order": 11,
+     "name": "Black exhaust smoke",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Let op zwarte rook bij starten en gas geven.",
+     "explanation": "Zwarte rook wijst mogelijk op een te rijk brandstofmengsel.",
+     "location": "Aan het einde van de exhaust.",
+     "symptoms": "Zwarte rook, roet en een hoog verbruik."
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "order": 8,
+   "title": "Battery & charging system",
+   "symbol": "minus.plus.batteryblock",
+   "summary": "Meet met de multimeter op DC-volt, rood op plus en zwart op min.",
+   "warning": "Maak nooit kortsluiting tussen de battery terminals. Draag geen metalen sieraden.",
+   "items": [
+    {
+     "id": "s08.battery-terminals",
+     "order": 1,
+     "name": "Battery terminals",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer of de klemmen vastzitten en vrij zijn van witte of groene aanslag.",
+     "explanation": "Aansluitpunten van de battery.",
+     "location": "Bovenop de battery: plus (+) en min (−).",
+     "symptoms": "Losse klemmen, corrosie en slecht starten."
+    },
+    {
+     "id": "s08.battery-condition",
+     "order": 2,
+     "name": "Battery condition",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer de behuizing op zwelling en lekkage en zoek de productiedatum."
+    },
+    {
+     "id": "s08.battery-voltage",
+     "order": 3,
+     "name": "Battery voltage",
+     "type": "measurement",
+     "severity": "moderate",
+     "measurement": "batteryVoltage",
+     "unit": "V",
+     "instructions": "Meet in rust met uitgeschakelde engine. Indicatie: 12,6–12,8 V goed geladen, 12,4 V gedeeltelijk ontladen, 12,2 V aanzienlijk ontladen, 12,0 V of lager sterk ontladen. Direct na het rijden is de waarde tijdelijk te hoog; meet liefst na enkele uren stilstand.",
+     "explanation": "De rustspanning zegt iets over de laadtoestand. Een lage waarde alleen bewijst niet dat de battery defect is.",
+     "location": "Tussen de battery terminals.",
+     "symptoms": "Een lage spanning na een nacht stilstaan of traag starten."
+    },
+    {
+     "id": "s08.alternator-charging-voltage",
+     "order": 4,
+     "name": "Alternator charging voltage",
+     "type": "measurement",
+     "severity": "major",
+     "measurement": "chargingVoltage",
+     "unit": "V",
+     "instructions": "Meet bij draaiende engine. Bij een conventioneel systeem is circa 13,5–14,8 V gebruikelijk. Smart charging systems kunnen hiervan afwijken.",
+     "explanation": "De spanning waarmee de alternator de battery laadt.",
+     "location": "Tussen de battery terminals, met draaiende engine.",
+     "symptoms": "Battery Light, een steeds lege battery of een sterk afwijkende spanning."
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "order": 9,
+   "title": "Braking system",
+   "symbol": "exclamationmark.brakesignal",
+   "summary": "Controleer alleen onderdelen die zonder demontage zichtbaar zijn. Wheels hoeven er niet af.",
+   "warning": "Rijd niet met onvoldoende of onbetrouwbare remwerking.",
+   "items": [
+    {
+     "id": "s09.front-brake-discs",
+     "order": 1,
+     "name": "Front brake discs",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Bekijk de discs door de rims. Let op een dikke rand aan de buitenkant en op blauwverkleuring.",
+     "explanation": "Metalen schijven waar de brake pads tegenaan klemmen.",
+     "location": "Achter de front wheels.",
+     "symptoms": "Dikke slijtrand, trillingen of diepe groeven."
+    },
+    {
+     "id": "s09.rear-brake-discs",
+     "order": 2,
+     "name": "Rear brake discs",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Bekijk de discs door de rims. Kies N/A bij brake drums.",
+     "explanation": "Metalen schijven waar de brake pads tegenaan klemmen.",
+     "location": "Achter de rear wheels.",
+     "symptoms": "Slijtrand, roest of diepe groeven."
+    },
+    {
+     "id": "s09.brake-disc-grooves",
+     "order": 3,
+     "name": "Brake disc grooves",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk het remoppervlak op diepe, voelbare groeven. Raak hete discs niet aan."
+    },
+    {
+     "id": "s09.brake-disc-cracks",
+     "order": 4,
+     "name": "Brake disc cracks",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Zoek naar scheuren in het remoppervlak en naar de rand toe."
+    },
+    {
+     "id": "s09.brake-disc-corrosion",
+     "order": 5,
+     "name": "Brake disc corrosion",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Een licht roestlaagje na regen is normaal en verdwijnt na enkele remmingen. Diepe roest op het remoppervlak niet."
+    },
+    {
+     "id": "s09.front-brake-pads",
+     "order": 6,
+     "name": "Front brake pads",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Schat door de rim de resterende dikte van het remmateriaal.",
+     "explanation": "Remblokken die op de brake disc klemmen.",
+     "location": "In de brake calipers bij de front wheels.",
+     "symptoms": "Dun remmateriaal, piepen of een waarschuwingslampje."
+    },
+    {
+     "id": "s09.rear-brake-pads",
+     "order": 7,
+     "name": "Rear brake pads",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Schat door de rim de resterende dikte. Kies N/A bij brake drums.",
+     "explanation": "Remblokken die op de brake disc klemmen.",
+     "location": "In de brake calipers bij de rear wheels.",
+     "symptoms": "Dun remmateriaal of schurend geluid."
+    },
+    {
+     "id": "s09.brake-calipers",
+     "order": 8,
+     "name": "Brake calipers",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Controleer zichtbare delen op lekkage, roest en scheef afgesleten pads.",
+     "explanation": "Remklauwen die de brake pads tegen de disc drukken.",
+     "location": "Rond de brake discs.",
+     "symptoms": "Een warm wheel, scheeftrekken of ongelijke slijtage."
+    },
+    {
+     "id": "s09.brake-drums",
+     "order": 9,
+     "name": "Brake drums",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk alleen de buitenkant op vocht en ernstige roest. Demontage is niet nodig. Kies N/A bij brake discs rondom.",
+     "explanation": "Remtrommels met inwendige brake shoes.",
+     "location": "Soms achter de rear wheels.",
+     "symptoms": "Vochtsporen, geschraap of een zwakke parking brake."
+    },
+    {
+     "id": "s09.brake-lines",
+     "order": 10,
+     "name": "Brake lines",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Bekijk zichtbare metalen leidingen op roest, knikken en vocht.",
+     "explanation": "Metalen leidingen voor brake fluid.",
+     "location": "Langs de onderzijde en in de wheel arches.",
+     "symptoms": "Roestblaren, vocht of dalende brake fluid."
+    },
+    {
+     "id": "s09.brake-hoses",
+     "order": 11,
+     "name": "Brake hoses",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Bekijk zichtbare flexibele slangen op scheuren, zwelling en vocht.",
+     "explanation": "Flexibele remslangen naar de brake calipers.",
+     "location": "Bij de wheels.",
+     "symptoms": "Droogtescheuren, zwelling of lekkage."
+    },
+    {
+     "id": "s09.parking-brake",
+     "order": 12,
+     "name": "Parking brake",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Test op een veilige plek of de auto op een lichte helling blijft staan en de rem volledig loskomt."
+    },
+    {
+     "id": "s09.brake-pedal-feel",
+     "order": 13,
+     "name": "Brake pedal feel",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Trap stevig met draaiende engine. Het pedaal hoort stevig te zijn en niet langzaam weg te zakken."
+    },
+    {
+     "id": "s09.braking-vibrations",
+     "order": 14,
+     "name": "Braking vibrations",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Rem op een rustige weg gelijkmatig af en voel aan pedaal en steering wheel."
+    },
+    {
+     "id": "s09.pulling-during-braking",
+     "order": 15,
+     "name": "Pulling during braking",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Rem gecontroleerd op een rechte, vlakke en rustige weg. De auto hoort recht te blijven."
+    },
+    {
+     "id": "s09.grinding-noises",
+     "order": 16,
+     "name": "Grinding noises",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Luister met open raam bij lage snelheid naar schurende of slijpende geluiden tijdens het remmen."
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "order": 10,
+   "title": "Suspension & steering",
+   "symbol": "car.side",
+   "summary": "Kijk, luister en voel. Demontage of een brug is niet nodig.",
+   "warning": "Inwendige speling in joints en bushings is met alleen een visuele controle niet betrouwbaar uit te sluiten. Laat dit bij twijfel op een brug meten.",
+   "items": [
+    {
+     "id": "s10.shock-absorbers",
+     "order": 1,
+     "name": "Shock absorbers",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Zoek naar olie op de demper. Druk een hoek van de auto naar beneden; de auto hoort niet lang na te veren.",
+     "explanation": "Schokdempers die de beweging van de coil springs dempen.",
+     "location": "Bij elk wheel, vaak samen met de coil spring.",
+     "symptoms": "Olielekkage, nadeinen of ongelijke bandenslijtage."
+    },
+    {
+     "id": "s10.coil-springs",
+     "order": 2,
+     "name": "Coil springs",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Controleer op gebroken windingen, ernstige roest en ongelijke rijhoogte.",
+     "explanation": "Metalen spiraalveren die het voertuiggewicht dragen.",
+     "location": "Bij de wheels, vaak rond de shock absorbers.",
+     "symptoms": "Een afgebroken uiteinde, scheef hangen of een krakend geluid."
+    },
+    {
+     "id": "s10.control-arms",
+     "order": 3,
+     "name": "Control arms",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Controleer zichtbare delen op beschadigingen en ernstige corrosie.",
+     "explanation": "Metalen armen tussen chassis of subframe en wheel hub.",
+     "location": "Aan de binnenzijde van de wheels, onder de auto.",
+     "symptoms": "Gebonk, scheeftrekken of zichtbare vervorming."
+    },
+    {
+     "id": "s10.suspension-bushings",
+     "order": 4,
+     "name": "Suspension bushings",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer zichtbaar rubber op scheuren en loskomen.",
+     "explanation": "Rubberen verbindingen die bewegingen en trillingen opvangen.",
+     "location": "Aan de uiteinden van onder meer control arms.",
+     "symptoms": "Gebonk, vaag sturen of gescheurd rubber."
+    },
+    {
+     "id": "s10.ball-joints",
+     "order": 5,
+     "name": "Ball joints",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Controleer zichtbare rubberen hoezen op scheuren. Let tijdens het rijden op gebonk en steering play.",
+     "explanation": "Beweegbare verbindingen tussen control arms en wheel hubs.",
+     "location": "Aan het uiteinde van de control arms.",
+     "symptoms": "Gebonk en steering play kunnen wijzen op slijtage."
+    },
+    {
+     "id": "s10.tie-rod-ends",
+     "order": 6,
+     "name": "Tie rod ends",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Controleer zichtbare hoezen op scheuren en verlies van vet.",
+     "explanation": "Verbinden de steering rack met de wheel hubs.",
+     "location": "Aan de binnenzijde van de front wheels.",
+     "symptoms": "Slijtage kan steering play en ongelijke bandenslijtage veroorzaken."
+    },
+    {
+     "id": "s10.anti-roll-bar",
+     "order": 7,
+     "name": "Anti-roll bar",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk zichtbare delen en rubbers op roest en schade.",
+     "explanation": "Metalen stang tussen de linker- en rechterzijde van de suspension. Vermindert overhellen.",
+     "location": "Dwars onder de auto, aan het subframe.",
+     "symptoms": "Gebonk of overmatig overhellen."
+    },
+    {
+     "id": "s10.drop-links",
+     "order": 8,
+     "name": "Drop links",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk de rubberen hoesjes en luister naar geklop bij lage snelheid.",
+     "explanation": "Korte verbindingsstangen tussen anti-roll bar en suspension.",
+     "location": "Bij de wheels, verticaal naast de shock absorber.",
+     "symptoms": "Slijtage kan geklop over drempels veroorzaken."
+    },
+    {
+     "id": "s10.strut-mounts",
+     "order": 9,
+     "name": "Strut mounts",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Laat iemand bij stilstand aan het steering wheel draaien en luister naar gekraak en gebonk.",
+     "explanation": "Bovenste bevestigingen van de suspension struts.",
+     "location": "Voor vaak zichtbaar onder de hood, bovenop de strut towers.",
+     "symptoms": "Beschadigd rubber, gekraak en gebonk."
+    },
+    {
+     "id": "s10.wheel-bearings",
+     "order": 10,
+     "name": "Wheel bearings",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Luister tijdens het rijden naar een zoemend geluid dat met de snelheid meeloopt.",
+     "explanation": "Lagers waarop de wheel hubs draaien.",
+     "location": "In elke wheel hub.",
+     "symptoms": "Zoemen of brommen dat verandert in bochten."
+    },
+    {
+     "id": "s10.uneven-ride-height",
+     "order": 11,
+     "name": "Uneven ride height",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Bekijk de auto van voor, achter en opzij op een vlakke ondergrond en vergelijk de afstand tussen wheel en wheel arch."
+    },
+    {
+     "id": "s10.suspension-noises",
+     "order": 12,
+     "name": "Suspension noises",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Rijd rustig over een normale drempel met de radio uit en luister naar gebonk, geklop en gekraak."
+    },
+    {
+     "id": "s10.steering-play",
+     "order": 13,
+     "name": "Steering play",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Beweeg het steering wheel bij stilstand en met draaiende engine licht heen en weer. De wheels horen vrijwel direct te reageren."
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "order": 11,
+   "title": "Drivetrain & transmission",
+   "symbol": "gearshape.2",
+   "summary": "Items worden getoond op basis van de gekozen transmission bij het voertuig.",
+   "warning": "Forceer de gearbox niet en voer geen agressieve belastingtests uit.",
+   "items": [
+    {
+     "id": "s11.driveshafts-cv-axles",
+     "order": 1,
+     "name": "Driveshafts / CV axles",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Bekijk zichtbare delen op schade en vet.",
+     "explanation": "Assen die aandrijfkracht naar de aangedreven wheels brengen.",
+     "location": "Tussen gearbox of differential en de aangedreven wheels.",
+     "symptoms": "Trillingen bij accelereren of tikken in bochten."
+    },
+    {
+     "id": "s11.cv-joints",
+     "order": 2,
+     "name": "CV joints",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Rijd op een veilige, lege plek langzaam een ruime bocht en accelereer rustig. Luister naar herhaaldelijk tikken.",
+     "explanation": "Beweegbare verbindingen aan de uiteinden van driveshafts.",
+     "location": "Aan de binnen- en buitenzijde van elke driveshaft.",
+     "symptoms": "Herhaaldelijk tikken tijdens rustig accelereren in een bocht kan wijzen op slijtage."
+    },
+    {
+     "id": "s11.cv-boots",
+     "order": 3,
+     "name": "CV boots",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer op scheuren, losse clamps en rondgeslingerd smeervet.",
+     "explanation": "Rubberen harmonica-achtige beschermhoezen rondom CV joints.",
+     "location": "Rond beide uiteinden van de driveshafts.",
+     "symptoms": "Vetspatten aan de binnenkant van het wheel en gescheurd rubber."
+    },
+    {
+     "id": "s11.clutch",
+     "order": 4,
+     "name": "Clutch",
+     "type": "check",
+     "severity": "major",
+     "appliesTo": "manual",
+     "instructions": "Let op waar de clutch aangrijpt. Accelereer rustig in een hogere versnelling: het RPM hoort niet los van de snelheid te stijgen.",
+     "explanation": "Verbindt engine en gearbox.",
+     "location": "Tussen engine en gearbox.",
+     "symptoms": "Stijgend RPM zonder overeenkomstige versnelling kan wijzen op clutch slipping."
+    },
+    {
+     "id": "s11.gearbox",
+     "order": 5,
+     "name": "Gearbox",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Let op moeilijk schakelen, grinding, gejank en uit de versnelling springen.",
+     "explanation": "Zorgt voor verschillende overbrengingsverhoudingen.",
+     "location": "Aan de engine bevestigd.",
+     "symptoms": "Kraken, gejank, of een versnelling die er niet in blijft."
+    },
+    {
+     "id": "s11.flywheel-symptoms",
+     "order": 6,
+     "name": "Flywheel symptoms",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Luister bij starten, stationair draaien en uitschakelen naar gerammel en gebonk.",
+     "explanation": "Zware schijf die trillingen van de engine dempt.",
+     "location": "Tussen engine en clutch of transmission; niet zichtbaar zonder demontage.",
+     "symptoms": "Rammelen, trillingen en gebonk bij starten of uitschakelen."
+    },
+    {
+     "id": "s11.gearbox-oil-leaks",
+     "order": 7,
+     "name": "Gearbox oil leaks",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Zoek naar olie aan de onderzijde van de gearbox en bij de driveshaft-aansluitingen."
+    },
+    {
+     "id": "s11.drivetrain-vibrations",
+     "order": 8,
+     "name": "Drivetrain vibrations",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Let op trillingen die alleen onder belasting optreden."
+    },
+    {
+     "id": "s11.acceleration-noises",
+     "order": 9,
+     "name": "Acceleration noises",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Luister bij rustig accelereren naar gezoem, getik en gejank."
+    },
+    {
+     "id": "s11.deceleration-noises",
+     "order": 10,
+     "name": "Deceleration noises",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Laat het gas los en luister naar gejank, gebonk of getik."
+    },
+    {
+     "id": "s11.automatic-transmission-engagement",
+     "order": 11,
+     "name": "Automatic transmission engagement",
+     "type": "check",
+     "severity": "major",
+     "appliesTo": "automatic",
+     "instructions": "Schakel met ingetrapte brake van P naar R en D. Het inschakelen hoort vlot en zonder harde klap te gaan."
+    },
+    {
+     "id": "s11.automatic-transmission-shifting",
+     "order": 12,
+     "name": "Automatic transmission shifting",
+     "type": "check",
+     "severity": "major",
+     "appliesTo": "automatic",
+     "instructions": "Let tijdens normaal rijden op soepel op- en terugschakelen, zonder slippen, schokken of zoeken."
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "order": 12,
+   "title": "Wheels & tires",
+   "symbol": "tire",
+   "summary": "Meet op het laagste punt van de hoofdgroeven.",
+   "warning": "Rijd niet met een tire met een bulge, zichtbare koordlagen of te weinig profiel.",
+   "items": [
+    {
+     "id": "s12.front-left-tread",
+     "order": 1,
+     "name": "Front left tire tread depth",
+     "type": "measurement",
+     "severity": "major",
+     "measurement": "treadDepth",
+     "unit": "mm",
+     "instructions": "Meet op meerdere plaatsen en noteer de laagste waarde. Wettelijk minimum in Nederland: 1,6 mm. Overweeg zomerbanden vanaf circa 3 mm en winterbanden vanaf circa 4 mm te vervangen."
+    },
+    {
+     "id": "s12.front-right-tread",
+     "order": 2,
+     "name": "Front right tire tread depth",
+     "type": "measurement",
+     "severity": "major",
+     "measurement": "treadDepth",
+     "unit": "mm",
+     "instructions": "Meet op meerdere plaatsen en noteer de laagste waarde. Wettelijk minimum in Nederland: 1,6 mm. Overweeg zomerbanden vanaf circa 3 mm en winterbanden vanaf circa 4 mm te vervangen."
+    },
+    {
+     "id": "s12.rear-left-tread",
+     "order": 3,
+     "name": "Rear left tire tread depth",
+     "type": "measurement",
+     "severity": "major",
+     "measurement": "treadDepth",
+     "unit": "mm",
+     "instructions": "Meet op meerdere plaatsen en noteer de laagste waarde. Wettelijk minimum in Nederland: 1,6 mm. Overweeg zomerbanden vanaf circa 3 mm en winterbanden vanaf circa 4 mm te vervangen."
+    },
+    {
+     "id": "s12.rear-right-tread",
+     "order": 4,
+     "name": "Rear right tire tread depth",
+     "type": "measurement",
+     "severity": "major",
+     "measurement": "treadDepth",
+     "unit": "mm",
+     "instructions": "Meet op meerdere plaatsen en noteer de laagste waarde. Wettelijk minimum in Nederland: 1,6 mm. Overweeg zomerbanden vanaf circa 3 mm en winterbanden vanaf circa 4 mm te vervangen."
+    },
+    {
+     "id": "s12.front-left-dot",
+     "order": 5,
+     "name": "Front left DOT code",
+     "type": "measurement",
+     "severity": "minor",
+     "measurement": "dotCode",
+     "instructions": "Vul de laatste vier cijfers van de DOT code in. 2522 betekent week 25 van 2022.",
+     "explanation": "Productiedatum van de tire.",
+     "location": "Op de tire sidewall, soms alleen aan de binnenzijde.",
+     "symptoms": "Oude tires kunnen verharden en scheuren, ook met voldoende profiel."
+    },
+    {
+     "id": "s12.front-right-dot",
+     "order": 6,
+     "name": "Front right DOT code",
+     "type": "measurement",
+     "severity": "minor",
+     "measurement": "dotCode",
+     "instructions": "Vul de laatste vier cijfers van de DOT code in. 2522 betekent week 25 van 2022.",
+     "explanation": "Productiedatum van de tire.",
+     "location": "Op de tire sidewall, soms alleen aan de binnenzijde.",
+     "symptoms": "Oude tires kunnen verharden en scheuren, ook met voldoende profiel."
+    },
+    {
+     "id": "s12.rear-left-dot",
+     "order": 7,
+     "name": "Rear left DOT code",
+     "type": "measurement",
+     "severity": "minor",
+     "measurement": "dotCode",
+     "instructions": "Vul de laatste vier cijfers van de DOT code in. 2522 betekent week 25 van 2022.",
+     "explanation": "Productiedatum van de tire.",
+     "location": "Op de tire sidewall, soms alleen aan de binnenzijde.",
+     "symptoms": "Oude tires kunnen verharden en scheuren, ook met voldoende profiel."
+    },
+    {
+     "id": "s12.rear-right-dot",
+     "order": 8,
+     "name": "Rear right DOT code",
+     "type": "measurement",
+     "severity": "minor",
+     "measurement": "dotCode",
+     "instructions": "Vul de laatste vier cijfers van de DOT code in. 2522 betekent week 25 van 2022.",
+     "explanation": "Productiedatum van de tire.",
+     "location": "Op de tire sidewall, soms alleen aan de binnenzijde.",
+     "symptoms": "Oude tires kunnen verharden en scheuren, ook met voldoende profiel."
+    },
+    {
+     "id": "s12.tire-sidewalls",
+     "order": 9,
+     "name": "Tire sidewalls",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Bekijk de zijkanten rondom op sneden, schaafschade en vervorming."
+    },
+    {
+     "id": "s12.tire-cracks",
+     "order": 10,
+     "name": "Tire cracks",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Zoek naar droogtescheurtjes in de sidewalls en tussen het profiel."
+    },
+    {
+     "id": "s12.tire-bulges",
+     "order": 11,
+     "name": "Tire bulges",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Kijk en voel voorzichtig naar bulten in de sidewall. Een bulge betekent dat de tire inwendig beschadigd is."
+    },
+    {
+     "id": "s12.tire-damage",
+     "order": 12,
+     "name": "Tire damage",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Zoek naar spijkers, schroeven, sneden en oude reparaties."
+    },
+    {
+     "id": "s12.uneven-tire-wear",
+     "order": 13,
+     "name": "Uneven tire wear",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Vergelijk de binnenkant, het midden en de buitenkant van elke tire.",
+     "explanation": "Ongelijkmatige slijtage van het profiel.",
+     "location": "Over de breedte van de tire.",
+     "symptoms": "Kan wijzen op alignment-, suspension- of tire pressure-problemen."
+    },
+    {
+     "id": "s12.rims",
+     "order": 14,
+     "name": "Rims",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer op scheuren, vervorming en ernstige beschadigingen.",
+     "explanation": "Metalen velgen waarop de tires liggen.",
+     "location": "Aan elk wheel.",
+     "symptoms": "Trillingen, luchtverlies of zichtbare deuken."
+    },
+    {
+     "id": "s12.wheel-alignment",
+     "order": 15,
+     "name": "Wheel alignment",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Laat op een rechte, vlakke en rustige weg het steering wheel heel licht vast. De auto hoort rechtuit te rijden met een recht steering wheel.",
+     "explanation": "De stand van de wheels ten opzichte van de auto.",
+     "location": "Instelling van de suspension en steering.",
+     "symptoms": "Scheeftrekken, een scheef steering wheel of ongelijke slijtage."
+    },
+    {
+     "id": "s12.wheel-bolts",
+     "order": 16,
+     "name": "Wheel bolts",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Controleer of alle wheel bolts aanwezig en onbeschadigd zijn en of de locking key wordt meegeleverd."
+    },
+    {
+     "id": "s12.spare-wheel-or-tire-repair-kit",
+     "order": 17,
+     "name": "Spare wheel or tire repair kit",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer of een spare wheel met jack, of een niet-verlopen tire repair kit aanwezig is."
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "order": 13,
+   "title": "Bodywork & underbody",
+   "symbol": "car",
+   "summary": "Bekijk de auto schoon, droog en bij daglicht.",
+   "warning": "Kruip NOOIT onder een auto die niet deugdelijk is ondersteund of alleen op een jack staat.",
+   "items": [
+    {
+     "id": "s13.side-sills",
+     "order": 1,
+     "name": "Side sills",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Controleer op roest, gaten en vervorming. Kijk ook naar de onderrand en naar vers aangebrachte coating.",
+     "explanation": "Lange carrosseriedelen direct onder de deuren. Vaak dragend.",
+     "location": "Tussen front en rear wheel, onder de deuren.",
+     "symptoms": "Roestblazen, gaten of dikke lagen verse coating."
+    },
+    {
+     "id": "s13.wheel-arches",
+     "order": 2,
+     "name": "Wheel arches",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer binnenranden op roest en lakblaasjes.",
+     "explanation": "Carrosserieranden rondom de wheels.",
+     "location": "Rond elk wheel.",
+     "symptoms": "Lakblaasjes, roest of plamuur."
+    },
+    {
+     "id": "s13.jacking-points",
+     "order": 3,
+     "name": "Jacking points",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Controleer op ernstige roest en vervorming.",
+     "explanation": "Versterkte punten voor een jack.",
+     "location": "Aan de onderrand van de side sills.",
+     "symptoms": "Ingedrukt metaal, roest of gaten."
+    },
+    {
+     "id": "s13.subframe",
+     "order": 4,
+     "name": "Subframe",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Bekijk zichtbare delen met een zaklamp op ernstige roest, scheuren en vervorming.",
+     "explanation": "Metalen draagconstructie waarop onder andere suspension-onderdelen bevestigd zijn.",
+     "location": "Onder de voor- en vaak ook achterzijde.",
+     "symptoms": "Doorroesting, scheuren of verse coating."
+    },
+    {
+     "id": "s13.chassis",
+     "order": 5,
+     "name": "Chassis",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Controleer zichtbare delen op structurele roest, vervorming en verdachte reparaties.",
+     "explanation": "De dragende voertuigconstructie.",
+     "location": "De basis van de carrosserie, onder meer langs de onderzijde.",
+     "symptoms": "Lasnaden op ongebruikelijke plaatsen, kreukels of doorroesting."
+    },
+    {
+     "id": "s13.floor-pan",
+     "order": 6,
+     "name": "Floor pan",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Controleer zichtbare delen en, indien toegankelijk, de trunk floor.",
+     "explanation": "De metalen carrosseriebodem.",
+     "location": "Onder de vloerbekleding en zichtbaar aan de onderzijde.",
+     "symptoms": "Vocht, roest, gaten of lasplaten."
+    },
+    {
+     "id": "s13.panel-gaps",
+     "order": 7,
+     "name": "Panel gaps",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Vergelijk de naden tussen panelen links en rechts. Ze horen gelijkmatig te zijn."
+    },
+    {
+     "id": "s13.paint-color-differences",
+     "order": 8,
+     "name": "Paint color differences",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk panelen onder verschillende hoeken op kleur- en structuurverschil en overspray."
+    },
+    {
+     "id": "s13.door-corrosion",
+     "order": 9,
+     "name": "Door corrosion",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Open alle deuren en bekijk de onderranden en vouwen op roest."
+    },
+    {
+     "id": "s13.windshield",
+     "order": 10,
+     "name": "Windshield",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Zoek naar barsten en steenslag, vooral in het zicht van de bestuurder."
+    },
+    {
+     "id": "s13.door-seals",
+     "order": 11,
+     "name": "Door seals",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer deurrubbers op scheuren, vervorming en loslaten."
+    },
+    {
+     "id": "s13.trunk-moisture",
+     "order": 12,
+     "name": "Trunk moisture",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Til de vloermat op en voel in de spare wheel-ruimte naar vocht."
+    },
+    {
+     "id": "s13.interior-moisture",
+     "order": 13,
+     "name": "Interior moisture",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Voel onder de vloermatten en ruik naar muffe lucht. Let op beslagen ruiten."
+    },
+    {
+     "id": "s13.interior-mold",
+     "order": 14,
+     "name": "Interior mold",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Zoek naar schimmel op seat belts, stoelen en bekleding."
+    },
+    {
+     "id": "s13.door-operation",
+     "order": 15,
+     "name": "Door operation",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Open en sluit elke deur, ook vanaf de binnenkant. Test de kinderslotfunctie."
+    },
+    {
+     "id": "s13.hood-operation",
+     "order": 16,
+     "name": "Hood operation",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer ontgrendeling, veiligheidshaak en steun van de hood."
+    },
+    {
+     "id": "s13.trunk-operation",
+     "order": 17,
+     "name": "Trunk operation",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer of de trunk vlot opent, open blijft staan en goed sluit."
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "order": 14,
+   "title": "Exhaust system",
+   "symbol": "smoke",
+   "summary": "Controleer alleen met afgekoelde exhaust, vanaf de buitenzijde.",
+   "warning": "Uitlaatgassen zijn giftig. Laat de engine nooit in een afgesloten ruimte draaien.",
+   "items": [
+    {
+     "id": "s14.exhaust-manifold",
+     "order": 1,
+     "name": "Exhaust manifold",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Luister bij een cold start naar tikken of puffen dat afneemt als de engine warm wordt.",
+     "explanation": "Vangt uitlaatgassen van de cylinders op.",
+     "location": "Direct aan de cylinder head.",
+     "symptoms": "Tikkend geluid, roetsporen of uitlaatlucht."
+    },
+    {
+     "id": "s14.catalytic-converter",
+     "order": 2,
+     "name": "Catalytic converter",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Controleer of deze aanwezig is en luister naar gerammel. Controleer bij een diesel met een af-fabriek gemonteerd roetfilter of dat niet is verwijderd: zonder filter volgt afkeur bij de APK.",
+     "explanation": "Zet schadelijke uitlaatgassen om.",
+     "location": "In de exhaust, dicht bij de engine of onder de auto.",
+     "symptoms": "Gerammel, vermogensverlies of een foutcode voor catalyst efficiency."
+    },
+    {
+     "id": "s14.exhaust-hangers",
+     "order": 3,
+     "name": "Exhaust hangers",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer of de exhaust stevig hangt en de rubbers niet gescheurd zijn.",
+     "explanation": "Rubberen ophangpunten van de exhaust.",
+     "location": "Onder de auto, op meerdere punten.",
+     "symptoms": "Rammelen of een laaghangende exhaust."
+    },
+    {
+     "id": "s14.flex-pipe",
+     "order": 4,
+     "name": "Flex pipe",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Bekijk indien zichtbaar en luister naar lekkage bij het starten.",
+     "explanation": "Flexibel gevlochten metalen gedeelte van de exhaust pipe. Vangt engine-bewegingen op.",
+     "location": "Tussen engine en het vaste deel van de exhaust.",
+     "symptoms": "Scheuren kunnen uitlaatlekkage en extra geluid veroorzaken."
+    },
+    {
+     "id": "s14.muffler",
+     "order": 5,
+     "name": "Muffler",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer op gaten, ernstige roest en loshangende bevestigingen.",
+     "explanation": "Geluiddemper van de exhaust.",
+     "location": "Meestal onder de achterzijde van de auto.",
+     "symptoms": "Hard geluid, roestgaten of gerammel."
+    },
+    {
+     "id": "s14.excessive-exhaust-noise",
+     "order": 6,
+     "name": "Excessive exhaust noise",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Luister buiten bij stationair draaien en licht gas geven naar blazen, ploffen of brommen."
+    },
+    {
+     "id": "s14.exhaust-smell-inside-cabin",
+     "order": 7,
+     "name": "Exhaust smell inside cabin",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Ruik tijdens stationair draaien en rijden naar uitlaatgas in de cabin. Zet bij uitlaatlucht de ramen open en stop."
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "order": 15,
+   "title": "Electronics & interior",
+   "symbol": "power",
+   "summary": "Test elke functie, bij voorkeur met de engine aan.",
+   "items": [
+    {
+     "id": "s15.central-locking",
+     "order": 1,
+     "name": "Central locking",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Vergrendel en ontgrendel alle deuren en de trunk."
+    },
+    {
+     "id": "s15.remote-key-fob",
+     "order": 2,
+     "name": "Remote key fob",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Test elke knop van elke key fob op enkele meters afstand."
+    },
+    {
+     "id": "s15.all-keys",
+     "order": 3,
+     "name": "All keys",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Test of elke sleutel de deur opent en de engine start."
+    },
+    {
+     "id": "s15.power-windows",
+     "order": 4,
+     "name": "Power windows",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Open en sluit elk raam volledig en luister naar vreemde geluiden."
+    },
+    {
+     "id": "s15.power-mirrors",
+     "order": 5,
+     "name": "Power mirrors",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Stel beide mirrors in alle richtingen af en test inklappen indien aanwezig."
+    },
+    {
+     "id": "s15.mirror-heating",
+     "order": 6,
+     "name": "Mirror heating",
+     "type": "check",
+     "severity": "informational",
+     "instructions": "Schakel in en voel na enkele minuten voorzichtig of het glas warmer wordt."
+    },
+    {
+     "id": "s15.air-conditioning",
+     "order": 7,
+     "name": "Air conditioning",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Zet op de laagste temperatuur en controleer of na enkele minuten duidelijk koude lucht komt."
+    },
+    {
+     "id": "s15.heating",
+     "order": 8,
+     "name": "Heating",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer bij warme engine of er warme lucht komt. Koude lucht kan wijzen op een coolantprobleem."
+    },
+    {
+     "id": "s15.blower-motor",
+     "order": 9,
+     "name": "Blower motor",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Test alle standen en luchtrichtingen en luister naar piepen."
+    },
+    {
+     "id": "s15.head-unit",
+     "order": 10,
+     "name": "Head unit",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Test radio, scherm, Bluetooth en navigatie."
+    },
+    {
+     "id": "s15.speakers",
+     "order": 11,
+     "name": "Speakers",
+     "type": "check",
+     "severity": "informational",
+     "instructions": "Test elke speaker met balans en fader op gekraak."
+    },
+    {
+     "id": "s15.cruise-control",
+     "order": 12,
+     "name": "Cruise control",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer of de functie kan worden ingeschakeld. Test de werking pas tijdens de proefrit."
+    },
+    {
+     "id": "s15.horn",
+     "order": 13,
+     "name": "Horn",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Test kort de claxon."
+    },
+    {
+     "id": "s15.windshield-wipers",
+     "order": 14,
+     "name": "Windshield wipers",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Test alle standen en controleer op strepen en klapperen."
+    },
+    {
+     "id": "s15.windshield-washers",
+     "order": 15,
+     "name": "Windshield washers",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer of er voldoende vloeistof op de windshield komt."
+    },
+    {
+     "id": "s15.rear-window-heating",
+     "order": 16,
+     "name": "Rear window heating",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Schakel in en controleer of condens strooksgewijs verdwijnt."
+    },
+    {
+     "id": "s15.instrument-cluster",
+     "order": 17,
+     "name": "Instrument cluster",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer meters, display, verlichting en ontbrekende pixels."
+    },
+    {
+     "id": "s15.fuel-gauge",
+     "order": 18,
+     "name": "Fuel gauge",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer of de aanwijzing aannemelijk is en stabiel blijft."
+    },
+    {
+     "id": "s15.temperature-gauge",
+     "order": 19,
+     "name": "Temperature gauge",
+     "type": "check",
+     "severity": "major",
+     "instructions": "De temperatuur hoort geleidelijk op te lopen en daarna stabiel te blijven."
+    },
+    {
+     "id": "s15.12v-socket",
+     "order": 20,
+     "name": "12V socket",
+     "type": "check",
+     "severity": "informational",
+     "instructions": "Test met een lader of er spanning op staat."
+    },
+    {
+     "id": "s15.interior-lights",
+     "order": 21,
+     "name": "Interior lights",
+     "type": "check",
+     "severity": "informational",
+     "instructions": "Test plafond-, dashboard- en trunkverlichting."
+    },
+    {
+     "id": "s15.seat-adjustment",
+     "order": 22,
+     "name": "Seat adjustment",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Stel de stoelen in alle richtingen af en controleer of ze goed vergrendelen."
+    },
+    {
+     "id": "s15.seat-belts",
+     "order": 23,
+     "name": "Seat belts",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Trek elke seat belt volledig uit, controleer op rafels en test of de gesp klikt en de blokkering werkt."
+    },
+    {
+     "id": "s15.trunk-release",
+     "order": 24,
+     "name": "Trunk release",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Test openen met de knop, key fob en handgreep."
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "order": 16,
+   "title": "Exterior lighting",
+   "symbol": "headlight.high.beam",
+   "summary": "Loop om de auto of vraag iemand om mee te kijken.",
+   "items": [
+    {
+     "id": "s16.headlights",
+     "order": 1,
+     "name": "Headlights",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Controleer beide zijden op werking en gelijke helderheid."
+    },
+    {
+     "id": "s16.high-beams",
+     "order": 2,
+     "name": "High beams",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Test beide zijden en het blauwe controlelampje."
+    },
+    {
+     "id": "s16.daytime-running-lights",
+     "order": 3,
+     "name": "Daytime running lights",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer of beide zijden branden."
+    },
+    {
+     "id": "s16.front-turn-signals",
+     "order": 4,
+     "name": "Front turn signals",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer links en rechts. Snel knipperen wijst vaak op een defecte lamp."
+    },
+    {
+     "id": "s16.rear-turn-signals",
+     "order": 5,
+     "name": "Rear turn signals",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer links en rechts."
+    },
+    {
+     "id": "s16.hazard-lights",
+     "order": 6,
+     "name": "Hazard lights",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer of alle turn signals tegelijk knipperen."
+    },
+    {
+     "id": "s16.brake-lights",
+     "order": 7,
+     "name": "Brake lights",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Laat iemand het pedaal intrappen of gebruik een reflecterende muur."
+    },
+    {
+     "id": "s16.third-brake-light",
+     "order": 8,
+     "name": "Third brake light",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Controleer of het hoge brake light volledig brandt."
+    },
+    {
+     "id": "s16.reverse-lights",
+     "order": 9,
+     "name": "Reverse lights",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Schakel met ingetrapte brake naar de achteruit."
+    },
+    {
+     "id": "s16.fog-lights",
+     "order": 10,
+     "name": "Fog lights",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Test voor en achter en het controlelampje."
+    },
+    {
+     "id": "s16.license-plate-lights",
+     "order": 11,
+     "name": "License plate lights",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Controleer of het kenteken in het donker leesbaar is."
+    },
+    {
+     "id": "s16.light-housing-condition",
+     "order": 12,
+     "name": "Light housing condition",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Bekijk op barsten, verkleuring en gebroken bevestigingen."
+    },
+    {
+     "id": "s16.excessive-moisture-inside-light-housings",
+     "order": 13,
+     "name": "Excessive moisture inside light housings",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Een lichte waas kan normaal zijn. Druppels of water in de behuizing niet."
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "order": 17,
+   "title": "Dashboard warning lights",
+   "symbol": "exclamationmark.triangle",
+   "summary": "Zet het contact aan zonder te starten: de meeste lampjes horen kort op te lichten als zelftest. Na het starten horen ze binnen enkele seconden te doven.",
+   "warning": "Een lampje dat tijdens de zelftest helemaal niet oplicht, kan defect of verwijderd zijn. Een lampje voor bijvoorbeeld een aangetrokken parking brake of open deur mag normaal aan blijven.",
+   "items": [
+    {
+     "id": "s17.check-engine-light",
+     "order": 1,
+     "name": "Check Engine Light",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Hoort bij contact aan te branden en na het starten te doven. Knipperen wijst op ernstige misfires: verminder belasting en stop.",
+     "explanation": "Waarschuwing van de ECU voor een storing in motor- of emissiesysteem.",
+     "location": "In het instrument cluster; motorsymbool.",
+     "symptoms": "Blijft branden of knippert."
+    },
+    {
+     "id": "s17.oil-pressure-light",
+     "order": 2,
+     "name": "Oil Pressure Light",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Hoort direct na het starten te doven. Brandt het lampje bij draaiende engine: schakel onmiddellijk uit.",
+     "explanation": "Waarschuwt voor te lage oliedruk.",
+     "location": "In het instrument cluster; rood oliekannetje.",
+     "symptoms": "Brandt of flikkert bij draaiende engine. Kritiek."
+    },
+    {
+     "id": "s17.coolant-temperature-light",
+     "order": 3,
+     "name": "Coolant Temperature Light",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Mag niet branden na het starten of tijdens het rijden. Stop veilig bij een rode waarschuwing.",
+     "explanation": "Waarschuwt voor een te hoge coolanttemperatuur.",
+     "location": "In het instrument cluster; thermometersymbool. Blauw betekent bij veel auto's alleen een koude engine.",
+     "symptoms": "Rood lampje of een oplopende temperatuur."
+    },
+    {
+     "id": "s17.battery-light",
+     "order": 4,
+     "name": "Battery Light",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Hoort na het starten te doven. Blijft het branden, meet dan de charging voltage."
+    },
+    {
+     "id": "s17.abs-light",
+     "order": 5,
+     "name": "ABS Light",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Hoort na de zelftest te doven, uiterlijk na enkele meters rijden."
+    },
+    {
+     "id": "s17.airbag-light",
+     "order": 6,
+     "name": "Airbag Light",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Hoort op te lichten en na enkele seconden te doven. Airbags werken mogelijk niet als het lampje blijft branden."
+    },
+    {
+     "id": "s17.brake-warning-light",
+     "order": 7,
+     "name": "Brake Warning Light",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Mag branden bij een aangetrokken parking brake. Blijft het daarna branden, controleer dan brake fluid en rijd niet verder."
+    },
+    {
+     "id": "s17.esc-esp-light",
+     "order": 8,
+     "name": "ESC / ESP Light",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Hoort na de zelftest te doven. Knipperen tijdens het rijden betekent dat het systeem ingrijpt."
+    },
+    {
+     "id": "s17.tpms-light",
+     "order": 9,
+     "name": "TPMS Light",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Hoort na de zelftest te doven. Controleer anders de tire pressure en sensoren."
+    },
+    {
+     "id": "s17.power-steering-light",
+     "order": 10,
+     "name": "Power Steering Light",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Hoort na het starten te doven. Let ook op zwaar sturen."
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "order": 18,
+   "title": "OBD2 diagnostics",
+   "symbol": "cable.connector",
+   "summary": "Leg codes, monitors en live data vast in een diagnostische sessie bij deze inspectie. Codes: P = Powertrain, B = Body, C = Chassis, U = Network communication.",
+   "warning": "Wis geen foutcodes tijdens een bezichtiging. Een foutcode alleen bewijst niet dat een specifiek onderdeel vervangen moet worden.",
+   "items": [
+    {
+     "id": "s18.obd2-scanner-connected",
+     "order": 1,
+     "name": "OBD2 scanner connected",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Sluit de scanner aan op de OBD2-poort en zet het contact aan.",
+     "explanation": "Gestandaardiseerde diagnosepoort met 16 pinnen.",
+     "location": "Meestal onder het dashboard aan bestuurderszijde.",
+     "symptoms": "Geen verbinding kan wijzen op een zekering-, bedradings- of scannerprobleem."
+    },
+    {
+     "id": "s18.ecu-scanned",
+     "order": 2,
+     "name": "ECU scanned",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Voer een volledige scan van de engine ECU uit en noteer het resultaat.",
+     "explanation": "Engine Control Unit: de computer die de engine regelt.",
+     "location": "Uit te lezen via de OBD2-poort.",
+     "symptoms": "Geen communicatie met de ECU."
+    },
+    {
+     "id": "s18.active-dtcs",
+     "order": 3,
+     "name": "Active DTCs",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Noteer alle actieve codes in een diagnostische sessie.",
+     "explanation": "Diagnostic Trouble Codes die nu actief zijn.",
+     "location": "In het geheugen van de ECU.",
+     "symptoms": "Een brandende Check Engine Light."
+    },
+    {
+     "id": "s18.stored-dtcs",
+     "order": 4,
+     "name": "Stored DTCs",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Noteer alle opgeslagen codes en vraag de verkoper naar de achtergrond."
+    },
+    {
+     "id": "s18.pending-dtcs",
+     "order": 5,
+     "name": "Pending DTCs",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Noteer codes die zijn waargenomen, maar nog niet bevestigd."
+    },
+    {
+     "id": "s18.permanent-dtcs",
+     "order": 6,
+     "name": "Permanent DTCs",
+     "type": "check",
+     "severity": "moderate",
+     "instructions": "Noteer permanente codes. Deze verdwijnen pas nadat de ECU zelf heeft vastgesteld dat het probleem weg is."
+    },
+    {
+     "id": "s18.freeze-frame-data",
+     "order": 7,
+     "name": "Freeze frame data",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Noteer onder welke omstandigheden de code ontstond, zoals RPM, snelheid en temperatuur.",
+     "explanation": "Momentopname van meetwaarden bij het ontstaan van een code.",
+     "location": "Bij de foutcode in de scanner.",
+     "symptoms": "Geen gegevens beschikbaar terwijl er wel een code is: de code kan dan recent zijn gewist."
+    },
+    {
+     "id": "s18.readiness-monitors",
+     "order": 8,
+     "name": "Readiness monitors",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Noteer Ready, Not Ready of Unsupported. Meerdere onvoltooide monitors kunnen wijzen op recent gewiste foutcodes of een losgekoppelde battery.",
+     "explanation": "Zelftesten van emissiegerelateerde systemen.",
+     "location": "Onder Readiness of I/M in de scanner.",
+     "symptoms": "Meerdere monitors op Not Ready."
+    },
+    {
+     "id": "s18.engine-rpm",
+     "order": 9,
+     "name": "Engine RPM",
+     "type": "measurement",
+     "severity": "moderate",
+     "measurement": "rpm",
+     "unit": "rpm",
+     "instructions": "Lees het toerental stationair af bij warme engine en controleer of het stabiel is. Vaak circa 600–900 rpm."
+    },
+    {
+     "id": "s18.coolant-temperature",
+     "order": 10,
+     "name": "Coolant temperature",
+     "type": "measurement",
+     "severity": "major",
+     "measurement": "temperature",
+     "unit": "°C",
+     "instructions": "Lees de coolanttemperatuur af bij warme engine en controleer of deze stabiel blijft. Bij veel engines ligt deze tussen circa 85 en 105 °C."
+    },
+    {
+     "id": "s18.misfire-counters",
+     "order": 11,
+     "name": "Misfire counters",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Lees indien ondersteund de misfire counters per cylinder uit."
+    },
+    {
+     "id": "s18.stft",
+     "order": 12,
+     "name": "STFT",
+     "type": "measurement",
+     "severity": "moderate",
+     "measurement": "percentage",
+     "unit": "%",
+     "instructions": "Meet bij warme engine in closed loop. Positief: ECU voegt brandstof toe. Negatief: ECU vermindert brandstof. Beoordeel samen met LTFT.",
+     "explanation": "Short Term Fuel Trim: directe brandstofcorrectie door de ECU.",
+     "location": "In de live data van de engine ECU.",
+     "symptoms": "Rond 0% weinig correctie, binnen circa ±5% doorgaans normaal, aanhoudend meer dan circa ±10% onderzoeken. Dit zijn geen universele fabrikantspecificaties."
+    },
+    {
+     "id": "s18.ltft",
+     "order": 13,
+     "name": "LTFT",
+     "type": "measurement",
+     "severity": "moderate",
+     "measurement": "percentage",
+     "unit": "%",
+     "instructions": "Meet bij warme engine in closed loop. Beoordeel altijd samen met STFT.",
+     "explanation": "Long Term Fuel Trim: langdurige, aangeleerde brandstofcorrectie.",
+     "location": "In de live data van de engine ECU.",
+     "symptoms": "Rond 0% weinig correctie, binnen circa ±5% doorgaans normaal, aanhoudend meer dan circa ±10% onderzoeken. Dit zijn geen universele fabrikantspecificaties."
+    },
+    {
+     "id": "s18.boost-pressure",
+     "order": 14,
+     "name": "Boost pressure",
+     "type": "measurement",
+     "severity": "moderate",
+     "measurement": "pressure",
+     "unit": "bar",
+     "instructions": "Vergelijk actual met requested boost. Noteer of het absolute of gauge pressure is. Kies N/A zonder turbocharger."
+    },
+    {
+     "id": "s18.battery-voltage",
+     "order": 15,
+     "name": "Battery voltage",
+     "type": "measurement",
+     "severity": "minor",
+     "measurement": "batteryVoltage",
+     "unit": "V",
+     "instructions": "Lees de spanning met contact aan en uitgeschakelde engine. De indicatie is minder nauwkeurig dan een meting aan de battery."
+    },
+    {
+     "id": "s18.abs-module",
+     "order": 16,
+     "name": "ABS module",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Scan de ABS module indien ondersteund en noteer foutcodes."
+    },
+    {
+     "id": "s18.airbag-module",
+     "order": 17,
+     "name": "Airbag module",
+     "type": "check",
+     "severity": "critical",
+     "instructions": "Scan de airbag module indien ondersteund en noteer foutcodes."
+    },
+    {
+     "id": "s18.body-control-module",
+     "order": 18,
+     "name": "Body Control Module",
+     "type": "check",
+     "severity": "minor",
+     "instructions": "Scan de Body Control Module indien ondersteund.",
+     "explanation": "Module voor onder meer verlichting, ramen en vergrendeling.",
+     "location": "Uit te lezen via de OBD2-poort.",
+     "symptoms": "Storingen in verlichting, ramen of vergrendeling, of een lege battery na stilstand."
+    },
+    {
+     "id": "s18.transmission-module",
+     "order": 19,
+     "name": "Transmission module",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Scan de transmission module indien aanwezig en ondersteund."
+    },
+    {
+     "id": "s18.post-test-drive-scan",
+     "order": 20,
+     "name": "Post-test-drive scan",
+     "type": "check",
+     "severity": "major",
+     "instructions": "Scan na de proefrit opnieuw en vergelijk de codes met de scan van vóór de rit."
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "order": 19,
+   "title": "Test drive",
+   "symbol": "steeringwheel",
+   "summary": "Rijd rustig en met de radio uit. Laat metingen door een passagier uitvoeren.",
+   "warning": "Houd je aan de verkeersregels. Voer geen gevaarlijke manoeuvres of zware belastingtests uit en stop bij twijfel over de veiligheid.",
+   "items": [
+    {
+     "id": "s19.seller-permission",
+     "order": 1,
+     "name": "Seller permission",
+     "type": "task",
+     "severity": "moderate",
+     "group": "Vóór vertrek",
+     "instructions": "Vraag uitdrukkelijk toestemming voor de proefrit en spreek een route af."
+    },
+    {
+     "id": "s19.insurance-coverage",
+     "order": 2,
+     "name": "Insurance coverage",
+     "type": "task",
+     "severity": "major",
+     "group": "Vóór vertrek",
+     "instructions": "Controleer of de auto verzekerd is en jij ermee mag rijden."
+    },
+    {
+     "id": "s19.mirror-adjustment",
+     "order": 3,
+     "name": "Mirror adjustment",
+     "type": "task",
+     "severity": "minor",
+     "group": "Vóór vertrek",
+     "instructions": "Stel de mirrors en stoel af vóór vertrek."
+    },
+    {
+     "id": "s19.seat-belt",
+     "order": 4,
+     "name": "Seat belt",
+     "type": "check",
+     "severity": "major",
+     "group": "Vóór vertrek",
+     "instructions": "Controleer of je seat belt goed vergrendelt en strak trekt."
+    },
+    {
+     "id": "s19.brake-pedal",
+     "order": 5,
+     "name": "Brake pedal",
+     "type": "check",
+     "severity": "critical",
+     "group": "Vóór vertrek",
+     "instructions": "Test het brake pedal bij stilstand en direct na het wegrijden op lage snelheid."
+    },
+    {
+     "id": "s19.parking-brake-release",
+     "order": 6,
+     "name": "Parking brake release",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Vóór vertrek",
+     "instructions": "Controleer of de parking brake volledig loskomt en het lampje dooft."
+    },
+    {
+     "id": "s19.gentle-departure",
+     "order": 7,
+     "name": "Gentle departure",
+     "type": "check",
+     "severity": "minor",
+     "group": "Koude engine",
+     "instructions": "Rijd rustig weg en let op schokken en trillingen."
+    },
+    {
+     "id": "s19.avoid-high-rpm-and-heavy-load",
+     "order": 8,
+     "name": "Avoid high RPM and heavy load",
+     "type": "task",
+     "severity": "minor",
+     "group": "Koude engine",
+     "instructions": "Houd het toerental laag totdat de engine op temperatuur is."
+    },
+    {
+     "id": "s19.clutch-engagement",
+     "order": 9,
+     "name": "Clutch engagement",
+     "type": "check",
+     "severity": "major",
+     "group": "Koude engine",
+     "appliesTo": "manual",
+     "instructions": "Laat de clutch rustig opkomen. Die hoort gelijkmatig aan te grijpen, zonder schokken."
+    },
+    {
+     "id": "s19.steering-response",
+     "order": 10,
+     "name": "Steering response",
+     "type": "check",
+     "severity": "major",
+     "group": "Koude engine",
+     "instructions": "De auto hoort direct en voorspelbaar op het steering wheel te reageren."
+    },
+    {
+     "id": "s19.cold-abnormal-noises",
+     "order": 11,
+     "name": "Abnormal noises",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Koude engine",
+     "instructions": "Luister met de radio uit naar getik, geratel en gezoem."
+    },
+    {
+     "id": "s19.all-gears-where-safe",
+     "order": 12,
+     "name": "All gears where safe",
+     "type": "check",
+     "severity": "major",
+     "group": "Normaal rijden",
+     "instructions": "Gebruik alle versnellingen voor zover veilig en toegestaan."
+    },
+    {
+     "id": "s19.reverse-gear",
+     "order": 13,
+     "name": "Reverse gear",
+     "type": "check",
+     "severity": "major",
+     "group": "Normaal rijden",
+     "instructions": "Test de achteruit op een veilige plek."
+    },
+    {
+     "id": "s19.gearbox-grinding",
+     "order": 14,
+     "name": "Gearbox grinding",
+     "type": "check",
+     "severity": "major",
+     "group": "Normaal rijden",
+     "instructions": "Let op kraken bij op- en terugschakelen."
+    },
+    {
+     "id": "s19.clutch-slipping",
+     "order": 15,
+     "name": "Clutch slipping",
+     "type": "check",
+     "severity": "major",
+     "group": "Normaal rijden",
+     "appliesTo": "manual",
+     "instructions": "Accelereer rustig in een hogere versnelling. Het RPM hoort gelijk met de snelheid op te lopen."
+    },
+    {
+     "id": "s19.cv-joint-noises",
+     "order": 16,
+     "name": "CV joint noises",
+     "type": "check",
+     "severity": "major",
+     "group": "Normaal rijden",
+     "instructions": "Luister in een ruime, langzame bocht naar herhaaldelijk tikken."
+    },
+    {
+     "id": "s19.wheel-bearing-noises",
+     "order": 17,
+     "name": "Wheel bearing noises",
+     "type": "check",
+     "severity": "major",
+     "group": "Normaal rijden",
+     "instructions": "Luister naar zoemen dat met de snelheid meeloopt en in bochten verandert."
+    },
+    {
+     "id": "s19.suspension-over-normal-speed-bumps",
+     "order": 18,
+     "name": "Suspension over normal speed bumps",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Normaal rijden",
+     "instructions": "Rijd rustig over een normale drempel en luister naar gebonk."
+    },
+    {
+     "id": "s19.knocking-and-creaking",
+     "order": 19,
+     "name": "Knocking and creaking",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Normaal rijden",
+     "instructions": "Let op geklop en gekraak bij sturen, remmen en oneffenheden."
+    },
+    {
+     "id": "s19.steering-play",
+     "order": 20,
+     "name": "Steering play",
+     "type": "check",
+     "severity": "critical",
+     "group": "Normaal rijden",
+     "instructions": "De auto hoort direct te reageren, zonder dode zone in het midden."
+    },
+    {
+     "id": "s19.vehicle-pulling",
+     "order": 21,
+     "name": "Vehicle pulling",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Normaal rijden",
+     "instructions": "Controleer op een vlakke, rechte en rustige weg of de auto rechtuit rijdt."
+    },
+    {
+     "id": "s19.vibrations",
+     "order": 22,
+     "name": "Vibrations",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Normaal rijden",
+     "instructions": "Let op bij welke snelheid trillingen in steering wheel of stoel optreden."
+    },
+    {
+     "id": "s19.brake-response",
+     "order": 23,
+     "name": "Brake response",
+     "type": "check",
+     "severity": "critical",
+     "group": "Normaal rijden",
+     "instructions": "Rem gecontroleerd af op een rustige weg. De rem hoort direct en gelijkmatig te werken."
+    },
+    {
+     "id": "s19.braking-vibrations",
+     "order": 24,
+     "name": "Braking vibrations",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Normaal rijden",
+     "instructions": "Let op een trillend pedaal of steering wheel tijdens het remmen."
+    },
+    {
+     "id": "s19.pulling-during-braking",
+     "order": 25,
+     "name": "Pulling during braking",
+     "type": "check",
+     "severity": "major",
+     "group": "Normaal rijden",
+     "instructions": "De auto hoort tijdens het remmen recht te blijven."
+    },
+    {
+     "id": "s19.stable-engine-temperature",
+     "order": 26,
+     "name": "Stable engine temperature",
+     "type": "check",
+     "severity": "critical",
+     "group": "Warme engine",
+     "instructions": "De temperatuur hoort na het opwarmen stabiel te blijven, ook in langzaam verkeer."
+    },
+    {
+     "id": "s19.normal-acceleration",
+     "order": 27,
+     "name": "Normal acceleration",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Warme engine",
+     "instructions": "Accelereer normaal. De engine hoort gelijkmatig en zonder haperen op te trekken."
+    },
+    {
+     "id": "s19.turbocharger-power-delivery",
+     "order": 28,
+     "name": "Turbocharger power delivery",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Warme engine",
+     "instructions": "Let op een gelijkmatige opbouw van vermogen. Kies N/A zonder turbocharger."
+    },
+    {
+     "id": "s19.misfires",
+     "order": 29,
+     "name": "Misfires",
+     "type": "check",
+     "severity": "major",
+     "group": "Warme engine",
+     "instructions": "Let op schokken, haperen en een knipperende Check Engine Light."
+    },
+    {
+     "id": "s19.exhaust-smoke",
+     "order": 30,
+     "name": "Exhaust smoke",
+     "type": "check",
+     "severity": "major",
+     "group": "Warme engine",
+     "instructions": "Laat de passagier of iemand buiten op aanhoudende rook letten."
+    },
+    {
+     "id": "s19.warning-lights",
+     "order": 31,
+     "name": "Warning lights",
+     "type": "check",
+     "severity": "major",
+     "group": "Warme engine",
+     "instructions": "Controleer of er tijdens de rit lampjes zijn gaan branden."
+    },
+    {
+     "id": "s19.cruise-control",
+     "order": 32,
+     "name": "Cruise control",
+     "type": "check",
+     "severity": "minor",
+     "group": "Warme engine",
+     "instructions": "Test op een rustige weg waar dat veilig en toegestaan is."
+    },
+    {
+     "id": "s19.city-driving",
+     "order": 33,
+     "name": "City driving",
+     "type": "check",
+     "severity": "minor",
+     "group": "Warme engine",
+     "instructions": "Let op koppeling, remmen en stationair draaien in langzaam verkeer."
+    },
+    {
+     "id": "s19.highway-driving-where-possible",
+     "order": 34,
+     "name": "Highway driving where possible",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Warme engine",
+     "instructions": "Rijd indien mogelijk een stuk op normale snelwegsnelheid en let op geluid, trillingen en temperatuur."
+    },
+    {
+     "id": "s19.idle-operation",
+     "order": 35,
+     "name": "Idle operation",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Na de proefrit",
+     "instructions": "Controleer of de warme engine rustig en stabiel stationair draait."
+    },
+    {
+     "id": "s19.after-abnormal-noises",
+     "order": 36,
+     "name": "Abnormal noises",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Na de proefrit",
+     "instructions": "Luister bij open hood nogmaals naar tikken, kloppen en ratelen."
+    },
+    {
+     "id": "s19.engine-shutdown",
+     "order": 37,
+     "name": "Engine shutdown",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Na de proefrit",
+     "instructions": "De engine hoort direct en zonder harde klap uit te gaan."
+    },
+    {
+     "id": "s19.warm-start",
+     "order": 38,
+     "name": "Warm start",
+     "type": "check",
+     "severity": "moderate",
+     "group": "Na de proefrit",
+     "instructions": "Start na enkele minuten opnieuw. Dat hoort vlot te gaan."
+    },
+    {
+     "id": "s19.engine-bay-leakage-inspection",
+     "order": 39,
+     "name": "Engine bay leakage inspection",
+     "type": "check",
+     "severity": "major",
+     "group": "Na de proefrit",
+     "instructions": "Zoek opnieuw naar verse olie, coolant en brandstof."
+    },
+    {
+     "id": "s19.ground-leakage-inspection",
+     "order": 40,
+     "name": "Ground leakage inspection",
+     "type": "check",
+     "severity": "major",
+     "group": "Na de proefrit",
+     "instructions": "Kijk onder de auto naar nieuwe druppels. Water van de airconditioning is normaal."
+    },
+    {
+     "id": "s19.repeat-obd2-scan",
+     "order": 41,
+     "name": "Repeat OBD2 scan",
+     "type": "check",
+     "severity": "major",
+     "group": "Na de proefrit",
+     "instructions": "Voer een tweede scan uit en leg deze vast als sessie Na proefrit."
+    },
+    {
+     "id": "s19.register-new-dtcs",
+     "order": 42,
+     "name": "Register new DTCs",
+     "type": "task",
+     "severity": "moderate",
+     "group": "Na de proefrit",
+     "instructions": "Leg nieuwe codes vast en vergelijk ze met de eerste scan."
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "order": 20,
+   "title": "Red flags",
+   "symbol": "flag",
+   "summary": "Een aangetroffen red flag is altijd een kritiek gebrek, hoe goed de rest ook scoort.",
+   "warning": "Laat bij een aangetroffen red flag eerst een professionele diagnose uitvoeren en rijd niet als de auto mogelijk onveilig is.",
+   "items": [
+    {
+     "id": "s20.severe-engine-knocking",
+     "order": 1,
+     "name": "Severe engine knocking",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Is er duidelijk zwaar metaalachtig kloppen uit de engine? Schakel de engine uit."
+    },
+    {
+     "id": "s20.persistent-oil-pressure-warning",
+     "order": 2,
+     "name": "Persistent oil pressure warning",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Blijft de Oil Pressure Light branden of flikkeren bij draaiende engine? Schakel direct uit."
+    },
+    {
+     "id": "s20.overheating",
+     "order": 3,
+     "name": "Overheating",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Loopt de temperatuur boven normaal of verschijnt een rode temperatuurwaarschuwing? Stop veilig."
+    },
+    {
+     "id": "s20.severe-misfires",
+     "order": 4,
+     "name": "Severe misfires",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Schokt de engine sterk of valt vermogen weg?"
+    },
+    {
+     "id": "s20.flashing-check-engine-light",
+     "order": 5,
+     "name": "Flashing Check Engine Light",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Knippert de Check Engine Light? Verminder de belasting en stop veilig."
+    },
+    {
+     "id": "s20.persistent-blue-smoke",
+     "order": 6,
+     "name": "Persistent blue smoke",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Blijft er blauwe rook uit de exhaust komen?"
+    },
+    {
+     "id": "s20.persistent-thick-white-smoke-with-warm-engine",
+     "order": 7,
+     "name": "Persistent thick white smoke with warm engine",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Blijft er dikke witte rook komen terwijl de engine warm is?"
+    },
+    {
+     "id": "s20.oil-in-coolant",
+     "order": 8,
+     "name": "Oil in coolant",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Is er een olielaag of bruine emulsie in de coolant zichtbaar? Controleer alleen bij koude engine."
+    },
+    {
+     "id": "s20.severe-engine-oil-leaks",
+     "order": 9,
+     "name": "Severe engine oil leaks",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Druppelt er olie of is de engine duidelijk nat van verse olie?"
+    },
+    {
+     "id": "s20.fuel-leaks",
+     "order": 10,
+     "name": "Fuel leaks",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Is er brandstof zichtbaar of ruik je een sterke brandstoflucht? Start de engine niet: brandgevaar."
+    },
+    {
+     "id": "s20.brake-fluid-leaks",
+     "order": 11,
+     "name": "Brake fluid leaks",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Is er vocht bij brake lines, hoses of wheels, of daalt het niveau? Niet rijden."
+    },
+    {
+     "id": "s20.insufficient-braking",
+     "order": 12,
+     "name": "Insufficient braking",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Is de remwerking zwak, vertraagd of onvoorspelbaar? Niet verder rijden."
+    },
+    {
+     "id": "s20.severe-steering-play",
+     "order": 13,
+     "name": "Severe steering play",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Reageert de auto pas na een duidelijke dode slag van het steering wheel? Niet verder rijden."
+    },
+    {
+     "id": "s20.broken-coil-springs",
+     "order": 14,
+     "name": "Broken coil springs",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Is een winding gebroken of hangt de auto duidelijk scheef?"
+    },
+    {
+     "id": "s20.structural-corrosion",
+     "order": 15,
+     "name": "Structural corrosion",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Zijn dragende delen zoals side sills, subframe of chassis doorgeroest?"
+    },
+    {
+     "id": "s20.severe-gearbox-problems",
+     "order": 16,
+     "name": "Severe gearbox problems",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Slipt, kraakt of springt de gearbox uit de versnelling?"
+    },
+    {
+     "id": "s20.tire-bulges",
+     "order": 17,
+     "name": "Tire bulges",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Is er een bult in een tire sidewall? Niet rijden met deze tire."
+    },
+    {
+     "id": "s20.vin-inconsistencies",
+     "order": 18,
+     "name": "VIN inconsistencies",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Verschilt het VIN van de papieren of zijn er sporen van bewerking? Koop de auto niet voordat dit is opgehelderd."
+    },
+    {
+     "id": "s20.suspicious-mileage-history",
+     "order": 19,
+     "name": "Suspicious mileage history",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Is het tellerstandoordeel onlogisch of past de slijtage niet bij de kilometerstand?"
+    },
+    {
+     "id": "s20.unreasonable-refusal",
+     "order": 20,
+     "name": "Unreasonable refusal of cold start, test drive or inspection",
+     "type": "redFlag",
+     "severity": "critical",
+     "instructions": "Weigert de verkoper zonder goede reden een cold start, test drive of inspection?"
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "order": 21,
+   "title": "Purchase decision",
+   "symbol": "eurosign.circle",
+   "summary": "Vul de ramingen en je besluit in via het beslissingsscherm. Het besluit blijft altijd aan jou.",
+   "items": [
+    {
+     "id": "s21.findings",
+     "order": 1,
+     "name": "Findings",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vat de belangrijkste bevindingen samen."
+    },
+    {
+     "id": "s21.diagnostic-codes",
+     "order": 2,
+     "name": "Diagnostic codes",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vat de belangrijkste diagnostic codes samen."
+    },
+    {
+     "id": "s21.estimated-engine-repair-costs",
+     "order": 3,
+     "name": "Estimated engine repair costs",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Raam de kosten voor de engine."
+    },
+    {
+     "id": "s21.estimated-braking-repair-costs",
+     "order": 4,
+     "name": "Estimated braking repair costs",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Raam de kosten voor het braking system."
+    },
+    {
+     "id": "s21.estimated-suspension-repair-costs",
+     "order": 5,
+     "name": "Estimated suspension repair costs",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Raam de kosten voor suspension en steering."
+    },
+    {
+     "id": "s21.estimated-drivetrain-repair-costs",
+     "order": 6,
+     "name": "Estimated drivetrain repair costs",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Raam de kosten voor drivetrain en transmission."
+    },
+    {
+     "id": "s21.estimated-wheel-and-tire-costs",
+     "order": 7,
+     "name": "Estimated wheel and tire costs",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Raam de kosten voor wheels en tires."
+    },
+    {
+     "id": "s21.estimated-electronics-repair-costs",
+     "order": 8,
+     "name": "Estimated electronics repair costs",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Raam de kosten voor electronics."
+    },
+    {
+     "id": "s21.estimated-overdue-maintenance-costs",
+     "order": 9,
+     "name": "Estimated overdue maintenance costs",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Raam de kosten voor achterstallig onderhoud."
+    },
+    {
+     "id": "s21.other-estimated-costs",
+     "order": 10,
+     "name": "Other estimated costs",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Raam de overige kosten."
+    },
+    {
+     "id": "s21.total-estimated-repair-costs",
+     "order": 11,
+     "name": "Total estimated repair costs",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Wordt automatisch berekend."
+    },
+    {
+     "id": "s21.asking-price",
+     "order": 12,
+     "name": "Asking price",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Komt uit de voertuiggegevens."
+    },
+    {
+     "id": "s21.negotiated-price",
+     "order": 13,
+     "name": "Negotiated price",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Vul de onderhandelde prijs in."
+    },
+    {
+     "id": "s21.total-expected-initial-investment",
+     "order": 14,
+     "name": "Total expected initial investment",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Wordt automatisch berekend: prijs plus geschatte reparatiekosten."
+    },
+    {
+     "id": "s21.final-notes",
+     "order": 15,
+     "name": "Final notes",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Noteer je overwegingen."
+    },
+    {
+     "id": "s21.purchase-decision",
+     "order": 16,
+     "name": "Purchase decision",
+     "type": "field",
+     "severity": "informational",
+     "instructions": "Kies Kopen, Onderhandelen, Professionele inspectie nodig of Afwijzen."
+    }
+   ]
+  },
+  {
+   "id": "s22",
+   "order": 22,
+   "title": "Purchase completion",
+   "symbol": "checkmark.seal",
+   "summary": "Vink af zodra de aankoop wordt afgerond.",
+   "items": [
+    {
+     "id": "s22.definitive-price-agreed",
+     "order": 1,
+     "name": "Definitive price agreed",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Leg de definitieve prijs en afspraken schriftelijk vast."
+    },
+    {
+     "id": "s22.payment-arranged",
+     "order": 2,
+     "name": "Payment arranged",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Regel een veilige betaalwijze en vraag om een bewijs van betaling."
+    },
+    {
+     "id": "s22.vehicle-ownership-transferred",
+     "order": 3,
+     "name": "Vehicle ownership transferred",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Laat het voertuig op jouw naam zetten en controleer het tenaamstellingsverslag. Het vrijwaringsbewijs is bestemd voor de verkoper."
+    },
+    {
+     "id": "s22.insurance-activated",
+     "order": 4,
+     "name": "Insurance activated",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Laat de verzekering ingaan op het moment van overschrijven. Vanaf de tenaamstelling ben je verzekeringsplichtig, ook als je nog niet rijdt."
+    },
+    {
+     "id": "s22.valid-apk-confirmed",
+     "order": 5,
+     "name": "Valid APK confirmed",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Controleer bij de RDW dat de APK geldig is."
+    },
+    {
+     "id": "s22.registration-transfer-documents-received",
+     "order": 6,
+     "name": "Registration transfer documents received",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Neem de kentekencard en het tenaamstellingsverslag mee. Bewaar beide delen van de tenaamstellingscode; het tweede deel volgt per post."
+    },
+    {
+     "id": "s22.all-keys-received",
+     "order": 7,
+     "name": "All keys received",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Neem alle sleutels, key fobs en eventuele codes mee."
+    },
+    {
+     "id": "s22.maintenance-documentation-received",
+     "order": 8,
+     "name": "Maintenance documentation received",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Neem boekjes, facturen en APK-rapporten mee."
+    },
+    {
+     "id": "s22.purchase-agreement-received",
+     "order": 9,
+     "name": "Purchase agreement received",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Bewaar een door beide partijen ondertekende koopovereenkomst."
+    },
+    {
+     "id": "s22.vehicle-driven-home-if-technically-safe",
+     "order": 10,
+     "name": "Vehicle driven home if technically safe",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Rijd alleen zelf naar huis als de auto technisch veilig is. Regel anders transport."
+    }
+   ]
+  },
+  {
+   "id": "s23",
+   "order": 23,
+   "title": "Initial maintenance at home",
+   "symbol": "house",
+   "summary": "Eerste onderhoud na aankoop. Zet taken om naar een onderhoudsrecord.",
+   "warning": "Werk alleen onder een deugdelijk ondersteunde auto en laat de engine eerst afkoelen.",
+   "items": [
+    {
+     "id": "s23.register-mileage",
+     "order": 1,
+     "name": "Register mileage",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "other",
+     "instructions": "Noteer de kilometerstand bij het voertuig."
+    },
+    {
+     "id": "s23.register-purchase-date",
+     "order": 2,
+     "name": "Register purchase date",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Noteer de aankoopdatum bij het voertuig."
+    },
+    {
+     "id": "s23.take-vehicle-photos",
+     "order": 3,
+     "name": "Take vehicle photos",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Maak foto's van alle zijden, het interieur en bestaande schade."
+    },
+    {
+     "id": "s23.perform-baseline-obd2-scan",
+     "order": 4,
+     "name": "Perform baseline OBD2 scan",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "diagnostics",
+     "instructions": "Voer een nulmeting uit en bewaar deze als diagnostische sessie."
+    },
+    {
+     "id": "s23.inspect-spark-plugs",
+     "order": 5,
+     "name": "Inspect spark plugs",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "sparkPlugs",
+     "instructions": "Laat de engine afkoelen en beoordeel kleur en slijtage. Kies N/A bij een diesel."
+    },
+    {
+     "id": "s23.replace-spark-plugs-if-necessary",
+     "order": 6,
+     "name": "Replace spark plugs if necessary",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "sparkPlugs",
+     "instructions": "Gebruik het voorgeschreven type en aanhaalmoment."
+    },
+    {
+     "id": "s23.replace-engine-oil",
+     "order": 7,
+     "name": "Replace engine oil",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "engineOil",
+     "instructions": "Gebruik de door de fabrikant voorgeschreven specificatie en hoeveelheid."
+    },
+    {
+     "id": "s23.replace-oil-filter",
+     "order": 8,
+     "name": "Replace oil filter",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "oilFilter",
+     "instructions": "Vervang het oil filter tegelijk met de engine oil."
+    },
+    {
+     "id": "s23.inspect-air-filter",
+     "order": 9,
+     "name": "Inspect air filter",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "airFilter",
+     "instructions": "Vervang het filter bij zichtbare vervuiling."
+    },
+    {
+     "id": "s23.inspect-cabin-air-filter",
+     "order": 10,
+     "name": "Inspect cabin air filter",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "cabinAirFilter",
+     "instructions": "Vervang het filter bij vervuiling of een muffe lucht."
+    },
+    {
+     "id": "s23.check-tire-pressure",
+     "order": 11,
+     "name": "Check tire pressure",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "tires",
+     "instructions": "Controleer bij koude tires en gebruik de waarde op de sticker in de deurstijl of tankklep."
+    },
+    {
+     "id": "s23.recheck-fluids",
+     "order": 12,
+     "name": "Recheck fluids",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "other",
+     "instructions": "Controleer alle vloeistoffen opnieuw na enkele ritten."
+    },
+    {
+     "id": "s23.plan-timing-belt-replacement-if-required",
+     "order": 13,
+     "name": "Plan timing belt replacement if required",
+     "type": "task",
+     "severity": "informational",
+     "maintenanceCategory": "timingBelt",
+     "instructions": "Plan vervanging als de historie ontbreekt of het interval van de fabrikant is bereikt."
+    },
+    {
+     "id": "s23.register-defects",
+     "order": 14,
+     "name": "Register defects",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Leg alle gevonden gebreken vast."
+    },
+    {
+     "id": "s23.create-maintenance-plan",
+     "order": 15,
+     "name": "Create maintenance plan",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Voer de intervallen uit het onderhoudsschema van de fabrikant in."
+    },
+    {
+     "id": "s23.register-maintenance-documentation",
+     "order": 16,
+     "name": "Register maintenance documentation",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Voeg foto's van facturen toe aan de onderhoudsrecords."
+    }
+   ]
+  },
+  {
+   "id": "s24",
+   "order": 24,
+   "title": "Future upgrades",
+   "symbol": "star",
+   "summary": "Optionele wensen. Houd de daily car mechanisch betrouwbaar en grotendeels origineel.",
+   "warning": "Overweeg Bosvoro Connect-integratie pas na geslaagde tests op een apart projectvoertuig.",
+   "items": [
+    {
+     "id": "s24.apple-carplay-head-unit",
+     "order": 1,
+     "name": "Apple CarPlay head unit",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Controleer inbouwmaat, steering wheel-bediening en CAN-bus-adapter."
+    },
+    {
+     "id": "s24.speakers",
+     "order": 2,
+     "name": "Speakers",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Controleer maat, impedantie en inbouwdiepte."
+    },
+    {
+     "id": "s24.subwoofer",
+     "order": 3,
+     "name": "Subwoofer",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Bepaal ruimte, vermogen en een veilige bevestiging."
+    },
+    {
+     "id": "s24.amplifier",
+     "order": 4,
+     "name": "Amplifier",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Gebruik een gezekerde voedingskabel met voldoende doorsnede."
+    },
+    {
+     "id": "s24.boszhard-connect-integration",
+     "order": 5,
+     "name": "Bosvoro Connect integration",
+     "type": "task",
+     "severity": "informational",
+     "instructions": "Alleen overwegen na succesvolle tests op een apart projectvoertuig."
+    }
+   ]
+  }
+ ]
+}
