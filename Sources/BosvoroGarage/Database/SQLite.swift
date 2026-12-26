@@ -114,14 +114,19 @@ final class SQLiteConnection {
 
     func query(_ sql: String, _ arguments: [SQLValue] = []) throws -> [Row] {
         var rows: [Row] = []
+        try forEachNamedRow(sql, arguments) { rows.append($0) }
+        return rows
+    }
+
+    /// Eén rij tegelijk, voor tabellen die niet in hun geheel in het geheugen hoeven.
+    func forEachNamedRow(_ sql: String, _ arguments: [SQLValue] = [], _ body: (Row) throws -> Void) throws {
         try step(sql, arguments) { statement in
             var row = Row(minimumCapacity: Int(sqlite3_column_count(statement)))
             for index in 0..<sqlite3_column_count(statement) {
                 row[String(cString: sqlite3_column_name(statement, index))] = Self.value(statement, index)
             }
-            rows.append(row)
+            try body(row)
         }
-        return rows
     }
 
     /// Eerste kolom van de eerste rij.

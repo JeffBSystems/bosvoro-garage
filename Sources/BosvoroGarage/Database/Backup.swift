@@ -244,6 +244,7 @@ extension GarageStore {
             for table in Schema.dataTables {
                 add(Data("table \(table)\n".utf8))
                 try db.forEachRow("SELECT * FROM \(table) ORDER BY rowid") { row in
+                    try Task.checkCancellation()
                     var bytes = Data()
                     for value in row {
                         switch value {
@@ -297,11 +298,14 @@ extension GarageStore {
     /// Leest elk record met de echte modellen in, zodat ongeldige waarden vóór het terugzetten opvallen.
     private static func validateRecords(_ db: SQLiteConnection) throws {
         func check<T: Record>(_ type: T.Type) throws {
-            for row in try db.query("SELECT * FROM \(T.table)") {
+            try db.forEachNamedRow("SELECT * FROM \(T.table)") { row in
+                try Task.checkCancellation()
                 for (column, value) in row where !isPossible(value, column: column) { throw GarageError("The data contains an impossible value (\(T.table).\(column)).", .restoreInvalid) }
                 // Ook de schrijfwijze moet kloppen: een id in kleine letters is geldig, maar zou later nooit worden teruggevonden.
                 let encoded = try RowCoding.encode(try RowCoding.decode(T.self, from: row))
-                if let column = row.first(where: { $0.value != encoded[$0.key] ?? .null })?.key {
+                // Een datum van vóór V1.1.1 is nog een moment en wordt bij het bewaren een dag; dat verschil is geen fout.
+                let days = T.days.filter { if case .integer? = row[$0], case .integer? = encoded[$0] { true } else { false } }
+                if let column = row.first(where: { $0.value != encoded[$0.key] ?? .null && !days.contains($0.key) })?.key {
                     throw GarageError("The data contains an invalid value (\(T.table).\(column)).", .restoreInvalid)
                 }
             }

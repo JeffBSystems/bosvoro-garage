@@ -47,6 +47,8 @@ Restore **replaces** all data; it does not merge. Stock, costs and mileage are w
 
 The app never executes SQL from a file. It recognises its own schema statements and reads the values from plain `INSERT` lines, then writes those to a separate database that goes through the same checks as above. Only exports from this app are accepted.
 
+Every export has fixed parts in a fixed order: each schema statement once, one row per schema version and the closing statements. If a part is missing, the file was cut off and is refused, also for exports from before V1.1.1. New exports (format 2) also end with the number of rows and a SHA-256 of everything before it, as a comment, so other SQLite programs still read the file. Because of that checksum an export that was edited by hand is refused. The file is read in parts of 256 KB; one value can be at most 32 MB. Text with a NUL character is written as bytes, so nothing is lost.
+
 ## Damaged database
 
 If the database file is missing or empty although the app was used before, or if the database or a record in it cannot be read, the app offers to set it aside. The database and photos move to `Damaged-<date>/` inside the app, the app starts empty, and you can restore a safety backup or your own file. Erasing all data also deletes the damaged copy.

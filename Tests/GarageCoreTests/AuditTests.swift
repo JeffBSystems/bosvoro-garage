@@ -85,7 +85,7 @@ final class AuditTests: StoreTestCase {
         _ = try makeVehicle { $0.askingPrice = 123_456_789; $0.mileage = 87_654_321 }
         let url = file("export.sql")
         try store.exportSQL(to: url)
-        let original = try String(contentsOf: url, encoding: .utf8)
+        let original = asOlderExport(try String(contentsOf: url, encoding: .utf8))
         for (value, extreme) in [("123456789", "9223372036854775807"), ("123456789", "-9223372036854775808"), ("87654321", "9000000000000000000")] {
             try original.replacingOccurrences(of: value, with: extreme).write(to: url, atomically: true, encoding: .utf8)
             assertFails("impossible value") { _ = try store.prepareRestore(fromSQL: url) }

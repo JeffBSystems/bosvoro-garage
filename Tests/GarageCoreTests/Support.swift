@@ -50,3 +50,22 @@ class StoreTestCase: XCTestCase {
         }
     }
 }
+
+/// Een SQL-export zoals versies tot en met V1.1 die maakten: zonder formaat en zonder slotregel met controlegetal. Zo raakt een test die de inhoud
+/// verandert de controle van die inhoud zelf, en niet al het controlegetal.
+func asOlderExport(_ text: String) -> String {
+    text.components(separatedBy: "\n").filter { !$0.hasPrefix(SQLDump.formatMark) && !$0.hasPrefix(SQLDump.endMark) }.joined(separator: "\n")
+}
+
+/// Voert iets uit alsof de iPhone in een andere tijdzone is. `NSTimeZone.default` is niet genoeg: `TimeZone.current` volgt het toestel.
+func inZone<T>(_ name: String, file: StaticString = #filePath, line: UInt = #line, _ work: () throws -> T) rethrows -> T {
+    let old = ProcessInfo.processInfo.environment["TZ"]
+    func set(_ zone: String?) {
+        if let zone { setenv("TZ", zone, 1) } else { unsetenv("TZ") }
+        tzset(); NSTimeZone.resetSystemTimeZone()
+    }
+    defer { set(old) }
+    set(name)
+    XCTAssertEqual(TimeZone.current.secondsFromGMT(), TimeZone(identifier: name)?.secondsFromGMT(), "de tijdzone is niet gewisseld", file: file, line: line)
+    return try work()
+}

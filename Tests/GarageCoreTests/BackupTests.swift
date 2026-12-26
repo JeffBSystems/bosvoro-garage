@@ -42,12 +42,16 @@ final class BackupTests: StoreTestCase {
     func testSQLImportNeverExecutesUntrustedStatements() throws {
         let url = file("export.sql")
         try store.exportSQL(to: url)
-        let original = try String(contentsOf: url, encoding: .utf8), before = try dump()
+        let original = asOlderExport(try String(contentsOf: url, encoding: .utf8)), before = try dump()
         for injected in ["DROP TABLE vehicles;", "ATTACH DATABASE '/tmp/x' AS x;", "INSERT INTO vehicles (id) SELECT 'x';",
                          "CREATE TRIGGER t AFTER DELETE ON vehicles BEGIN SELECT 1; END;", "INSERT INTO sqlite_master (name) VALUES ('x');",
                          "INSERT INTO app_settings (key, value) VALUES ('a', load_extension('x'));", "INSERT INTO app_settings (key, nope) VALUES ('a', 'b');",
                          "INSERT INTO app_settings (key, value) VALUES ('a', 'open"] {
             try original.replacingOccurrences(of: "COMMIT;\nPRAGMA", with: injected + "\nCOMMIT;\nPRAGMA").write(to: url, atomically: true, encoding: .utf8)
+            XCTAssertThrowsError(try store.prepareRestore(fromSQL: url), injected)
+            // En op de enige plaats waar regels met gegevens horen te staan.
+            let row = try XCTUnwrap(original.range(of: "INSERT INTO "))
+            try original.replacingCharacters(in: row.lowerBound..<row.lowerBound, with: injected + "\n").write(to: url, atomically: true, encoding: .utf8)
             XCTAssertThrowsError(try store.prepareRestore(fromSQL: url), injected)
         }
         // Geldige SQL met een onbekende enumwaarde of een kapotte verwijzing wordt eveneens geweigerd.

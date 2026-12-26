@@ -175,7 +175,7 @@ final class CarRecordTests: StoreTestCase {
 
     func testDossierHidesPrivateDataAndShowsChoices() throws {
         let car = try makeVehicle {
-            ($0.registration, $0.vin, $0.sellerName, $0.sellerContact, $0.notes) = ("XX-001-X", "VIN123", "Verkoper Jan", "0600", "Privénotitie")
+            ($0.registration, $0.vin, $0.sellerName, $0.sellerContact, $0.notes) = ("XX-001-X", "VIN123", "Verkoper Jan", "0600-geheim", "Privénotitie")
             ($0.askingPrice, $0.negotiatedPrice, $0.purchasePrice) = (111_100, 222_200, 333_300)
         }
         var inspection = try makeInspection(car)
@@ -199,7 +199,7 @@ final class CarRecordTests: StoreTestCase {
             change(&options)
             return String(describing: try store.salesDossier(vehicleId: car.id, options: options).blocks())
         }
-        let secrets = ["Verkoper Jan", "0600", "Privénotitie", "1.111,00", "2.222,00", "3.333,00", "Afdingen", "Eindnotitie", "Onderhandelen", "444,00", "555,00"]
+        let secrets = ["Verkoper Jan", "0600-geheim", "Privénotitie", "1.111,00", "2.222,00", "3.333,00", "Afdingen", "Eindnotitie", "Onderhandelen", "444,00", "555,00"]
         let everything = try text { ($0.identity, $0.costs, $0.notes, $0.inspection, $0.price, $0.text) = (true, true, true, true, 777_700, "Mooie auto") }
         for secret in secrets { XCTAssertFalse(everything.contains(secret), secret) }
         for part in ["XX-001-X", "VIN123", "666,00", "7.777,00", "Mooie auto", "Itemnotitie", "Specnotitie", "Beurtnotitie", "Gebreknotitie", "Gerepareerd op", "Inspectieresultaten"] {
