@@ -47,7 +47,7 @@ enum Legal {
     /// Elk punt moet apart worden aangezet voordat de scanner werkt.
     static let scanner = [
         Phrase("The scanner is a beta. It has not been proven with a real adapter and car, and results can be wrong or incomplete."),
-        Phrase("I use it only with the car standing still, and never operate the app while driving."),
+        Phrase("I never operate the app while driving. While the car moves, only a passenger uses it."),
         Phrase("I use it only on a car that is mine, or with permission of the owner."),
         Phrase("I know that an adapter or the scanner can cause warnings, drain the battery, or disturb or damage the electronics of the car."),
         Phrase("I know that clearing fault codes repairs nothing, erases information and can affect an official inspection."),

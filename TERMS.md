@@ -55,7 +55,7 @@ If these terms change in a way that matters, the app asks you to accept them aga
 The scanner is off by default. To turn it on under **Settings > OBD2 scanner**, you accept each of these conditions:
 
 1. The scanner is a beta. It has not been proven with a real adapter and car, and results can be wrong or incomplete.
-2. I use it only with the car standing still, and never operate the app while driving.
+2. I never operate the app while driving. While the car moves, only a passenger uses it.
 3. I use it only on a car that is mine, or with permission of the owner.
 4. I know that an adapter or the scanner can cause warnings, drain the battery, or disturb or damage the electronics of the car.
 5. I know that clearing fault codes repairs nothing, erases information and can affect an official inspection.
