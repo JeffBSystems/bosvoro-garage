@@ -245,10 +245,20 @@ struct PartEditor: View {
         }
     }
 
+    private func isUnitRefused(_ draft: Part) -> Bool { !isNew && draft.unit != part.unit && ((try? model.store.hasStockHistory(part.id)) ?? false) }
+    @ViewBuilder private func unitConflict(_ draft: Binding<Part>) -> some View {
+        if isUnitRefused(draft.wrappedValue) {
+            Section {
+                WarningCard(text: GarageStore.unitIsFixed(part))
+                Button(tr("Keep \(Units.label(part.unit, .app))"), systemImage: "arrow.uturn.backward") { draft.wrappedValue.unit = part.unit }
+            }
+        }
+    }
+
     var body: some View {
-        RecordEditor(record: part, isNew: isNew, hasOtherChanges: vehicles != original || opening != 0, draftScope: scope, canSave: { !$0.heading.trimmed.isEmpty && ($0.barcode == sharedBarcode || owner(of: $0) == nil) },
+        RecordEditor(record: part, isNew: isNew, hasOtherChanges: vehicles != original || opening != 0, draftScope: scope, canSave: { !$0.heading.trimmed.isEmpty && ($0.barcode == sharedBarcode || owner(of: $0) == nil) && !isUnitRefused($0) },
                      save: { try $0.savePart($1, vehicles: vehicles, opening: opening, sharesBarcode: $1.barcode == sharedBarcode) },
-                     header: { draft in AnyView(Group { PartScanSection(part: draft); barcodeConflict(draft) }) }) { $draft in
+                     header: { draft in AnyView(Group { PartScanSection(part: draft); barcodeConflict(draft); unitConflict(draft) }) }) { $draft in
             if isNew { Section(tr("Opening stock")) { AmountField(tr("In stock now"), unit: draft.unit, value: $opening) } }
             VehicleLinksSection(selection: $vehicles)
         }

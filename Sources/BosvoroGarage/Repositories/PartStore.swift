@@ -94,12 +94,23 @@ extension GarageStore {
             if !part.barcode.isEmpty, !sharesBarcode, try find(Part.self, part.id)?.barcode != part.barcode, let other = try others(with: part.barcode, than: part.id).first {
                 throw GarageError("The barcode already belongs to \(other.name)\(other.archived ? " (archived)" : "").", .duplicateBarcode, dataState: .unchanged)
             }
+            // Alle hoeveelheden en prijzen staan zonder eenheid in de database: 5 L zou stil 5 ml worden.
+            if let old = try find(Part.self, part.id), old.unit != part.unit, try hasStockHistory(part.id) { throw GarageError(text: Self.unitIsFixed(old), dataState: .unchanged) }
             try save(part)
             // De beginvoorraad kan maar één keer: alleen zonder eerdere mutaties, en met een vast id zodat ook de database een tweede weigert.
             let isFirst = try sync { try $0.scalar("SELECT COUNT(*) FROM stock_movements WHERE part_id = ?", [.text(part.id.uuidString)]).int == 0 }
             try setLinks(PartVehicle.table, owner: "part_id", id: part.id, vehicles: vehicles) { PartVehicle(partId: part.id, vehicleId: $0) }
             if quantity > 0, isFirst { try addMovement(StockMovement(id: part.id, partId: part.id, quantity: quantity, unitPrice: part.unitPrice, date: part.purchaseDate ?? Date(), note: StockLog.opening)) }
         }
+    }
+
+    /// Of er ooit iets in de eenheid van dit onderdeel is geteld; ook de beginvoorraad telt mee, anders dan bij verwijderen.
+    func hasStockHistory(_ id: UUID) throws -> Bool {
+        try sync { try $0.scalar("SELECT EXISTS (SELECT 1 FROM stock_movements WHERE part_id = ?1) OR EXISTS (SELECT 1 FROM part_usages WHERE part_id = ?1) OR EXISTS (SELECT 1 FROM stock_log WHERE part_id = ?1)",
+                                 [.text(id.uuidString)]).int == 1 }
+    }
+    static func unitIsFixed(_ part: Part) -> String {
+        tr("The unit stays \(Units.label(part.unit, .app)), because the stock, reservations and history of \(part.name) are counted in it. Make a new part to count in another unit.")
     }
 
     private func others(with barcode: String, than id: UUID) throws -> [Part] {
