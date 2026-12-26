@@ -236,6 +236,48 @@ final class BluetoothTests: XCTestCase {
         XCTAssertTrue(scanner.devices.contains { $0.isLikely })
     }
 
+    /// #15: de grens van de vorige zoekactie telde mee, dus na honderd apparaten verscheen er nooit meer een onbekend apparaat.
+    func testEverySearchStartsWithAnEmptyList() throws {
+        try prepare("Something else")
+        for round in 0..<5 {
+            for number in 0..<BluetoothScanner.limit + 50 { found(CBPeripheral("Thing \(round).\(number)")) }
+            XCTAssertEqual(scanner.devices.count, BluetoothScanner.limit, "zoekactie \(round)")
+            scanner.stop()
+            scanner.start()
+            XCTAssertEqual(scanner.devices, [])
+            let adapter = CBPeripheral("My own adapter")
+            found(adapter)
+            let shown = try XCTUnwrap(scanner.devices.first { $0.id == adapter.identifier }, "zoekactie \(round)")
+            XCTAssertFalse(shown.isLikely)
+            XCTAssertNotNil(scanner.transport(for: shown, allowUnknown: true))
+            scanner.start()
+        }
+        // Dezelfde adapter houdt zijn kenmerk en staat er één keer in, ook als hij zich steeds opnieuw meldt.
+        let known = CBPeripheral("IOS-Vlink")
+        for _ in 0..<3 { scanner.start(); for _ in 0..<5 { found(known) }; XCTAssertEqual(scanner.devices.filter(\.isLikely).map(\.id), [known.identifier]) }
+        // Ook namen die op een adapter lijken, vullen het geheugen niet zonder grens.
+        for _ in 0..<300 { found(CBPeripheral("OBDII")) }
+        XCTAssertLessThanOrEqual(scanner.devices.count, 2 * BluetoothScanner.limit)
+    }
+
+    func testANewSearchLeavesAnOpenConnectionAlone() async throws {
+        try prepare()
+        let transport = try await opened()
+        var lost = 0
+        transport.onLost = { _ in lost += 1 }
+        scanner.start()
+        try transport.send(request("0105", 1))
+        await wait { device.written.map(\.text) == ["0105\r"] }
+        XCTAssertEqual(lost, 0)
+        // Loskomen en opnieuw verbinden via een nieuwe zoekactie, met hetzelfde kenmerk.
+        transport.close()
+        device.state = .disconnected
+        scanner.centralManager(central, didDisconnectPeripheral: device, error: nil)
+        scanner.start(); found(device)
+        let again = try await opened()
+        XCTAssertEqual(again.name, transport.name)
+    }
+
     func testNothingIsKeptAliveAfterClosing() async throws {
         try prepare()
         weak var weakTransport: BluetoothTransport?

@@ -268,11 +268,12 @@ final class IssueRegressionTests: StoreTestCase {
             let log = try XCTUnwrap(OBDLiveLog(folder: folder, isSimulated: false, date: date)); log.finish("\(number)")
             made.append(log.url.lastPathComponent)
         }
-        XCTAssertEqual(Set(made).count, 13); XCTAssertTrue(made[12].hasSuffix("-13.csv"), made[12])
+        XCTAssertEqual(Set(made).count, 13); XCTAssertTrue(made[12].hasSuffix("-s13.csv"), made[12])
         XCTAssertEqual(OBDLiveLog.files(in: folder).map(\.lastPathComponent), Array(made.reversed().prefix(OBDLiveLog.kept)))
         // Staat de klok terug, dan blijft het lopende logboek toch staan.
         let early = try XCTUnwrap(OBDLiveLog(folder: folder, isSimulated: true, date: date.addingTimeInterval(-86_400)))
         XCTAssertTrue(FileManager.default.fileExists(atPath: early.url.path))
+        XCTAssertEqual(OBDLiveLog.files(in: folder).first?.lastPathComponent, early.url.lastPathComponent, "het laatst gemaakte is het nieuwste, wat de klok ook zegt")
     }
 }
 

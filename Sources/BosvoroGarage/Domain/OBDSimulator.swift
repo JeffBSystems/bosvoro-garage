@@ -124,6 +124,8 @@ final class OBDSimulator: OBDTransport {
         case "07": return hasCodes ? "7E80447010301\r7E9024700" : "7E8024700\r7E9024700"
         case "0A": return "7E8024A00\r7E9024A00"
         case "020200": return hasCodes ? "7E805420200" + "0301" : "7E805420200" + "0000"
+        // Van momentopname 0: 02, 04, 05, 0C en 0D.
+        case "020000": return "7E807420000" + "58180000"
         case "020C00": return "7E805420C00" + "2B60"
         case "020D00": return "7E804420D00" + "32"
         case "020500": return "7E804420500" + "7B"

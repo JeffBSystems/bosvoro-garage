@@ -24,6 +24,7 @@ The scanner is off by default. First open **Settings > OBD2 scanner (Beta)**, re
 3. Choose the adapter, then **Read the car**.
 4. Check the car. If the vehicle identification number differs from the stored one, saving and clearing are blocked until you open the right vehicle or correct the number. If the car gives no number, you confirm it yourself.
 5. Save the result with the car. Only then can fault codes be cleared, with the engine off and the ignition on.
+6. Just before clearing, the app reads the stored and pending codes once more. If they are not exactly the saved ones, nothing is cleared: the new scan is shown, and has to be saved and confirmed again. You can stop until the command itself is sent.
 
 ## What it does and does not do
 
@@ -31,6 +32,8 @@ The scanner is off by default. First open **Settings > OBD2 scanner (Beta)**, re
 - ABS, airbag and comfort systems use commands of the manufacturer and are not read
 - `OBDCommand.isAllowed` is the only gate to the adapter: the Bluetooth code only accepts an `OBDRequest`, which cannot be made for anything else. Programming, coding and actuator tests are impossible
 - Only freeze frame 0 is read, of every module that has one. A module with a fault code that does not answer is named as "no answer" and the scan is incomplete; only an empty freeze frame or a refusal counts as "has none"
+- Every value of a freeze frame is expected from each module that lists it (`02 00`). No answer, a refusal and damaged data each make the freeze frame partial, with the module and the value; only "not supported" counts as an answer
+- Clearing needs a complete answer about stored (03) and pending (07) codes from every module. An empty list is an answer; silence, a refusal, damage or "not supported" is not. A car that does not support service 07 can therefore not be cleared with this app
 - Clearing is not possible in a car that does not report RPM or speed, because the app then cannot establish that the engine is off and the car stands still
 - A module that first answers after the fault codes were read is asked for them once more. If it stays silent, the scan is incomplete and clearing is blocked, or reported as not verified
 - When a list is asked twice, the second valid answer of a module replaces its first. A code that is gone then is kept as "seen once", on the screen, in the notes and in the test report. No answer, a refusal or a damaged answer never removes a code

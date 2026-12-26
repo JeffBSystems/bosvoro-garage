@@ -173,6 +173,8 @@ enum OBDClearResult: Equatable, Sendable {
     case remaining([String])
     /// Bevestigd, maar opnieuw lezen lukte niet volledig.
     case notVerified
+    /// Niets verstuurd: vlak voor het wissen gaf de auto andere codes dan in de bewaarde uitlezing.
+    case changed
 }
 
 /// Het gesprek met de auto. Herhaalt nooit vanzelf een opdracht die iets verandert.
@@ -184,13 +186,15 @@ final class OBDSession {
         var search = Duration.seconds(20)
     }
     enum ClearPhase { case none, checking, sending, confirmed }
+    /// Zolang er alleen wordt gecontroleerd, mag de gebruiker nog stoppen.
+    var onClearPhase: (ClearPhase) -> Void = { _ in }
 
     let line: OBDLine
     private let transport: OBDTransport
     private let timing: Timing
     private var timeouts = 0
     private(set) var info = OBDCarInfo()
-    private(set) var clearPhase = ClearPhase.none
+    private(set) var clearPhase = ClearPhase.none { didSet { onClearPhase(clearPhase) } }
     var onStep: (String) -> Void = { _ in }
 
     init(_ transport: OBDTransport, timing: Timing = Timing()) {
@@ -457,12 +461,18 @@ final class OBDSession {
         }
         var texts: [String: [String]] = [:]
         if !frames.isEmpty {
-            for id in OBDParameter.freezeFrame where frames.keys.contains(where: { info.supportedBy[$0]?.contains(id) == true }) {
-                guard let parameter = OBDParameter.byId[id] else { continue }
+            let expected = try await freezeFrameLists(of: frames.keys.sorted())
+            for id in OBDParameter.freezeFrame {
+                let modules = expected.filter { $0.value.contains(id) }.keys.sorted()
+                guard !modules.isEmpty, let parameter = OBDParameter.byId[id] else { continue }
                 // Een vraag die mislukt is iets anders dan een waarde die niet in de momentopname zit.
                 guard case .success(let answers) = try await soft({ try await self.query([2, id, 0]) }) else { problems.append("\(parameter.name) unreadable"); continue }
-                for ecu in frames.keys.sorted() {
-                    guard case .data(let messages)? = answers[ecu] else { continue }
+                // Elk regelapparaat dat deze waarde hoort te geven, moet zelf antwoorden. Alleen "bestaat niet" is ook een antwoord.
+                for ecu in modules {
+                    guard case .data(let messages)? = answers[ecu] else {
+                        if answers[ecu]?.isUnsupported != true { problems.append("\(ecu) \(parameter.name) \(answers[ecu]?.problem ?? "no answer")") }
+                        continue
+                    }
                     guard messages.count == 1, let number = parameter.read(messages[0]) else { problems.append("\(ecu) \(parameter.name) unreadable"); continue }
                     texts[ecu, default: []].append("\(tr(known: parameter.name)) \(Region.current.units.measured(parameter.text(number), parameter.unit))")
                 }
@@ -472,6 +482,17 @@ final class OBDSession {
             }
         }
         scan.parts[.freezeFrame] = problems.isEmpty ? (isRead ? .complete : .notNeeded) : isRead ? .partial(problems.joined(separator: ", ")) : .failed(problems.joined(separator: ", "))
+    }
+
+    /// Welke waarden er volgens elk regelapparaat zelf in momentopname 0 staan. Geeft het die lijst niet, dan geldt wat het nu live kan geven:
+    /// misschien iets te veel, maar dan wordt er hooguit iets als niet gelezen gemeld en nooit iets ongemerkt overgeslagen.
+    private func freezeFrameLists(of modules: [String]) async throws -> [String: Set<UInt8>] {
+        var answers: [String: OBDOutcome] = [:]
+        if case .success(let value) = try await soft({ try await self.query([2, 0, 0]) }) { answers = value }
+        return Dictionary(uniqueKeysWithValues: modules.map { ecu in
+            if case .data(let messages)? = answers[ecu], messages.count == 1, messages[0].count == 4 { return (ecu, OBDDecode.supported(messages[0], from: 0)) }
+            return (ecu, info.supportedBy[ecu] ?? [])
+        })
     }
 
     private struct VINReading {
@@ -494,8 +515,11 @@ final class OBDSession {
 
     // MARK: Wissen
 
-    /// Stuurt de opdracht hooguit één keer, en alleen als net is vastgesteld dat dit dezelfde auto is, dat hij stilstaat en dat de motor uit is.
-    func clear(expecting vin: String?) async throws -> (OBDClearResult, OBDScan?) {
+    /// Stuurt de opdracht hooguit één keer, en alleen als net is vastgesteld dat dit dezelfde auto is, dat hij nog precies de codes van `known`
+    /// heeft, dat hij stilstaat en dat de motor uit is. Bij andere codes gaat er niets weg en komt er een nieuwe uitlezing terug.
+    func clear(expecting known: OBDScan) async throws -> (OBDClearResult, OBDScan?) {
+        guard known.hasReadCodes else { throw Self.incomplete(known) }
+        let vin = known.vin
         clearPhase = .checking
         defer { clearPhase = .none }
         onStep(tr("Checking the car…"))
@@ -504,6 +528,11 @@ final class OBDSession {
         guard !number.isConflicting else { throw Self.conflictingVIN }
         guard number.vin == vin else {
             throw GarageError("The app could not confirm that this is still the same car. Nothing was cleared.", .obdWrongVehicle, detail: "vin", dataState: .unchanged)
+        }
+        onStep(tr("Checking the fault codes once more…"))
+        guard try await hasSameCodes(as: known) else {
+            onStep(tr("The fault codes have changed. Reading again…"))
+            return (.changed, try await scan())
         }
         // Zonder snelheid valt niet vast te stellen dat de auto stilstaat; dan wist de app niets.
         guard info.supported.contains(0x0D) else {
@@ -546,6 +575,21 @@ final class OBDSession {
         return (!left.isEmpty ? .remaining(left) : scan.hasReadCodes && !isUnsure ? .cleared : .notVerified, scan)
     }
 
+    /// Vraagt vlak voor het wissen nog eens wat er gewist zou worden. Kan dat niet volledig, dan wordt er niet gewist.
+    private func hasSameCodes(as scan: OBDScan) async throws -> Bool {
+        var now: Set<String> = []
+        for (service, kind) in [(0x03, DTCStatus.stored), (0x07, .pending)] as [(UInt8, DTCStatus)] {
+            let (codes, state) = try await readCodes(service)
+            guard state == .complete else {
+                throw GarageError("The fault codes could not be completely read just before clearing. Nothing was cleared. Read the car again.", .obdNotRead,
+                                  detail: String(format: "%02X: ", service) + (state.problem ?? "\(state)"), dataState: .unchanged)
+            }
+            for (ecu, list) in codes { now.formUnion(list.map { "\(ecu) \($0) \(kind.rawValue)" }) }
+        }
+        let known = scan.faults.flatMap { fault in fault.kinds.filter { $0 != .permanent }.map { "\(fault.ecu) \(fault.code) \($0.rawValue)" } }
+        return now == Set(known) && Set(info.ecus) == Set(scan.ecus)
+    }
+
     /// Elk regelapparaat dat deze waarde geeft, moet nu antwoorden met precies nul.
     private func requireZero(_ id: UInt8, _ message: String) async throws {
         let unknown = GarageError("The app could not check that the engine is off and the car stands still. Nothing was cleared.", .obdEngineUnknown, detail: String(format: "%02X", id), dataState: .unchanged)
@@ -558,6 +602,11 @@ final class OBDSession {
 
     static var conflictingVIN: GarageError { GarageError("The modules of this car report different vehicle identification numbers, so the app cannot establish which car this is. Nothing was cleared.",
                                                           .obdConflictingVIN, detail: "different numbers", dataState: .unchanged) }
+    /// Wissen haalt ook weg wat niet is gelezen. Daarom eerst alles lezen wat verloren kan gaan.
+    static func incomplete(_ scan: OBDScan) -> GarageError {
+        let missing = [OBDPart.stored, OBDPart.pending].compactMap { (part: OBDPart) -> String? in scan.parts[part] == .complete ? nil : "\(tr(known: part.rawValue)) (\(scan.parts[part]?.problem ?? "not read"))" }.joined(separator: ", ")
+        return GarageError("Not everything that would be cleared has been read: \(missing). Nothing was cleared. Read the car again.", .obdNotRead, detail: "incomplete scan", dataState: .unchanged)
+    }
     static func unconfirmed(_ detail: String) -> GarageError {
         GarageError("The car did not confirm that the fault codes were cleared. They may or may not be gone.", .obdClearUnconfirmed, detail: detail)
     }

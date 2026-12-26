@@ -35,6 +35,8 @@ final class OBDController {
     private(set) var isWorking = false
     private(set) var isLive = false
     private(set) var isClearing = false
+    /// De wisopdracht is onderweg of bevestigd.
+    private(set) var isCommitted = false
     private(set) var info: OBDCarInfo?
     private(set) var adapterName = ""
     private(set) var isSimulated = false
@@ -107,15 +109,25 @@ final class OBDController {
         liveLogs = logFolder.map(OBDLiveLog.files) ?? []
     }
 
-    func deleteLiveLogs() {
-        liveLogs.forEach { try? FileManager.default.removeItem(at: $0) }
-        liveLogs = logFolder.map(OBDLiveLog.files) ?? []
+    /// `nil` als er niets meer staat. Lukt een deel niet, dan blijft dat in de lijst om het nog eens te proberen.
+    @discardableResult
+    func deleteLiveLogs(remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) -> GarageError? {
+        guard let logFolder else { return nil }
+        defer { liveLogs = OBDLiveLog.files(in: logFolder) }
+        var left = 0, detail = ""
+        do {
+            for file in try OBDLiveLog.list(logFolder) { do { try remove(file) } catch { left += 1; detail = GarageError.from(error).detail } }
+        } catch { left += 1; detail = GarageError.from(error).detail }
+        guard left > 0 else { return nil }
+        let problem = GarageError("\(left) live data log(s) could not be deleted. Try again.", .cleanUp, detail: detail, dataState: .partiallySaved).during("Delete live data logs")
+        Diagnostics.record(problem)
+        return problem
     }
 
     var isConnected: Bool { state == .connected }
     var hasUnsavedScan: Bool { scan != nil && savedSession == nil && !isSimulated }
     /// Eerst bewaren, dan pas wissen: na het wissen zijn de codes in de auto weg. `clearCodes` controleert alles nog eens, ook in de database.
-    var canClear: Bool { isConnected && !isWorking && !isLive && !isScanStale && scan?.hasReadStored == true && scan?.faults.isEmpty == false && scan?.hasConflictingVIN == false && (savedSession != nil || isSimulated) }
+    var canClear: Bool { isConnected && !isWorking && !isLive && !isScanStale && scan?.hasReadCodes == true && scan?.faults.isEmpty == false && scan?.hasConflictingVIN == false && (savedSession != nil || isSimulated) }
 
     // MARK: Verbinden
 
@@ -135,6 +147,7 @@ final class OBDController {
         (info, readings, clearResult, problem, isScanStale, liveNotice) = (nil, [], nil, nil, scan != nil, "")
         startRecord(transport.name)
         session.onStep = { [weak self] text in if self?.round == current { self?.step = text } }
+        session.onClearPhase = { [weak self] phase in if self?.round == current { self?.isCommitted = phase == .sending || phase == .confirmed } }
         session.line.onDead = { [weak self] error in self?.lost(error, current) }
         let task = Task {
             // Afgebroken vóór het openen: dan mag er alsnog geen verbinding overblijven.
@@ -191,7 +204,7 @@ final class OBDController {
         stopTicker(quietly: new == .idle)
         if isClearing, let old { interruptedClear(old) }
         (session, work) = (nil, nil)
-        (state, step, isWorking, isLive, isClearing, isScanStale) = (new, "", false, false, false, scan != nil)
+        (state, step, isWorking, isLive, isClearing, isCommitted, isScanStale) = (new, "", false, false, false, false, scan != nil)
     }
 
     /// Zegt precies wat vaststaat: niet verstuurd, onbekend, of bevestigd maar niet meer nagelezen.
@@ -250,7 +263,9 @@ final class OBDController {
         }
     }
 
-    func cancelWork() { if !isClearing { work?.cancel() } }
+    /// Wissen is te stoppen zolang er alleen wordt gecontroleerd; de opdracht zelf is niet terug te halen.
+    var canStop: Bool { isWorking && !isCommitted }
+    func cancelWork() { if canStop { work?.cancel() } }
 
     /// Na herstellen, importeren of verwijderen kan de bewaarde uitlezing weg zijn. Onleesbaar telt als weg; bewaren maakt nooit een dubbele.
     func dataWasReplaced(in store: GarageStore) {
@@ -320,6 +335,7 @@ final class OBDController {
 
     /// Of de oorspronkelijke uitlezing nu nog volledig bij deze auto in de database staat.
     private func requireStored(_ store: GarageStore) throws {
+        if let scan, !scan.hasReadCodes { throw OBDSession.incomplete(scan) }
         guard let scan, let savedSession, let vehicle, let stored = try store.find(DiagnosticSession.self, savedSession), stored.vehicleId == vehicle else {
             self.savedSession = nil
             throw GarageError("The saved scan no longer exists with this vehicle. Save it again before you clear anything.", .obdNotSaved, detail: "session", dataState: .unchanged)
@@ -347,7 +363,9 @@ final class OBDController {
     /// Zonder database alleen voor de nagebootste adapter.
     func clearCodes(in store: GarageStore? = nil) async {
         if scan?.hasConflictingVIN == true, isConnected { return problem = OBDSession.conflictingVIN }
-        guard canClear, !isClearing else { return }
+        // Ook zonder knop: wat niet is gelezen, mag niet ongemerkt verdwijnen.
+        if let scan, isConnected, !isWorking, !scan.hasReadCodes { return problem = OBDSession.incomplete(scan) }
+        guard canClear, !isClearing, let scan else { return }
         if !isSimulated {
             do {
                 guard let store else { throw GarageError("The original scan is not saved.", .obdNotSaved, dataState: .unchanged) }
@@ -360,14 +378,14 @@ final class OBDController {
                 return
             }
         }
-        let mine = round, vin = scan?.vin
+        let mine = round
         isClearing = true
         await run("Clear fault codes") { [self] session in
-            let (result, after) = try await session.clear(expecting: vin)
+            let (result, after) = try await session.clear(expecting: scan)
             guard round == mine else { return }
             clearResult = result
             // De oude lijst is niet meer actueel; zonder nieuwe lezing is er niets te tonen.
-            (scan, savedSession, confirmedScan, isScanStale) = (after, nil, nil, false)
+            (self.scan, savedSession, confirmedScan, isScanStale) = (after, nil, nil, false)
             if result == .cleared { pass(.clear) }
         }
         guard round == mine else { return }
@@ -375,7 +393,9 @@ final class OBDController {
         // De app ging weg vóór het versturen; ook dat moet duidelijk zijn.
         if clearResult == nil, problem == nil { problem = OBDSession.notSent(GarageError("", .cancelled)) }
         // Na een onzekere poging zegt de oude lijst ook niets meer; eerst opnieuw lezen.
-        if problem?.code == .obdClearUnconfirmed { (scan, savedSession) = (nil, nil) }
+        if problem?.code == .obdClearUnconfirmed { (self.scan, savedSession) = (nil, nil) }
+        // Vlak ervoor niet te lezen: de bewaarde lijst blijft staan, maar geldt niet meer als wat er nu in de auto staat.
+        if problem?.code == .obdNotRead { isScanStale = true }
     }
 
     // MARK: Live

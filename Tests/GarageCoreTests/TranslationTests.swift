@@ -211,6 +211,46 @@ final class TranslationTests: XCTestCase {
         }
     }
 
+    /// Vaste Engelse tekst op het scherm die niet door `tr` gaat. Zo'n tekst kent geen vertaling en valt bij de andere controles niet op.
+    static func rawTexts(in source: String) -> [String] {
+        let text = Array(source.replacingOccurrences(of: "(?m)^\\s*//.*$", with: "", options: .regularExpression))
+        let views = "navigationTitle|Text|Label|Button|Section|Toggle|Picker|TextField|SecureField|LabeledContent|alert|confirmationDialog|accessibilityLabel|accessibilityHint|accessibilityValue|ContentUnavailableView|NavigationLink|Menu|WarningCard|Badge|DatePicker|EnumPicker|EditorSheet|NumberField|MoneyField|NotesField|OptionalDateField|ShareLink|Link|Stepper|GroupBox|DisclosureGroup|Tab"
+        let call = try! NSRegularExpression(pattern: "(?<![\\p{L}_])(?:\(views))\\($"), technical = try! NSRegularExpression(pattern: "(?:systemImage|symbol|systemName|draftKey|id|verbatim|url|unit)\\s*:[^,]*$")
+        func fits(_ pattern: NSRegularExpression, _ value: String) -> Bool { pattern.firstMatch(in: value, range: NSRange(value.startIndex..., in: value)) != nil }
+        var result: [String] = [], stack: [(isScreen: Bool, start: Int)] = [], position = 0
+        while position < text.count {
+            switch text[position] {
+            case "\"":
+                let start = position
+                var value = "", depth = 0
+                position += 1
+                while position < text.count, depth > 0 || text[position] != "\"" {
+                    if depth == 0, text[position] == "\\" { if position + 1 < text.count, text[position + 1] == "(" { depth = 1 }; position += 2; continue }
+                    if depth > 0 { if text[position] == "(" { depth += 1 } else if text[position] == ")" { depth -= 1 } } else { value.append(text[position]) }
+                    position += 1
+                }
+                if let last = stack.last, last.isScreen, value.range(of: "[\\p{L}]{2,}", options: .regularExpression) != nil, !fits(technical, String(text[max(last.start, start - 200)..<start])) { result.append(value) }
+            case "(": stack.append((fits(call, String(text[max(0, position - 40)...position])), position + 1))
+            case ")": _ = stack.popLast()
+            case "{": stack.append((false, position))
+            case "}": _ = stack.popLast()
+            default: break
+            }
+            position += 1
+        }
+        return result
+    }
+
+    func testNoScreenShowsUntranslatedText() {
+        // Overal hetzelfde: een naam, een afkorting of een bestandssoort.
+        let same: Set = ["OK", "VIN", "PDF · ", "mm"]
+        for (name, text) in AppTexts.sources { XCTAssertEqual(Self.rawTexts(in: text).filter { !same.contains($0) }, [], name) }
+        // De controle zelf: de titel van #24, en wat wel mag.
+        XCTAssertEqual(Self.rawTexts(in: #".navigationTitle(fixed == nil ? "OBD2 scanner" : "OBD2 adapter")"#), ["OBD2 scanner", "OBD2 adapter"])
+        XCTAssertEqual(Self.rawTexts(in: #"Label("Clear \(count) codes", systemImage: "eraser")"#), ["Clear  codes"])
+        XCTAssertEqual(Self.rawTexts(in: #"Label(tr("Clear"), systemImage: isOn ? "eraser.fill" : "eraser"); Text(tr("\(name) is on"))"#), [])
+    }
+
     func testPhraseFillsInOnce() {
         let name = "{2} {1|x|y}"
         XCTAssertEqual(Phrase("\(3) of \(name)").text(.en), "3 of {2} {1|x|y}", "accolades van de gebruiker blijven staan")

@@ -32,15 +32,15 @@ final class OBDLiveLog {
         self.start = start
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            // Twee ritten in dezelfde seconde, of in het uur dat de klok teruggaat, krijgen elk een eigen bestand. Een bestaand logboek wordt nooit overschreven.
-            // Het nummer komt altijd na het hoogste: een vrijgekomen naam zou het nieuwste logboek het oudste laten lijken.
-            let stamp = String(name.prefix(22)), last = Self.files(in: folder).map(Self.order).filter { $0.stamp == stamp }.map(\.number).max() ?? 0
-            var number = last + 1, target = folder.appendingPathComponent(number == 1 ? name + ".csv" : "\(name)-\(number).csv")
+            // De volgorde volgt uit een eigen volgnummer, niet uit de klok: die kan worden teruggezet, een andere tijdzone krijgen of een uur dubbel hebben.
+            // Het nummer komt altijd na het hoogste dat er staat. Zijn de logboeken niet te lezen, dan is het nummer niet te bepalen en komt er geen nieuw.
+            let last = try Self.list(folder).map { Self.order($0).sequence }.max() ?? 0
+            var number = last + 1, target = folder.appendingPathComponent("\(name)-s\(number).csv")
             while true {
                 do { try Data("seconds,time,type,name,value,unit,module,response_ms\n".utf8).write(to: target, options: .withoutOverwriting); break } catch {
                     guard number < last + 100, FileManager.default.fileExists(atPath: target.path) else { throw error }
                     number += 1
-                    target = folder.appendingPathComponent("\(name)-\(number).csv")
+                    target = folder.appendingPathComponent("\(name)-s\(number).csv")
                 }
             }
             url = target
@@ -48,21 +48,32 @@ final class OBDLiveLog {
             handle = try FileHandle(forWritingTo: url)
             try handle?.seekToEnd()
         } catch { return nil }
-        for old in Self.files(in: folder).dropFirst(Self.kept) where old.lastPathComponent != url.lastPathComponent { try? FileManager.default.removeItem(at: old) }
+        for old in Self.files(in: folder).dropFirst(Self.kept) where old.lastPathComponent != url.lastPathComponent { Diagnostics.tidy("Remove old live data log") { try FileManager.default.removeItem(at: old) } }
         write(.now, "start", isSimulated ? "SIMULATED" : "")
     }
 
-    /// Nieuwste eerst; de naam begint met de datum. Het volgnummer telt als getal: -10 is nieuwer dan -9 en dan het bestand zonder nummer.
-    static func files(in folder: URL) -> [URL] {
-        ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+    /// Nieuwste eerst. Een map die er nog niet is, is leeg; een map die niet te lezen is, is een fout.
+    static func list(_ folder: URL) throws -> [URL] {
+        var isFolder: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: folder.path, isDirectory: &isFolder) else { return [] }
+        guard isFolder.boolValue else { throw GarageError("The live data logs could not be read.", .fileRead, detail: "not a folder") }
+        return try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
             .filter { $0.lastPathComponent.hasPrefix("live-") && $0.pathExtension == "csv" }.sorted { a, b in
                 let (x, y) = (order(a), order(b))
-                return (x.stamp, x.number, a.lastPathComponent) > (y.stamp, y.number, b.lastPathComponent)
+                return (x.sequence, x.stamp, x.number, a.lastPathComponent) > (y.sequence, y.stamp, y.number, b.lastPathComponent)
             }
     }
-    private static func order(_ file: URL) -> (stamp: String, number: Int) {
+    /// Voor de lijst op het scherm; daar is een leesfout alleen iets voor het logboek.
+    static func files(in folder: URL) -> [URL] {
+        do { return try list(folder) } catch { Diagnostics.record(error, "List live data logs"); return [] }
+    }
+    /// Het volgnummer staat achteraan als `-s12`. Logboeken van vóór V1.1.1 hebben dat niet en zijn dus altijd ouder. Onder elkaar gaan die op datum
+    /// en op hun losse nummer, dat als getal telt: -10 is nieuwer dan -9 en dan het bestand zonder nummer.
+    private static func order(_ file: URL) -> (sequence: Int, stamp: String, number: Int) {
         let name = file.deletingPathExtension().lastPathComponent, stamp = String(name.prefix(22)) // live-yyyy-MM-dd-HHmmss
-        return (stamp, name.dropFirst(22).split(separator: "-").last.flatMap { Int($0) } ?? 1)
+        let last = name.dropFirst(22).split(separator: "-").last ?? ""
+        if last.first == "s", let sequence = Int(last.dropFirst()), sequence > 0 { return (sequence, stamp, 1) }
+        return (0, stamp, Int(last) ?? 1)
     }
 
     func sample(_ parameter: OBDParameter, _ sample: OBDSample, milliseconds: Int, at now: ContinuousClock.Instant = .now) {

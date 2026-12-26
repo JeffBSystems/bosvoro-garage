@@ -191,5 +191,6 @@ A code never gets another meaning.
 | `BG-OBD-017` | OBD2 adapter | Warning | No | The original scan is not saved with this vehicle. | Save the scan first. |
 | `BG-OBD-018` | OBD2 adapter | Warning | No | The modules of the car report different vehicle identification numbers. | A module may have been replaced. Have this checked, and use another scanner to clear the fault codes. |
 | `BG-OBD-019` | OBD2 adapter | Info | No | The OBD2 scanner is turned off. | Turn it on in Settings > OBD2 scanner, after accepting the conditions. |
+| `BG-OBD-020` | OBD2 adapter | Warning | Yes | The fault codes were not completely read, so nothing was cleared. | Read the car again and save the new scan. |
 | `BG-INTERNAL-001` | Unexpected internal errors | Error | Yes | Something unexpected went wrong. | Try again. If it keeps failing, restart the app. |
 | `BG-INTERNAL-002` | Unexpected internal errors | Critical | No | A file that belongs to the app is missing or invalid. | Install the app again. Make a backup first. |

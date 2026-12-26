@@ -17,6 +17,7 @@ struct OBDView: View {
     @State private var phase = ScanPhase.general
     @State private var mileage: Int?
     @State private var mileageScan: UUID?
+    @State private var validation = InputValidation()
     @State private var inspection: UUID?
     @State private var confirmClear = false
     @State private var confirmVIN = false
@@ -58,7 +59,7 @@ struct OBDView: View {
             if !obd.liveLogs.isEmpty { Section { NavigationLink { OBDLiveLogsView() } label: { LabeledContent { Text("\(obd.liveLogs.count)") } label: { Label(tr("Live data logs"), systemImage: "chart.xyaxis.line") } } } }
             BrandFooter()
         }
-        .navigationTitle(fixed == nil ? "OBD2 scanner" : "OBD2 adapter")
+        .navigationTitle(fixed == nil ? tr("OBD2 scanner") : tr("OBD2 adapter"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { prefill() }
         .onChange(of: obd.scan?.id) { prefill(); suggestVehicle() }
@@ -158,7 +159,7 @@ struct OBDView: View {
         Section {
             if obd.isWorking {
                 HStack(spacing: 12) { ProgressView(); Text(obd.step.isEmpty ? tr("Busy…") : obd.step) }
-                if !obd.isClearing { Button(tr("Stop"), action: obd.cancelWork) }
+                if obd.canStop { Button(tr("Stop"), action: obd.cancelWork) }
             } else {
                 Button(obd.scan == nil ? tr("Read the car") : tr("Read again"), systemImage: "arrow.down.doc") { guardScan { Task { await obd.readAll() } } }
                 NavigationLink { OBDLiveView() } label: { Label(tr("Live data"), systemImage: "waveform.path.ecg") }
@@ -212,10 +213,10 @@ struct OBDView: View {
             }
         }
         if !obd.isSimulated, let vehicle { save(scan, vehicle) }
-        if obd.isConnected, !scan.faults.isEmpty, scan.hasReadStored {
+        if obd.isConnected, !scan.faults.isEmpty {
             Section {
                 Button(tr("Clear fault codes…"), systemImage: "eraser", role: .destructive) { confirmClear = true }.disabled(!obd.canClear)
-            } footer: { Text(scan.hasConflictingVIN ? tr("Not possible: the modules of this car report different vehicle identification numbers.") : obd.isSimulated || obd.savedSession != nil ? tr("Switch the engine off and leave the ignition on first. The app checks this, and that it is still the same car, before it sends anything.") : vehicle == nil ? tr("Choose the vehicle and save the result first.") : tr("Save the result first. After clearing, the codes can no longer be read from the car.")) }
+            } footer: { Text(!scan.hasReadCodes ? OBDSession.incomplete(scan).message : obd.isScanStale ? tr("Read the car again and save the new scan first.") : scan.hasConflictingVIN ? tr("Not possible: the modules of this car report different vehicle identification numbers.") : obd.isSimulated || obd.savedSession != nil ? tr("Switch the engine off and leave the ignition on first. The app checks this, and that it is still the same car, before it sends anything.") : vehicle == nil ? tr("Choose the vehicle and save the result first.") : tr("Save the result first. After clearing, the codes can no longer be read from the car.")) }
         }
     }
 
@@ -285,7 +286,7 @@ struct OBDView: View {
                 if let session { NavigationLink(tr("Open session"), value: Route.session(session.id)) }
             } else {
                 EnumPicker(tr("When"), selection: $phase)
-                NumberField(tr("Mileage"), unit: "km", value: $mileage)
+                NumberField(tr("Mileage"), unit: "km", value: $mileage).environment(validation)
                 let inspections = model.inspections(of: vehicle.id)
                 if !inspections.isEmpty {
                     Picker(tr("Inspection"), selection: $inspection) {
@@ -295,7 +296,7 @@ struct OBDView: View {
                 }
                 Button(tr("Save with \(vehicle.title)"), systemImage: "square.and.arrow.down") {
                     model.perform { try obd.save(phase: phase, mileage: mileage, inspection: inspection, in: model.store) }
-                }.disabled(obd.isWorking || !obd.isRightVehicle(vehicle))
+                }.disabled(obd.isWorking || !validation.isValid || !obd.isRightVehicle(vehicle))
             }
         } header: { Text(tr("Save")) } footer: { Text(tr("Enter the mileage from the dashboard. Link an inspection to include the codes in its PDF.")) }
     }
@@ -307,6 +308,7 @@ struct OBDView: View {
             switch result {
             case .cleared: Label(tr("Cleared and checked: no stored or pending codes left."), systemImage: "checkmark.circle.fill").foregroundStyle(.green)
             case .remaining(let codes): WarningCard(text: tr("The car confirmed clearing, but these codes are present: \(codes.joined(separator: ", ")). The fault is probably still there."))
+            case .changed: WarningCard(text: tr("Nothing was cleared: the car now reports other fault codes than in the saved scan. Below is the new scan. Look at it and save it first; then you can choose again."))
             case .notVerified: WarningCard(text: tr("The car confirmed clearing, but reading again did not work. Read the car again to be sure."))
             }
         }
@@ -321,6 +323,7 @@ struct OBDView: View {
     /// Eén keer per uitlezing, zodat een ingetypte stand blijft staan. De stand uit de app zou met de datum van vandaag niet kloppen.
     private func prefill() {
         guard mileageScan != obd.scan?.id else { return }
+        validation.reset()
         (mileageScan, mileage) = (obd.scan?.id, obd.scan?.odometer.flatMap { Int(exactly: $0.rounded(.down)) })
     }
     private func keepAwake(_ on: Bool) { UIApplication.shared.isIdleTimerDisabled = on }
@@ -435,6 +438,7 @@ struct OBDTilesView: View {
 struct OBDLiveLogsView: View {
     @Environment(AppModel.self) private var model
     @State private var confirmDelete = false
+    @State private var problem: GarageError?
 
     var body: some View {
         List {
@@ -443,13 +447,14 @@ struct OBDLiveLogsView: View {
                     ShareLink(item: url) { Label(url.deletingPathExtension().lastPathComponent, systemImage: "square.and.arrow.up") }
                 }
             } footer: { Text(tr("CSV files with each measured value, its time, module and response time. They show when and how fast the car drove. They contain no location, licence plate, vehicle identification number or mileage, stay on this iPhone and are not in backups. The last \(OBDLiveLog.kept) are kept.")) }
+            if let problem { ProblemLabel(error: problem) }
             if !model.obd.liveLogs.isEmpty { Button(tr("Delete all logs"), role: .destructive) { confirmDelete = true }.disabled(model.obd.isLive) }
             BrandFooter()
         }
         .navigationTitle(tr("Live data logs"))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(tr("Delete all live data logs?"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(tr("Delete"), role: .destructive) { model.obd.deleteLiveLogs() }
+            Button(tr("Delete"), role: .destructive) { problem = model.obd.deleteLiveLogs() }
         }
     }
 }
