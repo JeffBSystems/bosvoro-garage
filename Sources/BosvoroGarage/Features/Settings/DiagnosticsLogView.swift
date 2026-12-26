@@ -55,7 +55,7 @@ struct DiagnosticsLogView: View {
                 Button(tr("Clear log"), systemImage: "trash", role: .destructive) { confirmClear = true }
                     .disabled(entries.isEmpty)
                     .confirmationDialog(tr("Clear the error log?"), isPresented: $confirmClear, titleVisibility: .visible) {
-                        Button(tr("Clear log"), role: .destructive) { Diagnostics.log?.clear(); load() }
+                        Button(tr("Clear log"), role: .destructive) { clear() }
                     } message: { Text(tr("This only removes the log. Your vehicles and records are not touched.")) }
             } footer: { Text(tr("The file contains the entries that match the filters.")) }
             BrandFooter()
@@ -65,6 +65,13 @@ struct DiagnosticsLogView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: load)
         .onChange(of: shown.map(\.id)) { export = nil }
+    }
+
+    /// Pas leeg als het bestand echt leeg is.
+    private func clear() {
+        problem = nil
+        do { try Diagnostics.log?.erase() } catch { problem = GarageError("The error log could not be deleted.", .cleanUp, detail: GarageError.from(error).detail) }
+        load()
     }
 
     private func load() {

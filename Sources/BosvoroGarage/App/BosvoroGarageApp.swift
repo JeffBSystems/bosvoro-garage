@@ -60,7 +60,7 @@ enum PreferenceKey {
     static let units = "region.units"
     /// Eigen sleutel van iOS voor de taal van een app.
     static let systemLanguages = "AppleLanguages"
-    static let all = [country, language, units, systemLanguages, reminderTopics, pdfLanguage, appearance, haptics, lockEnabled, lockDelay, defaultFuel, defaultCategory, defaultTemplate, navigation, apkReminderDays]
+    static let all = [country, language, units, systemLanguages, reminderTopics, pdfLanguage, appearance, haptics, lockEnabled, lockDelay, defaultFuel, defaultCategory, defaultTemplate, navigation, apkReminderDays, liveActivity, liveTiles]
 }
 
 enum Appearance: String, CaseIterable, Identifiable {

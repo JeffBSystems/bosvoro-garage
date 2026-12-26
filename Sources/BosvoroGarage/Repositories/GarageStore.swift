@@ -582,4 +582,23 @@ final class GarageStore: @unchecked Sendable {
             throw GarageError("All records are erased, but \(left) file(s) could not be cleaned up yet. They may still contain personal data.", .resetIncomplete, detail: detail, dataState: .partiallySaved)
         }
     }
+
+    /// Alles wat de app over de gebruiker bewaart: records, foto's, documenten en kopieën, de logboeken met live data en het foutenlogboek.
+    /// Gooit alleen een fout als er niets is gewist. Zijn de records weg, dan gaat de rest door en staat in het resultaat wat er nog is; opnieuw wissen ruimt dat op.
+    func eraseEverything(temporary: URL? = nil, log: DiagnosticsLog?, remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) },
+                         removeLog: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }, liveLogs: () -> GarageError?) throws -> GarageError? {
+        var left: [GarageError] = []
+        do { try resetAll(temporary: temporary, remove: remove) } catch {
+            let problem = GarageError.from(error, "Erase all data")
+            guard problem.dataState == .partiallySaved else { throw problem }
+            left.append(problem)
+        }
+        if let problem = liveLogs() { left.append(problem) }
+        // Als laatste: het wissen zelf kan ook een regel in het foutenlogboek zetten.
+        do { try log?.erase(remove: removeLog) } catch { left.append(GarageError("The error log could not be deleted.", .cleanUp, detail: GarageError.from(error).detail)) }
+        guard let first = left.first else { return nil }
+        guard left.count > 1 || first.code != .resetIncomplete else { return first }
+        let messages = (first.code == .resetIncomplete ? [] : [tr("All records are erased, but not everything could be cleaned up yet.")]) + left.map(\.message)
+        return GarageError(text: messages.joined(separator: " "), .resetIncomplete, detail: left.map(\.detail).filter { !$0.isEmpty }.joined(separator: "; "), dataState: .partiallySaved).during("Erase all data")
+    }
 }

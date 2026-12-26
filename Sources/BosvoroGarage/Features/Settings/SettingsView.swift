@@ -190,15 +190,10 @@ private struct DataManagementView: View {
         guard !model.obd.isClearing else { return model.report(GarageError("The app is still clearing fault codes in the car.", .busy, dataState: .unchanged)) }
         // Eerst de adapter los: een uitlezing mag niet na het wissen alsnog binnenkomen.
         await model.obd.disconnect()
-        var left: GarageError?
-        do { try model.store.resetAll(temporary: FileManager.default.temporaryDirectory) } catch {
-            let problem = GarageError.from(error, "Erase all data")
-            // Zijn de records weg, dan moet de rest ook door; alleen wat er nog staat wordt gemeld.
-            guard problem.dataState == .partiallySaved else { model.report(problem); model.reload(); return }
-            left = problem
+        let left: GarageError?
+        do { left = try model.store.eraseEverything(temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log) { model.obd.deleteLiveLogs() } } catch {
+            model.report(error); model.reload(); return
         }
-        Diagnostics.log?.clear()
-        model.obd.deleteLiveLogs()
         model.obd.forget()
         for key in PreferenceKey.all { UserDefaults.standard.removeObject(forKey: key) }
         consent.reset()
