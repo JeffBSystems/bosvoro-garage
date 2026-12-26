@@ -53,6 +53,8 @@ enum PreferenceKey {
     static let apkReminderDays = "apk.reminder.days"
     static let reminderTopics = "reminder.topics"
     static let pdfLanguage = "pdf.language"
+    static let liveActivity = "obd.live.activity"
+    static let liveTiles = "obd.live.tiles"
     static let country = "region.country"
     static let language = "region.language"
     static let units = "region.units"

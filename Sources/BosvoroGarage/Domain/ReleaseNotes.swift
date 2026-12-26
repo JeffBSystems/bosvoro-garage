@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.1", headline: "Live data at a glance.", items: [
+            new("gauge.with.dots.needle.50percent", "Live data on the Lock Screen and in CarPlay (Beta)", "Choose up to four values, such as engine speed and coolant temperature. They stay visible as a Live Activity while the iPhone is locked. Off by default, under Live data."),
+        ]),
         ReleaseNote(version: "V1.0.3", headline: "One look.", items: [
             improved("paintbrush", "Terms and privacy policy", "The same look as the changelog, also when you first open the app."),
         ]),

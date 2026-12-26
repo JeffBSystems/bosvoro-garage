@@ -49,10 +49,10 @@ struct RootView: View {
         .overlay { if lock.isLocked { Color(uiColor: .systemBackground).ignoresSafeArea() } }
         .onChange(of: scenePhase, initial: true) { _, phase in
             lock.sceneChanged(to: phase)
-            // Op de achtergrond mag de app Bluetooth niet gebruiken; oude cijfers blijven dan niet als live staan.
+            // Op de achtergrond stopt alles met Bluetooth, behalve live waarden die op het toegangsscherm staan.
             if phase == .background { model.bluetooth.stop(); Task { await model.obd.suspend() } }
             // Ook na terugkomst uit Instellingen: daar kunnen meldingen net zijn toegestaan.
-            if phase == .active { model.refreshIfNeeded(); model.synchronizeReminders() }
+            if phase == .active { model.obd.resume(); model.refreshIfNeeded(); model.synchronizeReminders() }
         }
     }
 

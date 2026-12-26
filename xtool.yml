@@ -10,3 +10,7 @@ bundleID: nl.bosvoroautomotive.garage
 product: BosvoroGarage
 infoPath: AppInfo.plist
 iconPath: Resources/AppIcon.png
+# Live Activity op het toegangsscherm en in CarPlay.
+extensions:
+  - product: BosvoroGarageLive
+    infoPath: LiveInfo.plist

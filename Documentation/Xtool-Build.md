@@ -110,6 +110,10 @@ Enable Developer Mode if prompted and trust the developer in iOS Settings > Gene
 
 The bundle ID in `xtool.yml` is `nl.bosvoroautomotive.garage`. Do not change it: iOS would see another app again, without your data.
 
+### The extension for the Live Activity
+
+Since V1.1 the package has a second product, `BosvoroGarageLive`, listed under `extensions` in `xtool.yml`. It draws live data on the Lock Screen and in CarPlay. It needs xtool 1.14 or newer, no entitlements and no app group. It gets its own App ID below that of the app, and a free Apple ID can register ten in seven days. `CFBundleShortVersionString` and `CFBundleVersion` must be the same in `AppInfo.plist` and `LiveInfo.plist`; a test checks that. **Not yet built or signed with `xtool-custom`.**
+
 ## 5. Updating
 
 Export a full backup outside the app first. Keep the same signing identity and bundle ID where possible. Do not uninstall the existing app to update.
@@ -138,6 +142,7 @@ Set the trusted anisette URL again if required. You can put the PATH, library pa
 | No library product found | unset BG_HOST_TESTS |
 | Swift module version mismatch | Match Swift compiler and iPhoneOS SDK. |
 | Bundle ID unavailable | Use an identifier registered to your own Apple team; changing it creates a separate app/data container. |
+| The app installs, but no Live Activity appears | Check that `xtool/BosvoroGarage.app/PlugIns/BosvoroGarageLive.appex` exists, and iOS Settings > Apps > Bosvoro Garage > Live Activities. |
 | App expired | Re-sign and reinstall without deleting the app. |
 | Build works but install fails | Collect the failing stage and sanitized error, check device trust and signing. |
 

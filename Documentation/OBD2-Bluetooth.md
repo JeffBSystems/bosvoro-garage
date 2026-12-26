@@ -74,6 +74,19 @@ ELM327 adapters answer one request at a time, so the app asks for the chosen val
 
 As an expectation: with 50 to 150 ms for each answer, one value updates about 6 to 10 times per second, and the seven standard values each about 1 to 3 times per second. Choose fewer values for a faster update. A value that stops is marked "Not live" after two missed answers, or when it is older than 5 to 15 seconds.
 
+## On the Lock Screen and in CarPlay
+
+Under **Live data > Lock Screen and CarPlay** you choose up to four values. After **Start** they are shown as a Live Activity on the Lock Screen and in the Dynamic Island. iOS 26 also shows Live Activities on the CarPlay Dashboard. This is not a CarPlay app, which needs permission from Apple, and there is nothing to operate.
+
+- **Only to look at.** There are no buttons, and nothing extra is sent to the car
+- **Background.** Only while the Live Activity is visible does live data go on when the iPhone is locked or another app is open. Remove it and it stops. Reading and clearing never go on in the background
+- **How often.** At most once per second, because iOS limits apps that update too often
+- **No old numbers.** A value that is no longer live becomes "–". If iOS stops the app, the Live Activity says "Not live" after about 12 seconds
+- **It still stops** after one hour, and when you leave the live data screen
+- **Privacy.** Anyone who sees the screen can read the values. It never shows a licence plate, vehicle identification number or the name of the car
+
+**Not yet proven:** this was only tested with a stand-in for iOS. Whether iOS keeps the connection going for a whole drive with the screen off, and how it looks in CarPlay, has to be checked on an iPhone and in a car.
+
 ## What is logged
 
 | What | Where | Contains |
@@ -97,7 +110,7 @@ Parked:
 Driving:
 
 6. Fix the iPhone in a holder. Open Live data and press **Start** while parked. Do not touch the phone while driving, or let a passenger do it
-7. Keep the screen of live data open. A phone call, locking the iPhone or another app stops live data
+7. Keep the screen of live data open. Locking the iPhone or another app stops live data, unless it is on the Lock Screen
 8. Park, press **Stop**, and share the live data log and the test report
 
 Save both files before you install a new version or restart the app: the test report is only kept in memory.

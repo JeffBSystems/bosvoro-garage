@@ -47,7 +47,7 @@ There is also an older private board. It is history: do not change it, copy from
 - V1.0 is the starting point. It holds everything that was numbered V3.0 to V4.0.4 before; only V0.1.0 and V0.2.0 keep their own number
 - Small improvements and fixes: V1.0.1, V1.0.2, … V1.0.10, V1.0.11
 - Larger feature updates: V1.1. Major updates: V2.0
-- Raise the version in `AppInfo.plist`, `Domain/ReleaseNotes.swift` and `CHANGELOG.md` together. Build numbers are not shown in the app
+- Raise the version in `AppInfo.plist`, `LiveInfo.plist`, `Domain/ReleaseNotes.swift` and `CHANGELOG.md` together. Build numbers are not shown in the app
 
 - History stays: when versions are grouped, keep saying what they were called first
 - A release or release tag only after the tests and the device checks, and only when the owner agrees

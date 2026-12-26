@@ -1,17 +1,18 @@
 # Testing
 
-## Status of V1.0.3
+## Status of V1.1
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 558 of 560 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
-| Package manifest in iOS mode | Resolves to one library product |
-| Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit and CoreBluetooth |
+| Core tests on Linux (Swift 6.2.4) | 567 of 569 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Package manifest in iOS mode | Resolves to two library products: the app and the extension for the Live Activity |
+| Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
 | Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for the previous Bosvoro Garage build (December 2026), with their own xtool. **Not done for the latest build**, so not for part scanning, invoices, languages, units, the Autodoc number, schema 15, the fixes of audits 4 to 6, the fixes of V1.0.1, the terms and scanner setting of V1.0.2 or the fixes of the [third audit](Audits/3-Parts-and-Clearing.md) |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
 | All other functions on an iPhone | **Not confirmed one by one**, see the checklist |
+| Live Activity on the Lock Screen and in CarPlay | **Not done**. Tested on Linux with a stand-in: which values, how often, the background and the end |
 | iOS Simulator | **Not done** |
 
 The type check finds mistakes in the app's own code. It does not prove that every Apple API is used correctly, and it cannot show layout problems.
@@ -30,6 +31,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `ListingImportTests.swift` covers reading an AutoScout24 page, with an invented car in the structure of real pages. `DownloadTests.swift` uses a small local web server for redirects, size limits, parallel downloads and cancelling. `RDWTests.swift` covers plates, RDW answers and filling in the form, with invented cars. `MaintenanceReportTests.swift` checks what is and is not in the maintenance PDF. `DocumentTests.swift` covers receipts, their backup and the APK reminder. `LanguageTests.swift` covers the two languages, the conversion of older inspections and the order of safety backups. `CarRecordTests.swift` covers specifications, tires, own services, the timeline and what is and is not in the sales dossier. `ReminderTests.swift` uses a stand-in for the iOS notification centre. `ExamplePhotoTests.swift` checks that every example photo exists, has a maker and licence, and belongs to an existing check.
 
 `OBDTests.swift` covers the OBD2 adapter: reading and refusing answers, connecting, live data, saving, clearing, and losing the connection at the worst moment, all with a simulated adapter.
+`OBDLiveDisplayTests.swift` covers live data on the Lock Screen and in CarPlay, with a stand-in for iOS.
 `OBDSafetyTests.swift` has a regression test for the findings of the [OBD2 audit](Audits/2-OBD2.md): damaged answers, late and expired commands, several modules, wrong car, unknown engine state, deleted scans, background and privacy.
 `Audit4Tests.swift` has a regression test for the findings of the [fourth audit](Audits/4-Modules-Invoices-and-Texts.md) about fuel, invoices, Autodoc, texts and numbers; those about OBD2 are in `OBDSafetyTests.swift`.
 `Audit5Tests.swift` does the same for the [fifth audit](Audits/5-Currencies-and-Numbers.md): invoices, numbers and the notes of a scan. The OBD2 tests are in `OBDSafetyTests.swift`, the one about listings in `ListingImportTests.swift`.
@@ -129,7 +131,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.0.3; the changelog shows V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.1; the changelog shows V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -174,6 +176,12 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] Read a car, go to Live data and back: a typed mileage is still there
 - [ ] Read again without saving: the app asks first
 - [ ] Open another vehicle while connected: the app says which vehicle the adapter is connected for
+- [ ] Live data > Lock Screen and CarPlay, with the simulated adapter: choose values, press Start, lock the iPhone. The values change on the Lock Screen and in the Dynamic Island for five minutes
+- [ ] The same with a real adapter, for fifteen minutes, with the screen off. The live data log has no gaps
+- [ ] The same in a car with CarPlay: the values are on the CarPlay Dashboard and readable at a glance
+- [ ] Remove the Live Activity from the Lock Screen: live data stops. Pull out the adapter: it says "Stopped" and shows no numbers
+- [ ] Force-quit the app during live data: within about 12 seconds the Lock Screen shows "Not live" and no numbers; it is gone after opening the app again
+- [ ] Turn off Live Activities for the app in iOS: a clear message, and live data works on the screen
 - [ ] The complete list for the real adapter in [OBD2 with Bluetooth](OBD2-Bluetooth.md#from-beta-to-final)
 
 **Workshop, mileage and costs**

@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.0.3</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.1</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -74,6 +74,7 @@
 | :--- | :--- |
 | **Fault codes** | Type them in, or read stored, pending and permanent codes with a Bluetooth adapter *(beta)* |
 | **Live data** | Follow values while they change, with the lowest and highest *(beta)* |
+| **Lock Screen and CarPlay** | Up to four live values of your choice as a Live Activity, only to look at *(beta, not yet proven in a car)* |
 | **Clearing** | Only after saving and a confirmation, with the engine off and the car standing still *(beta)* |
 
 The OBD2 scanner is **off by default**. You turn it on under **Settings > OBD2 scanner**, after accepting its [conditions](#terms-and-liability).

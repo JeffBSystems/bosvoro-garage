@@ -100,8 +100,8 @@ final class AttributionTests: XCTestCase {
                 XCTAssertEqual(listed["\(app)/\(path)|\(credit)"] ?? 0, count, "\(path): \(credit), zie Scripts/credits.txt")
             }
         }
-        // Beide bouwwijzen, die voor de iPhone en die voor de tests, gebruiken de controle.
-        XCTAssertEqual(try text("Package.swift").components(separatedBy: "plugins: [\"CreditCheck\"]").count, 3)
+        // De app, de uitbreiding voor het toegangsscherm en de tests gebruiken de controle.
+        XCTAssertEqual(try text("Package.swift").components(separatedBy: "plugins: [\"CreditCheck\"]").count, 4)
         XCTAssertTrue(try text("Plugins/CreditCheck/CreditCheck.swift").contains("Scripts/check-credits.sh"))
     }
 
@@ -110,7 +110,7 @@ final class AttributionTests: XCTestCase {
         let files = FileManager.default, copy = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? files.removeItem(at: copy) }
         try files.createDirectory(at: copy, withIntermediateDirectories: true)
-        for item in [".github", "AGENTS.md", "AppInfo.plist", "Branding", "Documentation", "NOTICE.md", "Package.swift", "Plugins", "README.md", "Scripts", "Sources", "Tests", "xtool.yml"] {
+        for item in [".github", "AGENTS.md", "AppInfo.plist", "Branding", "Documentation", "LiveInfo.plist", "NOTICE.md", "Package.swift", "Plugins", "README.md", "Scripts", "Sources", "Tests", "xtool.yml"] {
             try files.copyItem(at: Self.root.appendingPathComponent(item), to: copy.appendingPathComponent(item))
         }
         func check() throws -> Int32 {

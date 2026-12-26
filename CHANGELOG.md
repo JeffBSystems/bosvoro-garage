@@ -2,6 +2,10 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.1
+
+- **Live data on the Lock Screen and in CarPlay (Beta):** choose up to four values, such as engine speed and coolant temperature. They stay visible as a Live Activity while the iPhone is locked, and iOS 26 also shows it on the CarPlay Dashboard. Off by default, under Live data. Not yet proven with a real iPhone, adapter and car
+
 ## V1.0.3
 
 - **Terms of use and privacy policy:** the same look as the changelog, also when you first open the app

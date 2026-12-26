@@ -27,9 +27,10 @@ let package = hostTests
         targets: [
             .systemLibrary(name: "CSQLite"),
             .target(name: "CGarageSupport"),
+            .target(name: "GarageLive", swiftSettings: settings),
             .target(
                 name: "GarageCore",
-                dependencies: ["CSQLite", "CGarageSupport", "CoreBluetooth"],
+                dependencies: ["CSQLite", "CGarageSupport", "GarageLive", "CoreBluetooth"],
                 path: "Sources/BosvoroGarage",
                 exclude: ["App", "Components", "DesignSystem", "Features"],
                 sources: ["Models", "Database", "Repositories", "Domain", "Network", "Services/BluetoothAdapter.swift"],
@@ -40,7 +41,7 @@ let package = hostTests
             creditCheck,
             // Bestuurbare vervanger, zodat het echte Bluetooth-bestand van de app op Linux te testen is.
             .target(name: "CoreBluetooth", path: "Tests/CoreBluetoothFake", swiftSettings: settings),
-            .testTarget(name: "GarageCoreTests", dependencies: ["GarageCore", "CoreBluetooth"], exclude: ["Fixtures"], swiftSettings: settings),
+            .testTarget(name: "GarageCoreTests", dependencies: ["GarageCore", "GarageLive", "CoreBluetooth"], exclude: ["Fixtures"], swiftSettings: settings),
         ]
     )
     : Package(
@@ -48,12 +49,17 @@ let package = hostTests
         platforms: [.iOS(.v26)],
         products: [
             .library(name: "BosvoroGarage", targets: ["BosvoroGarage"]),
+            // Uitbreiding voor de Live Activity; xtool.yml zet haar in de app.
+            .library(name: "BosvoroGarageLive", targets: ["BosvoroGarageLive"]),
         ],
         targets: [
             .target(name: "CGarageSupport"),
+            // Gedeeld door de app en de uitbreiding.
+            .target(name: "GarageLive", swiftSettings: settings),
+            .target(name: "BosvoroGarageLive", dependencies: ["GarageLive"], swiftSettings: settings, plugins: ["CreditCheck"]),
             .target(
                 name: "BosvoroGarage",
-                dependencies: ["CGarageSupport"],
+                dependencies: ["CGarageSupport", "GarageLive"],
                 resources: [.copy("Resources/InspectionTemplates"), .copy("Resources/ExamplePhotos"), .copy("Resources/Brand"), .copy("Resources/Languages"), .copy("Resources/License")],
                 swiftSettings: settings,
                 linkerSettings: [.linkedLibrary("sqlite3")],

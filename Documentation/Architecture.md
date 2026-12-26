@@ -24,6 +24,8 @@ Names, logo shapes and file prefixes of the brand are in `Domain/Brand.swift`, t
 | `Services` | Photos, reminders, PDF drawing, lock, haptics | no |
 | `App`, `Features`, `Components`, `DesignSystem` | Interface | no |
 
+`Sources/BosvoroGarageLive` is the extension that draws live data on the Lock Screen and in CarPlay. It reads nothing itself: the app sends finished texts through ActivityKit. `Sources/GarageLive` holds the type that both share.
+
 `Sources/CGarageSupport` holds the CRC-32 and SHA-256 code. `Sources/CSQLite` is only used by the Linux tests.
 
 ## Decisions
