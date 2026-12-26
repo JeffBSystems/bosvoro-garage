@@ -21,6 +21,11 @@ Choices that hold for everything that follows:
 
 "Built" means: in the source code and tested on Linux. It does not mean tested on an iPhone.
 
+### Built, waiting for an iPhone
+
+- **Widgets** – V1.2, for the Home Screen and the Lock Screen: what is due next, for all cars or for one. See the [checklist](Testing.md#device-checklist)
+- **Live Activity** – V1.1, live OBD2 data on the Lock Screen and in CarPlay (beta)
+
 ### Planned
 
 This is going to be built. The version and the date are not yet confirmed.
@@ -43,7 +48,7 @@ A release tag follows only after the device checklist is complete.
 
 ## Ideas
 
-- Widgets and Live Activities
+- Choosing the car in the widget itself, so that you can have a widget per car. That needs App Intents data that only Xcode makes, and this app is also built without Xcode
 - Sync between devices, possibly together with the web panel
 
 ## Bosvoro ecosystem

@@ -10,7 +10,10 @@ bundleID: nl.bosvoroautomotive.garage
 product: BosvoroGarage
 infoPath: AppInfo.plist
 iconPath: Resources/AppIcon.png
-# Live Activity op het toegangsscherm en in CarPlay.
+# App Group: de map waar de app klaarzet wat de widgets tonen. In App.entitlements staat bewust geen commentaar; dat kan het ondertekenen laten mislukken.
+entitlementsPath: App.entitlements
+# Widgets, en live waarden op het toegangsscherm en in CarPlay.
 extensions:
   - product: BosvoroGarageLive
     infoPath: LiveInfo.plist
+    entitlementsPath: App.entitlements

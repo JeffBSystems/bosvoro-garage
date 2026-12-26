@@ -30,6 +30,12 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.2", headline: "Your garage at a glance.", items: [
+            new("square.grid.2x2", "Home Screen widgets", "See what is due without opening the app: Next up shows the first thing, Coming up lists all your cars, and One car follows the car you choose. Tap a widget to open that car."),
+            new("lock.iphone", "Lock Screen widgets", "The first thing that is due, as a line, a circle or a small card."),
+            new("calendar.badge.clock", "Counts down by itself", "The days until an APK, maintenance, a tire change or a payment change every night, also while the app stays closed."),
+            new("hand.raised", "Your choice", "Turn the widgets off, hide payments or choose the car under Settings > Widgets. License plates, amounts and notes are never on them."),
+        ], highlights: ["Home Screen widgets", "Lock Screen widgets"]),
         ReleaseNote(version: "V1.1.2", headline: "Clear about what went wrong.", items: [
             fixed("trash.slash", "Erase all data", "Erased text is also removed from the database file itself, and notifications that were already shown disappear too. If something is left, the app keeps saying so, also after a restart, and Try again removes only the rest."),
             fixed("checkmark.shield", "Clearing fault codes", "Nothing is cleared if a module answers for the first time during the last checks. The app reads the car again first."),

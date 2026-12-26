@@ -43,6 +43,7 @@ struct RootView: View {
         }
         .overlay { if model.isBlocked { UnreadableReplacementView().environment(model) } }
         .overlay { if lock.isLocked { Color(uiColor: .systemBackground).ignoresSafeArea() } }
+        .onOpenURL { model.open($0) }
         .onChange(of: scenePhase, initial: true) { _, phase in
             lock.sceneChanged(to: phase)
             // Op de achtergrond stopt alles met Bluetooth, behalve live waarden die op het toegangsscherm staan.

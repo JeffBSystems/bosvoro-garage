@@ -61,12 +61,15 @@ enum PreferenceKey {
     static let pdfLanguage = "pdf.language"
     static let liveActivity = "obd.live.activity"
     static let liveTiles = "obd.live.tiles"
+    static let widgets = "widgets.on"
+    static let widgetPayments = "widgets.payments"
+    static let widgetCar = "widgets.car"
     static let country = "region.country"
     static let language = "region.language"
     static let units = "region.units"
     /// Eigen sleutel van iOS voor de taal van een app.
     static let systemLanguages = "AppleLanguages"
-    static let all = [country, language, units, systemLanguages, reminderTopics, pdfLanguage, appearance, haptics, lockEnabled, lockDelay, defaultFuel, defaultCategory, defaultTemplate, navigation, apkReminderDays, liveActivity, liveTiles]
+    static let all = [country, language, units, systemLanguages, reminderTopics, pdfLanguage, appearance, haptics, lockEnabled, lockDelay, defaultFuel, defaultCategory, defaultTemplate, navigation, apkReminderDays, liveActivity, liveTiles, widgets, widgetPayments, widgetCar]
 }
 
 enum Appearance: String, CaseIterable, Identifiable {

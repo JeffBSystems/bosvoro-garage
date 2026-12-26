@@ -36,8 +36,9 @@ struct SettingsView: View {
             } header: { Text(tr("Security")) } footer: {
                 Text(tr("Your device passcode works as a fallback. Files use the standard iOS protection; the database is not encrypted separately. Exported backups and PDFs are not encrypted."))
             }
-            Section(tr("Notifications")) {
+            Section {
                 NavigationLink { NotificationSettingsView() } label: { Label(tr("Notifications"), systemImage: "bell") }
+                NavigationLink { WidgetSettingsView() } label: { Label(tr("Widgets"), systemImage: "square.grid.2x2") }
             }
             Section(tr("Inspection")) {
                 Toggle(tr("Haptic feedback"), isOn: $haptics)

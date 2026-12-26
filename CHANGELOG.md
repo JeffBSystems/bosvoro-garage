@@ -2,6 +2,24 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.2
+
+Widgets for the Home Screen and the Lock Screen. Your data, settings and backups keep working, and the database stays at version 16.
+
+### Widgets
+
+- **Next up** (small, and on the Lock Screen): the first thing that is due, for all your cars
+- **Coming up** (medium and large): a list of all your cars with APK, maintenance, tire changes and payments
+- **One car** (small and medium): what is due for the car you choose under **Settings > Widgets**
+- **Counting down:** the days change every night, also while the app stays closed. A limit in distance uses the last mileage you entered
+- **Tap a widget** to open that car, or the payment or the tires
+- **Settings > Widgets:** turn them off, hide payments and choose the car
+
+### Privacy
+
+- Widgets show the names of your cars, what is due and when, also while the app is locked. License plates, vehicle identification numbers, amounts and notes are never passed on to them
+- **Erase all data** also empties the widgets
+
 ## V1.1.2
 
 A release with only fixes. Your data, settings and backups keep working, and the database stays at version 16.

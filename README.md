@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.1.2</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.2</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -64,6 +64,11 @@
 | **Parts** | Stock, reservations, minimum and value. Scan the barcode of a box, read parts from a PDF invoice, or search a part on Autodoc |
 | **Tools** | Where a tool is, who borrowed it and when it needs an inspection or calibration |
 | **Procedures and projects** | Your own step-by-step instructions, and repairs with tasks, parts, budget and photos |
+
+| At a glance | |
+| :--- | :--- |
+| **Widgets** | What is due next for your cars, on the Home Screen and the Lock Screen *(not yet tried on an iPhone)* |
+| **Reminders** | Notifications for APK, maintenance, payments, tires and more, made on your iPhone |
 
 | Costs and reports | |
 | :--- | :--- |

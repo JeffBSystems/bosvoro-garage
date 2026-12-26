@@ -124,6 +124,7 @@
 1|Sources/BosvoroGarage/Domain/VehicleLabels.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/VehicleSpecs.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/VehicleTimeline.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Domain/WidgetPlan.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/ZipArchive.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Accidents/AccidentViews.swift|Made by Jeffrey Boszhard
 2|Sources/BosvoroGarage/Features/Accidents/AccidentViews.swift|BrandFooter()
@@ -179,6 +180,8 @@
 1|Sources/BosvoroGarage/Features/Settings/SettingsView.swift|Made by Jeffrey Boszhard
 3|Sources/BosvoroGarage/Features/Settings/SettingsView.swift|BrandFooter()
 2|Sources/BosvoroGarage/Features/Settings/SettingsView.swift|Brand.developer
+1|Sources/BosvoroGarage/Features/Settings/WidgetSettingsView.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Features/Settings/WidgetSettingsView.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Vehicles/ComparisonView.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Vehicles/ListingImportSection.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Vehicles/PlateLookupSection.swift|Made by Jeffrey Boszhard
@@ -234,12 +237,15 @@
 1|Sources/BosvoroGarage/Services/PhotoProcessor.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Services/ReminderService.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Services/StoredPDF.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarageLive/GarageWidgets.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarageLive/LiveDataWidget.swift|Made by Jeffrey Boszhard
 1|Sources/CGarageSupport/attribution.c|Made by Jeffrey Boszhard
 1|Sources/CGarageSupport/checksums.c|Made by Jeffrey Boszhard
 1|Sources/CGarageSupport/include/CGarageSupport.h|Made by Jeffrey Boszhard
 1|Sources/CSQLite/module.modulemap|Made by Jeffrey Boszhard
 1|Sources/CSQLite/shim.h|Made by Jeffrey Boszhard
+1|Sources/GarageLive/GarageWidgetData.swift|Made by Jeffrey Boszhard
+1|Sources/GarageLive/GarageWidgetStorage.swift|Made by Jeffrey Boszhard
 1|Sources/GarageLive/LiveDataAttributes.swift|Made by Jeffrey Boszhard
 1|Tests/CoreBluetoothFake/CoreBluetooth.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/AccidentTests.swift|Made by Jeffrey Boszhard
@@ -297,6 +303,7 @@
 1|Tests/GarageCoreTests/TranslationTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/TripTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/VehicleLabelTests.swift|Made by Jeffrey Boszhard
+1|Tests/GarageCoreTests/WidgetTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/WorkflowTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/WorldwideTests.swift|Made by Jeffrey Boszhard
 1|xtool.yml|Made by Jeffrey Boszhard

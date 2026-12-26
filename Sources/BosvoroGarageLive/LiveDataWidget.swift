@@ -12,7 +12,12 @@ import WidgetKit
 
 @main
 struct GarageLiveBundle: WidgetBundle {
-    var body: some Widget { LiveDataWidget() }
+    var body: some Widget {
+        NextUpWidget()
+        ComingUpWidget()
+        OneCarWidget()
+        LiveDataWidget()
+    }
 }
 
 /// Live waarden uit de auto buiten de app. Alleen om te bekijken: er zit geen knop in en er gaat niets naar de auto.

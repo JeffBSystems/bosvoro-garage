@@ -110,9 +110,11 @@ Enable Developer Mode if prompted and trust the developer in iOS Settings > Gene
 
 The bundle ID in `xtool.yml` is `nl.bosvoroautomotive.garage`. Do not change it: iOS would see another app again, without your data.
 
-### The extension for the Live Activity
+### The extension for widgets and the Live Activity
 
-Since V1.1 the package has a second product, `BosvoroGarageLive`, listed under `extensions` in `xtool.yml`. It draws live data on the Lock Screen and in CarPlay. It needs xtool 1.14 or newer, no entitlements and no app group. It gets its own App ID below that of the app, and a free Apple ID can register ten in seven days. `CFBundleShortVersionString` and `CFBundleVersion` must be the same in `AppInfo.plist` and `LiveInfo.plist`; a test checks that. **Not yet built or signed with `xtool-custom`.**
+Since V1.1 the package has a second product, `BosvoroGarageLive`, listed under `extensions` in `xtool.yml`. It draws the widgets, and live data on the Lock Screen and in CarPlay. It needs xtool 1.14 or newer. It gets its own App ID below that of the app, and a free Apple ID can register ten in seven days. `CFBundleShortVersionString` and `CFBundleVersion` must be the same in `AppInfo.plist` and `LiveInfo.plist`; a test checks that.
+
+Since V1.2 the app and the extension also share an **App Group**, `group.nl.bosvoroautomotive.garage` in `App.entitlements`. It is the folder in which the app puts what the widgets show; your own data stays where it is. xtool registers the group with your Apple account at the first install and gives it a name with a code in it (`group.XTL-….nl.bosvoroautomotive.garage`); the app finds that name by itself. A free Apple ID may use one group per app. Keep `App.entitlements` free of comments: they can make signing fail. **The App Group has not yet been signed with `xtool-custom`.**
 
 ## 5. Updating
 
@@ -143,6 +145,9 @@ Set the trusted anisette URL again if required. You can put the PATH, library pa
 | Swift module version mismatch | Match Swift compiler and iPhoneOS SDK. |
 | Bundle ID unavailable | Use an identifier registered to your own Apple team; changing it creates a separate app/data container. |
 | The app installs, but no Live Activity appears | Check that `xtool/BosvoroGarage.app/PlugIns/BosvoroGarageLive.appex` exists, and iOS Settings > Apps > Bosvoro Garage > Live Activities. |
+| Signing fails on an app group the first time | The app and the extension both register the group. Run the same command once more; the group exists by then. |
+| Widgets say "Open Bosvoro Garage" | Open the app once. If it stays, look at Settings > Widgets in the app: it says so if the App Group is missing. |
+| Bosvoro Garage is not in the list of widgets | Open the app once after installing, then restart the iPhone. Check that `BosvoroGarageLive.appex` is in the app. |
 | App expired | Re-sign and reinstall without deleting the app. |
 | Build works but install fails | Collect the failing stage and sanitized error, check device trust and signing. |
 

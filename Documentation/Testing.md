@@ -1,18 +1,19 @@
 # Testing
 
-## Status of V1.1.2
+## Status of V1.2
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 633 of 635 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
-| Package manifest in iOS mode | Resolves to two library products: the app and the extension for the Live Activity |
+| Core tests on Linux (Swift 6.2.4) | 653 of 655 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
-| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.1.2 on December 26, 2026, with their own xtool. This says nothing yet about how the app works |
+| Compile with the iOS SDK, sign and install | **Not done for V1.2**, which adds an App Group to the signing. Done by the owner, Jeffrey Boszhard, for V1.1.2 on December 26, 2026, with their own xtool. This says nothing yet about how the app works |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
 | All other functions on an iPhone | **Not confirmed one by one**, see the checklist |
 | Live Activity on the Lock Screen and in CarPlay | **Not done**. Tested on Linux with a stand-in: which values, how often, the background and the end |
+| Widgets on the Home Screen and the Lock Screen | **Not done**. Tested on Linux: what is shown on which day, privacy, languages, the shared file and the links. Not how it looks |
 | iOS Simulator | **Not done** |
 
 The type check finds mistakes in the app's own code. It does not prove that every Apple API is used correctly, and it cannot show layout problems.
@@ -27,6 +28,8 @@ Scripts/test.sh --parallel
 They cover the database and migrations, direct saving, progress, defects, costs, OBD2, maintenance, template, demo data, SQL import and export, backup and restore (including damaged and malicious files) and report contents. They also cover the lock rules, drafts and recovery from a damaged database. They use a separate `.build-host` folder.
 
 `SQLExportTests.swift`, `OBDEvidenceTests.swift` and `DataAccuracyTests.swift` hold the regression tests for issues #9 to #24, fixed in V1.1.1. The faults were reproduced on an unchanged copy of V1.1 first.
+
+`WidgetTests.swift` covers the widgets: counting down, time zones, distance, payments, the chosen car, what must never be on them, and finding the App Group after signing.
 
 `EraseTests.swift` holds the regression tests for V1.1.2 (issues #16, #26 and #28 to #36), with more in `OBDEvidenceTests.swift` (#12, #37) and `ReminderTests.swift` (#30). The faults of #12, #26, #28, #29, #31, #33, #34 and #36 were reproduced on an unchanged copy of V1.1.1 first; the others follow from the code of that version.
 
@@ -135,10 +138,26 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.1.2; the changelog shows V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.2; the changelog shows V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.2**
+
+- [ ] Building, signing with the App Group and installing over V1.1.2 works, and all your data is still there
+- [ ] Settings > Widgets shows no warning about an App Group
+- [ ] Hold the Home Screen > Edit > Add Widget > Bosvoro Garage: Next up, Coming up and One car are there, in every size, with their names in the language of the app
+- [ ] The widgets show the right car, what is due and the right number of days, also in dark mode and with tinted or clear icons
+- [ ] Change an APK date in the app: the widgets follow within a few seconds. Change the mileage: a limit in distance follows
+- [ ] The number of days goes down after midnight without opening the app
+- [ ] Tap Next up, a line in Coming up and One car: the right car opens, also if the app was closed or locked
+- [ ] Lock Screen: the line, the circle and the card are readable, also while the iPhone is locked
+- [ ] Settings > Widgets: turning off, hiding payments and another car show on the widgets
+- [ ] Another language, also Arabic: the texts and the direction follow
+- [ ] Restart the iPhone and look before unlocking, and after: no wrong data
+- [ ] Erase all data (after a full backup): the widgets no longer show a car
+- [ ] The Live Activity of the OBD2 scanner still works
 
 **V1.1.2**
 - [ ] Make a full backup first, then install over V1.1.1: everything is still there

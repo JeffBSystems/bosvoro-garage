@@ -24,7 +24,9 @@ Names, logo shapes and file prefixes of the brand are in `Domain/Brand.swift`, t
 | `Services` | Photos, reminders, PDF drawing, lock, haptics | no |
 | `App`, `Features`, `Components`, `DesignSystem` | Interface | no |
 
-`Sources/BosvoroGarageLive` is the extension that draws live data on the Lock Screen and in CarPlay. It reads nothing itself: the app sends finished texts through ActivityKit. `Sources/GarageLive` holds the type that both share.
+`Sources/BosvoroGarageLive` is the extension that draws live data on the Lock Screen and in CarPlay. It reads nothing itself: the app sends finished texts through ActivityKit. `Sources/GarageLive` holds the types that both share.
+
+The same extension draws the widgets. The app writes `widgets.json` into the folder of the App Group (`Domain/WidgetPlan.swift`), and only when something changed: names of cars, what is due, a day or a distance, and the texts in the language of the app. The extension works out the days itself, with one version for every night, and never opens the database. xtool gives the App Group another name when it signs, so both look up the real name in the signing profile (`GarageWidgetStorage`). Without an App Group the widgets stay empty and the rest of the app works.
 
 `Sources/CGarageSupport` holds the CRC-32 and SHA-256 code. `Sources/CSQLite` is only used by the Linux tests.
 
