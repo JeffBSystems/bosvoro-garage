@@ -28,11 +28,12 @@ The Vgate iCar Pro is expected to appear as `IOS-Vlink`, with service `18F0`, no
 - Reads the emission-related data of standard OBD2 (SAE J1979): services 01, 02, 03, 07, 09 and 0A. Clears with service 04
 - ABS, airbag and comfort systems use commands of the manufacturer and are not read
 - `OBDCommand.isAllowed` is the only gate to the adapter: the Bluetooth code only accepts an `OBDRequest`, which cannot be made for anything else. Programming, coding and actuator tests are impossible
-- Only freeze frame 0 is read, of every module that has one
+- Only freeze frame 0 is read, of every module that has one. A module with a fault code that does not answer is named as "no answer" and the scan is incomplete; only an empty freeze frame or a refusal counts as "has none"
 - Clearing is not possible in a car that does not report RPM or speed, because the app then cannot establish that the engine is off and the car stands still
 - A module that first answers after the fault codes were read is asked for them once more. If it stays silent, the scan is incomplete and clearing is blocked, or reported as not verified
 - When a list is asked twice, the second valid answer of a module replaces its first. A code that is gone then is kept as "seen once", on the screen, in the notes and in the test report. No answer, a refusal or a damaged answer never removes a code
-- Before clearing, the saved scan must still have every code with exactly the module it was read from. A module that was changed or emptied by hand blocks clearing
+- Saving also keeps the original scan, apart from the session you can edit. You see it with the session, it is in both kinds of backup, and it cannot be changed
+- Before clearing, that original must be there and unchanged, and the saved scan must still have every code with its own module, status and freeze frame. Your own notes, description and severity do not matter
 - Clearing is not possible when modules report different vehicle identification numbers, also not after confirming the vehicle. Saving the scan is possible
 - Clearing also erases the freeze frame and resets the readiness monitors. Permanent codes disappear only when the car itself finds that the fault is gone
 - Diesel cars before 2004, petrol cars before 2001 and electric cars may not answer at all
@@ -75,7 +76,7 @@ As an expectation: with 50 to 150 ms for each answer, one value updates about 6 
 
 | What | Where | Contains |
 | --- | --- | --- |
-| Live data log | Adapter screen > Live data logs | CSV with each value, clock time, module, response time, missed values and the reason it stopped |
+| Live data log | Adapter screen > Live data logs | CSV with each value, clock time, module, response time, missed values and the reason it stopped. The last ten are kept; two in the same second each get their own file |
 | Test report | Adapter screen > Share test report | Bluetooth services found, kind of writes, protocol, modules, supported values, response times, last commands with raw answers |
 | Error log | Settings | Errors with their code |
 

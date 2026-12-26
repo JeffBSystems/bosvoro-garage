@@ -1,6 +1,6 @@
 # Roadmap
 
-Nothing on this page is in the app, unless it says so. The owner keeps the planning on a private board.
+The [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) shows which features are ideas, planned, in development, implemented or released. This page has the thinking behind them; nothing here is in the app, unless it says so. Bugs are in [GitHub Issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues).
 
 ## Before the first release
 

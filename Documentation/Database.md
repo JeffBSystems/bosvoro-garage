@@ -13,14 +13,14 @@ The app uses the SQLite library in iOS. The file is `Application Support/Bosvoro
 | Type | Stored as |
 | --- | --- |
 | ID | UUID text |
-| Date | Integer, milliseconds since 1970 |
+| Date | Integer, milliseconds since 1970. The days of a recurring expense are midnight where they were entered, or midnight UTC where that could be two days; `RecurringExpense.day` reads the same day in every time zone |
 | Money | Integer, hundredths of the chosen currency |
 | Enum | Text |
 | Boolean | 0 or 1 |
 
 Distances are always kilometers, fuel liters, and temperatures °C. `UnitSystem` converts only when showing and entering.
 
-## Tables (schema version 14)
+## Tables (schema version 15)
 
 | Table | Purpose | When its parent is deleted |
 | --- | --- | --- |
@@ -32,6 +32,7 @@ Distances are always kilometers, fuel liters, and temperatures °C. `UnitSystem`
 | `inspection_items` | Copied template items and results | Deleted with inspection |
 | `defects` | Defects | Deleted with vehicle; kept without link when the inspection goes |
 | `diagnostic_sessions` | OBD2 sessions | Same as defects |
+| `scan_originals` | The original of a scan with the adapter, as JSON with a SHA-256. Written once; a trigger refuses every change. No VIN or mileage | Deleted with session |
 | `diagnostic_codes`, `diagnostic_measurements`, `diagnostic_monitors` | Session contents | Deleted with session |
 | `maintenance_records` | Completed work | Deleted with vehicle |
 | `maintenance_tasks` | Planned work | Deleted with vehicle |
@@ -86,6 +87,7 @@ Migrations are in `Database/Schema.swift` and, from version 4, `Database/SchemaV
 | 12 | `vehicles.labels`: own labels, separated by commas |
 | 13 | `parts.barcode`: EAN or another code of the packaging; a UPC is stored as an EAN-13 |
 | 14 | `parts.shop_number` and `parts.shop_page`: item number and page of the part on Autodoc |
+| 15 | New table `scan_originals`: what the app read from the car, apart from the session that can be edited |
 
 To change the schema:
 

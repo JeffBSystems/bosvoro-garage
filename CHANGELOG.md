@@ -2,6 +2,28 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.0.1
+
+### Workshop and invoices
+
+- **Unit of a part:** cannot change any more once there is stock, a reservation or history, so 5 L never turns into 5 ml ([#1](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/1))
+- **Invoices:** a minus sign apart from the amount, such as `- 7,49`, is never read as a purchase. The line is under "Left out", with the reason ([#3](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/3))
+
+### Amounts and dates
+
+- **Amounts:** a point, comma, space or other sign per thousand in the wrong place is refused, also in Arabic digits. `12.50,00` is no longer read as 1250 ([#2](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/2))
+- **Recurring payments** keep their day in every time zone, with reminders, when editing and after a restore ([#7](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/7))
+
+### OBD2 (Beta)
+
+- **Freeze frame:** a module with a fault code that does not answer is named, and the scan is then incomplete ([#4](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/4))
+- **Original scan:** kept apart from what you edit, and shown with the session. Clearing is only possible when the original is unchanged and the saved codes still have their own module, status and freeze frame ([#5](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/5))
+- **Live data logs:** two logs in the same second no longer overwrite each other ([#8](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/8))
+
+### Backup
+
+- **Restore:** a damaged or fake ZIP is refused before it can fill the memory ([#6](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/6))
+
 ## V1.0
 
 Everything that was numbered V3.0 to V4.0.4 before is now V1.0. OBD2 with an adapter is in beta: it was tested with a simulated car, **not with a real adapter or car**. Not every screen has been checked on an iPhone; see [Testing](Documentation/Testing.md).

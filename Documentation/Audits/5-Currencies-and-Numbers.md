@@ -1,6 +1,6 @@
 # Audit 5: six reported findings, checked one by one
 
-December 26, 2026. Reference: commit `d189cf8`, after [audit 4](4-Modules-Invoices-and-Texts.md). The findings came from a static audit with ChatGPT. Each was first reproduced, or not, with a test on the unchanged code.
+December 26, 2026. Reference: commit `d189cf8`, after [audit 4](4-Modules-Invoices-and-Texts.md). The findings came from a static audit. Each was first reproduced, or not, with a test on the unchanged code.
 
 > Tested on Linux with a simulated car. **No iPhone, iOS SDK, Bluetooth adapter or car was used.** A simulation proves the logic of the app, not the behavior of a real adapter or car. OBD2 stays in beta.
 

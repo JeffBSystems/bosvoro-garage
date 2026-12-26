@@ -1,6 +1,6 @@
 # Audits
 
-Checks of the source code before V1.0, in order. Every finding has its cause, fix and test. They were done on Linux with a simulated car, not on an iPhone, adapter or car.
+Checks of the source code before V1.0, in order. Everything found since then is in [GitHub Issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues). Every finding has its cause, fix and test. They were done on Linux with a simulated car, not on an iPhone, adapter or car.
 
 | Audit | About |
 | --- | --- |

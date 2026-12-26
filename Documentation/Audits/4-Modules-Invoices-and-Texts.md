@@ -1,6 +1,6 @@
 # Audit 4: late modules, invoices, Autodoc, currencies and texts
 
-December 26, 2026. The numbers are those of the cards on the private development board of the owner. Findings #87 to #95 came from a static audit with ChatGPT, #96 to #101 from an own audit.
+December 26, 2026. The numbers are from the planning of that time and are not GitHub issues. Findings #87 to #95 came from a static audit, #96 to #101 from a second one.
 
 > Tested on Linux with a simulated car. **No iPhone, camera, iOS SDK, adapter, car or real Autodoc page was used.** OBD2 stays in beta.
 

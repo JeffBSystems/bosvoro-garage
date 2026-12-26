@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.0</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.0.1</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -23,7 +23,9 @@
   <a href="#your-data-and-privacy">Privacy</a> ·
   <a href="#good-to-know">Good to know</a> ·
   <a href="#documentation">Documentation</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap">Roadmap</a> ·
+  <a href="https://github.com/JeffreyBoszhard/bosvoro-garage/issues">Issues</a>
 </p>
 
 ---
@@ -161,14 +163,19 @@ More: [Backup and restore](Documentation/Backup-Restore.md).
 | [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md) | [Database](Documentation/Database.md) |
 | [Backup and restore](Documentation/Backup-Restore.md) | [Testing](Documentation/Testing.md) |
 | [Changelog](CHANGELOG.md) | [Error handling](Documentation/Error-Handling.md) |
-| [Roadmap](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |
+| [Feature roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) and [notes](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |
 | | [Audits](Documentation/Audits/README.md) and [brand](Documentation/Branding.md) |
 
 ## Contribute
 
-Found a bug or have an idea? Open an [issue](https://github.com/JeffreyBoszhard/bosvoro-garage/issues) with the version, the steps and what you expected. Leave out license plates, VINs and other personal data.
+- **Found a bug?** Check the [open issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues) first, then open a new one with the version, the steps, what you expected and what happened. Leave out license plates, VINs and other personal data
+- **Curious what is coming?** Planned and finished features are on the [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap). Have an idea? Open an issue for that too
 
 Pull requests are welcome. Read [AGENTS.md](AGENTS.md) first, add a test and leave the attribution as it is. New source files start with the same notice as the others, and your contribution falls under the same license and additional terms. Run the tests on Linux or WSL2 with `Scripts/test.sh --parallel`.
+
+## Made with help of AI
+
+AI tools were used while making this app, for writing, checking and testing code and texts. Jeffrey Boszhard decides what goes into the app. The app itself contains no AI service and sends nothing to one.
 
 ## Bosvoro Automotive
 

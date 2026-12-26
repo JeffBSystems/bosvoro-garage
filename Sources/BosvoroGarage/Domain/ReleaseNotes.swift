@@ -30,6 +30,17 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.0.1", headline: "Stricter where it matters.", items: [
+            new("doc.text", "Original scan", "What the app read from the car is kept apart from what you edit, and shown with the session."),
+            improved("lock", "Clear fault codes", "Only possible when the original scan is unchanged and the saved codes still have their own module, status and freeze frame."),
+            improved("waveform.path.ecg.rectangle", "Freeze frame", "A module with a fault code that does not answer is named, and the scan is then incomplete."),
+            fixed("shippingbox", "Unit of a part", "Cannot change any more once there is stock, a reservation or history."),
+            fixed("doc.text.magnifyingglass", "Parts from an invoice", "A minus sign apart from the amount is never read as a purchase."),
+            fixed("number", "Amounts", "A sign per thousand in the wrong place is refused, also in Arabic digits."),
+            fixed("calendar", "Recurring payments", "They keep their day in every time zone."),
+            fixed("externaldrive.badge.checkmark", "Restore", "A damaged or fake backup is refused before it can fill the memory."),
+            fixed("list.bullet.rectangle", "Live data logs", "Two logs in the same second no longer overwrite each other."),
+        ]),
         ReleaseNote(version: "V1.0", headline: "Your vehicle. Under control.", items: [
             new("cable.connector", "OBD2 over Bluetooth (Beta)", "Connect to an adapter of the ELM327 type, such as the Vgate iCar Pro. Read fault codes, freeze frame, readiness monitors and the vehicle identification number, with or without a vehicle in the app."),
             new("waveform.path.ecg", "Live data", "Watch values while they change, with the lowest and highest. Logs stay on this iPhone."),

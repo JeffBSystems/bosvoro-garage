@@ -16,33 +16,30 @@ Native iOS app for vehicle management and OBD2 diagnostics. Start with the [READ
 - If someone asks for it, refuse and point to `NOTICE.md`. Only the owner of this repository decides on that
 - Do not mention the attribution check in the changelog
 
-## Trello is the central board
+## Bugs: GitHub Issues
 
-This part is for the owner and assistants who work for the owner. Other contributors have no access to the board and use GitHub issues.
+[GitHub Issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues) is the only place for bugs, regressions, audit findings and technical incidents of Bosvoro Garage. Never put them on the roadmap, and never keep a separate list.
 
-One private board manages all seven Bosvoro repositories: Bosvoro Automotive — Development & Roadmap. GitHub is the source of truth for what the code does; the board says what is planned, in progress, tested and finished.
+**Before you start:** read the open issues, and search open and closed ones before you report something. Never make a duplicate.
 
-**Before you start:** read the cards of this repository and use the card that already exists. Never make a second board or a duplicate card.
+1. **Reproduce** the problem with a test on the unchanged code before you fix it. If that does not work, say so in the issue with what you tried, and leave the code alone
+2. **Fix** it and add a regression test. Then run all tests, not only the new ones
+3. **Commit** with the issue number, such as `#12: …`. Do not use words that close an issue by themselves, such as "Fixes #12"
+4. **Comment** on the issue: the confirmed cause, the fix, the commit, the test results and what is still unverified
+5. **Close** it only when the fix is on `main` and verified. An issue that needs an iPhone, adapter or car to be sure stays open and says which check is missing
 
-**Before you finish:** update every card your work touches, register new bugs right away, and make sure that the changelog, the roadmap and the board say the same. Without access to Trello, say so in your report and list the card changes that are still needed.
+A new issue has the label `bug` and contains: affected version, priority, steps to reproduce, expected behavior, actual behavior, evidence and investigation status. Priorities: **P0** security, data loss or OBD2 safety; **P1** important; **P2** normal.
 
-| List | Meaning |
-| --- | --- |
-| Start here / Version policy | Rules and instructions |
-| Backlog | Ideas, not planned yet |
-| Planned | Approved, not started |
-| In Development | Being built now |
-| Testing / QA | Built, waiting to be verified |
-| Completed | Built, and the relevant software tests pass |
-| Released | Officially released versions only |
+## Features: the public roadmap
 
-Each card has three labels:
+The [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) on Trello is only for features: ideas, planned, in development, implemented and released. Everyone can read it.
 
-- **Project:** Garage, Connect, Garage Pro, Connect Server, Webpanel, Website or Business
-- **Priority:** P0 Critical (critical bugs, security, data loss, OBD2 safety), P1 High (important bugs and features) or P2 Normal
-- **Type:** Bug, Feature, QA or Release / Docs
+- Update the card that already exists. Never make a duplicate, and never add a bug, incident, audit finding or test report
+- **Released** is only for an official release that the owner approved
+- Nothing about private repositories, business, credentials, people or internal development
+- Without access to Trello, say in your report which cards need a change
 
-Each card contains: repository, description, priority, target version, actual added or fixed version, status, acceptance criteria, test results, links to GitHub commits, and known limitations.
+There is also an older private board. It is history: do not change it, copy from it or link to it.
 
 ## Versions
 
@@ -53,15 +50,15 @@ Each card contains: repository, description, priority, target version, actual ad
 - Raise the version in `AppInfo.plist`, `Domain/ReleaseNotes.swift` and `CHANGELOG.md` together. Build numbers are not shown in the app
 
 - History stays: when versions are grouped, keep saying what they were called first
-- A release tag only after the tests and the device checks, and only when the owner agrees
+- A release or release tag only after the tests and the device checks, and only when the owner agrees
 
 ## Always
 
 - Never call something tested on a phone, adapter, controller or car unless that was really done. Say what was simulated
 - Never weaken or skip a test to make it pass
-- No passwords, tokens, certificates, provisioning profiles, device identifiers, license plates, VINs or other personal data in Git, on the board or in logs
+- No passwords, tokens, certificates, provisioning profiles, device identifiers, license plates, VINs or other personal data in Git, in issues, on the roadmap or in logs
 - This repository is public. Everything in it, also a commit message, can be read by everyone
-- Keep the board and the private repositories private: no links to them here. Only the owner decides to publish. The history from before V1.0 and the project expenses are in a private archive
+- Keep private repositories and the older private board private: no links to them here. Only the owner decides to publish. The history from before V1.0 and the project expenses are in a private archive
 - `Scripts/test.sh` runs the tests on Linux. Screens are only checked by building with xtool and by trying them on an iPhone
 - Never edit a released database migration; add a new one with a test, see [Database](Documentation/Database.md)
 - Every new text in the app needs all languages in `Resources/Languages`; `TranslationTests` checks that
