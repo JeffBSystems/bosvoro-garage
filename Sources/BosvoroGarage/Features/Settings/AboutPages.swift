@@ -7,9 +7,9 @@
 
 import SwiftUI
 
-// Changelog en Licenses in de stijl van het logo: antraciet, elektrisch blauw en brede, schuine koppen.
+// Changelog, Licenses, voorwaarden en privacybeleid in de stijl van het logo: antraciet, elektrisch blauw en brede, schuine koppen.
 
-private extension View {
+extension View {
     /// Brede, zware en schuine letters zoals in het woordmerk. Groeit mee met de tekstgrootte van iOS.
     func brandTitle(_ style: Font.TextStyle) -> some View { font(.system(style, weight: .black)).fontWidth(.expanded).italic() }
     /// Klein label in hoofdletters boven een blok.
@@ -18,7 +18,7 @@ private extension View {
 }
 
 /// De schuine streep uit het logo.
-private struct BrandSlash: View {
+struct BrandSlash: View {
     var body: some View {
         BrandShape(source: BrandPath("M0 20 L10 0 L24 0 L14 20 Z", width: 24, height: 20))
             .fill(LinearGradient(colors: [Color(red: 0.42, green: 0.7, blue: 1), Color(uiColor: Brand.printBlue)], startPoint: .top, endPoint: .bottom))
@@ -28,7 +28,7 @@ private struct BrandSlash: View {
 }
 
 /// Donker vlak bovenaan; ook in de lichte weergave donker, zoals het app-icoon.
-private struct AboutHero<Extra: View>: View {
+struct AboutHero<Extra: View>: View {
     let title: String, text: String
     @ViewBuilder let extra: () -> Extra
 
@@ -46,7 +46,7 @@ private struct AboutHero<Extra: View>: View {
     }
 }
 
-private struct AboutPage<Content: View>: View {
+struct AboutPage<Content: View>: View {
     let title: String
     @ViewBuilder let content: () -> Content
 

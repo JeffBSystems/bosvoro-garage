@@ -1,6 +1,6 @@
 # Testing
 
-## Status of V1.0.2
+## Status of V1.0.3
 
 | Check | Result |
 | --- | --- |
@@ -129,7 +129,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.0.2; the changelog shows V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.0.3; the changelog shows V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -141,6 +141,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] The scanner is off: no button on the dashboard, and Workshop and a vehicle show that it is off, also with the simulated adapter
 - [ ] Settings > OBD2 scanner: turning on only works after every condition; turning off disconnects the adapter
 - [ ] Erase all data: the terms are asked again and the scanner is off
+- [ ] Terms and privacy policy look like the changelog, start with every card open, and each card closes and opens
 - [ ] Terms, privacy policy and conditions with the largest text, in Arabic and with VoiceOver
 
 **V1.0.1**

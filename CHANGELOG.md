@@ -2,6 +2,10 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.0.3
+
+- **Terms of use and privacy policy:** the same look as the changelog, also when you first open the app
+
 ## V1.0.2
 
 - **Terms of use:** shown when you first open the app, in your own language. You can continue after accepting them ([text](TERMS.md))

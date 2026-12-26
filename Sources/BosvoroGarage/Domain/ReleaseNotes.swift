@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.0.3", headline: "One look.", items: [
+            improved("paintbrush", "Terms and privacy policy", "The same look as the changelog, also when you first open the app."),
+        ]),
         ReleaseNote(version: "V1.0.2", headline: "Clear agreements.", items: [
             new("doc.plaintext", "Terms of use", "Shown when you first open the app, in your own language."),
             new("hand.raised", "Privacy policy", "What stays on your iPhone, and when the app uses the internet."),

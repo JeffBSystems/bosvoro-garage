@@ -170,7 +170,7 @@
 1|Sources/BosvoroGarage/Features/Settings/DiagnosticsLogView.swift|Made by Jeffrey Boszhard
 2|Sources/BosvoroGarage/Features/Settings/DiagnosticsLogView.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Settings/LegalViews.swift|Made by Jeffrey Boszhard
-3|Sources/BosvoroGarage/Features/Settings/LegalViews.swift|BrandFooter()
+2|Sources/BosvoroGarage/Features/Settings/LegalViews.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Settings/NotificationSettingsView.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Features/Settings/NotificationSettingsView.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Settings/SettingsView.swift|Made by Jeffrey Boszhard
