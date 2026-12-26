@@ -98,6 +98,7 @@ enum ExpenseStatus: String, LabeledEnum {
 
 struct Expense: TimestampedRecord {
     static let table = "expenses"
+    static let days: Set = ["date"]
     var id = UUID()
     var vehicleId: UUID
     var recurringId: UUID?
@@ -144,6 +145,8 @@ struct RecurringExpense: TimestampedRecord {
     var interval = ExpenseInterval.monthly
     var intervalDays: Int?
     var startDate = Date()
+    /// De dag van de maand waarop wordt betaald, als `startDate` in een kortere maand valt: 31 bij een reeks die nu op 28 februari begint.
+    var paymentDay: Int?
     var endDate: Date?
     /// Telt op de vervaldag vanzelf als betaald, zoals bij een incasso.
     var isAutomatic = true

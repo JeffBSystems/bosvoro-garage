@@ -55,7 +55,7 @@ final class ErrorHandlingTests: StoreTestCase {
     func testImportRejectsNonCanonicalValues() throws {
         let vehicle = try makeVehicle(), url = file("export.sql")
         try store.exportSQL(to: url)
-        let text = try String(contentsOf: url, encoding: .utf8)
+        let text = asOlderExport(try String(contentsOf: url, encoding: .utf8))
         try text.replacingOccurrences(of: vehicle.id.uuidString, with: vehicle.id.uuidString.lowercased()).write(to: url, atomically: true, encoding: .utf8)
         XCTAssertTrue(error { _ = try store.prepareRestore(fromSQL: url) }?.message.contains("vehicles.id") == true)
         try text.write(to: url, atomically: true, encoding: .utf8)
@@ -158,7 +158,7 @@ final class ErrorHandlingTests: StoreTestCase {
         _ = try makeVehicle()
         let url = file("export.sql")
         try store.exportSQL(to: url)
-        let text = try String(contentsOf: url, encoding: .utf8)
+        let text = asOlderExport(try String(contentsOf: url, encoding: .utf8))
         try (text.replacingOccurrences(of: "'Fiat'", with: "X'+1'")).write(to: url, atomically: true, encoding: .utf8)
         XCTAssertNotNil(error { _ = try store.prepareRestore(fromSQL: url) })
     }

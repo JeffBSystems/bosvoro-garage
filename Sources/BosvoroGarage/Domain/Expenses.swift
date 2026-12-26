@@ -103,17 +103,33 @@ extension RecurringExpense: DescribedRecord {
         // Ouder dan 1900 kan alleen uit een bewerkte import komen; zonder grens zou dat miljoenen termijnen geven.
         let earliest = calendar.date(from: DateComponents(year: 1900)) ?? .distantPast, from = max(from ?? earliest, earliest)
         let start = Self.day(startDate, calendar), last = endDate.map { Self.day($0, calendar) }
+        // Met een eigen betaaldag wordt vanaf de eerste van de maand gerekend, en telt elke maand haar eigen laatste dag.
+        let month = step.unit == .month && paymentDay != nil ? calendar.date(from: calendar.dateComponents([.year, .month], from: start)) : nil
+        func occurrence(_ index: Int) -> Date? {
+            guard let month, let paymentDay else { return calendar.date(byAdding: step.unit, value: step.value * index, to: start) }
+            guard let first = calendar.date(byAdding: .month, value: step.value * index, to: month), let count = calendar.range(of: .day, in: .month, for: first)?.count else { return nil }
+            return calendar.date(byAdding: .day, value: min(max(paymentDay, 1), count) - 1, to: first).map { calendar.startOfDay(for: $0) }
+        }
         var index = 0
         if from > start {
             let passed = calendar.dateComponents([step.unit], from: start, to: from)
             index = max(0, ((step.unit == .day ? passed.day : passed.month) ?? 0) / step.value - 1)
         }
         var dates: [Date] = []
-        while let date = calendar.date(byAdding: step.unit, value: step.value * index, to: start), last.map({ date <= $0 }) ?? true, isIncluded(date, dates.count) {
+        while let date = occurrence(index), last.map({ date <= $0 }) ?? true, isIncluded(date, dates.count) {
             if date >= from { dates.append(date) }
             index += 1
         }
         return dates
+    }
+
+    /// Dezelfde reeks vanaf een latere termijn. Is die ingekort door een korte maand, dan blijft de eigenlijke dag bewaard: na 28 februari komt weer 31 maart.
+    func starting(_ date: Date, _ calendar: Calendar) -> Self {
+        var value = self
+        let day = paymentDay ?? calendar.component(.day, from: Self.day(startDate, calendar))
+        value.startDate = date
+        value.paymentDay = step?.unit == .month && calendar.component(.day, from: date) != day ? day : nil
+        return value
     }
 
     func dueDates(from: Date? = nil, through end: Date, calendar: Calendar = .garage) -> [Date] { occurrences(from: from, calendar) { date, _ in date <= end } }
@@ -155,6 +171,8 @@ extension GarageStore {
         guard !expense.category.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw GarageError("Choose a category.") }
         guard expense.amount > 0 || expense.status == .skipped else { throw GarageError("Enter an amount.") }
         var expense = expense
+        // De database maakt van deze datum een dag; hier al, zodat het record en de database hetzelfde zeggen.
+        expense.date = Calendar.garage.startOfDay(for: expense.date)
         expense.dueDate = expense.dueDate.map { RecurringExpense.stable(RecurringExpense.day($0, .garage), .garage) }
         try save(expense)
     }
@@ -173,6 +191,9 @@ extension GarageStore {
             func day(_ date: Date, _ stored: Date?) -> Date { date == stored ? RecurringExpense.day(date, calendar) : calendar.startOfDay(for: date) }
             value.startDate = day(value.startDate, raw?.startDate)
             value.endDate = value.endDate.map { day($0, raw?.endDate) }
+            // Een zelf gekozen begindatum bepaalt de dag opnieuw; anders blijft de oorspronkelijke dag van de maand gelden.
+            value.paymentDay = value.startDate == old?.startDate ? raw?.paymentDay : nil
+            value = value.starting(value.startDate, calendar)
             // Na een wijziging is de begindatum de volgende termijn; stoppen vóór die datum betekent dat er niets meer komt.
             let stops = value.startDate > now && value.startDate == old?.startDate
             if let end = value.endDate, end < value.startDate, !stops { throw GarageError("The last payment cannot be before the first.") }
@@ -181,12 +202,12 @@ extension GarageStore {
                 guard isChanged || past != wanted else { return try save(value.stable(calendar)) }
                 try recordPast(old, past, calendar: calendar)
                 if value.startDate <= now {
-                    if let next = value.nextDueDate(after: now, calendar: calendar) { value.startDate = next }
+                    if let next = value.nextDueDate(after: now, calendar: calendar) { value = value.starting(next, calendar) }
                     else if let end = value.endDate, let oldEnd = old.endDate, end > oldEnd, let extra = wanted.last, past.last.map({ extra > $0 }) ?? true {
                         throw GarageError("The new last payment is also in the past. Turn on the option to correct earlier payments to add the payments in between.")
                     }
                     // Er komt niets meer: de reeks eindigt op de laatste vastgelegde termijn, zodat een ander interval het verleden niet opnieuw telt.
-                    else if isChanged, let last = past.last { (value.startDate, value.endDate) = (last, last) }
+                    else if isChanged, let last = past.last { value = value.starting(last, calendar); value.endDate = last }
                 }
             }
             try save(value.stable(calendar))
@@ -276,7 +297,7 @@ extension GarageStore {
 extension RecurringExpense {
     /// Alles wat op een betaling komt te staan. Verandert hier iets, dan houden eerdere betalingen de oude gegevens.
     fileprivate func terms(_ calendar: Calendar) -> [String] {
-        ["\(amount) \(interval) \(intervalDays ?? 0) \(isAutomatic)", "\(Self.day(startDate, calendar))", category, title, supplier, paymentMethod.rawValue]
+        ["\(amount) \(interval) \(intervalDays ?? 0) \(isAutomatic)", "\(Self.day(startDate, calendar)) \(paymentDay ?? 0)", category, title, supplier, paymentMethod.rawValue]
     }
     func payment(on date: Date, calendar: Calendar = .garage) -> Expense {
         Expense(vehicleId: vehicleId, recurringId: id, dueDate: Self.stable(date, calendar), category: category, title: title, date: date, amount: amount, supplier: supplier, paymentMethod: paymentMethod)

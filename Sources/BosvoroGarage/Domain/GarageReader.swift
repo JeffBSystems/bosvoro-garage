@@ -21,7 +21,7 @@ struct GarageSnapshot {
                 inspections: store.all(Inspection.self, order: "date DESC, created_at DESC"),
                 progress: store.progressByInspection(),
                 failedItems: store.all(InspectionItem.self, where: "status = 'fail'"),
-                defects: store.all(Defect.self, order: "discovered_at DESC"),
+                defects: store.all(Defect.self, order: "discovered_at DESC, created_at DESC"),
                 sessions: store.all(DiagnosticSession.self, order: "date DESC, created_at DESC"),
                 codes: store.all(DiagnosticCode.self, order: "code"),
                 records: store.all(MaintenanceRecord.self, order: "date DESC, created_at DESC"),
@@ -71,6 +71,9 @@ final class GarageReader {
     let store: GarageStore
     private(set) var snapshot: GarageSnapshot?
     private(set) var loadedAt = Date()
+    /// Dagen staan in het geheugen als middernacht hier; na een reis is dat een ander moment.
+    private var zone = TimeZone.current.identifier
+    func isOutdated(now: Date = Date()) -> Bool { zone != TimeZone.current.identifier || !Calendar.garage.isDate(loadedAt, inSameDayAs: now) }
     /// Gezet zolang de momentopname achterloopt op de database.
     private(set) var staleBecause: GarageError?
     /// Per onderdeel wat deze ronde niet kon worden gelezen.
@@ -91,7 +94,7 @@ final class GarageReader {
         do {
             let next = try GarageSnapshot(reading: store)
             snapshot = next
-            loadedAt = now
+            (loadedAt, zone) = (now, TimeZone.current.identifier)
             staleBecause = nil
             older = values.merging(older.filter { failures[$0.key] != nil }) { new, _ in new }
             (values, failures) = ([:], [:])

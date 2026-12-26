@@ -102,7 +102,12 @@ struct RecurringEditor: View {
                     ForEach([0, 1, 3, 7, 14, 30], id: \.self) { Text($0 == 0 ? tr("On the day") : tr("\($0, "day", "days") before")).tag(Int?.some($0)) }
                 }
                 .onChange(of: draft.reminderDays) { _, days in if days != nil { model.askForNotifications() } }
-            } header: { Text(tr("Amount and dates")) } footer: { if isNew && draft.isAutomatic && draft.startDate < Date() { Text(tr("Payments since the first date are counted right away.")) } }
+            } header: { Text(tr("Amount and dates")) } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if isNew && draft.isAutomatic && draft.startDate < Date() { Text(tr("Payments since the first date are counted right away.")) }
+                    if let day = draft.paymentDay, draft.startDate == value.startDate { Text(tr("Paid on day \(day) of the month, or on the last day of a shorter month. Choose another first payment to change that.")) }
+                }
+            }
             if !isNew {
                 Section { Toggle(tr("Also correct earlier payments"), isOn: $correctsPast) } footer: { Text(tr("Off: a change applies from the next payment, also when you end or extend it. What was already paid stays as it was, and unconfirmed payments stay open with the old amount. On: the payments since the first date are calculated again. Use this to fix a typing mistake.")) }
                 Section {

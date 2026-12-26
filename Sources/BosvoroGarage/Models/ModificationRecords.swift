@@ -51,6 +51,7 @@ enum InsuranceNotice: String, LabeledEnum {
 
 struct Modification: TimestampedRecord {
     static let table = "modifications"
+    static let days: Set = ["planned_date", "installed_date", "removed_date", "warranty_until"]
     var id = UUID()
     var vehicleId: UUID
     var projectId: UUID?

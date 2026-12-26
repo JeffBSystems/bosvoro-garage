@@ -47,6 +47,7 @@ struct MileageCorrection: Record {
 /// Eén periode waarin een set onder de auto zat. Blijft bestaan als de set zelf wordt verwijderd.
 struct TireMount: TimestampedRecord {
     static let table = "tire_mounts"
+    static let days: Set = ["mounted_at", "removed_at"]
     var id = UUID()
     var vehicleId: UUID
     var tireSetId: UUID?

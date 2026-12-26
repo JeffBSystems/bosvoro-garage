@@ -120,6 +120,7 @@ struct StartInspectionView: View {
     @State private var selected: UUID?
     @State private var date = Date()
     @State private var mileage: Int?
+    @State private var validation = InputValidation()
     @State private var message: String?
     @State private var isStarted = false
 
@@ -157,8 +158,9 @@ struct StartInspectionView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(tr("Start"), action: start).disabled(vehicle == nil) }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("Start"), action: start).disabled(vehicle == nil || !validation.isValid) }
             }
+            .environment(validation)
             .onChange(of: selected) { mileage = vehicle?.mileage }
             .onAppear {
                 if selected == nil {

@@ -36,7 +36,7 @@ final class ToolTests: StoreTestCase {
         let next = Date(timeIntervalSince1970: 4_000_000_000)
         try store.addToolEvent(ToolEvent(toolId: tool.id, kind: .calibration, nextDate: next))
         let updated = try store.required(Tool.self, tool.id)
-        XCTAssertEqual(updated.nextCalibrationDate, next)
+        XCTAssertEqual(updated.nextCalibrationDate, Calendar.garage.startOfDay(for: next), "een dag, zonder tijd")
         XCTAssertNotNil(updated.lastCalibrationDate)
         XCTAssertTrue(updated.notices().isEmpty)
         var retired = tool

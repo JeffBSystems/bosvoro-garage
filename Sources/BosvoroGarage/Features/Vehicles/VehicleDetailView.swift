@@ -172,6 +172,7 @@ struct VehicleEditor: View {
     let isNew: Bool
     @State private var pending: [PendingPhoto] = []
     @State private var listing = ListingImportState()
+    @State private var purchaseRow = UUID()
 
     var body: some View {
         EditorSheet(isNew ? tr("New vehicle") : tr("Edit vehicle"), draftKey: isNew ? "vehicle.new" : "vehicle.\(vehicle.id)", initial: vehicle,
@@ -193,7 +194,7 @@ struct VehicleEditor: View {
                 TextField(tr("Brand"), text: $draft.brand)
                 TextField(tr("Model"), text: $draft.model)
                 TextField(tr("Trim"), text: $draft.trim)
-                NumberField(tr("Production year"), value: $draft.productionYear)
+                NumberField(tr("Production year"), range: 1_885...Calendar.garage.component(.year, from: Date()) + 2, value: $draft.productionYear)
                 EnumPicker(tr("Status"), selection: $draft.status)
                 EnumPicker(tr("Category"), selection: $draft.category)
             } header: { Text(tr("Vehicle")) } footer: { Text(tr("Brand and Model are required.")) }
@@ -218,8 +219,8 @@ struct VehicleEditor: View {
                 MoneyField(tr("Asking price"), value: $draft.askingPrice)
                 MoneyField(tr("Negotiated price"), value: $draft.negotiatedPrice)
                 MoneyField(tr("Purchase price"), value: $draft.purchasePrice)
-                OptionalDateField(tr("Purchased"), date: $draft.purchaseDate)
-                if draft.purchaseDate != nil { NumberField(tr("Mileage at purchase"), unit: "km", value: $draft.purchaseMileage) }
+                OptionalDateField(tr("Purchased"), date: $draft.purchaseDate).forgetsInput(of: purchaseRow, when: draft.purchaseDate == nil)
+                if draft.purchaseDate != nil { NumberField(tr("Mileage at purchase"), unit: "km", value: $draft.purchaseMileage).environment(\.inputRow, purchaseRow) }
                 MoneyField(tr("Insurance per month"), value: $draft.insuranceMonthly)
                 MoneyField(tr("Road tax per month"), value: $draft.roadTaxMonthly)
             }

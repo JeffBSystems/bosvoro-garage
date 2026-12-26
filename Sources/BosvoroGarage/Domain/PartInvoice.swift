@@ -163,16 +163,31 @@ enum PartInvoiceReader {
     private static let creditNote = "(?im)^\\s*(?:credit\\s?-?\\s?(?:nota|factuur|note|invoice|memo)|gutschrift|storno(?:rechnung)?|rechnungskorrektur|nota di credito|avoir)(?!\\p{L})"
     /// Een regel die met zo'n woord begint, gaat over iets wat teruggaat.
     private static let returned = "(?i)^\\W*(?:\\d+\\W+)?(?:retour(?:zending|nering)?|return(?:ed)?|refund|terugbetaling|gutschrift|r[üu]ckgabe|storno|credit(?:ering)?|reso)(?!\\p{L})"
+    /// De eenheden waaraan een aantal te herkennen is, voor gekochte én teruggestuurde aantallen dezelfde lijst. Alleen achteraan aanvullen, met een test.
+    private static let countUnits = "(?:x|st\\.?|stuks?|pcs\\.?|pc|stk\\.?)"
+    /// Alleen voor een minteken: woorden die een positief aantal nog niet aanwijzen, maar met een minteken nooit een aankoop zijn.
+    private static let returnedUnits = "(?i:\(countUnits)|stück|pieces?|pces?|units?|ea|sets?|paar|pairs?|pi[èe]ces?|szt\\.?|шт\\.?|قطع[ةه]?|قطعة)"
+    private static let returnedNumber = "\\d{1,4}(?:[.,]\\d{1,3})?"
+    /// `-1 pc`, `-2 stuks`, `−3x`, `-x2` en `-1,000 st.`: het teken zit vast aan het aantal.
+    private static let negativeCount = "(?<![\\p{L}\\d])[\(minusSigns)](?:\(returnedNumber)\\s?\(returnedUnits)|[xX]\\s?\\d{1,3})(?![\\p{L}\\d])"
     /// Een minteken vóór of achter het bedrag of aantal, of een bedrag tussen haakjes.
     private static let minusSigns = "-−–‐‑﹣－"
     /// Met elke valuta ertussen: `-£7.49`, `£-7.49`, `(CHF 7.49)`, `7,49 €-` en `7.49 CR`.
-    private static let negative = "(?:(?<![\\p{L}\\d])[\(minusSigns)]\\s?\(currency)\\s?\\d|(?<![\\p{L}\\d])[\(minusSigns)](?=\\d[\\d.,]*[.,]\\d{2}(?!\\d))|(?<!\\d)\\d[.,]?\\d*[.,]\\d{2}(?:\\s?\(currency))?[\(minusSigns)](?![\\p{L}\\d])|(?<=\\d[.,]\\d{2})\\s?\(currency)\\s?[\(minusSigns)](?=\\s*$)|\\(\\s?(?:\(currency))?\\s?\\d[\\d.,]*[.,]\\d{2}\\s?(?:\(currency))?\\s?\\)|(?<=[.,]\\d{2})\\s?(?:\(currency)\\s?)?CR(?![\\p{L}\\d])|(?<![\\p{L}\\d])[\(minusSigns)]\\d{1,3}\\s?(?:x|st|stuks?|pcs|stk)(?![\\p{L}\\d]))"
+    private static let negative = "(?:(?<![\\p{L}\\d])[\(minusSigns)]\\s?\(currency)\\s?\\d|(?<![\\p{L}\\d])[\(minusSigns)](?=\\d[\\d.,]*[.,]\\d{2}(?!\\d))|(?<!\\d)\\d[.,]?\\d*[.,]\\d{2}(?:\\s?\(currency))?[\(minusSigns)](?![\\p{L}\\d])|(?<=\\d[.,]\\d{2})\\s?\(currency)\\s?[\(minusSigns)](?=\\s*$)|\\(\\s?(?:\(currency))?\\s?\\d[\\d.,]*[.,]\\d{2}\\s?(?:\(currency))?\\s?\\)|(?<=[.,]\\d{2})\\s?(?:\(currency)\\s?)?CR(?![\\p{L}\\d])|\(negativeCount))"
+    /// Zoals tot en met V1.1, alleen om een eerder geboekte factuur te herkennen.
+    private static let earlierNegative = negative.replacingOccurrences(of: negativeCount, with: "(?<![\\p{L}\\d])[\(minusSigns)]\\d{1,3}\\s?(?:x|st|stuks?|pcs|stk)(?![\\p{L}\\d])")
 
     /// Streepjes die los van het getal staan. Een PDF zet er soms een spatie of een onzichtbaar teken tussen.
     private static let looseSigns = minusSigns + "‒—⁻"
     private static let looseAmount = "[\(looseSigns)] (?:\(currency) ?)?\\d[\\d.,]*[.,]\\d{2}(?!\\d)"
     private static let looseTotal = looseAmount + "(?!.*\\d[.,]\\d{2}(?!\\d))|\\d[.,]\\d{2} [\(looseSigns)]$"
-    private static let looseCount = "(?<![\\p{L}\\d])[\(looseSigns)] \\d{1,3} ?(?:x|st|stuks?|pcs|stk)(?![\\p{L}\\d])"
+    private static let looseCount = [
+        "(?<![\\p{L}\\d])[\(looseSigns)] ?(?:\(returnedNumber) ?\(returnedUnits)|[xX] ?\\d{1,3})(?![\\p{L}\\d])",
+        // `x-2` en `x -2`, `2- st`, en `Naam-2 st`: vast aan iets anders is het streepje misschien geen minteken.
+        "(?<![\\p{L}\\d])[xX] ?[\(minusSigns)]\\d{1,3}(?![\\p{L}\\d])", "(?<![\\p{L}\\d.,])\\d{1,3}[\(minusSigns)] \(returnedUnits)(?![\\p{L}\\d])", "(?<=[\\p{L}\\d])[\(minusSigns)]\\d{1,3} ?\(countUnits)(?![\\p{L}\\d])",
+        // Een los aantal zonder eenheid: aan het begin van de regel of vlak voor de prijs.
+        "^[\(minusSigns)]\\d{1,3} ", "(?<![\\p{L}\\d])[\(minusSigns)]\\d{1,3} (?=(?:\(currency) ?)?\\d[\\d.,]*[.,]\\d{2}(?!\\d))",
+    ].joined(separator: "|")
 
     /// Eén gewone spatie tussen alles, en zonder tekens die niemand ziet; een zacht afbreekstreepje is in een PDF soms het minteken.
     private static func visible(_ text: String) -> String {
@@ -209,7 +224,7 @@ enum PartInvoiceReader {
         return result
     }
 
-    private static let quantity = "(?<![\\p{L}\\d./,-])(?:(\\d{1,3})\\s?(?:x|st\\.?|stuks?|pcs\\.?|pc|stk\\.?)|x\\s?(\\d{1,3}))(?![\\p{L}\\d])"
+    private static let quantity = "(?<![\\p{L}\\d./,-])(?:(\\d{1,3})\\s?\(countUnits)|x\\s?(\\d{1,3}))(?![\\p{L}\\d])"
     /// Regels met een bedrag die geen onderdeel zijn.
     private static let other = "(?i)(?<!\\p{L})(?:sub-?totaa?l|totaal|total(?!\\s+(?:quartz|classic|rubia|fluid\\w*|transmission|traxium|glacelf|coolelf))|btw|vat|mwst|iva|verzend\\w*|verzendkosten|shipping|versand\\w*|delivery|bezorg\\w*|korting|discount|rabatt|borg|deposit|pfand|betaald|paid|te betalen|iban|bic|kvk|invoice|factuur\\w*|rechnung\\w*)(?!\\p{L})"
 
@@ -262,7 +277,7 @@ enum PartInvoiceReader {
         guard text.range(of: other, options: .regularExpression) == nil else { return .none }
         let found = isEarlier ? reading(text, amount) : resolve(text)
         guard let total = found.amounts.last else { return .none }
-        guard (isEarlier ? text : compact(text)).range(of: negative, options: .regularExpression) == nil, text.range(of: returned, options: .regularExpression) == nil else { return .skipped(.credit) }
+        guard (isEarlier ? text : compact(text)).range(of: isEarlier ? earlierNegative : negative, options: .regularExpression) == nil, text.range(of: returned, options: .regularExpression) == nil else { return .skipped(.credit) }
         // Zoals de app eerder las, blijft gelijk: daaraan wordt een al geboekte factuur herkend.
         if !isEarlier, let reason = looseSign(raw, found) { return .skipped(reason) }
         var line = InvoiceLine(), rest = found.rest.replacingOccurrences(of: "¤", with: " ")

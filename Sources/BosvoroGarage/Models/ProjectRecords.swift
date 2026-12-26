@@ -60,6 +60,7 @@ enum ProjectStatus: String, LabeledEnum {
 /// Reparatie-, restauratie- of leerproject. Uren zijn duizendsten van een uur.
 struct Project: TimestampedRecord {
     static let table = "projects"
+    static let days: Set = ["planned_start_date", "start_date", "target_date", "completion_date"]
     var id = UUID()
     var vehicleId: UUID
     var accidentId: UUID?

@@ -143,6 +143,7 @@ struct MileageReadingView: View {
     let vehicleId: UUID
     @State private var status: MileageStatus
     @State private var corrected: Int?
+    @State private var validation = InputValidation()
     @State private var reason = ""
     @State private var message: String?
 
@@ -184,12 +185,13 @@ struct MileageReadingView: View {
                 if let message { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
             }
             .keyboardDismissal()
+            .environment(validation)
             .navigationTitle(tr("Reading"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(tr("Save"), action: save).disabled(corrected == nil || (isCorrection && reason.trimmed.isEmpty))
+                    Button(tr("Save"), action: save).disabled(!validation.isValid || corrected == nil || (isCorrection && reason.trimmed.isEmpty))
                 }
             }
         }

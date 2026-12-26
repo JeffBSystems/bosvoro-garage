@@ -9,22 +9,28 @@ import Foundation
 
 /// Vertaalt platte Codable-structs van en naar SQLite-rijen.
 /// camelCase-eigenschappen worden snake_case-kolommen; `Date` wordt opgeslagen als
-/// hele milliseconden sinds 1970 en `UUID` als tekst.
+/// hele milliseconden sinds 1970 en `UUID` als tekst. Kolommen in `Record.days` bewaren een kalenderdag.
 enum RowCoding {
     static func encode<T: Encodable>(_ value: T) throws -> Row {
         let encoder = RowEncoder()
         try value.encode(to: encoder)
-        return encoder.storage.row
+        var row = encoder.storage.row
+        for column in days(of: T.self) { if case .integer(let number)? = row[column] { row[column] = .integer(CalendarDay.stored(date(number))) } }
+        return row
     }
 
     static func decode<T: Decodable>(_ type: T.Type, from row: Row) throws -> T {
         do {
+            var row = row
+            for column in days(of: type) { if case .integer(let number)? = row[column], let day = CalendarDay.read(number) { row[column] = .integer(milliseconds(day)) } }
             return try T(from: RowDecoder(row: row))
         } catch let error as DecodingError {
             // Opnieuw proberen helpt niet: bij de start biedt de app dan aan om de database opzij te zetten.
             throw GarageError("A record in the database cannot be read.", .recordUnreadable, detail: "\(type): \(describe(error))")
         }
     }
+
+    static func days<T>(of type: T.Type) -> Set<String> { (type as? any Record.Type)?.days ?? [] }
 
     static func column(_ key: String) -> String {
         var result = ""
@@ -48,6 +54,26 @@ enum RowCoding {
 
     static func milliseconds(_ date: Date) -> Int64 { Int64((date.timeIntervalSince1970 * 1000).rounded()) }
     static func date(_ milliseconds: Int64) -> Date { Date(timeIntervalSince1970: Double(milliseconds) / 1000) }
+}
+
+/// Een datum zonder tijd. Middernacht op de plaats van invoer is elders een ander moment en vaak een andere dag. Daarom staat een dag in de database
+/// als 12:00:00,777 UTC van die kalenderdag. Aan die duizendsten is te zien dat het een dag is en geen moment, en elke app die er toch een moment
+/// in leest, komt bijna overal op dezelfde dag uit. De rest van de app werkt met middernacht op de plaats waar de iPhone nu is.
+///
+/// Records van vóór V1.1.1 hebben een gewoon moment. Dat blijft zoals het is tot iemand het record bewerkt: waar het is ingevoerd, is niet meer te weten.
+enum CalendarDay {
+    private static let utc: Calendar = { var value = Calendar(identifier: .gregorian); value.timeZone = TimeZone(secondsFromGMT: 0)!; return value }()
+    private static let length: Int64 = 86_400_000, mark: Int64 = 43_200_777
+
+    static func stored(_ date: Date, _ calendar: Calendar = .garage) -> Int64 {
+        guard let day = utc.date(from: calendar.dateComponents([.year, .month, .day, .era], from: date)) else { return RowCoding.milliseconds(date) }
+        return RowCoding.milliseconds(day) + mark
+    }
+    /// `nil` als dit een gewoon moment is.
+    static func read(_ stored: Int64, _ calendar: Calendar = .garage) -> Date? {
+        guard (stored % length + length) % length == mark else { return nil }
+        return calendar.date(from: utc.dateComponents([.year, .month, .day, .era], from: RowCoding.date(stored - mark))).map { calendar.startOfDay(for: $0) }
+    }
 }
 
 private final class RowStorage { var row: Row = [:] }

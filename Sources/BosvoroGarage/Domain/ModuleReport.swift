@@ -125,7 +125,7 @@ extension GarageStore {
                 }
             }
         case .tools:
-            let tools = Tool.sorted(try all(Tool.self), by: .category), events = Dictionary(grouping: try all(ToolEvent.self, order: "date DESC"), by: \.toolId)
+            let tools = Tool.sorted(try all(Tool.self), by: .category), events = Dictionary(grouping: try all(ToolEvent.self, order: "date DESC, created_at DESC"), by: \.toolId)
             var totals: [ReportBlock.Field] = [.init(t("Tools", "Gereedschappen"), String(tools.count)), .init(t("Available", "Beschikbaar"), String(tools.filter(\.isUsable).count))]
             if options.isPrivate { totals.append(.init(t("Total purchase price", "Totale aankoopprijs"), Money.format(tools.reduce(0) { $0 + ($1.purchasePrice ?? 0) }))) }
             blocks = [.heading(t("Overview", "Overzicht")), .fields(totals), .heading(t("Tools", "Gereedschap"))]

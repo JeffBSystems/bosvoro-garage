@@ -109,7 +109,8 @@ struct MoneyField: View {
         _value = Binding(get: { cents.wrappedValue == 0 ? nil : cents.wrappedValue }, set: { cents.wrappedValue = $0 ?? 0 })
     }
 
-    private var isInvalid: Bool { !text.isEmpty && Money.parse(text) == nil }
+    /// Een bewaard bedrag dat zo niet in te typen is, zoals centen in yen, houdt bewaren niet tegen.
+    private var isInvalid: Bool { !text.isEmpty && Money.entered(text) == nil && text != Money.input(value) }
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 2) {
@@ -125,53 +126,73 @@ struct MoneyField: View {
         .onChange(of: isInvalid) { _, isInvalid in validation?.set(id, isInvalid: isInvalid, row: row) }
         .onChange(of: validation?.generation) { text = Money.input(value) }
         .onChange(of: text) { _, newText in
-            let parsed = Money.parse(newText)
+            guard newText != Money.input(value) else { return }
+            let parsed = Money.entered(newText)
             if parsed != value, parsed != nil || newText.isEmpty { value = parsed }
         }
         .onChange(of: value) { _, newValue in
             // Bijwerken als de waarde van buitenaf verandert, zonder tijdens het typen te storen.
-            if Money.parse(text) != newValue, !isInvalid { text = Money.input(newValue) }
+            if text.isEmpty ? newValue != nil : Money.entered(text) != newValue { text = Money.input(newValue) }
         }
     }
 }
 
+/// Heel getal, zoals een kilometerstand of een aantal maanden. Een typefout blijft staan met uitleg en houdt Bewaar tegen.
 struct NumberField: View {
+    @Environment(InputValidation.self) private var validation: InputValidation?
+    @Environment(\.inputRow) private var row
     let title: String
-    let unit: String
+    let input: WholeNumberInput
     @Binding var value: Int?
     @State private var text = ""
+    @State private var id = UUID()
 
-    init(_ title: String, unit: String = "", value: Binding<Int?>) {
+    init(_ title: String, unit: String = "", range: ClosedRange<Int>? = nil, value: Binding<Int?>) {
         self.title = title
-        self.unit = unit
+        input = WholeNumberInput(unit: unit, range: range)
         _value = value
     }
 
-    /// Kilometers worden getoond en ingevoerd in de eenheid van de gebruiker en bewaard als kilometers.
-    private var isDistance: Bool { unit == "km" }
-    private func shown(_ value: Int?) -> String { value.map { String(isDistance ? Region.current.units.distance(fromKilometers: $0) : $0) } ?? "" }
+    private var isInvalid: Bool { input.read(text, current: value) == .invalid }
 
     var body: some View {
-        LabeledContent(title) {
-            HStack(spacing: 4) {
-                TextField("–", text: $text)
-                    .keyboardType(.numberPad)
-                    .multilineTextAlignment(.trailing)
-                    .accessibilityLabel(title)
-                if !unit.isEmpty { Text(isDistance ? Region.current.units.distance : tr(known: unit)).foregroundStyle(.secondary) }
+        VStack(alignment: .trailing, spacing: 2) {
+            LabeledContent(title) {
+                HStack(spacing: 4) {
+                    TextField("–", text: $text)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                        .accessibilityLabel(title)
+                    if !input.unit.isEmpty { Text(input.shownUnit).foregroundStyle(.secondary) }
+                }
             }
+            if isInvalid { Text(input.explanation).font(.caption).foregroundStyle(.red) }
         }
-        .onAppear { text = shown(value) }
-        .onChange(of: text) { _, newText in
-            let digits = String(newText.latinDigits.filter { ("0"..."9").contains($0) }.prefix(8))
-            if digits != newText { text = digits }
-            // Alleen tonen mag de bewaarde kilometerstand niet afronden.
-            if digits != shown(value) { value = Int(digits).map { isDistance ? Region.current.units.kilometers(from: $0) : $0 } }
-        }
+        .onAppear { if !isInvalid { text = input.text(value) } }
+        .onChange(of: isInvalid) { _, isInvalid in validation?.set(id, isInvalid: isInvalid, row: row) }
+        .onChange(of: validation?.generation) { text = input.text(value) }
+        .onChange(of: text) { _, newText in if case .value(let entered) = input.read(newText, current: value) { value = entered } }
         .onChange(of: value) { _, newValue in
-            if Int(text) != Int(shown(newValue)) { text = shown(newValue) }
+            // Typen verandert de waarde alleen in wat er al staat; elk verschil komt dus van buitenaf, zoals een ander voertuig.
+            if input.read(text, current: newValue) != .unchanged { text = input.text(newValue) }
         }
     }
+}
+
+/// Bij een meetwaarde: die blijft staan zoals hij is getypt, maar er wordt niet mee gerekend.
+struct UnreadNumber: View {
+    var body: some View { Text(tr("This is not a number, so the app does not assess it")).font(.caption).foregroundStyle(.orange) }
+}
+
+/// Verdwijnt een veld omdat een andere keuze het niet meer nodig heeft, dan mag een typefout erin het bewaren niet blijven tegenhouden.
+/// Staat op een veld dat wél blijft; het veld dat verdwijnt krijgt dezelfde `inputRow`.
+private struct ForgetsInput: ViewModifier {
+    @Environment(InputValidation.self) private var validation: InputValidation?
+    let row: UUID, isHidden: Bool
+    func body(content: Content) -> some View { content.onChange(of: isHidden) { _, isHidden in if isHidden { validation?.remove(row: row) } } }
+}
+extension View {
+    func forgetsInput(of row: UUID, when isHidden: Bool) -> some View { modifier(ForgetsInput(row: row, isHidden: isHidden)) }
 }
 
 struct OptionalDateField: View {

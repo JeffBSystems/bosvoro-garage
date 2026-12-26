@@ -172,7 +172,7 @@ final class StabilitySecondRoundTests: StoreTestCase {
         XCTAssertEqual(try store.projectDraft(id), before, "er is niets half opgeslagen")
         XCTAssertEqual(try store.stockLevels()[part.id], StockLevel(onHand: 5_000, reserved: 2_000))
         try store.completeProject(id, date: day(2026, 3, 10), mileage: nil, consumeReserved: true, resolveDefects: false)
-        XCTAssertEqual(try store.required(Project.self, id).startDate, day(2026, 3, 10, 15), "dezelfde dag mag, en de begindatum blijft")
+        XCTAssertEqual(try store.required(Project.self, id).startDate, day(2026, 3, 10), "dezelfde dag mag, en de begindatum blijft")
         XCTAssertEqual(try store.stockLevels()[part.id], StockLevel(onHand: 3_000, reserved: 0))
         var draft = try store.projectDraft(id)
         draft.project.completionDate = day(2026, 3, 1)
@@ -271,7 +271,7 @@ final class StabilitySecondRoundTests: StoreTestCase {
         }
         let sql = file("x.sql"), zip = file("x.zip")
         try store.exportSQL(to: sql)
-        try String(contentsOf: sql, encoding: .utf8).replacingOccurrences(of: "7777777", with: "9999999999999").replacingOccurrences(of: "6666666", with: "9999999999999").write(to: sql, atomically: true, encoding: .utf8)
+        try asOlderExport(String(contentsOf: sql, encoding: .utf8)).replacingOccurrences(of: "7777777", with: "9999999999999").replacingOccurrences(of: "6666666", with: "9999999999999").write(to: sql, atomically: true, encoding: .utf8)
         try store.restore(store.prepareRestore(fromSQL: sql), appVersion: "3.0")
         try check(store)
         try store.createBackup(at: zip, appVersion: "3.0")

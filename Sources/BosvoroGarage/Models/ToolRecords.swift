@@ -27,6 +27,7 @@ enum ToolStatus: String, LabeledEnum {
 
 struct Tool: TimestampedRecord {
     static let table = "tools"
+    static let days: Set = ["purchase_date", "warranty_until", "last_inspection_date", "next_inspection_date", "last_calibration_date", "next_calibration_date", "borrowed_at", "expected_return_date"]
     var id = UUID()
     var name = ""
     var brand = ""
@@ -73,6 +74,7 @@ struct ToolEvent: Record {
         static let dutch: [Self: String] = [.maintenance: "Onderhoud", .inspection: "Keuring", .calibration: "Kalibratie", .borrowed: "Uitgeleend", .returned: "Teruggebracht"]
     }
     static let table = "tool_events"
+    static let days: Set = ["date", "next_date"]
     var id = UUID()
     var toolId: UUID
     var kind = Kind.maintenance

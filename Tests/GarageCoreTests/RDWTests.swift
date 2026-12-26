@@ -27,6 +27,13 @@ final class RDWTests: XCTestCase {
         return try RDWVehicle(plate: plate, vehicle: rows(json)[0], fuels: rows(fuels ?? petrol), today: day(2026, 12, 25))
     }
 
+    /// De dag van de RDW blijft dezelfde, ook als de iPhone na een eerdere opzoeking naar een andere tijdzone gaat.
+    func testTheDayOfTheRDWFollowsTheTimeZone() throws {
+        for zone in ["Europe/Amsterdam", "Pacific/Honolulu", "Pacific/Kiritimati", "America/New_York"] {
+            try inZone(zone) { XCTAssertEqual(try found().apkDate.map { Calendar.garage.dateComponents([.year, .month, .day], from: $0) }, DateComponents(year: 2027, month: 5, day: 8), zone) }
+        }
+    }
+
     func testDutchPlates() {
         for (text, plate) in ["xx001x": "XX-001-X", "12-ab-cd": "12-AB-CD", "AB1234": "AB-12-34", "1234AB": "12-34-AB", "abcd12": "AB-CD-12", "AB12CD": "AB-12-CD",
                               " 1 abc 23 ": "1-ABC-23", "12ABC3": "12-ABC-3", "A123BC": "A-123-BC", "ABC12D": "ABC-12-D", "1AB234": "1-AB-234"] {

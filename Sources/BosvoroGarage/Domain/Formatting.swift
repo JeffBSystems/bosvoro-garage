@@ -67,15 +67,36 @@ enum Money {
         return (cents < 0 ? "-" : "") + euros + (hasCents ? Region.current.decimal + String(format: "%02d", Int(magnitude % 100)) : "")
     }
 
+    /// Eén valutateken of -code, vóór of achter het bedrag. Ertussen of dubbel is het een typefout: `1€2` is geen 12.
+    private static func withoutCurrency(_ text: String) -> String {
+        func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{200E}\u{200F}\u{061C}"))) }
+        let text = trimmed(text)
+        for mark in ["€", Region.current.symbol, Region.current.currency] where !mark.isEmpty {
+            if let range = text.range(of: mark, options: [.anchored, .caseInsensitive]) ?? text.range(of: mark, options: [.anchored, .backwards, .caseInsensitive]) {
+                return trimmed(text.replacingCharacters(in: range, with: ""))
+            }
+        }
+        return text
+    }
+
+    /// Een getypt bedrag. Strenger dan een gelezen bedrag: in yen of won bestaan geen centen, dus `12,50` is daar een typefout.
+    static func entered(_ text: String) -> Int? {
+        guard let cents = parse(text), cents % 100 == 0 || !withoutCents.contains(Region.current.currency) else { return nil }
+        return cents
+    }
+
     /// Accepteert "1250", "1.250", "1250,5", "1.250,50", "1250.50", "1,250.50" en "€ 1.250,-".
     static func parse(_ text: String) -> Int? {
-        var value = text.latinDigits.replacingOccurrences(of: "€", with: "").replacingOccurrences(of: Region.current.symbol, with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+        var value = withoutCurrency(text.latinDigits)
         // Een spatie of apostrof mag alleen per duizend staan; "12 50" is een typefout en geen 1250.
         if Format.hasSpacedGroups(value) { value.removeAll { $0.isWhitespace || "’'".contains($0) } }
         guard !value.contains(where: { $0.isWhitespace || "’'".contains($0) }) else { return nil }
         value = Format.ungrouped(value)
         if threeDecimals.contains(Region.current.currency), let cents = value.range(of: "^\\d{1,9}\(Region.current.decimal == "." ? "\\." : ",")\\d{2}0$", options: .regularExpression) { value = String(value[cents].dropLast()) }
-        for suffix in [",-", ",--", ",–"] where value.hasSuffix(suffix) { value.removeLast(suffix.count) }
+        for suffix in [",-", ",--", ",–"] where value.hasSuffix(suffix) {
+            value.removeLast(suffix.count)
+            guard !value.contains(",") else { return nil }
+        }
         if value.contains(",") {
             // `ungrouped` haalde kloppende duizendtekens al weg. Staat er nog een punt, dan is het een typefout: 12.50,00 is geen 1250.
             guard !value.contains(".") else { return nil }
@@ -92,6 +113,57 @@ enum Money {
             cents = Int(parts[1].padding(toLength: 2, withPad: "0", startingAt: 0)) ?? 0
         }
         return euros * 100 + cents
+    }
+}
+
+/// Een heel getal in een invoerveld. Er worden nooit tekens weggelaten: `12.5` is geen 125 en `-12000` is geen 12000.
+struct WholeNumberInput {
+    enum Reading: Equatable { case unchanged, value(Int?), invalid }
+    let unit: String, range: ClosedRange<Int>
+
+    init(unit: String = "", range: ClosedRange<Int>? = nil) {
+        self.unit = unit
+        self.range = range ?? Self.range(of: unit)
+    }
+
+    /// Wat er bij een eenheid mogelijk is; ook de grenzen waar de rest van de app mee rekent.
+    static func range(of unit: String) -> ClosedRange<Int> {
+        switch unit {
+        case "km": 0...9_999_999
+        case "months": 1...1_200
+        case "days": RecurringExpense.validDays
+        case "hp": 1...9_999
+        default: 0...9_999_999
+        }
+    }
+
+    /// Kilometers worden getoond en ingevoerd in de eenheid van de gebruiker en bewaard als kilometers.
+    private var isDistance: Bool { unit == "km" }
+    var shownUnit: String { isDistance ? Region.current.units.distance : tr(known: unit) }
+    func text(_ value: Int?) -> String { value.map { String(isDistance ? Region.current.units.distance(fromKilometers: $0) : $0) } ?? "" }
+
+    /// Cijfers met hooguit kloppende duizendtekens van dit land en een minteken; al het andere is `nil`.
+    static func parse(_ text: String) -> Int? {
+        var value = text.latinDigits.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\u{2212}", with: "-")
+        if Format.hasSpacedGroups(value) { value.removeAll { $0.isWhitespace || "’'".contains($0) } } else { value = Format.ungrouped(value) }
+        if Region.current.decimal == ",", value.range(of: "^-?[1-9]\\d{0,2}\\.\\d{3}$", options: .regularExpression) != nil { value = value.replacingOccurrences(of: ".", with: "") }
+        guard value.range(of: "^-?\\d{1,9}$", options: .regularExpression) != nil else { return nil }
+        return Int(value)
+    }
+
+    func read(_ text: String, current: Int?) -> Reading {
+        if text.isEmpty { return current == nil ? .unchanged : .value(nil) }
+        // Alleen tonen mag de bewaarde kilometerstand niet afronden, en een oude waarde buiten de grenzen houdt bewaren niet tegen.
+        if text == self.text(current) { return .unchanged }
+        guard let entered = Self.parse(text), entered >= 0 || range.lowerBound < 0 else { return .invalid }
+        if String(entered) == self.text(current) { return .unchanged }
+        let value = isDistance ? Region.current.units.kilometers(from: entered) : entered
+        return range.contains(value) ? .value(value) : .invalid
+    }
+
+    var explanation: String {
+        func shown(_ value: Int) -> String { value < 10_000 ? text(value) : Format.grouped(isDistance ? Region.current.units.distance(fromKilometers: value) : value) }
+        return tr("Enter a whole number from \(shown(range.lowerBound)) to \(shown(range.upperBound))")
     }
 }
 

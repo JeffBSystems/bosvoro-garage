@@ -90,6 +90,7 @@ struct StartTripView: View {
     @State private var mileage: Int?
     @State private var distance: Int?
     @State private var consumption = 0
+    @State private var validation = InputValidation()
     private var units: UnitSystem { Region.current.units }
 
     var body: some View {
@@ -124,8 +125,10 @@ struct StartTripView: View {
                             model.navigation.open(.vehicles, [.vehicle(vehicleId), .trips(vehicle: vehicleId), .trip(check.id)])
                         }
                     }
+                    .disabled(!validation.isValid)
                 }
             }
+            .environment(validation)
             .onAppear { if let first = plans.first { plan = first.id } }
             .onChange(of: vehicleId, initial: true) { _, id in mileage = model.vehicle(id)?.mileage
                 let entries = model.fuel(of: id)
@@ -232,6 +235,7 @@ private struct TripItemRow: View {
                     LabeledContent(tr("Measured")) {
                         HStack { TextField(Format.zero, text: $item.measuredValue).keyboardType(.decimalPad).multilineTextAlignment(.trailing).accessibilityLabel(tr("Measured value of \(item.title())")); Text(item.unit).foregroundStyle(.secondary) }
                     }
+                    if !item.measuredValue.isEmpty, Format.number(item.measuredValue) == nil { UnreadNumber() }
                 }
             } else if !item.measuredValue.isEmpty { LabeledContent(tr("Measured"), value: "\(item.measuredValue) \(item.unit)") }
             if item.status == .fail || item.status == .attention {

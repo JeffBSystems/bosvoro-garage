@@ -177,7 +177,7 @@ extension GarageStore {
     /// Een afgekeurde controle hoort bij hoogstens één gebrek. Staat hetzelfde probleem van een eerdere controle nog open, dan wordt dat gebrek gebruikt.
     func defect(for item: TripCheckItem, vehicle: UUID) throws -> (defect: Defect, isNew: Bool) {
         if let existing = try all(Defect.self, where: "trip_item_id = ?", [.text(item.id.uuidString)]).first { return (existing, false) }
-        let open = try all(Defect.self, where: "vehicle_id = ? AND trip_item_id IS NOT NULL", [.text(vehicle.uuidString)], order: "discovered_at DESC").filter(\.status.isOutstanding)
+        let open = try all(Defect.self, where: "vehicle_id = ? AND trip_item_id IS NOT NULL", [.text(vehicle.uuidString)], order: "discovered_at DESC, created_at DESC").filter(\.status.isOutstanding)
         for defect in open {
             if let id = defect.tripItemId, let source = try find(TripCheckItem.self, id), source.name == item.name, source.itemKey == item.itemKey { return (defect, false) }
         }

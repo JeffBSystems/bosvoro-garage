@@ -82,7 +82,7 @@ final class PartScanTests: StoreTestCase {
         XCTAssertEqual(saved.barcode, "0036000291452")
         XCTAssertTrue(saved.matches("0036000"))
         XCTAssertTrue(saved.reportFields(.nl).contains { $0.name == "Barcode (EAN)" })
-        XCTAssertEqual(Schema.currentVersion, 15)
+        XCTAssertEqual(Schema.currentVersion, 16)
     }
 
     // MARK: Factuur

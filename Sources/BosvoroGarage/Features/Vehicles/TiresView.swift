@@ -130,6 +130,7 @@ struct TireSetEditor: View {
     @Environment(AppModel.self) private var model
     let set: TireSet
     let isNew: Bool
+    @State private var mountedRow = UUID()
 
     private var hasOtherMounted: Bool { model.tires(of: set.vehicleId).contains { $0.id != set.id && $0.isMounted } }
 
@@ -150,8 +151,8 @@ struct TireSetEditor: View {
             } header: { Text(tr("Tread depth")) } footer: { Text(tr("Measure the shallowest place. The legal minimum is 1.6 mm in most countries.")) }
             Section {
                 if !hasOtherMounted {
-                    OptionalDateField(tr("On the car"), date: $draft.mountedAt)
-                    if draft.isMounted { NumberField(tr("Mileage when mounted"), unit: "km", value: $draft.mountedMileage) }
+                    OptionalDateField(tr("On the car"), date: $draft.mountedAt).forgetsInput(of: mountedRow, when: !draft.isMounted)
+                    if draft.isMounted { NumberField(tr("Mileage when mounted"), unit: "km", value: $draft.mountedMileage).environment(\.inputRow, mountedRow) }
                 }
                 NumberField(tr("Driven before that"), unit: "km", value: Binding(get: { draft.distance == 0 ? nil : draft.distance }, set: { draft.distance = $0 ?? 0 }))
             } header: { Text(tr("Use")) } footer: { if hasOtherMounted { Text(tr("Another set is on the car. Use Put on the car to switch.")) } }
@@ -188,6 +189,7 @@ private struct TreadField: View {
         }
         .onAppear { if !isInvalid { text = Self.input(value) } }
         .onChange(of: isInvalid) { _, isInvalid in validation?.set(id, isInvalid: isInvalid) }
+        .onChange(of: validation?.generation) { text = Self.input(value) }
         .onChange(of: text) { _, newText in
             let parsed = TireSet.tenths(newText)
             if parsed != value, parsed != nil || newText.isEmpty { value = parsed }

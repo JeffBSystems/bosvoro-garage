@@ -137,7 +137,8 @@ struct RDWVehicle: Equatable {
 
     // MARK: Vertalen
 
-    private static let calendar = Calendar(identifier: .gregorian)
+    /// Steeds opnieuw: een vaste kalender houdt de tijdzone van het eerste gebruik.
+    private static var calendar: Calendar { .garage }
 
     private static func key(_ brand: String) -> String {
         let letters = brand.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US")).lowercased().filter(\.isLetter)

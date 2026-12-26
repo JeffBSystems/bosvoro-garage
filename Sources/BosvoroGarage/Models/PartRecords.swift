@@ -23,6 +23,7 @@ enum ItemCondition: String, LabeledEnum {
 /// Een onderdeel in de voorraad. Aantallen zijn duizendsten van `unit`; de voorraad zelf volgt uit de mutaties en het verbruik.
 struct Part: TimestampedRecord {
     static let table = "parts"
+    static let days: Set = ["purchase_date", "warranty_until"]
     var id = UUID()
     var name = ""
     var category = ""
@@ -76,6 +77,7 @@ struct StockMovement: Record {
         var isCorrection: Bool { self == .correctionUp || self == .correctionDown }
     }
     static let table = "stock_movements"
+    static let days: Set = ["date"]
     var id = UUID()
     var partId: UUID
     var kind = Kind.received

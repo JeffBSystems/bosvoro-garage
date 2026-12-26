@@ -70,6 +70,7 @@ enum ClaimStatus: String, LabeledEnum {
 
 struct Accident: TimestampedRecord {
     static let table = "accidents"
+    static let days: Set = ["reimbursed_at"]
     var id = UUID()
     var vehicleId: UUID
     var title = ""

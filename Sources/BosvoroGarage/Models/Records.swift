@@ -10,8 +10,11 @@ import Foundation
 /// Een rij in de database. Eigenschapsnamen worden automatisch snake_case-kolommen.
 protocol Record: Codable, Identifiable, Hashable, Sendable where ID == UUID {
     static var table: String { get }
+    /// Kolommen met alleen een datum. Die worden als kalenderdag bewaard, niet als moment; zie `CalendarDay`.
+    static var days: Set<String> { get }
     var id: UUID { get }
 }
+extension Record { static var days: Set<String> { [] } }
 
 protocol TimestampedRecord: Record {
     var updatedAt: Date { get set }
@@ -22,6 +25,7 @@ protocol TimestampedRecord: Record {
 /// Bedragen zijn altijd hele eurocenten (`Int`).
 struct Vehicle: TimestampedRecord {
     static let table = "vehicles"
+    static let days: Set = ["purchase_date", "apk_date", "value_date"]
     var id = UUID()
     var brand = ""
     var model = ""
@@ -170,6 +174,7 @@ enum MeasurementType: String, LabeledEnum {
 
 struct Defect: TimestampedRecord {
     static let table = "defects"
+    static let days: Set = ["discovered_at", "resolved_at"]
     var id = UUID()
     var vehicleId: UUID
     var inspectionId: UUID?
@@ -248,6 +253,7 @@ struct DiagnosticMonitor: Record {
 
 struct MaintenanceRecord: TimestampedRecord {
     static let table = "maintenance_records"
+    static let days: Set = ["date", "next_date"]
     var id = UUID()
     var vehicleId: UUID
     var inspectionItemId: UUID?
@@ -282,6 +288,7 @@ struct MaintenanceRecord: TimestampedRecord {
 /// Gepland onderhoud. `recordId` verwijst naar het record waaruit de planning voortkomt.
 struct MaintenanceTask: TimestampedRecord {
     static let table = "maintenance_tasks"
+    static let days: Set = ["due_date"]
     var id = UUID()
     var vehicleId: UUID
     var recordId: UUID?
@@ -350,6 +357,7 @@ struct VehicleSpecs: TimestampedRecord {
 /// Een set van vier banden. Profieldieptes zijn tienden van millimeters.
 struct TireSet: TimestampedRecord {
     static let table = "tire_sets"
+    static let days: Set = ["measured_at", "mounted_at"]
     var id = UUID()
     var vehicleId: UUID
     var season = TireSeason.summer

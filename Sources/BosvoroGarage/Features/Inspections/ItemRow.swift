@@ -115,6 +115,7 @@ struct ItemRow: View {
                     Text(tr(known: item.unit)).foregroundStyle(.secondary)
                 }
             }
+            if item.measurementType != .dotCode, !item.measuredValue.isEmpty, Format.number(item.measuredValue) == nil { UnreadNumber() }
             if let assessment = Measurement.assess(item.measurementType, item.measuredValue) {
                 Label(assessment.text, systemImage: assessment.level.symbol).font(.footnote).foregroundStyle(assessment.level.color)
             }

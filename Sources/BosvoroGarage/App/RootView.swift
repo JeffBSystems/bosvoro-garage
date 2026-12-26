@@ -124,9 +124,9 @@ struct RouteView: View {
         case .fuel(let vehicle): known(AppModel.key(FuelEntry.self, order: "date DESC")) { _ = model.fuel(of: vehicle) } content: { FuelListView(vehicleId: vehicle) }
         case .refill(let id):
             if let entry = model.all(FuelEntry.self, order: "date DESC").first(where: { $0.id == id }) { FuelDetailView(entry: entry) } else { missing }
-        case .expenses(let vehicle): known(AppModel.key(Expense.self, order: "date DESC")) { _ = model.expenses(of: vehicle) } content: { ExpenseListView(vehicleId: vehicle) }
+        case .expenses(let vehicle): known(AppModel.key(Expense.self, order: "date DESC, created_at DESC")) { _ = model.expenses(of: vehicle) } content: { ExpenseListView(vehicleId: vehicle) }
         case .expense(let id):
-            if let expense = model.all(Expense.self, order: "date DESC").first(where: { $0.id == id }) { ExpenseDetailView(expense: expense) } else { missing }
+            if let expense = model.all(Expense.self, order: "date DESC, created_at DESC").first(where: { $0.id == id }) { ExpenseDetailView(expense: expense) } else { missing }
         case .reports(let id):
             if let vehicle = model.vehicle(id) { VehicleReportsView(vehicle: vehicle) } else { missing }
         case .maintenance: MaintenanceView()
