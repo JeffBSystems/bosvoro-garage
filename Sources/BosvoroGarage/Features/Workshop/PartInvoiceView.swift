@@ -87,7 +87,7 @@ struct PartInvoiceView: View {
             ForEach(invoice.skipped) { line in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(line.text).font(.subheadline)
-                    Text(line.reason == .credit ? tr("Return, credit or negative amount") : tr("Line is too long to read")).font(.footnote).foregroundStyle(.secondary)
+                    Text(line.reason.label).font(.footnote).foregroundStyle(.secondary)
                 }
             }
         } header: { Text(tr("Left out (\(invoice.skipped.count))")) } footer: { Text(tr("These lines are never added to your stock. Take out returned parts yourself, with the part.")) }

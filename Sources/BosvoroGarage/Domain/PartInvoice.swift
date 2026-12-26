@@ -28,7 +28,19 @@ struct InvoiceLine: Identifiable, Equatable, Sendable {
 
 /// Een gelezen factuur, met alles wat de app niet heeft overgenomen. Weglaten gebeurt nooit stil.
 struct PartInvoice: Equatable, Sendable {
-    enum Reason: Equatable, Sendable { case credit, tooLong }
+    enum Reason: Equatable, Sendable {
+        case credit, tooLong
+        /// Een los streepje voor het bedrag of aantal: een minteken of alleen een scheiding. De app gokt niet.
+        case unclearSign
+
+        var label: String {
+            switch self {
+            case .credit: tr("Return, credit or negative amount")
+            case .tooLong: tr("Line is too long to read")
+            case .unclearSign: tr("A minus sign or dash stands before the amount. If you bought this part, add it yourself.")
+            }
+        }
+    }
     struct Skipped: Identifiable, Equatable, Sendable {
         let id = UUID()
         let text: String, reason: Reason
@@ -156,6 +168,29 @@ enum PartInvoiceReader {
     /// Met elke valuta ertussen: `-£7.49`, `£-7.49`, `(CHF 7.49)`, `7,49 €-` en `7.49 CR`.
     private static let negative = "(?:(?<![\\p{L}\\d])[\(minusSigns)]\\s?\(currency)\\s?\\d|(?<![\\p{L}\\d])[\(minusSigns)](?=\\d[\\d.,]*[.,]\\d{2}(?!\\d))|(?<!\\d)\\d[.,]?\\d*[.,]\\d{2}(?:\\s?\(currency))?[\(minusSigns)](?![\\p{L}\\d])|(?<=\\d[.,]\\d{2})\\s?\(currency)\\s?[\(minusSigns)](?=\\s*$)|\\(\\s?(?:\(currency))?\\s?\\d[\\d.,]*[.,]\\d{2}\\s?(?:\(currency))?\\s?\\)|(?<=[.,]\\d{2})\\s?(?:\(currency)\\s?)?CR(?![\\p{L}\\d])|(?<![\\p{L}\\d])[\(minusSigns)]\\d{1,3}\\s?(?:x|st|stuks?|pcs|stk)(?![\\p{L}\\d]))"
 
+    /// Streepjes die los van het getal staan. Een PDF zet er soms een spatie of een onzichtbaar teken tussen.
+    private static let looseSigns = minusSigns + "‒—⁻"
+    private static let looseAmount = "[\(looseSigns)] (?:\(currency) ?)?\\d[\\d.,]*[.,]\\d{2}(?!\\d)"
+    private static let looseTotal = looseAmount + "(?!.*\\d[.,]\\d{2}(?!\\d))|\\d[.,]\\d{2} [\(looseSigns)]$"
+    private static let looseCount = "(?<![\\p{L}\\d])[\(looseSigns)] \\d{1,3} ?(?:x|st|stuks?|pcs|stk)(?![\\p{L}\\d])"
+
+    /// Eén gewone spatie tussen alles, en zonder tekens die niemand ziet; een zacht afbreekstreepje is in een PDF soms het minteken.
+    private static func visible(_ text: String) -> String {
+        text.replacingOccurrences(of: "\u{00AD}", with: "-").replacingOccurrences(of: "\\p{Cf}+", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "[\\s\\p{Z}]+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// `nil` als er geen los minteken is dat de betekenis van de regel kan omdraaien. Alleen `Naam - 7,49 7,49` staat vast: het totaal zelf heeft geen streepje en klopt.
+    private static func looseSign(_ text: String, _ found: Reading) -> PartInvoice.Reason? {
+        let text = compact(visible(text))
+        func has(_ pattern: String) -> Bool { text.range(of: pattern, options: .regularExpression) != nil }
+        if has(negative) { return .credit }
+        if has(looseTotal) { return found.amounts.count > 1 || found.count != nil ? .credit : .unclearSign }
+        if has(looseCount) { return .unclearSign }
+        let isProven = found.isProven || found.count == nil && found.amounts.count > 1 && Set(found.amounts).count == 1
+        return has(looseAmount) && !isProven ? .unclearSign : nil
+    }
+
     private static let amount = "(?<![\\d.,])(?:\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d{1,3}(?:,\\d{3})+\\.\\d{2}|\\d{1,6}[.,]\\d{2})(?![\\d.,]*\\d|\\s?%)"
     /// Met een apostrof per duizend, zoals op Zwitserse facturen; die kan niets anders zijn.
     private static let anyAmount = "(?<![\\d.,])\\d{1,3}(?:['’]\\d{3})+[.,]\\d{2}(?![\\d.,]*\\d|\\s?%)|" + amount
@@ -228,6 +263,8 @@ enum PartInvoiceReader {
         let found = isEarlier ? reading(text, amount) : resolve(text)
         guard let total = found.amounts.last else { return .none }
         guard (isEarlier ? text : compact(text)).range(of: negative, options: .regularExpression) == nil, text.range(of: returned, options: .regularExpression) == nil else { return .skipped(.credit) }
+        // Zoals de app eerder las, blijft gelijk: daaraan wordt een al geboekte factuur herkend.
+        if !isEarlier, let reason = looseSign(raw, found) { return .skipped(reason) }
         var line = InvoiceLine(), rest = found.rest.replacingOccurrences(of: "¤", with: " ")
         let count = found.count, price = found.price
 
