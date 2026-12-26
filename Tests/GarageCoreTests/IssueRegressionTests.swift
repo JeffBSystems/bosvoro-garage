@@ -120,6 +120,63 @@ final class IssueRegressionTests: StoreTestCase {
         let before = "text." + (try! Checksum.sha256 { $0(Data(invoice.split(whereSeparator: \.isWhitespace).joined(separator: " ").utf8)) })
         XCTAssertTrue(PartInvoiceReader.read(invoice, parts: []).fingerprints.contains(before))
     }
+
+    // MARK: #6 Geheugen bij een kapot archief
+
+    func testAnAbsurdZipDirectoryIsRefusedWithoutReadingIt() throws {
+        // Een bestand met gaten: het neemt geen schijfruimte in, maar de inhoudsopgave zegt 600 MB groot te zijn.
+        let url = file("groot.zip"), size = 600 << 20
+        var end = Data([0x50, 0x4B, 5, 6, 0, 0, 0, 0, 1, 0, 1, 0])
+        for value in [size, 0] { for shift in [0, 8, 16, 24] { end.append(UInt8(value >> shift & 0xFF)) } }
+        end.append(contentsOf: [0, 0])
+        FileManager.default.createFile(atPath: url.path, contents: nil)
+        let handle = try FileHandle(forWritingTo: url)
+        try handle.truncate(atOffset: UInt64(size)); try handle.seekToEnd(); try handle.write(contentsOf: end); try handle.close()
+        #if os(Linux)
+        func peak() throws -> Int {
+            let text = try String(contentsOfFile: "/proc/self/status", encoding: .utf8)
+            return Int(text.split(separator: "\n").first { $0.hasPrefix("VmHWM") }?.filter(\.isNumber) ?? "") ?? 0
+        }
+        let before = try peak()
+        #endif
+        XCTAssertThrowsError(try store.prepareRestore(fromArchive: url)) { XCTAssertEqual(($0 as? GarageError)?.code, .restoreInvalid) }
+        #if os(Linux)
+        XCTAssertLessThan(try peak() - before, 64 << 10, "kB extra geheugen")
+        #endif
+    }
+
+    func testNormalArchivesWithExtraFieldsStillOpen() throws {
+        let url = file("back-up.zip"), car = try makeVehicle()
+        for number in 0..<40 { _ = try store.addAttachment(Data("foto \(number)".utf8), fileExtension: "jpg", owner: .vehicle, ownerId: car.id) }
+        try store.createBackup(at: url, appVersion: "test")
+        XCTAssertEqual(try ZipArchive.entries(of: url).count, 43)
+        // Andere ZIP-apps zetten per bestand wat extra gegevens in de inhoudsopgave.
+        var bytes = [UInt8](try Data(contentsOf: url)), end = bytes.count - 22
+        func u16(_ at: Int) -> Int { Int(bytes[at]) | Int(bytes[at + 1]) << 8 }
+        let start = u16(end + 16) | u16(end + 18) << 16
+        var position = start, directory: [UInt8] = []
+        while position < end {
+            let name = u16(position + 28)
+            bytes[position + 30] = 36
+            directory += bytes[position..<position + 46 + name] + [UInt8](repeating: 7, count: 36)
+            position += 46 + name
+        }
+        let tail = Array(bytes[end...])
+        bytes = bytes[..<start] + directory + tail; end = bytes.count - 22
+        for shift in 0..<4 { bytes[end + 12 + shift] = UInt8(directory.count >> (8 * shift) & 0xFF) }
+        let other = file("ander.zip"); try Data(bytes).write(to: other)
+        XCTAssertEqual(try ZipArchive.entries(of: other).count, 43)
+        try store.restore(store.prepareRestore(fromArchive: other), appVersion: "test")
+        XCTAssertEqual(try store.photos(.vehicle, car.id).count, 40)
+        // Elke onmogelijke maat of plaats wordt geweigerd, zonder dat er iets in de gegevens verandert.
+        for (offset, value) in [(12, 0xFFFF_FFFF), (12, 45), (12, 43 * 1_025), (16, 0xFFFF_FFFF), (16, 0)] {
+            var broken = bytes
+            for shift in 0..<4 { broken[end + offset + shift] = UInt8(value >> (8 * shift) & 0xFF) }
+            let bad = file("kapot.zip"); try Data(broken).write(to: bad)
+            XCTAssertThrowsError(try store.prepareRestore(fromArchive: bad), "\(offset) \(value)") { XCTAssertEqual(($0 as? GarageError)?.code, .restoreInvalid) }
+        }
+        XCTAssertEqual(try store.photos(.vehicle, car.id).count, 40)
+    }
 }
 
 /// Met de nagebootste adapter: hier gaat nooit iets naar een echte auto.

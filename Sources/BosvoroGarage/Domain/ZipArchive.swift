@@ -39,6 +39,10 @@ enum Checksum {
 /// een externe compressiebibliotheek is niet nodig. De archieven openen in elke ZIP-app.
 enum ZipArchive {
     struct Entry { let name: String; let size: Int; let crc: UInt32; let headerOffset: Int }
+    /// Per bestand 46 bytes, de naam en wat andere ZIP-apps erbij zetten. De eigen namen zijn hooguit 267 bytes.
+    static let maxEntryHeader = 1_024
+    /// Ruim boven de inhoudsopgave van de grootste back-up die de app kan maken: 65.534 bestanden met de langste namen is 20 MB.
+    static let maxDirectory = 32 << 20
 
     static func write(_ files: [(name: String, url: URL)], to destination: URL) throws {
         guard files.count < 0xFFFF else { throw GarageError("Too many files for one backup.", .backupFailed) }
@@ -88,7 +92,8 @@ enum ZipArchive {
         guard tail.count == tailSize,
               let end = stride(from: tail.count - 22, through: 0, by: -1).first(where: { tail.u32($0) == 0x0605_4b50 }) else { throw invalid }
         let count = tail.u16(end + 10), size = tail.u32(end + 12), start = tail.u32(end + 16)
-        guard start + size <= length else { throw invalid }
+        // De maten komen uit het bestand zelf. Eerst controleren of ze kunnen, dan pas geheugen vragen.
+        guard start + size <= length - tailSize + end, size >= count * 46, size <= count * maxEntryHeader, size <= maxDirectory else { throw invalid }
         try handle.seek(toOffset: UInt64(start))
         let directory = [UInt8](try handle.read(upToCount: size) ?? Data())
         guard directory.count == size else { throw invalid }

@@ -147,7 +147,7 @@ extension GarageStore {
             let entries = try ZipArchive.entries(of: archive)
             let attachments = work.appendingPathComponent("attachments", isDirectory: true)
             try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
-            guard let manifestEntry = entries.first(where: { $0.name == "manifest.json" }), manifestEntry.size < 50 << 20 else {
+            guard let manifestEntry = entries.first(where: { $0.name == "manifest.json" }), manifestEntry.size <= ZipArchive.maxDirectory else {
                 throw GarageError("The backup archive has no manifest.", .restoreInvalid)
             }
             let manifestURL = work.appendingPathComponent("manifest.json")
