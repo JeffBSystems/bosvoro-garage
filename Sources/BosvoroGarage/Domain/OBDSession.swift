@@ -203,6 +203,7 @@ final class OBDSession {
     }
 
     func close() { transport.close() }
+    func readSignal() { transport.readSignal() }
 
     // MARK: Verbinden
 
@@ -316,6 +317,26 @@ final class OBDSession {
         guard let source = info.source(of: parameter.id), case .success(let answers) = try await soft({ try await self.query([1, parameter.id], isLive: isLive) }),
               case .data(let messages)? = answers[source], messages.count == 1, let number = parameter.read(messages[0]) else { return nil }
         return OBDSample(number: number, ecu: source)
+    }
+
+    /// Eén vraag, en per regelapparaat dat deze waarde zegt te geven wat er terugkwam. Alleen lezen, nooit herhaald.
+    func probe(_ parameter: OBDParameter) async throws -> [OBDAvailability.Row] {
+        let sources = info.supportedBy.filter { $0.value.contains(parameter.id) }.keys.sorted(), result = try await soft { try await self.query([1, parameter.id]) }
+        return sources.map { ecu in
+            var row = OBDAvailability.Row(parameter: parameter.id, ecu: ecu, state: .noAnswer)
+            switch result {
+            case .failure(let cause): (row.state, row.detail) = (cause.code == .obdAdapterSilent ? .timedOut : .unreadable, cause.code.rawValue)
+            case .success(let answers):
+                switch answers[ecu] {
+                case nil: break
+                case .refused?, .pending?: (row.state, row.detail) = (.refused, answers[ecu]?.problem ?? "")
+                case .data(let messages)?:
+                    // Meer dan één bericht of een verkeerde lengte is geen waarde; er wordt niets geraden.
+                    if messages.count == 1, let number = parameter.read(messages[0]) { (row.state, row.text) = (.works, parameter.text(number)) } else { row.state = .unreadable }
+                }
+            }
+            return row
+        }
     }
 
     // MARK: Uitlezen

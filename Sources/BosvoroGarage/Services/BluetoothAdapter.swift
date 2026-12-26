@@ -138,6 +138,8 @@ final class BluetoothTransport: NSObject, OBDTransport {
     let name: String
     var onData: (Data) -> Void = { _ in }
     var onLost: (GarageError) -> Void = { _ in }
+    var onSignal: (Int) -> Void = { _ in }
+    var device: String? { peripheral.identifier.uuidString }
 
     private let central: CBCentralManager
     private let peripheral: CBPeripheral
@@ -332,6 +334,8 @@ final class BluetoothTransport: NSObject, OBDTransport {
 
     func revoke(_ id: Int) -> Bool { queue.revoke(id) }
 
+    func readSignal() { if isOpen, peripheral.state == .connected { peripheral.readRSSI() } }
+
     /// Schrijft alleen als de adapter kan antwoorden en iOS ruimte heeft. Een verlopen opdracht komt hier niet meer langs.
     private func flush() {
         while isOpen, let notify, notify.isNotifying, let write, let request = queue.next() {
@@ -389,6 +393,11 @@ extension BluetoothTransport: CBPeripheralDelegate {
 
     nonisolated func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
         MainActor.assumeIsolated { wrote(characteristic, error) }
+    }
+
+    nonisolated func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) {
+        let value = RSSI.intValue, isRead = error == nil
+        MainActor.assumeIsolated { if isRead, isOpen { onSignal(value) } }
     }
 
     nonisolated func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {

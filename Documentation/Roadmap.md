@@ -1,6 +1,6 @@
 # Roadmap
 
-The [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) shows which features are ideas, planned, in development, implemented or released. This page has the thinking behind them; nothing here is in the app, unless it says so. Bugs are in [GitHub Issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues).
+The [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) shows which features are ideas, planned, in development, implemented or released, and a short card for each bug. This page has the thinking behind the features; nothing here is in the app, unless it says so. The bugs themselves are in [GitHub Issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues).
 
 ## Before the first release
 
@@ -23,12 +23,22 @@ Choices that hold for everything that follows:
 
 ### Built, waiting for an iPhone
 
+- **Tools for the hardware test** – V1.5 (beta): the test itself, connection health, available values, live data reports, connection history and known adapters. See [OBD2 with Bluetooth](OBD2-Bluetooth.md#first-test-with-the-real-adapter)
 - **Widgets** – V1.2, for the Home Screen and the Lock Screen: what is due next, for all cars or for one. See the [checklist](Testing.md#device-checklist)
 - **Live data keeps going** – V1.4 (beta): in the background, on other screens and after a lost connection, and a demo that really drives
 - **More widgets** – V1.3: live data (beta), tire pressure and oil at hand, and quick buttons. The small ones also fit in CarPlay with iOS 26
 - **Live Activity** – V1.1, live OBD2 data on the Lock Screen and in CarPlay (beta)
 
 ### Planned
+
+#### V1.6
+
+Meant for the version after the first test with a real adapter; what that test shows goes first. No date.
+
+- **Live data graphs** – a line for each value you choose, live and afterwards, over 30 seconds, one minute, five minutes or the whole session. A gap stays a gap and is not filled in. Drawing asks nothing extra from the car, and keeps a fixed number of points so that a drive of hours stays light. The history needs a source that stays: the log files of now are the last ten and iOS may remove them, so that choice comes first
+- **Comparing sessions** – the same value of the same car from two sessions next to each other, with the number of measurements, the dates and the gaps. Only the same unit and the same module are compared, and the app gives no verdict about the health of the car. It builds on the reports of V1.5
+
+#### Without a version
 
 This is going to be built. The version and the date are not yet confirmed.
 
@@ -51,6 +61,7 @@ A release tag follows only after the device checklist is complete.
 
 ## Ideas
 
+- **Navigation, trips and automatic mileage** – navigation in the app, a history of trips, and adding the distance to the mileage of a car. It would need location in the background, a provider for maps and routes, and internet, which the app does not need now. Measured distance is an estimate and never silently replaces the odometer. Not decided
 - Choosing the car in the widget itself, so that you can have a widget per car. That needs App Intents data that only Xcode makes, and this app is also built without Xcode
 - Sync between devices, possibly together with the web panel
 

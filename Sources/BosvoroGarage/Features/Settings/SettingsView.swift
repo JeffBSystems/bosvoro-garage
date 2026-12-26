@@ -194,6 +194,7 @@ private struct DataManagementView: View {
         // Eerst de adapter los: een uitlezing mag niet na het wissen alsnog binnenkomen.
         await model.obd.disconnect()
         do { try await model.eraseEverything() } catch { model.report(error); model.reload(); return }
+        model.hardwareTest.forget()
         model.obd.forget()
         for key in PreferenceKey.all { UserDefaults.standard.removeObject(forKey: key) }
         consent.reset()

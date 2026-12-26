@@ -69,6 +69,16 @@ protocol OBDTransport: AnyObject {
     /// Sommige adapters hebben meer dan één kanaal. `false` als er geen ander is om te proberen.
     func useNextChannel() -> Bool
     func close()
+    /// Kenmerk dat iOS dit apparaat op deze iPhone geeft; alleen om een bekende adapter te herkennen. `nil` als er geen is.
+    var device: String? { get }
+    /// Vraagt iOS hoe sterk het signaal is. Er gaat niets naar de auto. Het antwoord komt via `onSignal`, of niet.
+    func readSignal()
+    var onSignal: (Int) -> Void { get set }
+}
+extension OBDTransport {
+    var device: String? { nil }
+    func readSignal() {}
+    var onSignal: (Int) -> Void { get { { _ in } } set {} }
 }
 
 /// Kiest de juiste Bluetooth-kenmerken. Bekende adapters eerst, daarna elk eigen kanaal dat kan schrijven en melden.
@@ -142,6 +152,8 @@ final class OBDLine {
     var expectedProtocol: String?
     /// Eén keer, zodra de lijn niet meer te gebruiken is.
     var onDead: (GarageError) -> Void = { _ in }
+    /// Elke vraag na het verbinden, met hoe die afliep. Zoeken naar de auto telt niet mee: dat duurt altijd lang. Annuleren telt ook niet.
+    var onTraffic: (OBDTraffic.Event) -> Void = { _ in }
     /// Laatste uitwisselingen voor het testverslag. Het chassisnummer en de kilometerstand staan er nooit in.
     private(set) var log: [Entry] = []
     private var loggedLive: Set<String> = []
@@ -188,12 +200,17 @@ final class OBDLine {
             // Van herhaalde metingen alleen de eerste, en daarna elk nieuw soort antwoord zonder de verwachte waarde.
             let isExpected = OBDReply.lines(reply).contains { $0.contains("41" + command.dropFirst(2)) }
             if !isLive || loggedLive.count < 60 && loggedLive.insert(command + (isExpected ? "" : reply)).inserted { note(command, reply, start) }
+            traffic(.answered(Int((ContinuousClock.now - start) / .milliseconds(1))))
             return reply
         } catch {
-            note(command, "(\(GarageError.from(error).code.rawValue))", start)
+            let cause = GarageError.from(error)
+            note(command, "(\(cause.code.rawValue))", start)
+            if !cause.isCancelled { traffic(cause.code == .obdAdapterSilent ? .timedOut : .failed) }
             throw error
         }
     }
+
+    private func traffic(_ event: OBDTraffic.Event) { if expectedProtocol != nil { onTraffic(event) } }
 
     /// Bij het verbinden: herkent de adapter ook als die nog bezig was of iets uit zichzelf stuurde.
     func identify() async throws -> String {
@@ -255,6 +272,7 @@ final class OBDLine {
                 }
             }
             isSynchronized = true
+            traffic(.checked)
             return true
         }
         return false

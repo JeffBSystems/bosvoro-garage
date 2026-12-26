@@ -30,6 +30,14 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5", headline: "Ready to test with a real adapter.", items: [
+            new("checkmark.seal", "Hardware test", "Checks step by step what works with your adapter and car: some steps by itself, some together with you. It only reads and never clears fault codes. A test with the simulated adapter is always marked as simulated."),
+            new("stethoscope", "Connection health", "Shows how long the adapter takes to answer, how many answers did not come, how often the connection was lost and how strong the signal is."),
+            new("checklist", "Available values", "Asks your car once for every value it says it supports, and shows which ones work, which do not and why."),
+            new("chart.bar.doc.horizontal", "Live data reports", "After live data you find the lowest, highest and average of each value, the gaps, the lost connections and why it stopped."),
+            new("clock.arrow.circlepath", "Connection history", "Look back at your last 200 connections: how long they lasted and how they ended."),
+            new("cable.connector", "Known adapters", "The app recognizes an adapter that worked before and puts it at the top. You can give it a name or let the app forget it."),
+        ], highlights: ["Hardware test", "Connection health", "Live data reports"]),
         ReleaseNote(version: "V1.4.8", headline: "Change your currency for real.", items: [
             new("arrow.left.arrow.right", "Another currency", "Choose another currency in Settings and the app converts all your amounts with the rate you enter, in one step. A safety backup is made first."),
         ], highlights: ["Another currency"]),

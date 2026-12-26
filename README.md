@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.4.8</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.5</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
 
 > **Status:** the app runs on an iPhone, and its logic is covered by automated tests. Not every screen has been checked on a real device yet, and the connection with an OBD2 adapter is in **beta**: so far it has only been tested with a simulated car. See [what has been tested](Documentation/Testing.md).
 
-> **Follow the project:** the [feature roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) is public. Everyone can open it, without an account, to see new ideas, what is planned, what is being built and what is finished.
+> **Follow the project:** the [roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) is public. Everyone can open it, without an account, to see new ideas, what is planned, what is being built, what is finished, and which bugs are open or patched.
 
 ## Features
 
@@ -79,6 +79,8 @@
 | :--- | :--- |
 | **Fault codes** | Type them in, or read stored, pending and permanent codes with a Bluetooth adapter *(beta)* |
 | **Live data** | Follow values while they change, with the lowest and highest *(beta)* |
+| **Hardware test** | See step by step what works with your adapter and car; it only reads *(beta, not yet tried with a real adapter)* |
+| **Connection and reports** | Connection health, which values your car really gives, a report after live data, the connection history and known adapters *(beta)* |
 | **Lock Screen and CarPlay** | Up to four live values of your choice as a Live Activity, also while the app is in the background, only to look at *(beta, not yet proven in a car)* |
 | **Clearing** | Only after saving and a confirmation, with the engine off and the car standing still *(beta)* |
 
@@ -202,13 +204,13 @@ When the scanner leaves beta and is available without turning it on, the terms o
 | [Backup and restore](Documentation/Backup-Restore.md) | [Testing](Documentation/Testing.md) |
 | [Terms of use](TERMS.md) and [privacy policy](PRIVACY.md) | |
 | [Changelog](CHANGELOG.md) | [Error handling](Documentation/Error-Handling.md) |
-| [Feature roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) and [notes](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |
+| [Roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) and [notes](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |
 | | [Audits](Documentation/Audits/README.md) and [brand](Documentation/Branding.md) |
 
 ## Contribute
 
 - **Found a bug?** Check the [open issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues) first, then open a new one with the version, the steps, what you expected and what happened. Leave out license plates, VINs and other personal data
-- **Curious what is coming?** Planned and finished features are on the [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap). Have an idea? Open an issue for that too
+- **Curious what is coming?** Planned and finished features, and a short overview of open and patched bugs, are on the [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap). The details of a bug are in its GitHub issue. Have an idea? Open an issue for that too
 
 Pull requests are welcome. Read [AGENTS.md](AGENTS.md) first, add a test and leave the attribution as it is. New source files start with the same notice as the others, and your contribution falls under the same license and additional terms. Run the tests on Linux or WSL2 with `Scripts/test.sh --parallel`.
 

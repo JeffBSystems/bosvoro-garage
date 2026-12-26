@@ -51,11 +51,14 @@ The scanner is off by default. First open **Settings > OBD2 scanner (Beta)**, re
 | Texts of common codes | `Domain/OBDCodes.swift` | Yes |
 | One question at a time, time limits, choice of channel | `Domain/OBDLink.swift` | Yes |
 | Connect, read, clear | `Domain/OBDSession.swift` | Yes |
+| Connection health, available values | `Domain/OBDHealth.swift`, `Domain/OBDAvailability.swift` | Yes |
+| History, reports and known adapters | `Domain/OBDHistory.swift`, `Domain/OBDRecorder.swift` | Yes, not the file protection of iOS |
+| Hardware test | `Domain/OBDHardwareTest.swift` | Yes, with the simulated adapter |
 | State of the screen, test report | `Domain/OBDController.swift` | Yes |
 | Age and rate of live values | `Domain/OBDLive.swift` | Yes |
 | Simulated adapter | `Domain/OBDSimulator.swift` | Yes |
 | CoreBluetooth | `Services/BluetoothAdapter.swift` | Its logic, with a stand-in for CoreBluetooth |
-| Screens | `Features/Diagnostics/OBDViews.swift` | Only type-checked with stand-ins |
+| Screens | `Features/Diagnostics/OBDViews.swift`, `OBDToolsViews.swift` | Only type-checked with stand-ins |
 
 After a time-out, a stop or unexpected data, nothing is sent until the adapter answers a check correctly. If it does not, the connection is closed. Answers that do not repeat the question are refused.
 
@@ -100,12 +103,31 @@ Live data stops after eight hours, after ten minutes with the engine off, and af
 
 iOS wakes the app for every answer over Bluetooth and then gives it about ten seconds. So the app never waits longer than a few seconds without asking something, asks for extra time every five seconds, and leaves one Bluetooth attempt open after a lost connection: that attempt wakes the app when the adapter is back. If the adapter answers but the car does not, the app keeps trying for five minutes. In the background it asks for values at most twice per second. iOS decides how long an app may go on: it can refuse extra time or pause the app at any moment. The test report then says how often and how long, and lists what happened during live data.
 
+## Checking the connection and the car
+
+These are on the adapter screen, under **Check** and **Looking back**.
+
+| Part | What it does | What it sends |
+| --- | --- | --- |
+| Connection health | Answer time, questions without an answer, checks of the adapter, lost connections, connected time and signal strength | Nothing to the car. The signal comes from iOS, once per six seconds while the screen is open |
+| Available values | One question for each value that a module says it supports. Works, no value, refused, no answer in time and unreadable are kept apart | Service 01, once for each value, at most 90 seconds |
+| Hardware test | Thirteen steps, see below | Only what reading and live data already send |
+| Live data reports | Made from what live data measured anyway | Nothing |
+| Connection history, known adapters | How each connection ended, and which adapters worked before | Nothing |
+
+- **Connection health** is an estimate. It needs ten answers first. *Unstable* means that at least 10% of the last 50 questions had no usable answer, or that the connection was lost in the last five minutes; *slow* means 400 ms or more on average. These limits were chosen without a real adapter and may have to change
+- **Hardware test.** The code behind it gets the car through `OBDTestCar`, a list of what it may do. Clearing and free commands are not on that list, and `canClear` is off while a test runs. Clearing stays a separate choice of the user, outside the test
+- A step is *passed* only for what was measured, or for what you confirmed; the report says which. Stopping, leaving the app or a missing condition gives *not tested*, not *failed*. A run with the simulated adapter says so on every line and can never become a real one
+- **Known adapters.** iOS gives each Bluetooth device its own number on your iPhone. The app keeps it to recognize the adapter, and never shows or shares it. The app does not connect by itself, and an unknown device still needs your confirmation
+- **Where it is kept.** One file, `OBD2/history.json`, outside the database and outside backups, with file protection of iOS: 200 connections, 30 live data reports, 10 adapters and 10 tests. A running measurement is written every 30 seconds, so a report is left when iOS stops the app. A file that cannot be read is never overwritten. **Erase all data** removes it
+
 ## What is logged
 
 | What | Where | Contains |
 | --- | --- | --- |
 | Live data log | Adapter screen > Live data logs | CSV with each value, clock time, module, response time, missed values and the reason it stopped. The last ten are kept; two in the same second each get their own file |
 | Test report | Adapter screen > Share test report | Bluetooth services found, kind of writes, protocol, modules, supported values, response times, last commands with raw answers |
+| Reports of tests, live data, available values and connections | Adapter screen, only when you share them | Codes, counts, times and measured values, without mileage |
 | Error log | Settings | Errors with their code |
 
 None of these has a licence plate, vehicle identification number or mileage, and nothing is sent by itself. The live data log does show when and how fast the car drove.
@@ -117,16 +139,18 @@ Parked:
 1. Build and install at home first, and check that the app opens. Try the simulated adapter once
 2. Close other OBD2 apps. Plug in the adapter, start the engine and only then connect: starting the engine can restart the adapter
 3. Connect in **Workshop > OBD2 scanner (Beta)**. Share the test report right away, also if connecting fails
-4. **Read the car**. Do not clear anything. Share the report again
-5. Live data with only RPM for one minute, then with the standard values for five minutes. Note the updates per second
+4. Open **Hardware test** and tap **Run these checks**. It takes a few minutes and only reads. Share the test report, also if steps failed
+5. Do the four steps of **Together with you**, one at a time. Leave *Stops when the engine is off* for last: it takes ten minutes and uses a little of the car battery
+6. Look at **Connection health** during live data, and note the updates per second with only RPM and with the standard values
+7. Do not clear anything during this first test
 
 Driving:
 
-6. Fix the iPhone in a holder. Open Live data and press **Start** while parked. Do not touch the phone while driving, or let a passenger do it
-7. Keep the screen of live data open. Locking the iPhone or another app stops live data, unless it is on the Lock Screen
-8. Park, press **Stop**, and share the live data log and the test report
+8. Fix the iPhone in a holder. Open Live data and press **Start** while parked. Do not touch the phone while driving, or let a passenger do it
+9. Keep the screen of live data open. Locking the iPhone or another app stops live data, unless it is on the Lock Screen
+10. Park, press **Stop**, and share the live data log and the test report
 
-Save both files before you install a new version or restart the app: the test report is only kept in memory.
+Share the test report before you install a new version or restart the app: the last commands and answers are only kept in memory. The results of the hardware test, the live data reports and the connection history stay.
 
 | Problem | Look at |
 | --- | --- |
@@ -139,7 +163,7 @@ Save both files before you install a new version or restart the app: the test re
 
 ## From beta to final
 
-Do these on the iPhone with the real adapter. Afterwards use **Share test report**; the first six are ticked there automatically, for each connection separately.
+Do these on the iPhone with the real adapter. The **Hardware test** does many of them. Afterwards use **Share test report**; the first six are ticked there automatically, for each connection separately.
 
 - [ ] Adapter connected and recognised
 - [ ] Car answered

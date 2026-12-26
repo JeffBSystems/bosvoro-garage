@@ -57,6 +57,9 @@ public final class CBPeripheral: NSObject {
     public private(set) var written: [(text: String, type: CBCharacteristicWriteType)] = [], notifyCalls: [(id: String, on: Bool)] = [], discovered = 0
     public init(_ name: String?, _ services: [CBService] = []) { (self.name, self.services) = (name, services) }
     public func discoverServices(_ ids: [CBUUID]?) { discovered += 1 }
+    /// Het antwoord komt van de test zelf, via de delegate.
+    public private(set) var signalReads = 0
+    public func readRSSI() { signalReads += 1 }
     public func discoverCharacteristics(_ ids: [CBUUID]?, for service: CBService) {}
     public func setNotifyValue(_ on: Bool, for characteristic: CBCharacteristic) { notifyCalls.append((characteristic.uuid.uuidString, on)) }
     public func maximumWriteValueLength(for type: CBCharacteristicWriteType) -> Int { maximumLength }
@@ -93,8 +96,10 @@ public protocol CBPeripheralDelegate: NSObjectProtocol {
     func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?)
     func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral)
     func peripheral(_ peripheral: CBPeripheral, didModifyServices invalidatedServices: [CBService])
+    func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?)
 }
 public extension CBPeripheralDelegate {
     func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {}
     func peripheral(_ peripheral: CBPeripheral, didModifyServices invalidatedServices: [CBService]) {}
+    func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) {}
 }

@@ -56,7 +56,7 @@ struct OBDView: View {
             if let problem = obd.problem { Section(tr("Last action")) { ProblemLabel(error: problem) } }
             if let scan = obd.scan, isMine { results(scan) }
             if obd.state != .idle && obd.state != .connecting || obd.scan != nil { report }
-            if !obd.liveLogs.isEmpty { Section { NavigationLink { OBDLiveLogsView() } label: { LabeledContent { Text("\(obd.liveLogs.count)") } label: { Label(tr("Live data logs"), systemImage: "chart.xyaxis.line") } } } }
+            OBDToolsSection()
             BrandFooter()
         }
         .navigationTitle(fixed == nil ? tr("OBD2 scanner") : tr("OBD2 adapter"))
@@ -92,13 +92,18 @@ struct OBDView: View {
 
     @ViewBuilder private var search: some View {
         let bluetooth = model.bluetooth
-        let devices = bluetooth.devices.filter { showAll || $0.isLikely }.sorted { ($0.isLikely ? 0 : 1, -($0.signal ?? -200)) < ($1.isLikely ? 0 : 1, -($1.signal ?? -200)) }
+        let devices = bluetooth.devices.filter { showAll || rank($0) < 2 }.sorted { (rank($0), -($0.signal ?? -200)) < (rank($1), -($1.signal ?? -200)) }
         Section {
             if let problem = bluetooth.problem { ProblemLabel(error: problem) }
             ForEach(devices) { device in
                 Button { if device.isLikely, !hasUnknownChannel { open(device, allowUnknown: false) } else { unknownDevice = device } } label: {
                     LabeledContent { if let signal = device.signal { Text(tr("\(signal) dBm")) } } label: {
-                        Label(device.name.isEmpty ? tr("Unnamed device") : device.name, systemImage: device.isLikely ? "cable.connector" : "dot.radiowaves.right")
+                        Label {
+                            VStack(alignment: .leading) {
+                                Text(known(device)?.title ?? (device.name.isEmpty ? tr("Unnamed device") : device.name))
+                                if known(device) != nil { Text(tr("Used before")).font(.caption).foregroundStyle(.secondary) }
+                            }
+                        } icon: { Image(systemName: rank(device) < 2 ? "cable.connector" : "dot.radiowaves.right") }
                     }
                 }
             }
@@ -115,6 +120,10 @@ struct OBDView: View {
             Button(tr("Try with a simulated adapter"), systemImage: "theatermasks") { guardScan { connect(OBDSimulator(drive: OBDDemoDrive(start: Date())), simulated: true) } }
         } footer: { Text(tr("Drives an invented car: engine speed, speed and temperatures really change, also on the Lock Screen, in CarPlay and on the widgets. Nothing is saved.")) }
     }
+
+    /// Een adapter waarmee eerder is verbonden staat bovenaan; verbinden doet de gebruiker altijd zelf.
+    private func known(_ device: BluetoothScanner.Device) -> OBDAdapterProfile? { obd.history.adapter(for: device.id.uuidString) }
+    private func rank(_ device: BluetoothScanner.Device) -> Int { known(device) != nil ? 0 : device.isLikely ? 1 : 2 }
 
     /// Dezelfde auto opnieuw verbinden houdt de uitlezing; al het andere vervangt hem.
     private func open(_ device: BluetoothScanner.Device, allowUnknown: Bool) {

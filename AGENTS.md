@@ -18,7 +18,7 @@ Native iOS app for vehicle management and OBD2 diagnostics. Start with the [READ
 
 ## Bugs: GitHub Issues
 
-[GitHub Issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues) is the only place for bugs, regressions, audit findings and technical incidents of Bosvoro Garage. Never put them on the roadmap, and never keep a separate list.
+[GitHub Issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues) is the primary source for bugs, regressions, audit findings and technical incidents of Bosvoro Garage: all technical details, steps to reproduce and test results are there. The public roadmap only has a short card that points to the issue. Never keep another list.
 
 **Before you start:** read the open issues, and search open and closed ones before you report something. Never make a duplicate.
 
@@ -27,15 +27,34 @@ Native iOS app for vehicle management and OBD2 diagnostics. Start with the [READ
 3. **Commit** with the issue number, such as `#12: …`. Do not use words that close an issue by themselves, such as "Fixes #12"
 4. **Comment** on the issue: the confirmed cause, the fix, the commit, the test results and what is still unverified
 5. **Close** it only when the fix is on `main` and verified. An issue that needs an iPhone, adapter or car to be sure stays open and says which check is missing
+6. **Update the card** of the issue on the public roadmap, see below
 
 A new issue has the label `bug` and contains: affected version, priority, steps to reproduce, expected behavior, actual behavior, evidence and investigation status. Priorities: **P0** security, data loss or OBD2 safety; **P1** important; **P2** normal.
 
-## Features: the public roadmap
+## Trello follows GitHub
 
-The [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) on Trello is only for features: ideas, planned, in development, implemented and released. Everyone can read it.
+The [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) on Trello has the features and a short overview of the bugs. Everyone can read it. Bring it up to date after **every** development update, in the same piece of work.
 
-- Update the card that already exists. Never make a duplicate, and never add a bug, incident, audit finding or test report
-- **Released** is only for an official release that the owner approved
+| List | What is in it |
+| --- | --- |
+| Ideas / Backlog, Planned, In Development | Features that are not finished |
+| Implemented | Features in the public source. Each card says in which version the feature was really added, from `CHANGELOG.md`, also for later additions |
+| Released | Only for an official release that the owner approved |
+| Bugs | One card for each GitHub issue without a valid fix |
+| Patched | One card for each GitHub issue with a fix on `main` |
+
+**Bug cards**
+
+- One card for each issue, with the title `#12 · title of the issue`, a short explanation and the direct link to the issue. No technical details, steps, logs or test reports: those stay in GitHub
+- **Fixed:** move the same card to **Patched**, with the version that really has the fix and the link to the issue. Look the version up in the issue, the commit or the changelog; never guess it
+- Always say whether checking on an iPhone, adapter or car is still needed or was done. A patch is not proof that it works on real hardware. The issue on GitHub stays open until then
+- **Reopened, or the fix turns out to be wrong:** move the card back to **Bugs** and say so. An issue that was never fixed because it turned out not to be a bug has its card archived
+- Before you make a card, search the board for the issue number. Never make a duplicate
+
+**Feature cards**
+
+- Update the card that already exists. Never make a duplicate
+- Simulated tests are never described as tests with a real adapter, car or iPhone
 - Nothing about private repositories, business, credentials, people or internal development
 - Without access to Trello, say in your report which cards need a change
 

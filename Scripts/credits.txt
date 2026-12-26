@@ -91,17 +91,23 @@
 1|Sources/BosvoroGarage/Domain/Mileage.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/Modifications.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/ModuleReport.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Domain/OBDAvailability.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDCodes.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDController.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDController.swift|Brand.credit
 1|Sources/BosvoroGarage/Domain/OBDDemoDrive.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDEvidence.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Domain/OBDHardwareTest.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Domain/OBDHealth.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Domain/OBDHistory.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Domain/OBDHistory.swift|Brand.credit
 1|Sources/BosvoroGarage/Domain/OBDLink.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDLive.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDLiveDisplay.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDLiveLog.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDLiveWidget.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDMessages.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Domain/OBDRecorder.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDSession.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/OBDSimulator.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Domain/PartInvoice.swift|Made by Jeffrey Boszhard
@@ -143,6 +149,9 @@
 1|Sources/BosvoroGarage/Features/Defects/DefectViews.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Diagnostics/DiagnosticsViews.swift|Made by Jeffrey Boszhard
 2|Sources/BosvoroGarage/Features/Diagnostics/DiagnosticsViews.swift|BrandFooter()
+1|Sources/BosvoroGarage/Features/Diagnostics/OBDToolsViews.swift|Made by Jeffrey Boszhard
+8|Sources/BosvoroGarage/Features/Diagnostics/OBDToolsViews.swift|BrandFooter()
+2|Sources/BosvoroGarage/Features/Diagnostics/OBDToolsViews.swift|Brand.credit
 1|Sources/BosvoroGarage/Features/Diagnostics/OBDViews.swift|Made by Jeffrey Boszhard
 2|Sources/BosvoroGarage/Features/Diagnostics/OBDViews.swift|BrandFooter()
 1|Sources/BosvoroGarage/Features/Finance/ExpenseViews.swift|Made by Jeffrey Boszhard
@@ -301,6 +310,7 @@
 1|Tests/GarageCoreTests/OBDLiveDisplayTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/OBDSafetyTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/OBDTests.swift|Made by Jeffrey Boszhard
+1|Tests/GarageCoreTests/OBDToolsTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/OldBackupTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/PartAuditTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/PartScanTests.swift|Made by Jeffrey Boszhard

@@ -19,6 +19,8 @@ struct OBDLiveMonitor {
     static let requiredTime = Duration.seconds(30), requiredSamples = 10
 
     let start: Instant
+    /// In tests korter.
+    var proof = OBDLiveMonitor.requiredTime
     private(set) var tracks: [UInt8: Track]
     /// Sinds wanneer élke gekozen waarde onafgebroken geldig is.
     private(set) var steadySince: Instant?
@@ -73,7 +75,7 @@ struct OBDLiveMonitor {
     /// Dertig seconden waarin elke gekozen waarde steeds opnieuw echt is gemeten; verstreken tijd alleen is niet genoeg.
     func isProven(at now: Instant) -> Bool {
         guard let steadySince, !tracks.isEmpty else { return false }
-        return now - steadySince >= Self.requiredTime && tracks.values.allSatisfy { $0.steadySamples >= Self.requiredSamples }
+        return now - steadySince >= proof && tracks.values.allSatisfy { $0.steadySamples >= Self.requiredSamples }
     }
 
     func summary(at now: Instant) -> String {

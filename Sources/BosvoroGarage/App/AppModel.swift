@@ -7,6 +7,7 @@
 
 import GarageLive
 import SwiftUI
+import UIKit
 import WidgetKit
 
 /// Observeerbare toestand voor de interface. De database is altijd leidend; deze klasse houdt
@@ -48,7 +49,9 @@ final class AppModel {
     var isBlocked: Bool { staleProblem?.code == .restoreNotShown }
 
     /// Blijft bestaan als de gebruiker even naar een ander scherm gaat. Bluetooth start pas bij het eerste zoeken.
-    let obd = OBDController(logFolder: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("LiveLogs", isDirectory: true))
+    let obd = OBDController(logFolder: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("LiveLogs", isDirectory: true),
+                            historyFile: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("OBD2", isDirectory: true).appendingPathComponent("history.json"))
+    let hardwareTest: OBDHardwareTest
     let bluetooth = BluetoothScanner()
 
     @ObservationIgnored private let runner = BackgroundRunner()
@@ -64,6 +67,7 @@ final class AppModel {
     init(store: GarageStore, template: InspectionTemplate, readCurrency: @escaping () throws -> Void) throws {
         self.store = store
         self.template = template
+        hardwareTest = OBDHardwareTest(car: obd, history: obd.history, appVersion: "V\(AppModel.appVersion)", system: "iOS \(UIDevice.current.systemVersion)")
         reader = GarageReader(store: store)
         reader.prepare = readCurrency
         eraseProblem = store.eraseLeftovers().map(GarageStore.reminder)
@@ -104,7 +108,7 @@ final class AppModel {
     private(set) var eraseProblem: GarageError?
     private(set) var isErasing = false
     private var eraser: GarageEraser {
-        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd] in obd.deleteLiveLogs(before: $0) }, notifications: { [reminderSync] in await reminderSync.eraseAll() }, widgets: { [widgets, obd] in
+        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd] in obd.eraseFiles(before: $0) }, notifications: { [reminderSync] in await reminderSync.eraseAll() }, widgets: { [widgets, obd] in
             // Bij een nieuwe poging hoort een meting die nu loopt bij de nieuwe gegevens.
             if $0 == nil { obd.releaseWidget() }
             return widgets.erase(before: $0)

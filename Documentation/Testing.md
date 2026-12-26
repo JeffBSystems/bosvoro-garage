@@ -1,13 +1,13 @@
 # Testing
 
-## Status of V1.4.8
+## Status of V1.5
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 739 of 741 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Core tests on Linux (Swift 6.2.4) | 761 of 763 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
-| OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
+| OBD2 with a real adapter and car | **Not done**, planned for December 28 or 29, 2026; so far only with a simulated adapter and a stand-in for CoreBluetooth |
 | Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 and V1.4.7 on December 26, 2026, with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
@@ -30,6 +30,8 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `SQLExportTests.swift`, `OBDEvidenceTests.swift` and `DataAccuracyTests.swift` hold the regression tests for issues #9 to #24, fixed in V1.1.1. The faults were reproduced on an unchanged copy of V1.1 first.
 
 `WidgetTests.swift` covers the widgets: counting down, time zones, distance, payments, the chosen car, what must never be on them, and finding the App Group after signing. `LiveWidgetTests.swift` covers the live data widget with the simulated adapter: when it says live, how often it is written, background, stopping and erasing. `LiveDriveTests.swift` covers reconnecting, stopping when the engine is off, and the invented drive from the simulated adapter up to the widget.
+
+`OBDToolsTests.swift` covers connection health, the history file, known adapters, live data reports, available values and the hardware test, all with a simulated adapter. It checks that the hardware test never sends the command to clear, that a simulated test never looks like a real one, that every step can be stopped and has a time limit, and that reports have no names, numbers or mileage.
 
 `AuditFollowUpTests.swift` holds the regression tests for issues #52 to #57 and the follow-up of #41, #42, #47 and #50. The faults of #41, #47, #52, #53 and #55 were reproduced on the unchanged code first; #54, #56 and #57 were in code that only runs on iOS, so their logic was moved to where it can be tested.
 
@@ -140,10 +142,25 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.4.8; the changelog shows V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5; the changelog shows V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.5, first test with the real adapter (December 28 or 29, 2026)**
+
+Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluetooth.md#first-test-with-the-real-adapter).
+
+- [ ] Simulated adapter, at home: **Hardware test** runs, everything says simulated, and connecting again is skipped
+- [ ] Real adapter: the nine steps of the app, with the result of each in the shared report
+- [ ] Lock Screen, one minute in the background, unplugging the adapter, and stopping with the engine off
+- [ ] Stop in the middle of a step: it says not tested, and **Read the car** works afterwards
+- [ ] Connection health: signal strength appears and the numbers move; the car does not get slower while the screen is open
+- [ ] Available values: the list fits the car, and a value that does not work says why
+- [ ] Live data report: lowest, highest and duration fit what the screen showed
+- [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
+- [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
+- [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
 
 **V1.4.8**
 

@@ -2,6 +2,20 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5
+
+All of this is part of the OBD2 scanner (Beta) and was tested with a simulated adapter only.
+
+- **Hardware test:** thirteen steps that show what works with a real adapter and car. The app does nine by itself: adapter and protocol, vehicle identification number, fault codes, freeze frame, available values, live data, log file, stopping while reading, and connecting again. Four are done together with you: Lock Screen, background, unplugging the adapter and stopping when the engine is off
+- Each step ends as passed, failed, skipped or not tested, has a time limit and can be stopped. The test only reads: it has no way to clear fault codes, and clearing is blocked while it runs. A test with the simulated adapter is marked as simulated everywhere
+- **Connection health:** answer time, questions without an answer, lost connections, connected time and signal strength. It counts what is asked anyway and sends nothing extra to the car
+- **Available values:** asks the car once for each value it says it supports, for each module, and keeps works, no value, refused, no answer in time and unreadable apart. A missing value is never shown as zero
+- **Live data reports:** duration, lowest, highest and average of each value, missed answers, longest gap, lost connections, pauses by iOS and why it stopped. If the app cannot confirm that it is the same car after a lost connection, the values are kept apart
+- **Connection history:** the last 200 connections with their end, with a filter and a text to share
+- **Known adapters:** an adapter that worked before is recognized and shown at the top when you search. Give it your own name or let the app forget it. The app never connects by itself
+- The history, reports, tests and adapters stay on this iPhone and are not in backups. **Erase all data** removes them. Shared reports have no car, license plate, vehicle identification number, mileage, own name or device number
+- The test report now includes connection health, available values and the last live data report
+
 ## V1.4.8
 
 - **Another currency:** choosing another currency only changed the symbol. The app now converts all amounts with the rate you enter: vehicle prices, inspections, defects, maintenance, refills, payments, parts, tools, projects, modifications and accidents, also in forms you did not finish. Totals, charts, reminders and widgets follow
