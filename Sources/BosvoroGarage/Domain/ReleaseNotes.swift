@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.4.5", headline: "Light while you scan.", items: [
+            new("flashlight.on.fill", "Flashlight", "Turn on a soft light while you scan a license plate, a VIN or a part. It goes off when you close the scanner."),
+        ], highlights: ["Flashlight"]),
         ReleaseNote(version: "V1.4.4", headline: "Scan the VIN.", items: [
             new("camera.viewfinder", "Scan VIN", "Tap the camera next to the VIN of a vehicle and point it at the number behind the windshield, on the sticker in the door or on the registration document. It reads text and barcodes, on your iPhone only."),
         ], highlights: ["Scan VIN"]),

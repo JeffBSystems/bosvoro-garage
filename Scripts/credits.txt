@@ -46,6 +46,7 @@
 1|Sources/BosvoroGarage/Components/Photos.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Components/ProblemViews.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Components/RecordForm.swift|Made by Jeffrey Boszhard
+1|Sources/BosvoroGarage/Components/TorchButton.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Components/VehicleLabelViews.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Database/Backup.swift|Made by Jeffrey Boszhard
 1|Sources/BosvoroGarage/Database/GarageError.swift|Made by Jeffrey Boszhard

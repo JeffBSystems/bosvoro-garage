@@ -1,6 +1,6 @@
 # Testing
 
-## Status of V1.4.4
+## Status of V1.4.5
 
 | Check | Result |
 | --- | --- |
@@ -138,10 +138,16 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.4.4; the changelog shows V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.4.5; the changelog shows V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.4.5**
+
+- [ ] Flashlight button when scanning a license plate, a VIN and a part: the light goes on and off, scanning goes on, and it goes off after choosing or Cancel
+- [ ] Light on, then to the Home Screen and back: the button shows what the light really does
+- [ ] The flash button of iOS is there when taking a photo and scanning a receipt
 
 **V1.4.4**
 

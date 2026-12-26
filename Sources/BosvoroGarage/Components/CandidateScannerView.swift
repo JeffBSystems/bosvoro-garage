@@ -27,6 +27,7 @@ struct CandidateScannerView: View {
                 if let first = find(contents).first { finish(first) }
             }, onProblem: { problem = $0 })
             .ignoresSafeArea()
+            .overlay(alignment: .topTrailing) { TorchButton() }
             .safeAreaInset(edge: .bottom) { panel }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

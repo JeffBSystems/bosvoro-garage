@@ -134,7 +134,10 @@ final class WidgetTests: StoreTestCase {
         try store.saveExpense(Expense(vehicleId: vehicle.id, category: "Insurance", title: "Insurer", date: day("2027-3-20"), amount: 98_765, supplier: "GEHEIM bv", status: .open))
         let text = String(decoding: try JSONEncoder().encode(try store.widgetData(now: now, calendar: calendar)), as: UTF8.self)
         XCTAssertTrue(text.contains("Insurer")); XCTAssertTrue(text.contains("Ford Focus"))
-        XCTAssertFalse(text.contains("GEHEIM")); XCTAssertFalse(text.contains("98765")); XCTAssertFalse(text.contains("987"))
+        XCTAssertFalse(text.contains("GEHEIM")); XCTAssertFalse(text.contains("98765"))
+        // Een willekeurig id kan toevallig 987 bevatten; een bedrag staat nooit in een id.
+        let withoutIds = text.replacingOccurrences(of: "[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}", with: "", options: .regularExpression)
+        XCTAssertNotEqual(withoutIds, text); XCTAssertTrue(withoutIds.contains("Insurer")); XCTAssertFalse(withoutIds.contains("987"))
     }
 
     func testTurnedOffAndEmpty() throws {
