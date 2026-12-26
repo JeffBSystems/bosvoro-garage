@@ -205,7 +205,7 @@ final class WidgetTests: StoreTestCase {
     @MainActor func testErasingAlsoEmptiesTheWidgets() async throws {
         _ = try car()
         var works = false
-        let eraser = GarageEraser(store: store, temporary: nil, log: nil, liveLogs: { _ in nil }, notifications: { true }, widgets: { works })
+        let eraser = GarageEraser(store: store, temporary: nil, log: nil, liveLogs: { _ in nil }, notifications: { true }, widgets: { _ in works })
         let problem = try await eraser.erase()
         XCTAssertEqual(problem?.dataState, .partiallySaved); XCTAssertEqual(store.eraseLeftovers()?.parts, [.widgets])
         var again = await eraser.retry()

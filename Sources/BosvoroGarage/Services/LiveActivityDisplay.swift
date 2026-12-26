@@ -62,10 +62,16 @@ final class LiveActivityDisplay: OBDLiveDisplay {
     }
 
     func update(_ state: LiveDataAttributes.ContentState) -> Bool {
+        guard isVisible, let channel else { self.channel = nil; return false }
+        channel.send(content(state))
+        return true
+    }
+
+    var isVisible: Bool {
         guard let channel else { return false }
         switch channel.activity.activityState {
-        case .ended, .dismissed: self.channel = nil; return false
-        default: channel.send(content(state)); return true
+        case .ended, .dismissed: return false
+        default: return true
         }
     }
 

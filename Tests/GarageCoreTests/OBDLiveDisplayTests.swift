@@ -20,6 +20,7 @@ final class OBDLiveDisplayTests: XCTestCase {
             states.append(state)
             return true
         }
+        var isVisible: Bool { !isRemoved }
         func update(_ state: LiveDataAttributes.ContentState) -> Bool { if !isRemoved { states.append(state) }; return !isRemoved }
         func end(_ state: LiveDataAttributes.ContentState, immediately: Bool) { ended.append((state, immediately)) }
     }

@@ -49,7 +49,7 @@ An SQL file can be at most 200 MB, with at most 32 MB in one value. The export s
 
 ## SQL import
 
-The app never executes SQL from a file. It recognises its own schema statements and reads the values from plain `INSERT` lines, then writes those to a separate database that goes through the same checks as above. Only exports from this app are accepted.
+The app never executes SQL from a file. It recognises its own schema statements and reads the values from plain `INSERT` lines, then writes those to a separate database that goes through the same checks as above. Only exports from this app are accepted. A table, a column or a value that does not fit the schema is refused as soon as it is found, before the rest of the row is read.
 
 Every export has fixed parts in a fixed order: each schema statement once, one row per schema version and the closing statements. If a part is missing, the file was cut off and is refused, also for exports from before V1.1.1. New exports (format 2) also end with the number of rows and a SHA-256 of everything before it, as a comment, so other SQLite programs still read the file. Because of that checksum an export that was edited by hand is refused. The file is read in parts of 256 KB; one value can be at most 32 MB. Text with a NUL character is written as bytes, so nothing is lost.
 

@@ -513,6 +513,9 @@ final class OBDSession {
         return VINReading(state: .failed(answers.isEmpty ? "no answer" : "unreadable"))
     }
 
+    /// Het nummer van de auto, om na een weggevallen verbinding te vergelijken. Alleen lezen; `nil` als de auto het niet eenduidig geeft.
+    func carNumber() async throws -> String? { try await readVIN().vin }
+
     // MARK: Wissen
 
     /// Stuurt de opdracht hooguit één keer, en alleen als net is vastgesteld dat dit dezelfde auto is, dat hij nog precies de codes van `known`

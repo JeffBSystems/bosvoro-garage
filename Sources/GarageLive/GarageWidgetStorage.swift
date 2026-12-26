@@ -44,6 +44,12 @@ public enum GarageWidgetStorage {
     public static func read(in folder: URL?) -> GarageWidgetData? { decode(fileName, in: folder) }
     public static func readLive(in folder: URL?) -> GarageLiveData? { decode(liveFileName, in: folder) }
 
+    /// Wat de widget met live waarden mag tonen. Zonder leesbare keuze van de gebruiker, of als de widgets uit staan, niets; ook niet als er nog een bestand ligt.
+    public static func visibleLive(in folder: URL?) -> GarageLiveData? {
+        guard let general = read(in: folder), general.isOff != true else { return nil }
+        return readLive(in: folder)
+    }
+
     private static func decode<Value: Decodable>(_ name: String, in folder: URL?) -> Value? {
         guard let folder, let data = try? Data(contentsOf: folder.appendingPathComponent(name)) else { return nil }
         return try? JSONDecoder().decode(Value.self, from: data)

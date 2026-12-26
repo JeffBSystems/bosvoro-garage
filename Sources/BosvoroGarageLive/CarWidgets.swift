@@ -21,11 +21,11 @@ struct LiveProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (LiveEntry) -> Void) {
         let now = Date()
-        completion(Self.entry(now, GarageWidgetStorage.readLive(in: GarageWidgetStorage.folder()) ?? (context.isPreview ? .sample(now: now) : nil)))
+        completion(Self.entry(now, GarageWidgetStorage.visibleLive(in: GarageWidgetStorage.folder()) ?? (context.isPreview ? .sample(now: now) : nil)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<LiveEntry>) -> Void) {
-        let now = Date(), live = GarageWidgetStorage.readLive(in: GarageWidgetStorage.folder())
+        let now = Date(), live = GarageWidgetStorage.visibleLive(in: GarageWidgetStorage.folder())
         // De app vraagt zelf om een nieuwe versie zodra er iets is.
         completion(Timeline(entries: (live?.moments(from: now) ?? [now]).map { Self.entry($0, live) }, policy: .never))
     }

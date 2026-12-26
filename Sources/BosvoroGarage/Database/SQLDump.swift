@@ -121,13 +121,9 @@ enum SQLDump {
             while try parser.skipBlank() {
                 try Task.checkCancellation()
                 if try envelope.skipStatement(&parser) { continue }
-                let insert = try parser.insert()
+                let insert = try parser.insert(columns)
                 guard envelope.allowsRows else { throw incomplete }
                 rows += 1
-                guard let allowed = columns[insert.table], Set(insert.columns).isSubset(of: allowed),
-                      Set(insert.columns).count == insert.columns.count, insert.columns.count == insert.values.count else {
-                    throw GarageError("The SQL file contains an unknown table or column (\(insert.table)).", .restoreInvalid)
-                }
                 if insert.table == "schema_migrations" { migrations += 1; continue }
                 try db.run("INSERT INTO \(insert.table) (\(insert.columns.joined(separator: ", "))) VALUES (\(insert.columns.map { _ in "?" }.joined(separator: ", ")))",
                            insert.values)
@@ -286,23 +282,43 @@ enum SQLDump {
             return name
         }
 
-        private mutating func list<T>(_ element: (inout Parser) throws -> T) throws -> [T] {
+        /// `next` krijgt het volgnummer en weigert zelf wat er te veel is, vóórdat het wordt gelezen. Zo groeit een lijst nooit mee met het bestand.
+        private mutating func list(_ next: (inout Parser, Int) throws -> Void) throws {
             try expect("(")
-            var result = [try element(&self)]
-            while true {
+            var count = 0
+            repeat {
+                try Task.checkCancellation()
+                try next(&self, count)
+                count += 1
                 try space()
-                if try peek() == 44 { position += 1; result.append(try element(&self)) } else { break }
-            }
+            } while try comma()
             try expect(")")
-            return result
         }
 
-        mutating func insert() throws -> (table: String, columns: [String], values: [SQLValue]) {
+        private mutating func comma() throws -> Bool {
+            guard try peek() == 44 else { return false }
+            position += 1
+            return true
+        }
+
+        /// Leest één regel, met alleen tabellen en kolommen uit het schema.
+        mutating func insert(_ schema: [String: Set<String>]) throws -> (table: String, columns: [String], values: [SQLValue]) {
             try expect("INSERT INTO ")
             let table = try identifier()
-            let columns = try list { try $0.identifier() }
+            let unknown = GarageError("The SQL file contains an unknown table or column (\(table)).", .restoreInvalid)
+            guard let allowed = schema[table] else { throw unknown }
+            var columns: [String] = [], values: [SQLValue] = []
+            try list { parser, _ in
+                let name = try parser.identifier()
+                guard allowed.contains(name), !columns.contains(name) else { throw unknown }
+                columns.append(name)
+            }
             try expect("VALUES")
-            let values = try list { try $0.value() }
+            try list { parser, index in
+                guard index < columns.count else { throw unknown }
+                values.append(try parser.value())
+            }
+            guard values.count == columns.count else { throw unknown }
             try expect(";")
             return (table, columns, values)
         }

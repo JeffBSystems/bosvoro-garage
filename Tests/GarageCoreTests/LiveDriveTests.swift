@@ -15,6 +15,7 @@ final class LiveDriveTests: StoreTestCase {
     @MainActor private final class Screen: OBDLiveDisplay {
         var starts = 0, isRemoved = false, states: [LiveDataAttributes.ContentState] = [], ended: [Bool] = []
         func start(_ attributes: LiveDataAttributes, _ state: LiveDataAttributes.ContentState) -> Bool { starts += 1; states.append(state); return true }
+        var isVisible: Bool { !isRemoved }
         func update(_ state: LiveDataAttributes.ContentState) -> Bool { if !isRemoved { states.append(state) }; return !isRemoved }
         func end(_ state: LiveDataAttributes.ContentState, immediately: Bool) { ended.append(immediately) }
     }

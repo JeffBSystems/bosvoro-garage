@@ -2,6 +2,29 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.4.2
+
+Fixes for live data, widgets, erasing, the error log and SQL import. Your data, settings and backups keep working, and the database stays at version 16.
+
+### Live data (Beta)
+
+- **Car battery:** live data also stops after one hour if the car says it gives the engine speed but does not (#41)
+- **Time limits:** a lost connection no longer starts the limits again. An engine that was off for nine minutes before the connection was lost, is not "just off" afterwards (#41)
+- **Reconnecting** ends after five minutes, also while the app is still waiting for the adapter. A connection that comes just too late is closed (#42)
+- **Live Activity:** if you remove it while the app is in the background, the app stops right away, also while reconnecting (#43)
+- **One car at a time:** after a lost connection the app compares the vehicle identification number. If another car answers, live data stops. If the number cannot be read, live data goes on, but the lowest and highest values start again. The same happens if another control unit gives the value (#47)
+
+### Widgets
+
+- **Off stays off:** live values no longer come back on the widget after a lost connection, and the widget also checks the choice itself (#44)
+- **Turning widgets or payments off** works, also if the data cannot be read or the file cannot be written at that moment. If something may still be shown, **Settings > Widgets** says so and the app tries again (#45)
+
+### Data
+
+- **Erase all data:** Try again removes only what was left. New live values and new lines in the error log stay (#46)
+- **Error log:** a log that cannot be read for a moment, for example on a locked iPhone, is no longer overwritten. Old and new lines are joined later (#48)
+- **SQL import:** a row with far too many values, or an unknown column, is refused as soon as it is found, before the rest is read (#49)
+
 ## V1.4.1
 
 - **Reset to default:** one tap brings back engine RPM, vehicle speed, coolant temperature and oil temperature for the Live data widget, the Lock Screen and CarPlay

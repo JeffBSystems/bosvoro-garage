@@ -15,6 +15,8 @@ protocol OBDLiveDisplay: AnyObject {
     func start(_ attributes: LiveDataAttributes, _ state: LiveDataAttributes.ContentState) -> Bool
     /// `false` als de gebruiker hem heeft weggehaald.
     func update(_ state: LiveDataAttributes.ContentState) -> Bool
+    /// Staat hij er nu nog? Zonder iets te versturen.
+    var isVisible: Bool { get }
     /// `immediately`: de gebruiker stopte zelf. Anders blijft kort staan dat het meten is gestopt.
     func end(_ state: LiveDataAttributes.ContentState, immediately: Bool)
 }

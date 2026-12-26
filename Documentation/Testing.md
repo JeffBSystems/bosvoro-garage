@@ -1,14 +1,14 @@
 # Testing
 
-## Status of V1.4.1
+## Status of V1.4.2
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 653 of 655 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Core tests on Linux (Swift 6.2.4) | 695 of 697 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | OBD2 with a real adapter and car | **Not done**; only with a simulated adapter and a stand-in for CoreBluetooth |
-| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 on December 26, 2026 (not yet for V1.3 and V1.4), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
+| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 on December 26, 2026 (not yet for V1.3 and later), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
 | All other functions on an iPhone | **Not confirmed one by one**, see the checklist |
@@ -138,10 +138,19 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.4.1; the changelog shows V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.4.2; the changelog shows V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
+
+**V1.4.2**
+
+- [ ] **Real adapter, engine off, ignition on (#41):** unplug the adapter for 20 seconds after about eight minutes of live data. It still stops about ten minutes after the start, not later. If the car gives no engine speed: it stops after one hour
+- [ ] **Real adapter (#42):** unplug it during live data and wait. After five minutes the app stops trying. Plug it in after that: it does not connect by itself
+- [ ] **Real adapter (#43):** lock the iPhone, unplug the adapter and swipe the Live Activity away. Plug it in again: the app stays disconnected
+- [ ] **(#44)** Live data widget on the Home Screen: turn widgets off during live data, unplug the adapter for 20 seconds and let it reconnect. The widget stays empty
+- [ ] **(#45)** Turn off payments, and then all widgets: every widget on the Home Screen and the Lock Screen follows
+- [ ] **Two cars (#47):** during live data move the adapter to another car within five minutes. Live data stops and says why. With one car: the lowest and highest values stay after reconnecting, or the app says why not
 
 **V1.4.1 and V1.4**
 

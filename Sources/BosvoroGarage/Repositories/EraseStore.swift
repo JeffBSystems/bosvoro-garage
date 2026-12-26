@@ -141,7 +141,7 @@ extension GarageStore {
         if work.parts.contains(.liveLogs) { attempt(.liveLogs) { if let problem = liveLogs() { throw problem } } }
         // Als laatste: het wissen zelf kan ook een regel in het foutenlogboek zetten.
         if work.parts.contains(.errorLog) {
-            attempt(.errorLog) { do { try log?.erase(remove: removeLog) } catch { throw GarageError("The error log could not be deleted.", .cleanUp, detail: GarageError.from(error).detail) } }
+            attempt(.errorLog) { do { try log?.erase(before: isNew ? nil : work.date, remove: removeLog) } catch { throw GarageError("The error log could not be deleted.", .cleanUp, detail: GarageError.from(error).detail) } }
         }
         note(left.isEmpty ? nil : left)
         return problems
@@ -178,27 +178,27 @@ struct GarageEraser {
     /// Met een datum: alleen logboeken van daarvoor.
     let liveLogs: (Date?) -> GarageError?
     let notifications: () async -> Bool
-    /// Wat er voor de widgets klaarstaat; `false` als dat niet weg kon.
-    var widgets: () -> Bool = { true }
+    /// Wat er voor de widgets klaarstaat; `false` als dat niet weg kon. Met een datum: alleen wat van daarvoor is.
+    var widgets: (Date?) -> Bool = { _ in true }
     private static let pending: Set<EraseLeftovers.Part> = [.notifications, .widgets]
 
     /// Gooit alleen een fout als er niets is gewist.
     func erase() async throws -> GarageError? {
         // Eerst de database: een plan dat hierna nog wordt gemaakt, is dan al leeg.
         let problem = try store.eraseEverything(temporary: temporary, log: log, pending: Self.pending) { liveLogs(nil) }
-        return GarageStore.summary([problem, eraseWidgets(), await eraseNotifications()].compactMap { $0 })
+        return GarageStore.summary([problem, eraseWidgets(before: nil), await eraseNotifications()].compactMap { $0 })
     }
 
     func retry() async -> GarageError? {
         guard let work = store.eraseLeftovers() else { return nil }
         let problem = store.retryErase(temporary: temporary, log: log, pending: Self.pending, liveLogs: liveLogs)
-        let widgetsLeft = work.parts.contains(.widgets) && eraseWidgets() != nil
+        let widgetsLeft = work.parts.contains(.widgets) && eraseWidgets(before: work.date) != nil
         let notificationsLeft = work.parts.contains(.notifications) ? await eraseNotifications() != nil : false
         return widgetsLeft || notificationsLeft ? GarageStore.eraseReminder : problem
     }
 
-    private func eraseWidgets() -> GarageError? {
-        let isDone = widgets()
+    private func eraseWidgets(before date: Date?) -> GarageError? {
+        let isDone = widgets(date)
         store.settleErase(.widgets, isDone: isDone)
         return isDone ? nil : GarageError("The data on your widgets could not be removed yet.", .cleanUp, dataState: .partiallySaved)
     }

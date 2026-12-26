@@ -58,9 +58,10 @@ final class OBDController {
     private(set) var readings: [OBDReading] = []
     private(set) var clearResult: OBDClearResult?
     /// Over live meten, om te tonen: eerst of het logboek nog klopt, dan waarom het meten stopte.
-    var liveNotice: String { [logNotice, stopNotice].filter { !$0.isEmpty }.joined(separator: " ") }
+    var liveNotice: String { [logNotice, carNotice, stopNotice].filter { !$0.isEmpty }.joined(separator: " ") }
     private var logNotice = ""
     private var stopNotice = ""
+    private var carNotice = ""
     /// Over het toegangsscherm; los van `stopNotice`, want die bepaalt ook wat er in het logboek komt.
     private(set) var displayNotice = ""
     /// De gekozen waarden staan nu op het toegangsscherm en in CarPlay. Alleen dan gaat live meten op de achtergrond door: dan is te zien dát het doorgaat.
@@ -72,16 +73,19 @@ final class OBDController {
     private(set) var isReconnecting = false
     /// Welke waarden live zijn gevraagd, ook die de auto niet geeft.
     var liveIds: Set<UInt8> { isLive ? Set((request?.ids ?? []) + (request?.tiles ?? []) + (request?.widget ?? [])) : [] }
-    private struct LiveRequest { let ids: [UInt8], tiles: [UInt8], widget: [UInt8], start: ContinuousClock.Instant }
+    private struct LiveRequest { let ids: [UInt8], tiles: [UInt8], start: ContinuousClock.Instant; var widget: [UInt8] }
     @ObservationIgnored private var request: LiveRequest?
+    /// Let op de accu van de auto. Hoort bij het hele verzoek, dus een nieuwe verbinding begint niet opnieuw te tellen.
+    @ObservationIgnored private var engine = OBDEngineWatch()
+    /// Nummer van de auto waarvan de waarden op het scherm zijn. Blijft in het geheugen en komt niet in logboeken.
+    @ObservationIgnored private var liveCar: String?
     /// Maakt een nieuwe verbinding met dezelfde adapter. `nil` als dat niet kan; dan stopt live meten bij verlies.
     @ObservationIgnored private var again: (@MainActor () -> OBDTransport?)?
     @ObservationIgnored private var reconnection: Task<Void, Never>?
+    @ObservationIgnored private var reconnectWatch: Task<Void, Never>?
     @ObservationIgnored private var drive: OBDDemoDrive?
     /// Vraagt iOS om op de achtergrond even door te mogen: bij opnieuw verbinden, en voor de demo, die geen Bluetooth heeft om de app wakker te houden.
     @ObservationIgnored var keepAlive: @MainActor (Bool) -> Void = { _ in }
-    /// Zolang wordt opnieuw verbinden geprobeerd, met steeds meer tijd ertussen.
-    static let maxReconnect = Duration.seconds(300)
     @ObservationIgnored var reconnectPause = Duration.seconds(1)
     @ObservationIgnored private var isInBackground = false
     @ObservationIgnored private var wasInBackground = false
@@ -113,10 +117,7 @@ final class OBDController {
     /// Voor het verslag: auto 1, auto 2, zonder naam of kenteken.
     @ObservationIgnored private var vehicleNumbers: [UUID: Int] = [:]
     @ObservationIgnored private var lastLog: [OBDLine.Entry] = []
-    /// Hooguit zo lang achter elkaar; ook iOS haalt een Live Activity na acht uur weg.
-    static let maxLive = Duration.seconds(8 * 3600)
-    /// Zonder toerental is niet te zien of de motor nog draait. Dan stopt het eerder, zodat de accu van de auto niet leegloopt.
-    static let maxLiveBlind = Duration.seconds(3600)
+    @ObservationIgnored var limits = OBDLiveLimits()
 
     @ObservationIgnored private let logFolder: URL?
     @ObservationIgnored private var liveLog: OBDLiveLog?
@@ -172,7 +173,7 @@ final class OBDController {
         if self.isSimulated || isSimulated || self.vehicle != vehicle { (scan, savedSession, confirmedScan) = (nil, nil, nil) }
         self.session = session
         (state, adapterName, self.isSimulated, isWorking, self.vehicle) = (.connecting, transport.name, isSimulated, true, vehicle)
-        (info, clearResult, problem, isScanStale, logNotice, stopNotice) = (nil, nil, nil, scan != nil, "", "")
+        (info, clearResult, problem, isScanStale, logNotice, stopNotice, carNotice) = (nil, nil, nil, scan != nil, "", "", "")
         if !isReconnecting { readings = [] }
         (self.again, drive) = (again, (transport as? OBDSimulator)?.drive)
         startRecord(transport.name)
@@ -210,7 +211,11 @@ final class OBDController {
         await shut()
     }
 
-    private func shut() async {
+    private func shut() async { await halt()?.value }
+
+    /// Alles stopt meteen; wat er teruggaat, is het werk dat nog moet merken dat het voorbij is.
+    @discardableResult
+    private func halt() -> Task<Void, Never>? {
         round += 1
         let (old, running) = (session, work)
         // Eerst de lijn: die weet of een lopende opdracht al verstuurd was.
@@ -219,7 +224,7 @@ final class OBDController {
         running?.cancel()
         old?.close()
         finishConnection(old, .idle)
-        await running?.value
+        return running
     }
 
     /// Werkt voor elk moment waarop de verbinding wegvalt; tijdens het verbinden meldt de poging zelf wat er misging.
@@ -229,46 +234,95 @@ final class OBDController {
         let old = session
         old?.close()
         work?.cancel()
-        let interrupted = isLive ? request : nil, again = again
-        isReconnecting = interrupted != nil && again != nil && (!isInBackground || isOnLockScreen)
+        // Tijdens opnieuw verbinden, vóór het meten: dan gaat die poging zelf verder.
+        let isTrying = isReconnecting
+        if !isTrying { isReconnecting = isLive && request != nil && again != nil && mayGoOn() }
         finishConnection(old, .failed(error))
         Diagnostics.record(error.during("Use the OBD2 adapter"))
-        if isReconnecting, let interrupted, let again { reconnect(interrupted, again, error) }
+        if isReconnecting, !isTrying, let again { reconnect(again, error) }
     }
 
     // MARK: Opnieuw verbinden
 
     /// Alleen na live meten. Vraagt daarna precies dezelfde waarden; uitlezen en wissen worden nooit herhaald.
-    private func reconnect(_ request: LiveRequest, _ again: @escaping @MainActor () -> OBDTransport?, _ error: GarageError) {
-        let (vehicle, isSimulated) = (vehicle, isSimulated), began = ContinuousClock.now
+    private func reconnect(_ again: @escaping @MainActor () -> OBDTransport?, _ error: GarageError) {
+        let (vehicle, isSimulated) = (vehicle, isSimulated), deadline = ContinuousClock.now + limits.reconnect
+        func mayTry() -> Bool { ContinuousClock.now < deadline && mayGoOn() }
         keepAlive(true)
+        // Eén poging kan zelf minuten wachten op een adapter die er niet is. Dit let intussen op de grens en op de Live Activity.
+        reconnectWatch = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: min(limits.check, max(.zero, deadline - .now)))
+                guard !Task.isCancelled else { return }
+                if !mayTry() { return giveUp(error) }
+            }
+        }
         reconnection = Task {
             var wait = 1
-            while ContinuousClock.now - began < Self.maxReconnect, !isInBackground || isOnLockScreen {
+            while mayTry() {
                 try? await Task.sleep(for: reconnectPause * wait)
                 guard !Task.isCancelled else { return }
+                guard mayTry() else { break }
                 wait = min(wait * 2, 15)
                 guard let transport = again() else { continue }
                 await open(transport, vehicle: vehicle, isSimulated: isSimulated, again: again)
                 guard !Task.isCancelled else { return }
-                guard isConnected else { continue }
-                measure(request, isResumed: true)
-                guard isLive else { break }
-                isReconnecting = false
-                keepAlive(false)
+                guard mayTry() else { break }
+                guard isConnected, let session else { continue }
+                let found = try? await session.carNumber()
+                guard !Task.isCancelled else { return }
+                guard mayTry() else { break }
+                guard isConnected, let request else { continue }
+                // De adapter kan intussen in een andere auto zitten. Cijfers van twee auto's komen nooit bij elkaar.
+                // Alleen hetzelfde nummer bewijst dezelfde auto: twee auto's van hetzelfde model hebben dezelfde regelapparaten.
+                let isSameCar = found != nil && found == liveCar
+                guard isSameCar || found == nil || liveCar == nil else {
+                    finishReconnecting()
+                    stopNotice = tr("Another car answered after the connection was lost, so live data stopped.")
+                    return stopTicker(quietly: false)
+                }
+                measure(request, isResumed: true, isSameCar: isSameCar)
+                if !isSameCar, isLive { carNotice = tr("The app could not confirm that this is still the same car, so the lowest and highest values started again.") }
+                liveCar = found
+                finishReconnecting()
+                if !isLive { stopTicker(quietly: false) }
                 return
             }
-            stopReconnecting()
-            stopTicker(quietly: false)
-            if !isConnected { state = .failed(error) }
+            giveUp(error)
         }
+    }
+
+    /// Ook een poging die nog loopt, stopt meteen; komt de verbinding daarna alsnog, dan wordt die gesloten.
+    private func giveUp(_ error: GarageError) {
+        guard isReconnecting else { return }
+        attempt += 1
+        halt()
+        stopReconnecting()
+        stopTicker(quietly: false)
+        state = .failed(error)
+    }
+
+    private func finishReconnecting() {
+        reconnectWatch?.cancel()
+        (reconnection, reconnectWatch, isReconnecting) = (nil, nil, false)
+        keepAlive(false)
     }
 
     private func stopReconnecting() {
         guard isReconnecting else { return }
         reconnection?.cancel()
-        (reconnection, isReconnecting) = (nil, false)
-        keepAlive(false)
+        finishReconnecting()
+    }
+
+    /// Op de achtergrond alleen zolang de Live Activity er nog staat. Vraagt dat steeds aan iOS, want weghalen wordt niet gemeld.
+    private func mayGoOn() -> Bool {
+        if isOnLockScreen, display?.isVisible != true { displayGone() }
+        return !isInBackground || isOnLockScreen
+    }
+
+    private func displayGone() {
+        (isOnLockScreen, board) = (false, nil)
+        displayNotice = tr("The Live Activity was removed.")
     }
 
     private func finishConnection(_ old: OBDSession?, _ new: State) {
@@ -295,8 +349,8 @@ final class OBDController {
     /// De app gaat naar de achtergrond: niets meer vragen, behalve live waarden die op het toegangsscherm staan. Een wisopdracht die nog niet weg is, vervalt; een verstuurde wacht nog op antwoord.
     func suspend() async {
         isInBackground = true
-        if isReconnecting { if !isOnLockScreen { await disconnect() }; return }
-        if isLive, isOnLockScreen {
+        if isReconnecting { if !mayGoOn() { await disconnect() }; return }
+        if isLive, mayGoOn() {
             wasInBackground = true
             // Zonder Bluetooth legt iOS de app na korte tijd stil; de widget krijgt de verzonnen rit daarom vooruit.
             if let drive { keepAlive(true); widget?.foresee(drive, from: Date()) }
@@ -486,20 +540,30 @@ final class OBDController {
     /// `tiles`: wat ook op het toegangsscherm en in CarPlay komt; `widget`: wat de widget toont. Die waarden worden dan altijd gemeten.
     func startLive(_ ids: [UInt8], tiles: [UInt8] = [], widget widgetIds: [UInt8] = []) async {
         guard !isReconnecting else { return }
+        // Starten kan alleen op het scherm, dus de app is in beeld. Vóór het wachten, zodat intussen vergrendelen wel telt.
+        isInBackground = false
         await stopLive()
-        measure(LiveRequest(ids: ids, tiles: tiles, widget: widgetIds, start: .now), isResumed: false)
+        (engine, liveCar) = (OBDEngineWatch(limits: limits), nil)
+        measure(LiveRequest(ids: ids, tiles: tiles, start: .now, widget: widgetIds), isResumed: false)
+    }
+
+    /// De widget mag niets meer tonen. Ook na opnieuw verbinden begint hij niet vanzelf weer.
+    func releaseWidget() {
+        request?.widget = []
+        widget?.forget()
     }
 
     /// `isResumed`: na opnieuw verbinden. De laagste en hoogste waarden en wat op het toegangsscherm staat, blijven dan.
-    private func measure(_ request: LiveRequest, isResumed: Bool) {
+    /// `isSameCar`: alleen dan horen de vorige laagste en hoogste waarden er nog bij.
+    private func measure(_ request: LiveRequest, isResumed: Bool, isSameCar: Bool = false) {
         let (tiles, widgetIds) = (request.tiles, request.widget)
         guard let session, isConnected, !isWorking else { return }
         let parameters = OBDParameter.all.filter { (request.ids + tiles + widgetIds).contains($0.id) && session.info.supported.contains($0.id) }
         guard !parameters.isEmpty else { return }
-        let mine = round, start = request.start, limit = parameters.contains { $0.id == 0x0C } ? Self.maxLive : Self.maxLiveBlind
+        let mine = round, start = request.start
         self.request = request
-        (isLive, problem, logNotice, stopNotice) = (true, nil, "", "")
-        if !isResumed { readings = [] }
+        (isLive, problem, logNotice, stopNotice, carNotice) = (true, nil, "", "", "")
+        if !isSameCar { readings = [] }
         monitor = OBDLiveMonitor(parameters.map(\.id), start: .now)
         liveLog = logFolder.flatMap { OBDLiveLog(folder: $0, isSimulated: isSimulated, append: logWriter) }
         if logFolder != nil, liveLog == nil { logNotice = tr("The live data log could not be made. Measuring goes on without it.") }
@@ -513,12 +577,19 @@ final class OBDController {
             while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(500)); self?.refresh() }
         }
         work = Task {
-            var silent = 0, engine = OBDEngineWatch()
+            var silent = 0
             do {
-                while ContinuousClock.now - start < limit {
+                // Alleen nodig om na een weggevallen verbinding te weten of het nog dezelfde auto is.
+                if !isResumed, again != nil {
+                    let found = try await session.carNumber()
+                    guard round == mine, isLive else { return }
+                    liveCar = found
+                }
+                while ContinuousClock.now - start < limits.total {
                     let began = ContinuousClock.now
                     var answered = false, rpm: Double?, speed: Double?
                     for parameter in parameters {
+                        if !mayGoOn() { work?.cancel() }
                         try Task.checkCancellation()
                         let asked = ContinuousClock.now, sample = try await session.read(parameter, isLive: true)
                         guard round == mine, isLive else { return }
@@ -539,10 +610,11 @@ final class OBDController {
                     silent = answered ? 0 : silent + 1
                     if silent == 3 { throw GarageError("The adapter works, but the car does not answer.", .obdCarSilent, detail: "live data") }
                     if engine.isOffTooLong(rpm: rpm, speed: speed, at: .now) { stopNotice = tr("Stopped because the engine has been off for ten minutes, to spare the car battery."); break }
+                    if engine.isBlindTooLong(at: .now) { stopNotice = tr("Stopped because the engine speed could not be read for one hour, to spare the car battery."); break }
                     // Vaker dan tien rondes per seconde kost alleen stroom.
                     try await Task.sleep(for: answered ? max(.zero, .milliseconds(100) - (ContinuousClock.now - began)) : .milliseconds(300))
                 }
-                if round == mine, stopNotice.isEmpty { stopNotice = limit == Self.maxLive ? tr("Stopped after eight hours to save the batteries.") : tr("Stopped after one hour to save the batteries.") }
+                if round == mine, ContinuousClock.now - start >= limits.total { stopNotice = tr("Stopped after eight hours to save the batteries.") }
             } catch {
                 guard round == mine else { return }
                 let cause = GarageError.from(error, "Read live data")
@@ -574,8 +646,7 @@ final class OBDController {
     private func showOnLockScreen() {
         guard isOnLockScreen, let state = board?.next(readings, at: .now), display?.update(state) != true else { return }
         // Weggehaald: zonder zichtbaar teken mag de app op de achtergrond niet doorgaan.
-        (isOnLockScreen, board) = (false, nil)
-        displayNotice = tr("The Live Activity was removed.")
+        displayGone()
         if isInBackground { work?.cancel() }
     }
 
@@ -596,10 +667,7 @@ final class OBDController {
         for index in readings.indices { readings[index].isFresh = false }
         monitor = nil
         // Blijft staan tijdens opnieuw verbinden, maar zonder cijfers.
-        if isReconnecting, isOnLockScreen, let board, display?.update(board.state(readings)) != true {
-            (isOnLockScreen, self.board) = (false, nil)
-            displayNotice = tr("The Live Activity was removed.")
-        }
+        if isReconnecting, isOnLockScreen, let board, display?.update(board.state(readings)) != true { displayGone() }
         guard let log = liveLog else { return }
         log.finish(stopNotice.isEmpty ? "stopped" : "time limit")
         noticeLogFailure()
@@ -610,7 +678,8 @@ final class OBDController {
 
     private func update(_ parameter: OBDParameter, _ sample: OBDSample) {
         monitor?.record(parameter.id, at: .now)
-        let old = readings.first { $0.id == parameter.id }
+        // Laagste en hoogste alleen van hetzelfde regelapparaat.
+        let old = readings.first { $0.id == parameter.id && $0.ecu == sample.ecu }
         let reading = OBDReading(id: parameter.id, name: parameter.name, unit: parameter.unit, text: parameter.text(sample.number), number: sample.number, date: Date(),
                                  low: min(old?.low ?? sample.number, sample.number), high: max(old?.high ?? sample.number, sample.number), ecu: sample.ecu, perSecond: monitor?.perSecond(parameter.id))
         if let index = readings.firstIndex(where: { $0.id == parameter.id }) { readings[index] = reading } else { readings.append(reading) }
@@ -686,16 +755,36 @@ final class OBDController {
     }
 }
 
+/// Grenzen voor live meten; in tests korter.
+struct OBDLiveLimits: Equatable, Sendable {
+    /// Hooguit zo lang achter elkaar; ook iOS haalt een Live Activity na acht uur weg.
+    var total = Duration.seconds(8 * 3600)
+    /// Zonder toerental is niet te zien of de motor nog draait. Dan stopt het eerder, zodat de accu van de auto niet leegloopt.
+    var blind = Duration.seconds(3600)
+    var engineOff = Duration.seconds(600)
+    /// Zolang wordt opnieuw verbinden geprobeerd, met steeds meer tijd ertussen.
+    var reconnect = Duration.seconds(300)
+    /// Zo vaak wordt tijdens opnieuw verbinden gekeken of het nog mag.
+    var check = Duration.seconds(1)
+}
+
 /// Ziet of de motor al te lang uit staat. Blijven vragen houdt de regelapparaten wakker en kan de accu van de auto leegtrekken.
 struct OBDEngineWatch {
-    static let limit = Duration.seconds(600)
+    private let limits: OBDLiveLimits
     private var since: ContinuousClock.Instant?
+    /// Het laatste geldige toerental, of het begin. Dat de auto zegt het te geven, is niet genoeg.
+    private var known: ContinuousClock.Instant
+
+    init(limits: OBDLiveLimits = OBDLiveLimits(), start: ContinuousClock.Instant = .now) { (self.limits, known) = (limits, start) }
+
+    func isBlindTooLong(at now: ContinuousClock.Instant) -> Bool { now - known >= limits.blind }
 
     /// Zonder toerental, of als de auto rijdt (ook elektrisch), telt het niet.
     mutating func isOffTooLong(rpm: Double?, speed: Double?, at now: ContinuousClock.Instant) -> Bool {
-        guard let rpm else { return false }
+        guard let rpm else { if speed ?? 0 > 0 { since = nil }; return false }
+        known = now
         guard rpm == 0, speed ?? 0 == 0 else { since = nil; return false }
         guard let since else { since = now; return false }
-        return now - since >= Self.limit
+        return now - since >= limits.engineOff
     }
 }

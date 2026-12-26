@@ -78,6 +78,7 @@ final class AppModel {
         obd.keepAlive = { [grace] in grace.hold($0) }
         let folder = GarageWidgetStorage.folder()
         obd.widget = OBDLiveWidget(folder: { folder }, reload: { WidgetCenter.shared.reloadTimelines(ofKind: "LiveData") })
+        obd.widget?.isAllowed = { AppModel.widgetOptions.isOn }
         runner.onChange = { [weak self] in self?.running = $0 }
         prune()
     }
@@ -101,7 +102,11 @@ final class AppModel {
     private(set) var eraseProblem: GarageError?
     private(set) var isErasing = false
     private var eraser: GarageEraser {
-        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd] in obd.deleteLiveLogs(before: $0) }, notifications: { [reminderSync] in await reminderSync.eraseAll() }, widgets: { [widgets, obd] in obd.widget?.forget(); return widgets.erase() })
+        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd] in obd.deleteLiveLogs(before: $0) }, notifications: { [reminderSync] in await reminderSync.eraseAll() }, widgets: { [widgets, obd] in
+            // Bij een nieuwe poging hoort een meting die nu loopt bij de nieuwe gegevens.
+            if $0 == nil { obd.releaseWidget() }
+            return widgets.erase(before: $0)
+        })
     }
 
     /// Gooit alleen een fout als er niets is gewist.
@@ -309,18 +314,20 @@ final class AppModel {
     var hasWidgets: Bool { widgets.isAvailable }
 
     /// De widget met live waarden doet mee: dan worden de waarden daarvan ook gemeten.
-    var hasLiveWidget: Bool { hasWidgets && widgetOptions.isOn }
+    var hasLiveWidget: Bool { hasWidgets && Self.widgetOptions.isOn }
     /// Na het terugzetten van de keuze: anders blijven de oude waarden op de widget staan tot de volgende meting.
     func clearLiveWidget() { if !obd.isLive { widgets.eraseLive() } }
-    private var widgetOptions: WidgetOptions { WidgetOptions(.standard, on: PreferenceKey.widgets, payments: PreferenceKey.widgetPayments, car: PreferenceKey.widgetCar) }
+    private static var widgetOptions: WidgetOptions { WidgetOptions(.standard, on: PreferenceKey.widgets, payments: PreferenceKey.widgetPayments, car: PreferenceKey.widgetCar) }
 
-    /// Ook hier: bij een leesfout blijft staan wat er stond.
+    /// Op de widgets staat misschien nog iets dat is uitgezet. Bij elke wijziging en bij het openen van de app volgt een nieuwe poging.
+    private(set) var isWidgetBehind = false
+
+    /// Ook hier: bij een leesfout blijft staan wat er stond, behalve wat de gebruiker heeft uitgezet.
     func updateWidgets() {
         guard hasWidgets else { return }
-        let options = widgetOptions
-        if !options.isOn { obd.widget?.forget(); widgets.eraseLive() }
-        guard staleProblem == nil else { return }
-        do { widgets.update(try store.widgetData(options)) } catch { Diagnostics.record(error, "Update the widgets") }
+        let options = Self.widgetOptions
+        if !options.isOn { obd.releaseWidget() }
+        isWidgetBehind = !widgets.update(options) { staleProblem == nil ? try store.widgetData(options) : nil }
     }
 
     /// Een tik op een widget. Een open venster blijft open, want daar kan iets in staan dat nog niet is bewaard.

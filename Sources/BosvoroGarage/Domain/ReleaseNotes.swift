@@ -30,6 +30,15 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.4.2", headline: "Safer live data, and off is off.", items: [
+            fixed("battery.75percent", "Car battery", "Live data also stops after one hour if the car says it gives the engine speed but does not. A lost connection no longer starts the time limits again."),
+            fixed("arrow.trianglehead.2.clockwise", "Reconnecting", "Trying again ends after five minutes, also if the adapter answers just too late. If you remove the Live Activity while the app is in the background, it stops right away."),
+            fixed("car.2", "One car at a time", "If another car answers after a lost connection, live data stops. If the app cannot tell which car it is, the lowest and highest values start again."),
+            fixed("eye.slash", "Widgets that are off", "Widgets or payments that you turn off disappear, also if the data cannot be read at that moment, and stay away after reconnecting. If it does not work, Settings > Widgets says so and the app tries again."),
+            fixed("trash.slash", "Erase all data", "Try again removes only what was left. New live values and new lines in the error log stay."),
+            fixed("doc.text", "Error log", "A log that cannot be read for a moment, for example on a locked iPhone, is no longer overwritten by the next error."),
+            fixed("tablecells", "SQL import", "A damaged or strange SQL file with far too many values in one row is refused right away, instead of filling the memory first."),
+        ], highlights: ["Car battery", "Widgets that are off"]),
         ReleaseNote(version: "V1.4.1", headline: "Back to the standard values.", items: [
             new("arrow.counterclockwise", "Reset live values", "One tap brings back engine RPM, vehicle speed, coolant temperature and oil temperature for the Live data widget, the Lock Screen and CarPlay. Also under Settings > Widgets > Live values."),
         ], highlights: ["Reset live values"]),

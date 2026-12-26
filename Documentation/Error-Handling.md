@@ -72,7 +72,8 @@ An unknown error gets `BG-INTERNAL-001` instead of a code that only looks right.
 - Not in the log: the message shown to the user, input, license plates, VINs, names, notes, file names, links, SQL and file contents. `Redaction` also removes anything that looks like one of these from the technical details.
 - Wrong input, cancelling and "busy" are not logged.
 - If the log cannot be written, the app keeps working, the screen says that the log is not saved, and that failure is not logged itself.
-- Erasing all data also clears the log. The log is not part of a backup.
+- If an existing log cannot be read yet, for example because the iPhone is locked, it is left alone. New lines wait in memory and are joined with it later.
+- Erasing all data also clears the log. If that fails, a later attempt removes only lines from before the erasing. The log is not part of a backup.
 
 The log uses iOS File Protection, like the database, attachments, safety backups and temporary files. After setting it the app reads the level back; if it is not right, that is logged as `BG-STORAGE-004` without the file name. **File Protection only works on this device. It does not encrypt a backup or PDF that you save or share elsewhere.**
 
