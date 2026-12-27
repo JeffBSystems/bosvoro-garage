@@ -10,7 +10,7 @@
 | Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
 | Build and use of V1.5.9.2 (build 44) on an iPhone | **Not done yet**. PDF files are made by iOS, so for #91 and #95 only the contents and the source code are checked on Linux |
 | Build and use of V1.5.10 (build 45) on an iPhone | **Not done yet**. #98 to #102 are in screens and PDF files, which do not run on Linux: there only the logic behind them and the source code are checked |
-| Build and use of V1.5.11 (build 46) on an iPhone | **Not done yet** |
+| Build and use of V1.5.11 (build 46) on an iPhone | Installed and used by the owner on December 27, 2026, who reports that it works, with **Settings > About** as the point to check. The other points of the checklist were not reported one by one |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Attribution and brand on GitHub | Checked on every push to `main` and every pull request since V1.5.9; the results are under [Actions](https://github.com/JeffBSystems/bosvoro-garage/actions) |
@@ -187,7 +187,7 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 **V1.5.11**
 
 - [ ] Build with Xtool: no errors and no warnings, and it installs over the version before, with all data
-- [ ] Settings > About and the footers show "Made by JeffB Systems", without "Modified version" or "Unverified version", and a tap opens the new GitHub page
+- [ ] Settings > About and the footers show "Made by JeffB Systems", without "Modified version" or "Unverified version", and a tap opens the new GitHub page *(About: reported as working by the owner, December 27, 2026; the footers and the tap were not reported separately)*
 
 **V1.5.10**
 
