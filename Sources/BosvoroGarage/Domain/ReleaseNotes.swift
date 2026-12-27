@@ -30,6 +30,11 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.1", headline: "Finds the exchange rate for you.", items: [
+            new("arrow.left.arrow.right", "Exchange rates", "Choose another currency and the app looks up the rate, with its date and source. Your amounts and currencies are not sent, and you can still enter a rate yourself."),
+            improved("doc.plaintext", "Terms and privacy", "The terms of use, privacy policy and license were checked and are clearer and more complete. The app asks you to accept the terms again."),
+            fixed("externaldrive.badge.xmark", "Cookies of Autodoc", "Erase all data now also removes what Autodoc kept in the app."),
+        ], highlights: ["Exchange rates"]),
         ReleaseNote(version: "V1.5", headline: "Ready to test with a real adapter.", items: [
             new("checkmark.seal", "Hardware test", "Checks step by step what works with your adapter and car: some steps by itself, some together with you. It only reads and never clears fault codes. A test with the simulated adapter is always marked as simulated."),
             new("stethoscope", "Connection health", "Shows how long the adapter takes to answer, how many answers did not come, how often the connection was lost and how strong the signal is."),
@@ -214,6 +219,8 @@ struct LicenseNote: Identifiable, Sendable {
     static let others = [
         LicenseNote(symbol: "cylinder.split.1x2", name: "SQLite", license: "Public domain", text: "The database engine, provided by iOS.", url: "https://sqlite.org/copyright.html"),
         LicenseNote(symbol: "textformat", name: "Inter", license: "SIL Open Font License 1.1", text: "The smaller words in the logo are drawn from this typeface. The app icon, the B mark and the word BOSVORO were made for this project.", url: "https://openfontlicense.org"),
+        LicenseNote(symbol: "eurosign.bank.building", name: "European Central Bank", license: "Free to use with source", text: "Exchange rates. The app calculates the rate between two currencies from them. The bank has nothing to do with this app.", url: "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html"),
+        LicenseNote(symbol: "arrow.left.arrow.right", name: "currency-api", license: "CC0 1.0", text: "Exchange rates of currencies that the European Central Bank does not have. An open project, not an official source.", url: "https://github.com/fawazahmed0/exchange-api/blob/main/LICENSE"),
         LicenseNote(symbol: "square.grid.3x3", name: "SF Symbols", license: "Apple", text: "The icons in the app.", url: "https://developer.apple.com/sf-symbols/"),
     ]
 
@@ -240,5 +247,7 @@ struct LicenseNote: Identifiable, Sendable {
     3. Publicity, section 7(d). You may not use the names Jeffrey Boszhard or Bosvoro Automotive to promote your version, other than for the credit above.
 
     4. Names and logos, section 7(e). The license gives no rights under trademark law to the names Bosvoro, Bosvoro Garage and Bosvoro Automotive, the logos, the B mark or the app icon. A changed version needs its own name, logo and icon.
+
+    5. Warranty and liability, section 7(a). Sections 15 and 16 of the license apply as far as the law allows. They do not exclude liability that the law does not allow to be excluded.
     """
 }

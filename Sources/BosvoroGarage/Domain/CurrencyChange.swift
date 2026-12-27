@@ -7,15 +7,14 @@
 
 import Foundation
 
-/// Een koers die de gebruiker zelf invult: zoveel is één eenheid van de oude valuta waard in de nieuwe.
-/// De app haalt geen koersen op en blijft dus offline werken.
+/// Een wisselkoers, opgezocht of zelf ingevuld: zoveel is één eenheid van de oude valuta waard in de nieuwe.
 struct ExchangeRate: Equatable, Sendable {
     let value: Decimal
 
     /// Eén komma of punt is altijd het decimaalteken, ook in `1.085`. Duizendtekens zijn niet toegestaan, want dan is het verschil niet te zien.
     init?(_ text: String) {
         let text = text.latinDigits.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
-        guard text.range(of: "^\\d{1,8}(?:\\.\\d{1,10})?$", options: .regularExpression) != nil,
+        guard text.range(of: "^\\d{1,8}(?:\\.\\d{1,14})?$", options: .regularExpression) != nil,
               let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")), value > 0 else { return nil }
         self.value = value
     }

@@ -219,12 +219,15 @@ struct GarageEraser {
     let notifications: () async -> Bool
     /// Wat er voor de widgets klaarstaat; `false` als dat niet weg kon. Met een datum: alleen wat van daarvoor is.
     var widgets: (Date?) -> Bool = { _ in true }
+    /// Cookies en andere bestanden van de webwinkel. iOS meldt niet of dit lukt.
+    var website: () async -> Void = {}
     private static let pending: Set<EraseLeftovers.Part> = [.notifications, .widgets]
 
     /// Gooit alleen een fout als er niets is gewist.
     func erase() async throws -> GarageError? {
         // Eerst de database: een plan dat hierna nog wordt gemaakt, is dan al leeg.
         let problem = try store.eraseEverything(temporary: temporary, log: log, pending: Self.pending) { liveLogs(nil) }
+        await website()
         return GarageStore.summary([problem, eraseWidgets(before: nil), await eraseNotifications()].compactMap { $0 })
     }
 

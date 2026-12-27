@@ -322,9 +322,10 @@ final class EraserTests: StoreTestCase {
     @MainActor
     func testNotificationsThatStayAreRememberedAndRetried() async throws {
         _ = try makeVehicle()
-        nonisolated(unsafe) var works = false, dates: [Date?] = []
-        let eraser = GarageEraser(store: store, temporary: nil, log: nil, liveLogs: { dates.append($0); return nil }, notifications: { works })
+        nonisolated(unsafe) var works = false, dates: [Date?] = [], cookies = 0
+        let eraser = GarageEraser(store: store, temporary: nil, log: nil, liveLogs: { dates.append($0); return nil }, notifications: { works }, website: { cookies += 1 })
         let problem = try await eraser.erase()
+        XCTAssertEqual(cookies, 1, "de cookies van de webwinkel gaan mee")
         XCTAssertEqual(problem?.code, .resetIncomplete); XCTAssertTrue(problem?.message.contains("notifications") == true, problem?.message ?? "")
         XCTAssertEqual(try store.all(Vehicle.self), []); XCTAssertEqual(store.eraseLeftovers()?.parts, [.notifications])
         var again = await eraser.retry()
@@ -341,7 +342,7 @@ final class EraserTests: StoreTestCase {
         _ = try makeVehicle()
         store.sync { $0.fault = { $0.contains("DELETE FROM vehicles") ? GarageError("stuk", .databaseWrite) : nil } }
         nonisolated(unsafe) var isCalled = false
-        let eraser = GarageEraser(store: store, temporary: nil, log: nil, liveLogs: { _ in isCalled = true; return nil }, notifications: { isCalled = true; return true })
+        let eraser = GarageEraser(store: store, temporary: nil, log: nil, liveLogs: { _ in isCalled = true; return nil }, notifications: { isCalled = true; return true }, website: { isCalled = true })
         do { _ = try await eraser.erase(); XCTFail("gaf geen fout") } catch { XCTAssertEqual((error as? GarageError)?.dataState, .unchanged) }
         store.sync { $0.fault = nil }
         XCTAssertFalse(isCalled); XCTAssertEqual(try store.all(Vehicle.self).count, 1); XCTAssertNil(store.eraseLeftovers())

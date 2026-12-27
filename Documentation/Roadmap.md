@@ -23,6 +23,7 @@ Choices that hold for everything that follows:
 
 ### Built, waiting for an iPhone
 
+- **Exchange rates** – V1.5.1: looked up when you choose another currency, from the European Central Bank or an open project
 - **Tools for the hardware test** – V1.5 (beta): the test itself, connection health, available values, live data reports, connection history and known adapters. See [OBD2 with Bluetooth](OBD2-Bluetooth.md#first-test-with-the-real-adapter)
 - **Widgets** – V1.2, for the Home Screen and the Lock Screen: what is due next, for all cars or for one. See the [checklist](Testing.md#device-checklist)
 - **Live data keeps going** – V1.4 (beta): in the background, on other screens and after a lost connection, and a demo that really drives

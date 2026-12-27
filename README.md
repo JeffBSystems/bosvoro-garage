@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.5</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.5.1</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -154,7 +154,7 @@ Setup, safety and limits: [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md)
 ## Your data and privacy
 
 - **No account, server, ads or analytics.** The adapter talks directly to your iPhone
-- **Internet only when you ask for it:** opening an AutoScout24 link, looking up a Dutch plate at the RDW (only the plate is sent) and opening Autodoc, GitHub or the website. Autodoc has its own privacy policy and cookies
+- **Internet only for something you do:** opening an AutoScout24 link, looking up a Dutch plate at the RDW (only the plate is sent), looking up an exchange rate when you change your currency (your amounts and currencies are not sent) and opening Autodoc, GitHub or the website. Autodoc has its own privacy policy and cookies
 - **Backups:** one ZIP with everything, including photos, under **Settings > Backup, restore, import and export**. Before a restore, the app checks the file and makes a safety backup
 - **Not encrypted:** backups and PDFs can be read by anyone who has the file. On the iPhone, the data relies on the file protection of iOS
 - **App lock:** optional, with Face ID
@@ -165,10 +165,10 @@ Read the full [privacy policy](PRIVACY.md), and more about [backup and restore](
 
 By using the app you accept the [terms of use](TERMS.md). The app shows them when you open it for the first time, and you can only continue after accepting them. The most important ones:
 
-- **Reading a car with OBD2:** Using an adapter is your own choice and at your own risk. An adapter or a command can cause warnings, drain the battery, or disturb or damage the electronics of a car. Clearing fault codes repairs nothing, erases information and can affect an official inspection. Never operate the app while driving. This applies to every version of the scanner, in beta or not.
+- **Reading a car with OBD2:** Using an adapter is your own choice and at your own risk. An adapter or a command can cause warnings, drain the battery, or disturb or damage the electronics of a car, and can affect its warranty, lease or insurance. Clearing fault codes repairs nothing, erases information and can affect an official inspection. Never operate the app while driving. This applies to every version of the scanner, in beta or not.
 - **No warranty:** The app comes as it is, without any warranty, as far as the law allows. Nobody promises that it works without errors, suits your car or stays available.
-- **Liability:** You use the app at your own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed to the app are not liable for any damage from using it. That includes damage to a car, adapter, iPhone or other property, injury, lost data, repair costs, fines, a failed inspection and a wrong purchase.
-- **Your legal rights:** These terms do not exclude liability that the law does not allow to be excluded, such as for intent or gross negligence. They do not limit your legal rights as a consumer.
+- **Liability:** You use the app at your own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed to the app are not liable for damage from using the app or from not being able to use it. That includes damage to a car, adapter, iPhone or other property, lost data, repair costs, fines, a failed inspection, a wrong purchase and a wrong exchange rate.
+- **Your legal rights:** Nothing in these terms excludes or limits liability where the law does not allow that, such as for intent, deliberate recklessness or gross negligence, or for death or injury. You keep all your legal rights as a consumer.
 
 ### Extra conditions for the OBD2 scanner
 
@@ -193,6 +193,7 @@ When the scanner leaves beta and is available without turning it on, the terms o
 - The RDW gives the date of first registration, not the year of production, and no mileage or VIN
 - The AutoScout24 import and Autodoc depend on websites that can change. The app never looks up an Autodoc number by itself; you open the product
 - Reading parts from an invoice is a first version. Check every line before you add it
+- Exchange rates come from the European Central Bank or, for other currencies, from the open project [currency-api](https://github.com/fawazahmed0/exchange-api). They are only used to convert your amounts when you change your currency. One rate is used for everything, also for older costs
 - Fuel consumption needs two complete refills with a mileage
 
 ## Documentation

@@ -1,12 +1,13 @@
 # Testing
 
-## Status of V1.5
+## Status of V1.5.1
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 761 of 763 pass; the other two run only on request, and pass then too (five minutes of live data in real time, and the export of texts to translate) |
+| Core tests on Linux (Swift 6.2.4) | 769 of 772 pass; the other three run only on request, and pass then too (five minutes of live data in real time, last run for V1.5; the export of texts to translate; and real files with exchange rates) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
+| Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. Downloading them inside the app on an iPhone is **not done** |
 | OBD2 with a real adapter and car | **Not done**, planned for December 28 or 29, 2026; so far only with a simulated adapter and a stand-in for CoreBluetooth |
 | Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 and V1.4.7 on December 26, 2026, with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
@@ -47,6 +48,8 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `Audit4Tests.swift` has a regression test for the findings of the [fourth audit](Audits/4-Modules-Invoices-and-Texts.md) about fuel, invoices, Autodoc, texts and numbers; those about OBD2 are in `OBDSafetyTests.swift`.
 `Audit5Tests.swift` does the same for the [fifth audit](Audits/5-Currencies-and-Numbers.md): invoices, numbers and the notes of a scan. The OBD2 tests are in `OBDSafetyTests.swift`, the one about listings in `ListingImportTests.swift`.
 `Audit6Tests.swift` does the same for the [sixth audit](Audits/6-Costs-Archive-and-Units.md).
+`ExchangeRateTests.swift` covers both lists of exchange rates, rounding, old rates, the second source, stopping and what is sent, against a local server. With `BG_RATES` set to a folder with real files (`bank.csv`, `project.json`), it also reads those and compares them.
+
 `LegalTests.swift` checks that the terms, privacy policy and conditions in the app equal `TERMS.md`, `PRIVACY.md` and the README, that the scanner is off until every condition is accepted, and that no connection is possible while it is off.
 `IssueRegressionTests.swift` has the regression tests of [GitHub Issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues), by issue number. Each was first run on the unchanged code to show the bug. The OBD2 ones use the simulated adapter. Tests about dates are also worth running with another clock, such as `TZ=Pacific/Auckland`.
 `BluetoothTests.swift` runs the Bluetooth code of the app against `Tests/CoreBluetoothFake`, a small stand-in with the names of Apple's framework. It checks the logic of the app, not the behavior of iOS or an adapter.
@@ -142,7 +145,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5; the changelog shows V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.1; the changelog shows V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -161,6 +164,14 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 - [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
+
+**V1.5.1**
+
+- [ ] After the update the app asks to accept the terms once more; the data and the OBD2 switch are unchanged
+- [ ] Settings > Currency > dollar: the rate appears by itself with the European Central Bank and a date, and fits what a bank or search engine says. Cancel changes nothing
+- [ ] The same with the ruble or dirham: the source is currency-api
+- [ ] Airplane mode: a clear message, and a rate typed by hand still works. Typing while the rate is being looked up: your own rate stays
+- [ ] Open Autodoc and accept its cookies, then **Erase all data** (after a backup): Autodoc asks about cookies again
 
 **V1.4.8**
 

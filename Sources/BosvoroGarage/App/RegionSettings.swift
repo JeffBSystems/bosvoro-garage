@@ -189,7 +189,7 @@ struct RegionSection: View {
             }
             .sheet(item: $target) { CurrencyChangeView(from: region.currency, to: $0.id).showsErrors() }
         } header: { Text(tr("Language and region")) } footer: {
-            Text(tr("Another country also sets the usual units. Distances and fuel are converted. If you choose another currency, the app converts all your amounts with the rate you enter."))
+            Text(tr("Another country also sets the usual units. Distances and fuel are converted. If you choose another currency, the app looks up the rate and converts all your amounts."))
         }
     }
 }

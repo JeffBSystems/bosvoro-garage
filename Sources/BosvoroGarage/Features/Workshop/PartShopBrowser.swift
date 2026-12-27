@@ -41,6 +41,11 @@ struct PartShopBrowser: View {
         }
     }
 
+    /// Autodoc bewaart cookies in de app; bij alles wissen gaan die ook weg.
+    static func eraseWebsiteData() async {
+        await WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
+    }
+
     private var panel: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let failure { Label(failure, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange) }

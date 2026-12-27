@@ -50,7 +50,9 @@ The same extension draws the widgets. While live data runs, the app (`Domain/OBD
 
 **Drafts.** Editors save unfinished input in `app_settings` under `draft.*` and restore it the next time the same editor opens. The draft includes the record it started from, so only changed fields are applied (`DraftMerge`). Tab, navigation path, filters and search text are kept in `UserDefaults`.
 
-**Network.** Only `Network` uses the internet, after the user pastes a link or looks up a licence plate. `PartShop` only makes the address with a part number for the web view. `Downloader` checks each address and redirect before connecting and counts the received bytes. `Listing` decides what is taken over and which fields need confirmation. Unknown JSON is read through `JSONTree`, where a missing or changed field is simply empty.
+**Network.** Only `Network` uses the internet, after the user pastes a link, looks up a licence plate or chooses another currency. `PartShop` only makes the address with a part number for the web view. `Downloader` checks each address and redirect before connecting and counts the received bytes. `Listing` decides what is taken over and which fields need confirmation. Unknown JSON is read through `JSONTree`, where a missing or changed field is simply empty.
+
+**Exchange rates.** `ExchangeRateService` always downloads the same general lists, so the addresses never say which currencies or amounts it is about. First `data-api.ecb.europa.eu` (about 30 currencies), then, for other currencies or if the bank fails, currency-api through `cdn.jsdelivr.net`. `RateTable` reads both, uses one list for both currencies and refuses rates of more than ten days old: the bank's list still has currencies that stopped years ago. Nothing is stored, and nothing is converted before the user confirms.
 
 **RDW.** `RDWService` sends only the plate to `opendata.rdw.nl` (open data, no key). `RDWVehicle` fills empty fields only; the RDW's APK date always wins. A plate of another brand fills in nothing. `RDWFill` removes the details of an earlier lookup when the plate turns out to be wrong.
 

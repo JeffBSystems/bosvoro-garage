@@ -84,5 +84,5 @@ There is also an older private board. It is history: do not change it, copy from
 - OBD2 only reads, and clears fault codes after confirmation. No programming, coding, flashing, actuator tests, security access or free commands. Clearing is never repeated automatically
 - The terms, privacy policy and scanner conditions are in `Domain/Legal.swift`, `TERMS.md`, `PRIVACY.md` and the README with the same words. Only the owner changes what they say; raise `termsVersion` or `scannerVersion` when a change matters, so that the app asks again
 - The OBD2 scanner stays off until someone turns it on and accepts every condition. Never go around that
-- The app works offline, without telemetry or uploads. OBD2 goes directly from the iPhone to the adapter
+- The app works offline, without telemetry or uploads. It only uses the internet for something the user does; a new address belongs in the privacy policy and in `Documentation/Architecture.md`. OBD2 goes directly from the iPhone to the adapter
 - Do not reinstall or reset the custom xtool of the owner, and do not change the bundle identifier or signing

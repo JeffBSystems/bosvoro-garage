@@ -2,6 +2,26 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.1
+
+### Exchange rates
+
+- **Looks up the rate:** choose another currency and the app finds the rate by itself, for every currency that one of the two sources has. It shows the date, the source and an example before anything is converted
+- The European Central Bank comes first. For currencies it does not have, such as the ruble or the dirham, or if it cannot be reached, the app uses the open project currency-api
+- Only a general list of rates is downloaded. Your amounts and currencies are not sent
+- A rate that is more than ten days old is refused. Without internet, or if you want the rate of your bank, you can still enter it yourself. What you typed is not replaced
+
+### Terms, privacy and license
+
+- **Terms of use:** clearer about what is and is not excluded, your rights as a consumer, minors, services and names of others, changed versions, courts and how the terms and the license fit together
+- **Privacy policy:** says exactly what goes to which service, how long logs are kept, who is responsible, what the app never asks for and what your privacy rights are
+- **License:** still GPL-3.0. The additional terms now also say how warranty and liability work, and `NOTICE.md` explains selling, contributions and third parties
+- The terms changed in a way that matters, so the app asks you to accept them again. The OBD2 scanner keeps its setting
+
+### Fixed
+
+- **Erase all data** now also removes the cookies and other files that the Autodoc page kept in the app (#58)
+
 ## V1.5
 
 All of this is part of the OBD2 scanner (Beta) and was tested with a simulated adapter only.

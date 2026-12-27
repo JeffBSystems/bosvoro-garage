@@ -1,37 +1,45 @@
 # Privacy policy
 
-Version of December 26, 2026. You can also read it in the app under **Settings > Privacy policy**.
+Version of December 27, 2026. You can also read it in the app under **Settings > Privacy policy**.
 
 ## 1. In short
 
-The app has no account, server, ads, analytics or tracking. The maker receives nothing from the app and cannot see your data.
+The app has no account, ads, analytics or tracking, and no server of its own. The maker receives nothing from the app and cannot see your data.
 
-## 2. What is stored
+## 2. Who is responsible
 
-What you enter, photos, documents, scans of a car and your settings are stored on your iPhone. The app also keeps an error log and, when you use the scanner, live data logs. Nothing of this is sent by itself.
+Jeffrey Boszhard in the Netherlands makes the app, but does not receive, see or keep the data in it. You decide what you enter and what you share. If you use the app for a business, or keep data about other people outside your own household, privacy law can also give you duties.
 
-## 3. When the app uses the internet
+## 3. What is stored
 
-Only when you ask for it: for the page and photos of an AutoScout24 link, for a Dutch license plate at the RDW, where only the plate is sent, and to open Autodoc, GitHub or another website. Those services see your IP address and have their own privacy policy. Autodoc also uses cookies.
+What you enter, photos, documents, scans of a car and your settings are stored on your iPhone, protected by iOS and not encrypted separately. The location inside a photo is removed. The app also keeps an error log of at most 90 days and, when you use the scanner, live data logs, reports, your last connections and the adapters you used. Nothing of this is sent by itself.
 
-## 4. Access on your iPhone
+## 4. When the app uses the internet
 
-Camera, photos, Bluetooth, notifications and Face ID are only used for the functions you choose. Face ID is handled by iOS; the app only hears whether it succeeded.
+Only for something that you do. An AutoScout24 link: the page and its photos. A Dutch license plate that you look up or that is in such a link: only the plate goes to the RDW. Another currency: a general list of rates from the European Central Bank and, if needed, from the currency-api project through jsDelivr; your amounts and currencies are not sent. Autodoc: the part you search for, and Autodoc keeps cookies in the app. GitHub or another website: only when you open it. Each of these services sees your IP address and has its own privacy policy.
 
-## 5. What widgets show
+## 5. Access on your iPhone
+
+Camera, photos, Bluetooth, notifications and Face ID are only used for the functions you choose. Text and barcodes are read on your iPhone. Face ID is handled by iOS; the app only hears whether it succeeded. The app does not ask for your location, contacts or microphone.
+
+## 6. What widgets show
 
 If you add a widget, it shows the names of your cars, what is due and when, also while the app is locked. Some widgets also show tire pressure, oil and other specifications, or the last values that were read from your car, such as its speed. That is stored apart from the database, on your iPhone only, without license plates, amounts or notes. You can turn it off under Settings > Widgets.
 
-## 6. Backups and sharing
+## 7. Backups and sharing
 
 Backups, exports and PDFs are not encrypted, and can contain license plates, vehicle identification numbers and names. You decide where they go. A backup of your iPhone in iCloud or on a computer can also contain the data of the app.
 
-## 7. Delete your data
+## 8. Delete your data
 
-Erase everything under Settings > Backup, restore, import and export > Erase all data, or delete the app. Files that you saved or shared somewhere else stay there.
+Erase everything under Settings > Backup, restore, import and export > Erase all data. That also removes the cookies of Autodoc. You can delete the app as well. Backups, and files that you saved or shared somewhere else, stay there until you delete them.
 
-## 8. Questions about privacy
+## 9. Your privacy rights
 
-Ask them through the GitHub page of the app. Never put personal data in a public issue.
+Laws such as the GDPR give you the right to see, correct, delete and take along your data. In the app you do that yourself, because the maker does not have your data. What you write in a GitHub issue can be read by the maker and everyone else, and is stored by GitHub. If you have a complaint, you can also go to the privacy authority of your country; in the Netherlands that is the Autoriteit Persoonsgegevens.
+
+## 10. Questions about privacy
+
+Ask them through the GitHub page of the app. Never put personal data in a public issue. If this policy changes in a way that matters, the app shows it again and asks you to read it.
 
 See also the [terms of use](TERMS.md).

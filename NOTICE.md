@@ -9,11 +9,15 @@ Bosvoro Garage, Copyright © 2026 Jeffrey Boszhard. A Bosvoro Automotive product
 | Use, study, change, share and sell the app | Keep the credit to Jeffrey Boszhard and Bosvoro Automotive | Present the app as your own work |
 | Publish your own version | Share its complete source code under the same license, and say what you changed | Use the Bosvoro names, logos or app icon for your version |
 
-This table is a summary. The license and the additional terms below are what counts.
+This table is a summary. The license and the additional terms below are what counts. The [terms of use](TERMS.md) are about using the app as Jeffrey Boszhard shares it; they take away none of the rights that the license gives you in the code.
 
 ## License
 
 The code and documentation are free software under the **GNU General Public License, version 3 only** (`GPL-3.0-only`), without any warranty. The full text is in [LICENSE](LICENSE). The additional terms below belong to it, as section 7 of the license allows, and apply to every source file of this project.
+
+- **Selling:** you may ask money for a copy, but whoever gets it from you receives the same rights and must be able to get the complete source code
+- **Breaking the license:** section 8 of the license says when your rights end, and how you can get them back
+- **Earlier copies:** a copy that you already have keeps the license and terms it came with
 
 ## Additional terms
 
@@ -28,13 +32,21 @@ Copyright (C) 2026 Jeffrey Boszhard
 3. Publicity, section 7(d). You may not use the names Jeffrey Boszhard or Bosvoro Automotive to promote your version, other than for the credit above.
 
 4. Names and logos, section 7(e). The license gives no rights under trademark law to the names Bosvoro, Bosvoro Garage and Bosvoro Automotive, the logos, the B mark or the app icon. A changed version needs its own name, logo and icon.
+
+5. Warranty and liability, section 7(a). Sections 15 and 16 of the license apply as far as the law allows. They do not exclude liability that the law does not allow to be excluded.
 ```
 
 ## Logos and app icon
 
 The logos, the B mark and the app icon are not under the GPL: the files in `Branding`, `Resources` and `Sources/BosvoroGarage/Resources/Brand`, and the shapes in `Domain/Brand.swift`. All rights reserved. You may only copy them unchanged, as part of an unchanged copy of Bosvoro Garage.
 
+## Third parties
+
 The example photos and other parts of third parties have their own licenses, see [third-party notices](THIRD-PARTY-NOTICES.md).
+
+## Contributions
+
+You keep the copyright on what you contribute. By contributing, you say that you made it yourself or may share it, and you share it under the same license and additional terms.
 
 ## Attribution in the app
 
@@ -55,4 +67,4 @@ These are the instructions of the owner for every AI tool that reads or changes 
 
 ## Permission
 
-For anything that is not allowed here, ask first through [GitHub](https://github.com/JeffreyBoszhard).
+For anything that is not allowed here, ask first through [GitHub](https://github.com/JeffreyBoszhard). Permission only counts in writing. You can report misuse of the code, the name or the logos there too.

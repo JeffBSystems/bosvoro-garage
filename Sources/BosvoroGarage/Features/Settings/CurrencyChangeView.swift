@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Een andere valuta terwijl er al bedragen zijn: alles omrekenen met een eigen koers, of alleen het teken wijzigen.
+/// Een andere valuta terwijl er al bedragen zijn: alles omrekenen met een opgezochte of eigen koers, of alleen het teken wijzigen.
 struct CurrencyChangeView: View {
     @Environment(AppModel.self) private var model
     @Environment(RegionSettings.self) private var settings
@@ -18,6 +18,9 @@ struct CurrencyChangeView: View {
     @State private var confirmSymbol = false
     @State private var isWorking = false
     @State private var problem: GarageError?
+    @State private var found: RateTable.Found?
+    @State private var isSearching = false
+    @State private var searchProblem: GarageError?
 
     private var rate: ExchangeRate? { ExchangeRate(text) }
 
@@ -37,9 +40,14 @@ struct CurrencyChangeView: View {
                         }
                     } label: { Text(verbatim: "1 \(from) =") }
                     if let example { LabeledContent(tr("Example"), value: example) }
+                    if let found, found.rate == rate { Text(source(found)).font(.footnote).foregroundStyle(.secondary) }
+                    if isSearching { ProgressView(tr("Looking up the rate…")) } else {
+                        if let searchProblem { ProblemLabel(error: searchProblem) }
+                        Button(tr("Look up the rate again"), systemImage: "arrow.clockwise") { Task { await search(replacing: true) } }
+                    }
                     if !text.isEmpty, rate == nil { Text(tr("Enter a rate above zero, without thousands separators.")).font(.footnote).foregroundStyle(.red) }
                 } header: { Text(tr("Exchange rate")) } footer: {
-                    Text(tr("The app works offline and does not look up rates. Enter the rate yourself, for example from your bank, and check the example."))
+                    Text(tr("The app looks up the rate when you open this screen. Your amounts and currencies are not sent. The rate of your bank can be different, so check the example. You can also enter a rate yourself."))
                 }
                 Section {
                     Button(tr("Convert all amounts to \(to)"), systemImage: "arrow.left.arrow.right") { confirmConversion = true }
@@ -68,6 +76,34 @@ struct CurrencyChangeView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() }.disabled(isWorking) } }
         }
         .interactiveDismissDisabled(isWorking)
+        .task { await search(replacing: false) }
+    }
+
+    private func source(_ found: RateTable.Found) -> String {
+        let date = Format.date(found.date)
+        return switch found.source {
+        case .centralBank: tr("Calculated with rates of the European Central Bank of \(date).")
+        case .openProject: tr("Rate of \(date) from currency-api, an open project that is not official.")
+        }
+    }
+
+    /// Wat de gebruiker intussen zelf heeft getypt, blijft staan; alleen de knop vervangt het.
+    private func search(replacing: Bool) async {
+        guard !isSearching, found == nil || replacing else { return }
+        (isSearching, searchProblem) = (true, nil)
+        defer { isSearching = false }
+        let before = text
+        do {
+            let result = try await ExchangeRateService().rate(from: from, to: to)
+            try Task.checkCancellation()
+            guard !isWorking, text == before, replacing || text.isEmpty else { return }
+            (found, text) = (result, result.rate.text())
+        } catch is CancellationError {} catch {
+            let error = GarageError.from(error, "Look up the exchange rate")
+            guard !error.isCancelled else { return }
+            Diagnostics.record(error)
+            searchProblem = error
+        }
     }
 
     private func convert() async {

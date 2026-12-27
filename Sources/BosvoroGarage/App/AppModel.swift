@@ -112,7 +112,7 @@ final class AppModel {
             // Bij een nieuwe poging hoort een meting die nu loopt bij de nieuwe gegevens.
             if $0 == nil { obd.releaseWidget() }
             return widgets.erase(before: $0)
-        })
+        }, website: { await PartShopBrowser.eraseWebsiteData() })
     }
 
     /// Gooit alleen een fout als er niets is gewist.
