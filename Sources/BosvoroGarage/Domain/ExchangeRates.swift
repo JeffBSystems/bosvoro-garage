@@ -21,14 +21,17 @@ struct RateTable: Sendable {
     /// Eén keer gevonden, met waar het vandaan komt.
     struct Found: Equatable, Sendable { let rate: ExchangeRate, source: Source, date: Date }
 
-    /// `nil` als één van beide ontbreekt of niet van de laatste dagen is.
+    /// Beide koersen zijn van dezelfde dag, de laatste die ze allebei hebben; anders is de uitkomst een koers die nooit heeft bestaan.
+    /// `nil` als één van beide ontbreekt, niet van de laatste dagen is, of als er geen gezamenlijke dag is.
     func rate(from old: String, to new: String, now: Date = Date()) -> Found? {
-        func entry(_ code: String) -> Entry? {
-            guard code != "EUR" else { return Entry(perEuro: 1, date: .distantFuture) }
-            return all[code]?.filter { Self.isRecent($0.date, now) }.max { $0.date < $1.date }
+        /// `nil`: de euro zelf, die is elke dag één euro waard.
+        func days(_ code: String) -> [Date: Decimal]? {
+            code == "EUR" ? nil : Dictionary((all[code] ?? []).filter { Self.isRecent($0.date, now) }.map { ($0.date, $0.perEuro) }) { $1 }
         }
-        guard old != new, let from = entry(old), let to = entry(new), let rate = ExchangeRate(quotient: to.perEuro, by: from.perEuro) else { return nil }
-        return Found(rate: rate, source: source, date: min(from.date, to.date))
+        let (from, to) = (days(old), days(new))
+        guard old != new, let date = (from ?? to)?.keys.filter({ (from == nil || from?[$0] != nil) && (to == nil || to?[$0] != nil) }).max(),
+              let rate = ExchangeRate(quotient: to?[date] ?? 1, by: from?[date] ?? 1) else { return nil }
+        return Found(rate: rate, source: source, date: date)
     }
 
     func isOutdated(now: Date = Date()) -> Bool { !all.values.joined().contains { Self.isRecent($0.date, now) } }

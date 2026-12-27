@@ -194,7 +194,10 @@ final class HardwareEvidenceTests: StoreTestCase {
         }
         let full = head + row + row + end
         let good = try await check([full, full], samples: 4); XCTAssertEqual(good?.outcome, .passed, "\(String(describing: good))")
-        for (files, samples) in [([nil, head + row + end], 4), ([full, head + row + end], 4), ([full, head + row + String(row.dropLast(20))], 4), ([full, full], 5), ([full, head + end], 4)] as [([String?], Int)] {
+        for (files, samples) in [([nil, head + row + end], 4), ([full, head + row + end], 4), ([full, head + row + String(row.dropLast(20))], 4), ([full, full], 5), ([full, head + end], 4),
+                                 // Precies in het laatste getal afgebroken: nog acht kolommen, en nog steeds een getal.
+                                 ([full, head + row + String(row.dropLast(2))], 4), ([head + String(row.dropLast(2))], 1), ([head + row], 1), ([head + row + "0.3,2026-12-27T10:00:01Z,stop,stopped,,,,"], 1),
+                                 ([row + end], 1), ([head + row + "0.2,2026\n" + end], 1), ([head + "\"" + row + end], 1)] as [([String?], Int)] {
             let result = try await check(files, samples: samples)
             XCTAssertEqual(result?.outcome, .failed, "\(files)"); XCTAssertEqual(result?.note, OBDTestRun.partly)
         }

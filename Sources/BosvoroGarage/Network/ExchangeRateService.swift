@@ -14,7 +14,8 @@ import FoundationNetworking
 struct ExchangeRateService: Sendable {
     static let maxBytes = 500_000
 
-    var bank = URL(string: "https://data-api.ecb.europa.eu/service/data/EXR/D..EUR.SP00.A?lastNObservations=1&detail=dataonly&format=csvdata")!
+    /// Van elke valuta de laatste drie dagen: loopt er één achter, dan is er meestal nog een dag die ze allemaal hebben.
+    var bank = URL(string: "https://data-api.ecb.europa.eu/service/data/EXR/D..EUR.SP00.A?lastNObservations=3&detail=dataonly&format=csvdata")!
     var project = URL(string: "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.min.json")!
     var allows: @Sendable (URL) -> Bool = {
         $0.scheme?.lowercased() == "https" && ["data-api.ecb.europa.eu", "cdn.jsdelivr.net"].contains($0.host()?.lowercased() ?? "") && [nil, 443].contains($0.port) && $0.user() == nil
@@ -34,6 +35,8 @@ struct ExchangeRateService: Sendable {
     var limits = Limits()
     /// `nil`: niets bewaren.
     var cache: RateCache?
+    /// Alleen in tests: zo is een wegvallende verbinding na te bootsen.
+    var fetch: (@Sendable (RateTable.Source) async throws -> Data)?
     /// Zo kort na het ophalen geeft de knop dezelfde koers, zonder internet.
     static let repeatAfter: TimeInterval = 600
 
@@ -56,7 +59,7 @@ struct ExchangeRateService: Sendable {
             }
             func wait(_ time: Duration, _ step: Step) { group.addTask { try await Task.sleep(for: time); return step } }
             var isBankDone = skipsBank, isProjectAsked = false, isPatient = true
-            var fallback: RateTable.Found?, projectProblem: Error?
+            var fallback: RateTable.Found?, projectProblem: Error?, bankProblem: Error?
             func askProject() { if !isProjectAsked { isProjectAsked = true; ask(.openProject) } }
 
             if skipsBank { askProject() } else { ask(.centralBank); wait(limits.headStart, .headStart) }
@@ -68,14 +71,17 @@ struct ExchangeRateService: Sendable {
                 case .patience: isPatient = false
                 case .total:
                     if let fallback { return fallback }
+                    if let bankProblem { throw bankProblem }
                     throw GarageError("The sources for exchange rates did not answer in time. Try again, or enter the rate yourself.", .timeout)
                 case .answer(.centralBank, .success(let table)):
                     if let found = table.rate(from: old, to: new, now: now()) { return found }
                     isBankDone = true; askProject()
                 case .answer(.centralBank, .failure(let error)):
                     let problem = GarageError.from(error)
-                    // Zonder internet heeft de tweede bron ook geen zin. Anders blijft in het logboek staan waarom de eerste niet is gebruikt.
-                    guard problem.code != .offline, !problem.isCancelled else { throw error }
+                    // Stoppen gaat voor. Zonder internet heeft het geen zin om de tweede bron nog te vragen; is die al bezig of klaar, dan telt haar antwoord gewoon.
+                    if problem.isCancelled || problem.code == .offline && !isProjectAsked { throw error }
+                    if problem.code == .offline { bankProblem = error }
+                    // In het logboek blijft staan waarom de bank niet is gebruikt.
                     Diagnostics.record(problem)
                     isBankDone = true; askProject()
                 case .answer(.openProject, .success(let table)):
@@ -87,7 +93,7 @@ struct ExchangeRateService: Sendable {
                 case .answer(.openProject, .failure(let error)): projectProblem = error
                 }
                 if let fallback, isBankDone || !isPatient { return fallback }
-                if let projectProblem, isBankDone { throw projectProblem }
+                if let projectProblem, isBankDone { throw bankProblem ?? projectProblem }
             }
             throw CancellationError()
         }
@@ -102,7 +108,7 @@ struct ExchangeRateService: Sendable {
         configuration.timeoutIntervalForResource = limits.total.seconds
         let downloader = Downloader(configuration: configuration, source: name)
         defer { downloader.invalidate() }
-        let data = try await downloader.data(from: source == .centralBank ? bank : project, maxBytes: Self.maxBytes, allows: allows)
+        let data = if let fetch { try await fetch(source) } else { try await downloader.data(from: source == .centralBank ? bank : project, maxBytes: Self.maxBytes, allows: allows) }
         guard let table = source == .centralBank ? RateTable(csv: data) : RateTable(json: data) else { throw GarageError("\(name) gave an unexpected response.", .unexpectedResponse) }
         // Alleen een lijst met koersen van nu; een oude mag een goede niet vervangen.
         if !table.isOutdated(now: now()) { cache?.save(data, from: source, at: now()) }

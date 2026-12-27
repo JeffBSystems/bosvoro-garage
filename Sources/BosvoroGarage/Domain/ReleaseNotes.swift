@@ -30,6 +30,12 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.5", headline: "Safer when something goes wrong.", items: [
+            fixed("clock.arrow.circlepath", "Connection history", "If storage was full, cleaning up old history could lose the newest part. It now stays, and the app tries again."),
+            fixed("checkmark.seal", "Hardware test", "Connecting again only passes if the car gives the same number before and after. A log file that was cut off no longer counts, and the evidence of a test disappears together with the test."),
+            fixed("antenna.radiowaves.left.and.right", "Searching for an adapter", "Searching no longer goes on forever if Bluetooth does not get ready, and you can stop it. After a restart of Bluetooth, old adapters are gone from the list."),
+            fixed("arrow.left.arrow.right", "Exchange rates", "A good rate is kept if the connection drops. A rate between two currencies always uses one and the same day."),
+        ], highlights: ["Connection history", "Hardware test"]),
         ReleaseNote(version: "V1.5.4", headline: "Faster rates and a clearer scanner.", items: [
             improved("antenna.radiowaves.left.and.right", "Bluetooth and the scanner", "The button for a real adapter is grey while Bluetooth is off or not allowed, and works again by itself. In airplane mode you can still connect if Bluetooth is on. The simulated adapter and your saved reports stay available."),
             fixed("bolt", "Faster exchange rates", "A rate that was downloaded before appears at once, with its date. A slow source no longer holds up the other one, and looking up a rate takes eight seconds at most."),

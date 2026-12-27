@@ -15,6 +15,7 @@ final class ExchangeRateTests: XCTestCase {
     private let csv = """
     KEY,FREQ,CURRENCY,CURRENCY_DENOM,EXR_TYPE,EXR_SUFFIX,TIME_PERIOD,OBS_VALUE
     EXR.D.USD.EUR.SP00.A,D,USD,EUR,SP00,A,2026-12-24,1.1720
+    EXR.D.USD.EUR.SP00.A,D,USD,EUR,SP00,A,2026-12-23,1.1720
     EXR.D.GBP.EUR.SP00.A,D,GBP,EUR,SP00,A,2026-12-23,0.8790
     EXR.D.JPY.EUR.SP00.A,D,JPY,EUR,SP00,A,2026-12-24,183.45
     EXR.D.RUB.EUR.SP00.A,D,RUB,EUR,SP00,A,2022-03-01,117.2010
@@ -37,7 +38,7 @@ final class ExchangeRateTests: XCTestCase {
         XCTAssertEqual(rate("EUR", "USD"), "1.172"); XCTAssertEqual(rate("USD", "EUR"), "0.853242"); XCTAssertEqual(rate("GBP", "USD"), "1.33333"); XCTAssertEqual(rate("JPY", "EUR"), "0.00545108")
         XCTAssertNil(rate("EUR", "EUR")); XCTAssertNil(rate("EUR", "XYZ"))
         XCTAssertNil(rate("EUR", "RUB"), "een koers uit 2022 mag nooit"); XCTAssertNil(rate("EUR", "CHF"), "geen getal"); XCTAssertNil(rate("SEK", "EUR"), "nul")
-        // De oudste van de twee dagen telt.
+        // De laatste dag die ze allebei hebben (#77).
         XCTAssertEqual(table.rate(from: "GBP", to: "USD", now: today).map { Calendar.current.component(.day, from: $0.date) }, 23)
         XCTAssertNil(table.rate(from: "EUR", to: "USD", now: day("2027-01-05"))); XCTAssertNil(table.rate(from: "EUR", to: "USD", now: day("2026-11-01")), "een verkeerde klok")
     }

@@ -81,6 +81,10 @@ public final class CBCentralManager: NSObject {
     public func stopScan() { isScanning = false }
     public func connect(_ peripheral: CBPeripheral, options: [String: Any]? = nil) { connects += 1; peripheral.state = .connecting }
     public func cancelPeripheralConnection(_ peripheral: CBPeripheral) { cancels += 1; peripheral.state = .disconnecting }
+    /// Wat iOS na een herstart van Bluetooth teruggeeft.
+    public var known: [CBPeripheral] = []
+    public private(set) var retrieved: [[UUID]] = []
+    public func retrievePeripherals(withIdentifiers ids: [UUID]) -> [CBPeripheral] { retrieved.append(ids); return known.filter { ids.contains($0.identifier) } }
     public func retrieveConnectedPeripherals(withServices ids: [CBUUID]) -> [CBPeripheral] { [] }
 }
 

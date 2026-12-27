@@ -25,6 +25,46 @@ final class OBDLiveLog {
     nonisolated static func append(_ handle: FileHandle, _ data: Data) throws { try handle.write(contentsOf: data) }
     private let append: Append
 
+    static let header = "seconds,time,type,name,value,unit,module,response_ms"
+
+    /// Hoeveel metingen er in een afgerond logboek staan. `nil` als er iets ontbreekt: de kop, een heel veld, het einde van een regel of de laatste regel `stop`.
+    /// Een getal dat halverwege is afgebroken is nog steeds een getal; alleen het einde van de regel laat zien dat het er helemaal staat.
+    nonisolated static func samples(in text: String) -> Int? {
+        guard let rows = rows(text), rows.count >= 2, rows[0].joined(separator: ",") == header, rows[rows.count - 1].count == 8, rows[rows.count - 1][2] == "stop" else { return nil }
+        var count = 0
+        for (index, row) in rows.enumerated().dropFirst() {
+            guard row.count == 8, let seconds = Double(row[0]), seconds >= 0, !row[1].isEmpty else { return nil }
+            switch row[2] {
+            case "sample": guard !row[3].isEmpty, !row[4].isEmpty, let time = Int(row[7]), time >= 0 else { return nil }; count += 1
+            case "no value": guard !row[3].isEmpty, Int(row[7]) != nil else { return nil }
+            case "start": guard index == 1 else { return nil }
+            case "stop": guard index == rows.count - 1 else { return nil }
+            default: return nil
+            }
+        }
+        return count
+    }
+
+    /// Alle regels met hun velden. `nil` als de laatste regel of een veld tussen aanhalingstekens niet is afgesloten.
+    private nonisolated static func rows(_ text: String) -> [[String]]? {
+        var rows: [[String]] = [], row: [String] = [], field = String.UnicodeScalarView(), isQuoted = false, wasQuoted = false
+        for character in text.unicodeScalars {
+            switch character {
+            case "\"" where isQuoted: (isQuoted, wasQuoted) = (false, true)
+            // Twee achter elkaar is er één in de tekst zelf.
+            case "\"" where wasQuoted: field.append(character); (isQuoted, wasQuoted) = (true, false)
+            case "\"" where field.isEmpty: isQuoted = true
+            case _ where isQuoted: field.append(character)
+            case ",", "\n":
+                row.append(String(field)); (field, wasQuoted) = (.init(), false)
+                if character == "\n" { rows.append(row); row = [] }
+            case _ where wasQuoted, "\"": return nil
+            default: field.append(character)
+            }
+        }
+        return isQuoted || wasQuoted || !field.isEmpty || !row.isEmpty ? nil : rows
+    }
+
     /// `nil` als het bestand niet te maken is, bijvoorbeeld bij volle opslag.
     init?(folder: URL, isSimulated: Bool, date: Date = Date(), start: ContinuousClock.Instant = .now, append: @escaping Append = OBDLiveLog.append) {
         let style = DateFormatter()
@@ -40,7 +80,7 @@ final class OBDLiveLog {
             let last = try Self.list(folder).map { Self.order($0).sequence }.max() ?? 0
             var number = last + 1, target = folder.appendingPathComponent("\(name)-s\(number).csv")
             while true {
-                do { try Data("seconds,time,type,name,value,unit,module,response_ms\n".utf8).write(to: target, options: .withoutOverwriting); break } catch {
+                do { try Data((Self.header + "\n").utf8).write(to: target, options: .withoutOverwriting); break } catch {
                     guard number < last + 100, FileManager.default.fileExists(atPath: target.path) else { throw error }
                     number += 1
                     target = folder.appendingPathComponent("\(name)-s\(number).csv")

@@ -520,13 +520,28 @@ final class OBDController {
 
     /// Verbreekt en verbindt opnieuw met dezelfde adapter. `false` als dat niet kan of niet lukt.
     /// Wordt er intussen gestopt of komt er een andere opdracht, dan blijft de verbinding verbroken.
+    /// De adapter kan intussen in een andere auto zitten. Alleen precies hetzelfde nummer, vlak ervoor en vlak erna gelezen, bewijst dezelfde auto; anders telt het als een nieuwe.
     func connectAgain() async -> Bool {
         guard !Task.isCancelled, !isReconnecting, !isClearing, let again else { return false }
+        let begun = attempt, before = await numbersNow()
+        guard !Task.isCancelled, attempt == begun, !isReconnecting, !isClearing else { return false }
         let (vehicle, isSimulated, mine) = (vehicle, isSimulated, attempt + 1)
         await disconnect()
+        // De adapter krijgt even om de oude verbinding los te laten, en stoppen kan hier nog.
+        try? await Task.sleep(for: reconnectPause)
         guard !Task.isCancelled, attempt == mine, let transport = again() else { return false }
         await open(transport, vehicle: vehicle, isSimulated: isSimulated, again: again)
+        guard isConnected, attempt == mine + 1, !Task.isCancelled else { return false }
+        let after = await numbersNow()
+        if before.isEmpty || before != after { testContext += 1 }
         return isConnected && attempt == mine + 1 && !Task.isCancelled
+    }
+
+    /// Leeg als de auto geen nummer geeft of lezen niet lukt. Blijft in het geheugen en komt in geen enkel verslag.
+    private func numbersNow() async -> Set<String> {
+        var found: Set<String> = []
+        await run("Check the connection") { session in found = try await session.carNumbers() }
+        return found
     }
 
     /// Wissen is te stoppen zolang er alleen wordt gecontroleerd; de opdracht zelf is niet terug te halen.

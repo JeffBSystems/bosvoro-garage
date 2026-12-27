@@ -2,6 +2,23 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.5
+
+### OBD2 (Beta)
+
+- **Connection history:** cleaning up by date no longer loses newer connections, measurements and tests that could not be written earlier, for example because storage was full. It only counts as done when what stays is really in the file, and the app tries again later ([#73](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/73))
+- **Hardware test, connect again:** only passes if the car gives exactly the same identification number just before and just after. Another car, no number or an incomplete answer gives *Not tested*, and the next steps start a new test. The numbers stay in memory and are in no report ([#59](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/59))
+- **Hardware test, log file:** a file that was cut off anywhere no longer counts, also not if it stopped halfway through the last number ([#62](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/62))
+- **Hardware test, evidence:** technical details of a test are only kept as long as the test itself is in the list ([#74](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/74))
+- **Searching for an adapter:** ends with a message if Bluetooth does not get ready within ten seconds, and has a button to stop. The time that iOS asks for permission does not count. If Bluetooth restarts, found adapters disappear and the search goes on when it is back in time. A late message no longer puts an old adapter in the list ([#75](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/75))
+- Connecting again after a restart of Bluetooth asks iOS for the adapter anew
+- If the history file was damaged and is gone now, the app saves again instead of keeping the message
+
+### Exchange rates
+
+- A good rate that was already found is used if the connection drops while the app still waits for the European Central Bank ([#76](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/76))
+- A rate between two currencies uses the last day on which both were published, and never mixes two days. Without such a day the app asks the second source, or you enter the rate yourself ([#77](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/77))
+
 ## V1.5.4
 
 - **OBD2 scanner:** the button for a real adapter is grey while Bluetooth is off, restarting, not available or not allowed, with the reason next to it. It works again by itself as soon as Bluetooth does. In airplane mode only Bluetooth itself counts, so with Bluetooth on you can connect. The simulated adapter and everything you saved stay available

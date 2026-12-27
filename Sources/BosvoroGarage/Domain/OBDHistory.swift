@@ -103,6 +103,8 @@ final class OBDHistory {
     @ObservationIgnored private let write: Write
     @ObservationIgnored private var isUnreadable = false
     @ObservationIgnored private var isDirty = false
+    /// Welke tests er na een wijziging nog zijn. Wie er iets bij bewaart, ruimt dan de rest op.
+    @ObservationIgnored var onTests: @MainActor (Set<UUID>) -> Void = { _ in }
     /// Gewist terwijl het bestand niet te lezen was. Geldt ook voor wat er later alsnog in blijkt te staan.
     private struct Deleted { var connections = false, items: Set<UUID> = [], devices: Set<String> = [] }
     @ObservationIgnored private var deleted: Deleted?
@@ -126,7 +128,12 @@ final class OBDHistory {
     }
 
     private func load() {
-        guard let file, FileManager.default.fileExists(atPath: file.path) else { return }
+        guard let file else { return }
+        // Is een onleesbaar bestand intussen weg, dan valt er niets meer te bewaken en mag er weer worden geschreven.
+        guard FileManager.default.fileExists(atPath: file.path) else {
+            if isUnreadable { (isUnreadable, deleted, problem) = (false, nil, nil) }
+            return
+        }
         do {
             let stored = try JSONDecoder().decode(Content.self, from: Data(contentsOf: file))
             merge(stored)
@@ -167,6 +174,7 @@ final class OBDHistory {
 
     private func save() {
         isDirty = true
+        onTests(Set(content.tests.map(\.id)))
         guard let file, !isUnreadable else { return }
         do {
             try write(JSONEncoder().encode(content), file)
@@ -267,11 +275,13 @@ final class OBDHistory {
             if isUnreadable { return failed("unreadable") }
             content = Content(connections: content.connections.filter { $0.start > date }, sessions: content.sessions.filter { $0.start > date }, adapters: content.adapters.filter { $0.first > date }, tests: content.tests.filter { $0.start > date })
         } else { content = Content() }
-        guard let file, FileManager.default.fileExists(atPath: file.path) else { (isUnreadable, isDirty, deleted, problem) = (false, false, nil, nil); return nil }
-        if date != nil, !content.isEmpty {
+        onTests(Set(content.tests.map(\.id)))
+        // Wat blijft, moet in het bestand staan, ook als dat er nog niet is omdat het eerste schrijven mislukte. Pas dan is het gelukt.
+        if file != nil, date != nil, !content.isEmpty {
             save()
             return isDirty ? failed("not written") : nil
         }
+        guard let file, FileManager.default.fileExists(atPath: file.path) else { (isUnreadable, isDirty, deleted, problem) = (false, false, nil, nil); return nil }
         do { try remove(file) } catch { return failed(GarageError.from(error).detail) }
         (isUnreadable, isDirty, deleted, problem) = (false, false, nil, nil)
         return nil

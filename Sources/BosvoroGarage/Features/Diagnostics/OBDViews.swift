@@ -112,6 +112,7 @@ struct OBDView: View {
             }
             if bluetooth.isScanning {
                 HStack(spacing: 12) { ProgressView(); Text(tr("Searching…")) }
+                Button(tr("Stop"), action: bluetooth.stop)
             } else {
                 Button(devices.isEmpty ? tr("Search for adapters") : tr("Search again"), systemImage: "magnifyingglass", action: bluetooth.start)
                     .disabled(!bluetooth.canSearch).accessibilityHint(bluetooth.unavailable?.message ?? "")
