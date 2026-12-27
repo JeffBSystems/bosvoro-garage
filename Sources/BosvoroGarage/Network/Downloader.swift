@@ -71,6 +71,7 @@ final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Sendable {
             }
         } onCancel: {
             let isWaiting = locked {
+                guard let job = jobs[task.taskIdentifier] else { return false }
                 job.isCancelled = true
                 return job.continuation != nil
             }

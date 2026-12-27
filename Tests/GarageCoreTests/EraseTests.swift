@@ -53,7 +53,7 @@ final class EraseTests: StoreTestCase {
         let car = try makeVehicle()
         try store.addAttachment(Data("oud".utf8), owner: .vehicle, ownerId: car.id)
         _ = try store.createSafetyBackup(appVersion: "test")
-        XCTAssertNotNil(try store.eraseEverything(log: nil, remove: { _ in throw self.denied }) { nil })
+        XCTAssertNotNil(try store.eraseEverything(log: nil, remove: { [denied] _ in throw denied }) { nil })
         try reopen()
         let left = try XCTUnwrap(store.eraseLeftovers())
         XCTAssertEqual(left.files.count, 2); XCTAssertEqual(left.parts, [])
@@ -64,7 +64,7 @@ final class EraseTests: StoreTestCase {
         let new = try makeVehicle { $0.brand = "Nieuw" }
         try store.addAttachment(Data("nieuw".utf8), owner: .vehicle, ownerId: new.id)
         let backup = try store.createSafetyBackup(appVersion: "test")
-        XCTAssertNotNil(store.retryErase(log: nil, remove: { _ in throw self.denied }) { _ in nil })
+        XCTAssertNotNil(store.retryErase(log: nil, remove: { [denied] _ in throw denied }) { _ in nil })
         XCTAssertNil(store.retryErase(log: nil) { _ in nil })
         XCTAssertNil(store.eraseLeftovers())
         XCTAssertEqual(try store.all(Vehicle.self).map(\.brand), ["Nieuw"])

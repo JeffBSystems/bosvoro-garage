@@ -160,7 +160,7 @@ final class GarageReader {
     }
 }
 
-enum BackgroundResult<Value> {
+enum BackgroundResult<Value: Sendable>: Sendable {
     case finished(Value), failed(GarageError), cancelled
     /// Niet gestart, want dit was nog bezig.
     case busy(String)

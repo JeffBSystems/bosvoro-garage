@@ -353,7 +353,7 @@ final class DataAccuracyTests: StoreTestCase {
         nonisolated(unsafe) var isBroken = false
         let log = DiagnosticsLog(url: url, appVersion: "V1.1.1") { data, url in if isBroken { throw CocoaError(.fileWriteNoPermission) } else { try data.write(to: url) } }
         log.record(GarageError("Kapot", .databaseCorrupt)); log.finish()
-        func fails(_ url: URL) throws { throw CocoaError(.fileWriteNoPermission) }
+        @Sendable func fails(_ url: URL) throws { throw CocoaError(.fileWriteNoPermission) }
         // Verwijderen mislukt, leegmaken lukt: dan staat er ook niets meer.
         XCTAssertNil(try store.eraseEverything(log: log, removeLog: fails) { nil })
         XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "[]")

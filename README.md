@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>V1.5.6</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.5.7</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">

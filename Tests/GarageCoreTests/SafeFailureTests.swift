@@ -246,12 +246,12 @@ final class SafeFailureTests: StoreTestCase {
 
     // MARK: #76
 
-    private let bank = "CURRENCY,CURRENCY_DENOM,TIME_PERIOD,OBS_VALUE\nUSD,EUR,2026-12-24,1.5"
-    private let project = #"{"date":"2026-12-26","eur":{"usd":1.25,"gbp":0.8,"rub":90}}"#
-    private let today = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 9))!
+    private static let bank = "CURRENCY,CURRENCY_DENOM,TIME_PERIOD,OBS_VALUE\nUSD,EUR,2026-12-24,1.5"
+    private static let project = #"{"date":"2026-12-26","eur":{"usd":1.25,"gbp":0.8,"rub":90}}"#
+    private static let today = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 9))!
 
     /// Tijden in milliseconden. Een lijst van `nil` is een verbinding die wegvalt.
-    private func rate(bankAfter: Int, _ bankText: String?, projectAfter: Int, _ projectText: String?, patience: Int = 900) async throws -> RateTable.Found {
+    private static func rate(bankAfter: Int, _ bankText: String?, projectAfter: Int, _ projectText: String?, patience: Int = 900) async throws -> RateTable.Found {
         let now = today
         var service = ExchangeRateService(now: { now }, limits: .init(headStart: .milliseconds(50), patience: .milliseconds(patience), total: .milliseconds(1500)))
         service.fetch = { source in
@@ -266,22 +266,22 @@ final class SafeFailureTests: StoreTestCase {
 
     /// De tweede bron gaf al een goede koers; daarna valt de verbinding met de bank weg.
     func testAGoodRateSurvivesALostConnection() async throws {
-        let kept = try await rate(bankAfter: 400, nil, projectAfter: 50, project)
+        let kept = try await Self.rate(bankAfter: 400, nil, projectAfter: 50, Self.project)
         XCTAssertEqual(kept.rate, ExchangeRate("1.25")); XCTAssertEqual(kept.source, .openProject)
         // De tweede bron is nog onderweg als de bank wegvalt: die mag het afmaken.
-        let late = try await rate(bankAfter: 150, nil, projectAfter: 400, project); XCTAssertEqual(late.source, .openProject)
+        let late = try await Self.rate(bankAfter: 150, nil, projectAfter: 400, Self.project); XCTAssertEqual(late.source, .openProject)
         // Andersom: de tweede bron valt weg, de bank antwoordt nog.
-        let official = try await rate(bankAfter: 400, bank, projectAfter: 50, nil); XCTAssertEqual(official.source, .centralBank)
+        let official = try await Self.rate(bankAfter: 400, Self.bank, projectAfter: 50, nil); XCTAssertEqual(official.source, .centralBank)
     }
 
     func testALostConnectionIsStillAnErrorWithoutAGoodRate() async throws {
-        let both = await code { try await rate(bankAfter: 150, nil, projectAfter: 300, nil) }; XCTAssertEqual(both, .offline)
-        let old = await code { try await rate(bankAfter: 400, nil, projectAfter: 50, #"{"date":"2026-11-01","eur":{"usd":1.25}}"#) }; XCTAssertEqual(old, .offline, "een oude koers is geen vangnet")
-        let clock = ContinuousClock.now, direct = await code { try await rate(bankAfter: 0, nil, projectAfter: 1000, project) }
+        let both = await code { try await Self.rate(bankAfter: 150, nil, projectAfter: 300, nil) }; XCTAssertEqual(both, .offline)
+        let old = await code { try await Self.rate(bankAfter: 400, nil, projectAfter: 50, #"{"date":"2026-11-01","eur":{"usd":1.25}}"#) }; XCTAssertEqual(old, .offline, "een oude koers is geen vangnet")
+        let clock = ContinuousClock.now, direct = await code { try await Self.rate(bankAfter: 0, nil, projectAfter: 1000, Self.project) }
         XCTAssertEqual(direct, .offline); XCTAssertLessThan(ContinuousClock.now - clock, .milliseconds(700), "zonder internet meteen een melding")
-        let silent = await code { try await rate(bankAfter: 150, nil, projectAfter: 9000, project) }; XCTAssertEqual(silent, .offline, "de echte reden, niet alleen dat het te lang duurde")
+        let silent = await code { try await Self.rate(bankAfter: 150, nil, projectAfter: 9000, Self.project) }; XCTAssertEqual(silent, .offline, "de echte reden, niet alleen dat het te lang duurde")
         // Stoppen blijft stoppen, ook als er al een koers was.
-        let work = Task { try await rate(bankAfter: 1200, nil, projectAfter: 50, project, patience: 1300) }
+        let work = Task { try await SafeFailureTests.rate(bankAfter: 1200, nil, projectAfter: 50, SafeFailureTests.project, patience: 1300) }
         try await Task.sleep(for: .milliseconds(300)); work.cancel()
         do { _ = try await work.value; XCTFail("gestopt") } catch { XCTAssertTrue(GarageError.from(error).isCancelled) }
     }
@@ -291,7 +291,7 @@ final class SafeFailureTests: StoreTestCase {
     /// Twee koersen van verschillende dagen zijn samen geen koers van één dag.
     func testBothRatesAreOfTheSameDay() throws {
         func rate(_ rows: [String], _ from: String = "USD", _ to: String = "GBP") throws -> RateTable.Found? {
-            try XCTUnwrap(RateTable(csv: Data((["CURRENCY,CURRENCY_DENOM,TIME_PERIOD,OBS_VALUE"] + rows).joined(separator: "\n").utf8))).rate(from: from, to: to, now: today)
+            try XCTUnwrap(RateTable(csv: Data((["CURRENCY,CURRENCY_DENOM,TIME_PERIOD,OBS_VALUE"] + rows).joined(separator: "\n").utf8))).rate(from: from, to: to, now: Self.today)
         }
         func day(_ found: RateTable.Found?) -> Int? { found.map { Calendar(identifier: .gregorian).component(.day, from: $0.date) } }
         let apart = ["USD,EUR,2026-12-24,1.2", "GBP,EUR,2026-12-26,0.8"]

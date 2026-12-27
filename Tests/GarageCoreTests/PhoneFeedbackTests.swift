@@ -235,17 +235,18 @@ final class PhoneFeedbackTests: StoreTestCase {
         let obd = OBDController(timing: .init(request: .milliseconds(150), clear: .milliseconds(300), search: .milliseconds(500)), logFolder: nil, historyFile: file)
         let car = try makeVehicle(); try store.saveDiagnostics(DiagnosticSession(vehicleId: car.id), codes: [], measurements: [], monitors: [])
         await obd.connect(OBDToolsTests.Adapter(), vehicle: car.id); XCTAssertEqual(obd.state, .connected)
-        var stops = 0
+        @MainActor final class Counter { var count = 0 }
+        let stops = Counter(), stop: @MainActor () -> Void = { stops.count += 1 }
         switchOff.ask(consent, obd)
         XCTAssertTrue(switchOff.isAsking); XCTAssertTrue(consent.isScannerOn); XCTAssertEqual(obd.state, .connected)
         switchOff.isAsking = false // Annuleer
-        XCTAssertTrue(consent.isScannerOn); XCTAssertEqual(obd.state, .connected); XCTAssertEqual(stops, 0)
+        XCTAssertTrue(consent.isScannerOn); XCTAssertEqual(obd.state, .connected); XCTAssertEqual(stops.count, 0)
 
         switchOff.ask(consent, obd)
-        async let first: Void = switchOff.confirm(consent, obd) { stops += 1 }
-        async let second: Void = switchOff.confirm(consent, obd) { stops += 1 }
+        async let first: Void = switchOff.confirm(consent, obd, stopSearching: stop)
+        async let second: Void = switchOff.confirm(consent, obd, stopSearching: stop)
         _ = await (first, second)
-        XCTAssertFalse(consent.isScannerOn); XCTAssertEqual(obd.state, .idle); XCTAssertEqual(stops, 1, "dubbel tikken doet niets extra"); XCTAssertFalse(switchOff.isAsking)
+        XCTAssertFalse(consent.isScannerOn); XCTAssertEqual(obd.state, .idle); XCTAssertEqual(stops.count, 1, "dubbel tikken doet niets extra"); XCTAssertFalse(switchOff.isAsking)
         XCTAssertEqual(try store.all(DiagnosticSession.self).count, 1); XCTAssertEqual(obd.history.content.adapters.count, 1); XCTAssertEqual(obd.history.content.connections.count, 1)
         switchOff.ask(consent, obd); XCTAssertFalse(switchOff.isAsking, "hij is al uit")
     }

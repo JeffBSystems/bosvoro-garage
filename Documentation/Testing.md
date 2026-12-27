@@ -1,16 +1,17 @@
 # Testing
 
-## Status of V1.5.6
+## Status of V1.5.7
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 829 of 832 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.6; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4) | 829 of 832 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.7; the export of texts to translate; and real files with exchange rates) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. On December 27, 2026 the first answer of the bank took 10 to 29 seconds from a server, and the same question again about half a second. In the app on an iPhone the rate was there "almost at once", as reported by the owner |
 | OBD2 with a real adapter and car | **Not done**, planned for December 28 or 29, 2026; so far only with a simulated adapter and a stand-in for CoreBluetooth |
 | Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 and V1.4.7 on December 26, 2026, and again on December 27 (that build finished with one warning, solved in V1.5.2), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Build and install of V1.5.6 (build 37) | Done by the owner on December 27, 2026, with their own xtool: built without warnings and installed on an iPhone. This says nothing yet about how the app works |
+| Build and use of V1.5.7 in the Swift 6 language mode | **Not done** with the iOS SDK or on an iPhone. The core and its tests run in that mode on Linux; the interface, widgets and Live Activity are type checked in it against the stand-ins |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
 | Fixes of V1.5.4 on an iPhone | Done by the owner on December 27, 2026: exchange rate, **Add session**, haptic feedback, the button that follows Bluetooth, and turning off the scanner. What is left is in the checklist |
@@ -154,7 +155,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5.6; the changelog shows V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.7; the changelog shows V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -173,6 +174,23 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 - [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
+
+**V1.5.7, Swift 6**
+
+Swift 6 also checks while the app runs: if iOS calls the app on an unexpected thread, the app stops. So try what iOS itself calls:
+
+- [ ] Build with Xtool: no errors and no warnings
+- [ ] Start the app; vehicles, photos and settings are still there
+- [ ] Scan a license plate, VIN and barcode, with the flashlight on and off
+- [ ] Take a photo, scan a document, and open and share a PDF
+- [ ] Face ID or passcode, if it is on
+- [ ] A reminder arrives while the app is open, and while it is closed
+- [ ] Look up a license plate, an AutoScout24 link and an exchange rate
+- [ ] Make a full backup and check it
+- [ ] Widgets on the Home Screen show the right data
+- [ ] Search for an adapter, tap **Stop**, and turn Bluetooth off and on during a search
+- [ ] Simulated adapter: live data, also a minute in the background, and the Live Activity
+- [ ] Real adapter: connect, live data, unplug the adapter, connect again
 
 **V1.5.6**
 

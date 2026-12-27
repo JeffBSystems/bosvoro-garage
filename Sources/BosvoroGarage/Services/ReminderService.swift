@@ -11,7 +11,7 @@ import UserNotifications
 /// Lokale herinneringen voor gepland onderhoud. Wat er moet staan bepaalt `PlannedReminder`; `ReminderSync` trekt iOS daarmee gelijk.
 enum ReminderService {
     /// Zonder deze delegate toont iOS geen melding terwijl de app open is.
-    private final class Presenter: NSObject, UNUserNotificationCenterDelegate {
+    private final class Presenter: NSObject, UNUserNotificationCenterDelegate, Sendable {
         func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
             completionHandler([.banner, .list, .sound])

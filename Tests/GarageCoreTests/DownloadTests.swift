@@ -24,6 +24,10 @@ final class DownloadTests: XCTestCase {
     }
 
     private func download(_ url: URL, maxBytes: Int = 1000, allows: @escaping (URL) -> Bool = { _ in true }) async throws -> Data {
+        try await Self.fetch(url, maxBytes: maxBytes, allows: allows)
+    }
+
+    private static func fetch(_ url: URL, maxBytes: Int = 1000, allows: @escaping (URL) -> Bool = { _ in true }) async throws -> Data {
         let downloader = Downloader(configuration: .ephemeral)
         defer { downloader.invalidate() }
         return try await downloader.data(from: url, maxBytes: maxBytes, allows: allows)
@@ -100,7 +104,8 @@ final class DownloadTests: XCTestCase {
 
     func testCancellationStopsWaitingImmediately() async throws {
         let target = server { _, write in while write(Data()) { usleep(10_000); if self.servers.isEmpty { return } } }
-        let task = Task { try await download(target.url("/traag")) }
+        let slow = target.url("/traag"), never = target.url("/nooit")
+        let task = Task { try await DownloadTests.fetch(slow) }
         while target.paths.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
         let start = Date()
         task.cancel()
@@ -111,7 +116,7 @@ final class DownloadTests: XCTestCase {
 
         let early = Task { () async throws -> Data in
             while !Task.isCancelled { await Task.yield() }
-            return try await self.download(target.url("/nooit"))
+            return try await DownloadTests.fetch(never)
         }
         early.cancel()
         do { _ = try await early.value; XCTFail("had moeten stoppen") } catch { XCTAssertTrue(error is CancellationError, "\(error)") }

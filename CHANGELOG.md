@@ -2,6 +2,12 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.7
+
+- **Swift 6:** the whole app, the widgets, the Live Activity and the tests now use the Swift 6 language mode. The compiler checks much more strictly that parts of the app that work at the same time do not get in each other's way
+- **Bluetooth (Beta):** the compiler now checks that every message of the adapter is handled on the main thread. What is sent to the car stays the same
+- Nothing else changes in how the app works, and your data stays as it is
+
 ## V1.5.6
 
 - **Hardware test (Beta), connect again:** a check of the car that was overtaken by a newer connection no longer changes anything for that newer connection. A new connection counts as another car until the app has read exactly the same identification number, also if you stop or disconnect during that check, or if it takes too long ([#59](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/59))

@@ -8,11 +8,11 @@
 import Foundation
 
 /// Zoekt een kenteken op in de open data van de RDW. Alleen het kenteken wordt verstuurd; een account of sleutel is niet nodig.
-struct RDWService {
+struct RDWService: Sendable {
     static let maxBytes = 500_000
 
     var base = URL(string: "https://opendata.rdw.nl/resource/")!
-    var allows: (URL) -> Bool = {
+    var allows: @Sendable (URL) -> Bool = {
         $0.scheme?.lowercased() == "https" && $0.host()?.lowercased() == "opendata.rdw.nl" && [nil, 443].contains($0.port) && $0.user() == nil
     }
 

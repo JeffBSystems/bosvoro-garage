@@ -160,12 +160,12 @@ struct Listing: Equatable {
 
     // MARK: Formulier vullen
 
-    struct Field {
+    struct Field: Sendable {
         let label: String
-        let isEqual: (Vehicle, Vehicle) -> Bool
-        let copy: (Vehicle, inout Vehicle) -> Void
+        let isEqual: @Sendable (Vehicle, Vehicle) -> Bool
+        let copy: @Sendable (Vehicle, inout Vehicle) -> Void
 
-        init<T: Equatable>(_ label: String, _ path: WritableKeyPath<Vehicle, T>) {
+        init<T: Equatable & SendableMetatype>(_ label: String, _ path: WritableKeyPath<Vehicle, T> & Sendable) {
             self.label = label
             isEqual = { $0[keyPath: path] == $1[keyPath: path] }
             copy = { $1[keyPath: path] = $0[keyPath: path] }

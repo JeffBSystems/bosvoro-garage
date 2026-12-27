@@ -256,10 +256,10 @@ final class HardwareEvidenceTests: StoreTestCase {
 
     @MainActor func testTheConfirmedRateIsTheRateThatIsUsed() async throws {
         nonisolated(unsafe) var isDone = false
-        let form = CurrencyChangeForm(from: "EUR", to: "USD") { _, _ in
+        let form = CurrencyChangeForm(from: "EUR", to: "USD", lookUp: { _, _ in
             while !isDone { try await Task.sleep(for: .milliseconds(2)) }
             return .init(rate: ExchangeRate("2")!, source: .centralBank, date: Date())
-        }
+        })
         form.text = "1.5"
         let search = Task { await form.search(replacing: true) }
         await wait { form.isSearching }

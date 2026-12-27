@@ -74,7 +74,7 @@ The same extension draws the widgets. While live data runs, the app (`Domain/OBD
 
 **Liquid Glass.** Only native controls and APIs, such as `TabView`, `glassEffect` and the glass button styles. The system handles reduced transparency and contrast.
 
-**Swift 5 language mode** is set with the Swift 6.2 tools.
+**Swift 6 language mode** is set for the app, the widgets and the tests, with the Swift 6.2 tools. Everything that touches the interface or the adapter runs on the main actor; CoreBluetooth uses the main queue, and the delegates are declared as `@MainActor` conformances. Do not silence the compiler: `nonisolated(unsafe)` only where iOS or the code itself guarantees the thread, with the reason next to it.
 
 ## Room for later
 

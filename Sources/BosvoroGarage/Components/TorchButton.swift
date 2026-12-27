@@ -46,7 +46,8 @@ final class ScannerLight {
         }
         torch.begin()
         observer = NotificationCenter.default.addObserver(forName: AVCaptureSession.didStartRunningNotification, object: nil, queue: .main) { [weak self] note in
-            let started = note.object as? AVCaptureSession
+            // `queue: .main` hierboven: iOS levert dit altijd op de hoofdthread af.
+            nonisolated(unsafe) let started = note.object as? AVCaptureSession
             MainActor.assumeIsolated { self?.started(started) }
         }
     }

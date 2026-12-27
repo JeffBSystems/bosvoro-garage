@@ -735,8 +735,9 @@ final class OBDSafetyTests: StoreTestCase {
         let second = OBDSimulator()
         second.delay = .zero
         car.delay = .milliseconds(20)
-        async let a: Void = obd.connect(car, vehicle: vehicle.id)
-        async let b: Void = obd.connect(second, vehicle: vehicle.id)
+        let obd = obd, car = car, id = vehicle.id
+        async let a: Void = obd.connect(car, vehicle: id)
+        async let b: Void = obd.connect(second, vehicle: id)
         _ = await (a, b)
         XCTAssertEqual([car.isOpen, second.isOpen].filter { $0 }.count, 1)
         XCTAssertTrue(obd.isConnected); XCTAssertFalse(obd.isWorking)

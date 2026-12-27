@@ -133,15 +133,15 @@ final class BluetoothTests: XCTestCase {
     func testUnknownDevicesReceiveNothingWithoutPermission() async throws { // BG-069
         try prepare("Heart monitor", id: "ABCD")
         XCTAssertEqual(scanner.devices.first?.isLikely, false)
-        var transport = try transport()
-        let opening = Task { try await transport.open() }
+        let unknown = try transport()
+        let opening = Task { try await unknown.open() }
         await wait { central.connects == 1 }
-        arrive(); discover(transport)
+        arrive(); discover(unknown)
         let result = await code(opening)
         XCTAssertEqual(result, .obdUnknownDevice)
         XCTAssertEqual(device.written.count, 0); XCTAssertEqual(device.notifyCalls.count, 0)
         device.state = .disconnected
-        transport = try await opened(allowUnknown: true)
+        let transport = try await opened(allowUnknown: true)
         try transport.send(request("ATZ", 1))
         XCTAssertEqual(device.written.count, 1)
     }

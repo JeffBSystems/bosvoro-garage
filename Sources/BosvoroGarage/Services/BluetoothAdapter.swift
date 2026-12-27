@@ -149,26 +149,26 @@ final class BluetoothScanner: NSObject {
     }
 }
 
-extension BluetoothScanner: CBCentralManagerDelegate {
+extension BluetoothScanner: @MainActor CBCentralManagerDelegate {
     // De centrale gebruikt de hoofdwachtrij, dus elke melding komt daar binnen.
-    nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) { MainActor.assumeIsolated { stateChanged(central) } }
+    func centralManagerDidUpdateState(_ central: CBCentralManager) { stateChanged(central) }
 
-    nonisolated func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String: Any], rssi RSSI: NSNumber) {
+    func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String: Any], rssi RSSI: NSNumber) {
         let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String, signal = RSSI.intValue
-        MainActor.assumeIsolated { found(peripheral, name: name, signal: signal == 127 ? nil : signal) }
+        found(peripheral, name: name, signal: signal == 127 ? nil : signal)
     }
 
-    nonisolated func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+    func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         // Een poging die al is opgegeven, mag geen verbinding openhouden.
-        MainActor.assumeIsolated { if active?.connected(peripheral) != true { central.cancelPeripheralConnection(peripheral) } }
+        if active?.connected(peripheral) != true { central.cancelPeripheralConnection(peripheral) }
     }
 
-    nonisolated func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        MainActor.assumeIsolated { active?.disconnected(peripheral, error) }
+    func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
+        active?.disconnected(peripheral, error)
     }
 
-    nonisolated func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
-        MainActor.assumeIsolated { active?.disconnected(peripheral, error) }
+    func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
+        active?.disconnected(peripheral, error)
     }
 }
 
@@ -401,55 +401,47 @@ final class BluetoothTransport: NSObject, OBDTransport {
     }
 }
 
-extension BluetoothTransport: CBPeripheralDelegate {
-    nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-        MainActor.assumeIsolated {
-            // Alleen tijdens het openen; daarna zou een late melding het gekozen kanaal wijzigen.
-            guard !isClosed, opening != nil, !isWaitingForOld, channels.isEmpty else { return }
-            let services = peripheral.services ?? []
-            guard error == nil, !services.isEmpty else { return ended(GarageError("This device has no channel for OBD2 data.", .obdAdapterUnknown, detail: "no services")) }
-            undiscovered = Set(services.map(\.uuid))
-            services.forEach { peripheral.discoverCharacteristics(nil, for: $0) }
-        }
+extension BluetoothTransport: @MainActor CBPeripheralDelegate {
+    func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+        // Alleen tijdens het openen; daarna zou een late melding het gekozen kanaal wijzigen.
+        guard !isClosed, opening != nil, !isWaitingForOld, channels.isEmpty else { return }
+        let services = peripheral.services ?? []
+        guard error == nil, !services.isEmpty else { return ended(GarageError("This device has no channel for OBD2 data.", .obdAdapterUnknown, detail: "no services")) }
+        undiscovered = Set(services.map(\.uuid))
+        services.forEach { peripheral.discoverCharacteristics(nil, for: $0) }
     }
 
-    nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
-        MainActor.assumeIsolated {
-            guard !isClosed, opening != nil, undiscovered.remove(service.uuid) != nil else { return }
-            if undiscovered.isEmpty { characteristicsFound() }
-        }
+    func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
+        guard !isClosed, opening != nil, undiscovered.remove(service.uuid) != nil else { return }
+        if undiscovered.isEmpty { characteristicsFound() }
     }
 
-    nonisolated func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
-        MainActor.assumeIsolated { notifying(characteristic, error) }
+    func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
+        notifying(characteristic, error)
     }
 
-    nonisolated func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
-        MainActor.assumeIsolated {
-            guard error == nil, isOpen, isCurrent(characteristic, notify), let value = characteristic.value else { return }
-            // Een antwoord bewijst dat de opdracht is aangekomen, ook als de adapter de schrijfactie zelf nooit bevestigt.
-            isAwaitingConfirmation = false
-            onData(value)
-        }
+    func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
+        guard error == nil, isOpen, isCurrent(characteristic, notify), let value = characteristic.value else { return }
+        // Een antwoord bewijst dat de opdracht is aangekomen, ook als de adapter de schrijfactie zelf nooit bevestigt.
+        isAwaitingConfirmation = false
+        onData(value)
     }
 
-    nonisolated func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
-        MainActor.assumeIsolated { wrote(characteristic, error) }
+    func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
+        wrote(characteristic, error)
     }
 
-    nonisolated func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) {
+    func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) {
         let value = RSSI.intValue, isRead = error == nil
-        MainActor.assumeIsolated { if isRead, isOpen { onSignal(value) } }
+        if isRead, isOpen { onSignal(value) }
     }
 
-    nonisolated func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {
-        MainActor.assumeIsolated { flush() }
+    func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {
+        flush()
     }
 
-    nonisolated func peripheral(_ peripheral: CBPeripheral, didModifyServices invalidatedServices: [CBService]) {
-        MainActor.assumeIsolated {
-            guard isOpen, invalidatedServices.contains(where: { $0.uuid == notify?.service?.uuid || $0.uuid == write?.service?.uuid }) else { return }
-            ended(GarageError("The adapter changed its services.", .obdLost, detail: "services changed"))
-        }
+    func peripheral(_ peripheral: CBPeripheral, didModifyServices invalidatedServices: [CBService]) {
+        guard isOpen, invalidatedServices.contains(where: { $0.uuid == notify?.service?.uuid || $0.uuid == write?.service?.uuid }) else { return }
+        ended(GarageError("The adapter changed its services.", .obdLost, detail: "services changed"))
     }
 }

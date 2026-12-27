@@ -10,10 +10,10 @@ import Foundation
 /// Zet de bescherming van iOS op bestanden met persoonlijke gegevens en leest terug of dat is gelukt.
 /// Dit is de standaardbescherming van iOS en geen eigen versleuteling: een geëxporteerde back-up is niet versleuteld.
 enum FileProtection {
-    struct Access {
-        var set: (URL) throws -> Void
+    struct Access: Sendable {
+        var set: @Sendable (URL) throws -> Void
         /// `nil` als dit systeem geen bescherming kent (simulator, Linux).
-        var isProtected: (URL) throws -> Bool?
+        var isProtected: @Sendable (URL) throws -> Bool?
 
         static let system: Access = {
             #if os(iOS)
