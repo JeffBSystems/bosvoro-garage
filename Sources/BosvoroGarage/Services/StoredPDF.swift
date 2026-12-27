@@ -42,7 +42,9 @@ struct StoredPDF {
     /// Maakt één PDF van gescande bladzijden. Elke foto wordt eerst verkleind, zodat het bestand klein blijft.
     static func data(pageCount: Int, image: (Int) -> UIImage) throws -> Data {
         var failure: Error?
-        let data = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595.2, height: 841.8), format: UIGraphicsPDFRendererFormat()).pdfData { context in
+        let format = UIGraphicsPDFRendererFormat()
+        format.documentInfo = [kCGPDFContextCreator as String: PDFBranding.creator]
+        let data = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595.2, height: 841.8), format: format).pdfData { context in
             for index in 0..<pageCount where failure == nil {
                 autoreleasepool {
                     do {

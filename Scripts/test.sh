@@ -11,4 +11,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ./Scripts/check-credits.sh
+./Scripts/check-brand.sh
 BG_HOST_TESTS=1 exec swift test --scratch-path .build-host "$@"

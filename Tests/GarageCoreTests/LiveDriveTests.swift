@@ -160,7 +160,15 @@ final class LiveDriveTests: StoreTestCase {
             guard drive != nil else { XCTAssertNil(data.frames); await obd.disconnect(); continue }
             let frames = try XCTUnwrap(data.frames), first = frames[0].date, end = try XCTUnwrap(frames.last?.date)
             XCTAssertEqual(frames.count, 121); XCTAssertEqual(data.title, "Simulated adapter")
-            XCTAssertGreaterThan(Set(frames.map { $0.tiles[0].value }).count, 40, "het toerental verandert"); XCTAssertGreaterThan(Set(frames.map { $0.tiles[1].value }).count, 20)
+            // Elk moment is precies de rit van dat moment. Hoeveel verschillende waarden dat geeft, hangt af van waar in de rit de app van het scherm gaat: voor het toerental 34 tot 47.
+            for frame in frames {
+                let values = try XCTUnwrap(drive).values(at: frame.date)
+                for tile in frame.tiles.prefix(2) {
+                    let parameter = try XCTUnwrap(OBDParameter.byId[tile.id])
+                    XCTAssertEqual(tile.value, Region.current.units.measured(parameter.text(try XCTUnwrap(values[tile.id])), parameter.unit))
+                }
+            }
+            XCTAssertGreaterThan(Set(frames.map { $0.tiles[0].value }).count, 30, "het toerental verandert"); XCTAssertGreaterThan(Set(frames.map { $0.tiles[1].value }).count, 15)
             let later = data.at(first.addingTimeInterval(303))
             XCTAssertEqual(later.tiles, frames[60].tiles); XCTAssertTrue(later.isLive(on: first.addingTimeInterval(303)))
             XCTAssertFalse(data.at(end.addingTimeInterval(21)).isLive(on: end.addingTimeInterval(21)), "na tien minuten is het voorbij")

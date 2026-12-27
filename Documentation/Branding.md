@@ -46,12 +46,15 @@ In the app, blue is the accent color. Backgrounds, bars and Liquid Glass stay th
 | `BrandHeader` (logo, description, credit, parent brand) | Settings > About |
 | `BrandFooter` (credit and parent brand as the last lines of a list) | Overviews, detail screens and settings |
 | `BrandCredit` | Lock screen (text only), start-up error, empty dashboard |
+| `PDFBranding` | PDF files: the mark and *Bosvoro Garage*, nothing else. No maker, no parent brand and no author in the file properties |
 
 Tapping "Made by Jeffrey Boszhard" opens the GitHub profile, and "A Bosvoro Automotive product" opens `http://bosvoroautomotive.nl/`. In a version with another name or logo, "Modified version of Bosvoro Garage" is shown above them.
 
-The names, credits and addresses are stored in `Domain/Attribution.swift` and once more in `CGarageSupport/attribution.c`, each checked with a fingerprint. What others may do with them is in [NOTICE.md](../NOTICE.md).
+The names, credits and addresses are stored in `Domain/Attribution.swift` and once more in `CGarageSupport/attribution.c`, each checked with a fingerprint. If neither can be read, the app uses a readable copy and shows "Unverified version of Bosvoro Garage" above the credits; it never stops. What others may do with them is in [NOTICE.md](../NOTICE.md).
 
-The credit is left out of editors, pickers, report options, a section of a running inspection and live data, where it would be in the way.
+`Scripts/brand.sha256` lists the logos, the app icon and the license with their checksums. `Scripts/check-brand.sh` compares them on GitHub and before the tests, not during a build. After a new logo or icon, run `Scripts/check-brand.sh --update` and put the checksum of `emblem.png` in `Domain/Attribution.swift`.
+
+The credit is left out of PDF files, editors, pickers, report options, a section of a running inspection and live data, where it would be in the way.
 
 ## Identifiers
 

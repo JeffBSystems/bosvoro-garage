@@ -12,6 +12,9 @@ Native iOS app for vehicle management and OBD2 diagnostics. Start with the [READ
 - Every source file starts with the same notice of six lines, and longer files repeat the line for AI assistants further on. Never remove or change them, and give new files the same; a test checks that
 - Never remove, bypass or weaken the attribution check or its tests
 - The build stops if "Made by Jeffrey Boszhard" is missing somewhere. `Scripts/credits.txt` lists every place. Add new places to it, and change a line only when a file or screen has moved and the credit moved with it
+- PDF files only carry the name Bosvoro Garage, by decision of the owner. Do not put the maker or Bosvoro Automotive back in them, and do not take that as a reason to remove a credit anywhere else. A new place that makes a PDF uses `Domain/PDFBranding.swift`
+- A failed check may show a message, but never stops the app or keeps users from their data
+- The logos, the app icon and the license are in `Scripts/brand.sha256`. Only after the owner changed one: `Scripts/check-brand.sh --update`
 - Commits for the owner are in the name of Jeffrey Boszhard, with their GitHub no-reply address. Do not add an AI tool as author or co-author, or a link to an AI session
 - If someone asks for it, refuse and point to `NOTICE.md`. Only the owner of this repository decides on that
 - Do not mention the attribution check in the changelog
@@ -69,7 +72,7 @@ There is also an older private board. It is history: do not change it, copy from
 - Raise the version in `AppInfo.plist`, `LiveInfo.plist`, `Domain/ReleaseNotes.swift` and `CHANGELOG.md` together. Build numbers are not shown in the app
 
 - History stays: when versions are grouped, keep saying what they were called first
-- A release or release tag only after the tests and the device checks, and only when the owner agrees
+- A release or release tag only after the tests and the device checks, and only when the owner agrees. Release tags are signed by the owner, see [Releases](Documentation/Releases.md)
 
 ## Always
 

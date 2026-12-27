@@ -1,0 +1,70 @@
+# Releases
+
+How an official release of Bosvoro Garage is made, and how anyone can check one.
+
+## What is official
+
+- Only releases on [github.com/JeffreyBoszhard/bosvoro-garage](https://github.com/JeffreyBoszhard/bosvoro-garage/releases), approved by Jeffrey Boszhard
+- A release has the source code only. There is no ready-made app file. An `.ipa` that someone offers as Bosvoro Garage is not official
+- Whoever builds the app signs it with their own Apple ID. That signature says who built it, not that the code is original
+
+## Status of the signatures
+
+The tags up to V1.5.7 were **not signed** as a tag. Many commits have a signature of the computer they were made on, with a key that GitHub does not know, so GitHub shows them as unverified. That says nothing bad about the code, but proves nothing either. The first signed tag will be named here.
+
+## Check a release
+
+1. Open the tag on GitHub. A signed tag shows **Verified** with the account JeffreyBoszhard
+2. Or check it yourself. GitHub lists the public signing keys of the account:
+
+   ```sh
+   git clone https://github.com/JeffreyBoszhard/bosvoro-garage.git && cd bosvoro-garage
+   curl -s https://api.github.com/users/JeffreyBoszhard/ssh_signing_keys | grep '"key"' | sed 's/.*"key": "\(.*\)".*/release \1/' > /tmp/bosvoro-signers
+   git -c gpg.ssh.allowedSignersFile=/tmp/bosvoro-signers verify-tag V1.5.9
+   ```
+
+   `Good "git" signature` means that a key of the account signed this tag. `no signature found` means that the tag is not signed
+3. The release belongs to the main branch: `git merge-base --is-ancestor V1.5.9 origin/main && echo yes`
+4. The credits, logos, app icon and license are complete: `git checkout V1.5.9 && Scripts/check-credits.sh && Scripts/check-brand.sh`
+
+Step 4 alone proves little, because someone who changes the code can change these scripts too. The signature is what counts. In the app, **Settings > About** shows "Modified version" or "Unverified version" if the name or logo is not the original; without such a line nothing is promised either.
+
+## Make a release
+
+For the owner. A release or tag is only made after the tests and the device checks.
+
+**Once: a key for signing**
+
+```sh
+ssh-keygen -t ed25519 -f ~/.ssh/bosvoro-signing -C "Bosvoro Garage releases"
+git config gpg.format ssh
+git config user.signingkey ~/.ssh/bosvoro-signing.pub
+git config tag.gpgSign true
+```
+
+Choose a passphrase. Add the content of `bosvoro-signing.pub` on GitHub under **Settings > SSH and GPG keys > New SSH key**, with the type **Signing Key**. Never share the file without `.pub`, and never put it in this repository or in a cloud session.
+
+**Each release**
+
+```sh
+git switch main && git pull --ff-only origin main
+Scripts/check-credits.sh && Scripts/check-brand.sh
+git tag -s V1.5.9 -m "Bosvoro Garage V1.5.9"
+git push origin V1.5.9
+```
+
+Push the signed tag first. Then choose that existing tag when you make the release on GitHub. A tag that GitHub makes itself while you publish is not signed.
+
+Never move or replace a tag that is published. Something wrong? Make the next version.
+
+## Guard the main branch
+
+[CODEOWNERS](../.github/CODEOWNERS) names the files for which only the owner may approve a change. GitHub only enforces that after this is set once, under **Settings > Rules > Rulesets > New branch ruleset**:
+
+1. Target: the default branch. Enforcement: active
+2. Bypass list: Repository admin, so that the owner can keep pushing directly to `main`
+3. **Require a pull request before merging**, with **Require review from Code Owners**
+4. **Require status checks to pass**: *Credits, logos and license* and *Tests of the credits and the brand*
+5. **Block force pushes** and **Restrict deletions**
+
+A second ruleset, for tags that match `V*`, can block changing and deleting them.

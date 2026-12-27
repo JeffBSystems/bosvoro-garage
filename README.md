@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>V1.5.8</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.5.9</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -203,7 +203,7 @@ The same terms apply during the beta and after it.
 | [Terms of use](TERMS.md), [OBD2 scanner terms](OBD2-TERMS.md) and [privacy policy](PRIVACY.md) | |
 | [Changelog](CHANGELOG.md) | [Error handling](Documentation/Error-Handling.md) |
 | [Roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) and [notes](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |
-| | [Audits](Documentation/Audits/README.md) and [brand](Documentation/Branding.md) |
+| | [Audits](Documentation/Audits/README.md) and [brand](Documentation/Branding.md), [releases and how to check them](Documentation/Releases.md) |
 
 ## Contribute
 

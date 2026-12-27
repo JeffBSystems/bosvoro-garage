@@ -2,6 +2,12 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.9
+
+- **PDF files:** every report, dossier and scan now only carries the name Bosvoro Garage, at the top, at the bottom and in the properties of the file. The maker and Bosvoro Automotive stay in the app itself
+- **Always your data:** the app no longer stops at the start if it cannot read its own name and links. It says so above the credits, and everything else keeps working ([#88](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/88))
+- Your data stays as it is
+
 ## V1.5.8
 
 ### Privacy

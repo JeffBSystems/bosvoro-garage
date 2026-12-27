@@ -45,7 +45,7 @@ struct PDFRenderer {
 
     private func renderer(_ title: String) -> UIGraphicsPDFRenderer {
         let format = UIGraphicsPDFRendererFormat()
-        format.documentInfo = [kCGPDFContextTitle as String: title, kCGPDFContextCreator as String: Brand.name]
+        format.documentInfo = [kCGPDFContextTitle as String: title, kCGPDFContextCreator as String: PDFBranding.creator]
         return UIGraphicsPDFRenderer(bounds: page, format: format)
     }
 
@@ -58,7 +58,7 @@ struct PDFRenderer {
             let mark = CGRect(x: margin, y: 16, width: 22, height: 22)
             fill(Brand.mark, in: mark, Brand.anthracite)
             fill(Brand.markAccent, in: mark, Brand.printBlue)
-            text(Brand.name.uppercased(), .systemFont(ofSize: 9, weight: .bold), Brand.anthracite).draw(at: CGPoint(x: mark.maxX + 6, y: 26))
+            text(PDFBranding.header, .systemFont(ofSize: 9, weight: .bold), Brand.anthracite).draw(at: CGPoint(x: mark.maxX + 6, y: 26))
             let stamp = text(ReportBuilder.tagline(language), .systemFont(ofSize: 9), .gray)
             stamp.draw(at: CGPoint(x: page.width - margin - stamp.size().width, y: 26))
             line(at: 42)
@@ -66,7 +66,7 @@ struct PDFRenderer {
             number.draw(at: CGPoint(x: page.width - margin - number.size().width, y: page.height - 36))
             text(footer, .systemFont(ofSize: 9), .gray)
                 .draw(at: CGPoint(x: margin, y: page.height - 36))
-            text((Brand.notice.map { "\($0) · " } ?? "") + "\(Brand.name) · \(Brand.product) · \(Brand.credit)", .systemFont(ofSize: 7.5), .gray).draw(at: CGPoint(x: margin, y: page.height - 23))
+            text(PDFBranding.footer(), .systemFont(ofSize: 7.5), .gray).draw(at: CGPoint(x: margin, y: page.height - 23))
             y = 56
         }
         func line(at position: CGFloat) {

@@ -30,6 +30,10 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.9", headline: "Cleaner PDF files.", items: [
+            improved("doc.richtext", "PDF files", "Every report, dossier and scan now only carries the name Bosvoro Garage."),
+            fixed("lock.open", "Always your data", "The app no longer stops at the start if it cannot read its own name and links. It says so, and everything else keeps working."),
+        ], highlights: ["PDF files"]),
         ReleaseNote(version: "V1.5.8", headline: "More stable, and stricter with your data.", items: [
             fixed("square.grid.2x2", "Widgets", "The app and its widgets only use their own shared folder, never the one of another app."),
             fixed("externaldrive.badge.xmark", "Erase all data", "Says so if saved exchange rates could not be removed, and removes them with Try again. A download that was still busy no longer puts them back."),
