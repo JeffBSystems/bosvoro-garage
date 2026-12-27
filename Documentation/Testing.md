@@ -11,7 +11,7 @@
 | OBD2 with a real adapter and car | **Not done**, planned for December 28 or 29, 2026; so far only with a simulated adapter and a stand-in for CoreBluetooth |
 | Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 and V1.4.7 on December 26, 2026, and again on December 27 (that build finished with one warning, solved in V1.5.2), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Build and install of V1.5.6 (build 37) | Done by the owner on December 27, 2026, with their own xtool: built without warnings and installed on an iPhone. This says nothing yet about how the app works |
-| Build and use of V1.5.7 in the Swift 6 language mode | Built without errors or warnings and installed on an iPhone by the owner with Xtool (build 39, c885f9b, December 27, 2026). Use on the iPhone: **not done**. The first build of the owner with Xtool (build 38, December 27, 2026) stopped with three errors in `LiveActivityDisplay.swift`: a Live Activity may not go to another thread. Build 39 only passes its number. The core and its tests run in that mode on Linux; the interface, widgets and Live Activity are type checked in it against the stand-ins |
+| Build and use of V1.5.7 in the Swift 6 language mode | Built without errors or warnings and installed on an iPhone by the owner with Xtool (build 39, c885f9b, December 27, 2026). Use on the iPhone: partly done, see the checklist. The document scanner and live data in the background (#82) are still open. The first build of the owner with Xtool (build 38, December 27, 2026) stopped with three errors in `LiveActivityDisplay.swift`: a Live Activity may not go to another thread. Build 39 only passes its number. The core and its tests run in that mode on Linux; the interface, widgets and Live Activity are type checked in it against the stand-ins |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
 | Fixes of V1.5.4 on an iPhone | Done by the owner on December 27, 2026: exchange rate, **Add session**, haptic feedback, the button that follows Bluetooth, and turning off the scanner. What is left is in the checklist |
@@ -180,16 +180,17 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 Swift 6 also checks while the app runs: if iOS calls the app on an unexpected thread, the app stops. So try what iOS itself calls:
 
 - [x] Build with Xtool: no errors and no warnings *(build 39, December 27, 2026, build output of the owner)*
-- [ ] Start the app; vehicles, photos and settings are still there
-- [ ] Scan a license plate, VIN and barcode, with the flashlight on and off
+- [x] Start the app; vehicles and photos are still there *(build 39, December 27, 2026, reported by the owner)*
+- [x] Scan a license plate or VIN, with the flashlight on and off *(build 39, December 27, 2026, reported by the owner)*
+- [ ] Scan a barcode
 - [ ] Take a photo, scan a document, and open and share a PDF
 - [ ] Face ID or passcode, if it is on
-- [ ] A reminder arrives while the app is open, and while it is closed
-- [ ] Look up a license plate, an AutoScout24 link and an exchange rate
+- [x] A reminder arrives *(build 39, December 27, 2026, reported by the owner)*. Not said: with the app open, closed, or both
+- [x] Look up a license plate, an AutoScout24 link and an exchange rate *(build 39, December 27, 2026, reported by the owner)*
 - [ ] Make a full backup and check it
-- [ ] Widgets on the Home Screen show the right data
-- [ ] Search for an adapter, tap **Stop**, and turn Bluetooth off and on during a search
-- [ ] Simulated adapter: live data, also a minute in the background, and the Live Activity
+- [x] Widgets on the Home Screen show the right data *(build 39, December 27, 2026, reported by the owner)*. Except live data, see below
+- [x] Search for an adapter, tap **Stop**, and turn Bluetooth off and on during a search *(build 39, December 27, 2026, reported by the owner)*
+- [ ] Simulated adapter: live data, also a minute in the background, and the Live Activity. **Problem found:** live data on the Home Screen stopped updating after leaving the app (#82)
 - [ ] Real adapter: connect, live data, unplug the adapter, connect again
 
 **V1.5.6**
