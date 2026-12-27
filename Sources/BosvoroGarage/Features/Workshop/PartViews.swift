@@ -58,7 +58,7 @@ struct PartListView: View {
                 }
                 Toggle(tr("Low stock only"), isOn: $onlyLow)
                 Toggle(tr("Archived"), isOn: $showArchived)
-            }
+            }.toggleStyle(.automatic)
             Menu(tr("Add part"), systemImage: "plus") {
                 Button(tr("Scan box or barcode"), systemImage: "barcode.viewfinder", action: scan)
                 Button(tr("Type it yourself"), systemImage: "keyboard") { model.sheet = .part(Part(), isNew: true) }

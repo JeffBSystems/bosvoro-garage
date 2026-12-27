@@ -68,7 +68,7 @@ struct VehicleListView: View {
                     }
                     VehicleLabelPicker(selection: $navigation.state.vehicleLabel)
                     Toggle(tr("Show archive"), isOn: $navigation.state.showArchived)
-                }
+                }.toggleStyle(.automatic)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: Route.comparison) { Label(tr("Compare"), systemImage: "square.split.2x1") }

@@ -34,6 +34,7 @@ struct BosvoroGarageApp: App {
                 }
             }
             .tint(Brand.tint)
+            .toggleStyle(AppToggleStyle())
             .preferredColorScheme(appearance.colorScheme)
             .onChange(of: scenePhase) { _, phase in if phase == .active { startup.retryAfterFailure() } }
             .environment(startup.regions)

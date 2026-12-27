@@ -198,6 +198,7 @@ private struct DataManagementView: View {
         model.hardwareTest.forget()
         model.obd.forget()
         for key in PreferenceKey.all { UserDefaults.standard.removeObject(forKey: key) }
+        RateCache.live.clear()
         consent.reset()
         model.navigation.reset()
         model.dataWasReplaced()

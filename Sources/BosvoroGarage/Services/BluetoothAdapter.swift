@@ -19,6 +19,10 @@ final class BluetoothScanner: NSObject {
     private(set) var devices: [Device] = []
     private(set) var isScanning = false
     private(set) var problem: GarageError?
+    /// Waarom een echte adapter nu niet kan. Komt van Bluetooth zelf: in de vliegtuigstand kan Bluetooth gewoon aanstaan.
+    /// `nil` als het kan, en ook zolang iOS het nog niet heeft verteld; zoeken vraagt dan zelf om toestemming.
+    private(set) var unavailable: GarageError?
+    var canSearch: Bool { unavailable == nil }
 
     @ObservationIgnored private var central: CBCentralManager?
     @ObservationIgnored private var peripherals: [UUID: CBPeripheral] = [:]
@@ -34,8 +38,17 @@ final class BluetoothScanner: NSObject {
     func start() {
         (devices, peripherals, problem, isScanning) = ([], [:], nil, true)
         timer?.cancel()
-        if let central { stateChanged(central) } else { central = CBCentralManager(delegate: self, queue: .main) }
+        if let central { stateChanged(central) } else { listen() }
     }
+
+    /// Volgt vanaf nu of Bluetooth beschikbaar is, zonder te zoeken. Vraagt nooit zelf om toestemming: dat gebeurt pas bij de eerste zoekactie.
+    func watch() {
+        guard central == nil, CBCentralManager.authorization != .notDetermined else { return }
+        listen()
+    }
+
+    /// Zonder het venster van iOS dat Bluetooth uitstaat; het scherm zegt dat zelf.
+    private func listen() { central = CBCentralManager(delegate: self, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: false]) }
 
     /// Loopt pas als er echt wordt gezocht, dus niet terwijl iOS nog om toestemming vraagt.
     private func startTimer() {
@@ -79,6 +92,7 @@ final class BluetoothScanner: NSObject {
     }
 
     private func stateChanged(_ central: CBCentralManager) {
+        unavailable = central.state == .resetting ? GarageError("Bluetooth is restarting.", .bluetoothOff, detail: "resetting") : Self.problem(for: central.state)
         if central.state == .poweredOn {
             problem = nil
             guard isScanning else { return }

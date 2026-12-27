@@ -30,6 +30,13 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.4", headline: "Faster rates and a clearer scanner.", items: [
+            improved("antenna.radiowaves.left.and.right", "Bluetooth and the scanner", "The button for a real adapter is grey while Bluetooth is off or not allowed, and works again by itself. In airplane mode you can still connect if Bluetooth is on. The simulated adapter and your saved reports stay available."),
+            fixed("bolt", "Faster exchange rates", "A rate that was downloaded before appears at once, with its date. A slow source no longer holds up the other one, and looking up a rate takes eight seconds at most."),
+            fixed("plus.circle", "Add session", "The button on an empty diagnostics page is no longer a thin blue line. The buttons under Tires and Specifications are fixed too."),
+            fixed("power", "Turning off the scanner", "The app asks first. Saved scans, reports and known adapters stay."),
+            fixed("iphone.radiowaves.left.and.right", "Haptic feedback", "Turned off, the switches in the app no longer vibrate either. iOS itself can still vibrate, for example with a long press."),
+        ], highlights: ["Bluetooth and the scanner", "Faster exchange rates"]),
         ReleaseNote(version: "V1.5.3", headline: "More reliable tests and data.", items: [
             fixed("checkmark.seal", "Hardware test", "Each connection gets its own test, so results of two cars never mix. Steps only pass with real values from the car, complete log files and all kinds of fault codes. Stop always wins, also while connecting again."),
             fixed("arrow.left.arrow.right", "Exchange rates", "The app converts with exactly the rate you confirmed, and never uses a rate with a date that is still to come."),

@@ -34,7 +34,8 @@ struct CurrencyChangeView: View {
                     if let found = form.found, found.rate == form.rate { Text(source(found)).font(.footnote).foregroundStyle(.secondary) }
                     if form.isSearching { ProgressView(tr("Looking up the rate…")) } else {
                         if let searchProblem = form.searchProblem { ProblemLabel(error: searchProblem) }
-                        Button(tr("Look up the rate again"), systemImage: "arrow.clockwise") { Task { await form.search(replacing: true) } }
+                        Button(tr("Look up the rate again"), systemImage: "arrow.clockwise") { form.searchAgain() }.disabled(form.isRefreshing)
+                        if form.isRefreshing { Text(tr("Checking for a newer rate…")).font(.footnote).foregroundStyle(.secondary) }
                     }
                     if !form.text.isEmpty, form.rate == nil { Text(tr("Enter a rate above zero, without thousands separators.")).font(.footnote).foregroundStyle(.red) }
                 } header: { Text(tr("Exchange rate")) } footer: {
@@ -69,6 +70,7 @@ struct CurrencyChangeView: View {
         }
         .interactiveDismissDisabled(form.isWorking)
         .task { await form.search(replacing: false) }
+        .onDisappear { form.stop() }
     }
 
     private func source(_ found: RateTable.Found) -> String {

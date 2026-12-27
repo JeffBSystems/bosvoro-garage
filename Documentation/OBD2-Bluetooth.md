@@ -20,7 +20,7 @@ The Vgate iCar Pro is expected to appear as `IOS-Vlink`, with service `18F0`, no
 The scanner is off by default. First open **Settings > OBD2 scanner (Beta)**, read the [OBD2 scanner terms](../OBD2-TERMS.md), confirm each point and turn it on. While it is off, `OBDController.connect` refuses every connection, also with the simulated adapter. This choice belongs to the iPhone and is not in a backup.
 
 1. Plug in the adapter and switch the ignition on. Do not pair it in the iPhone settings; close other apps that use it.
-2. Open **Workshop > OBD2 scanner (Beta)**, which needs no vehicle, or a vehicle and then **Read car with OBD2 adapter (Beta)**. Search.
+2. Open **Workshop > OBD2 scanner (Beta)**, which needs no vehicle, or a vehicle and then **Read car with OBD2 adapter (Beta)**. Search. While Bluetooth is off, restarting or not allowed, the search button is grey and the reason is next to it. This follows Bluetooth itself and not airplane mode, because Bluetooth can be on then. Opening the screen never asks for permission; the first search does.
 3. Choose the adapter, then **Read the car**.
 4. Check the car. If the vehicle identification number differs from the stored one, saving and clearing are blocked until you open the right vehicle or correct the number. If the car gives no number, you confirm it yourself.
 5. Save the result with the car. Only then can fault codes be cleared, with the engine off and the ignition on.

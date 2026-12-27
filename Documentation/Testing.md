@@ -1,13 +1,13 @@
 # Testing
 
-## Status of V1.5.3
+## Status of V1.5.4
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 792 of 795 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.3; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4) | 814 of 817 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.4; the export of texts to translate; and real files with exchange rates) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
-| Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. Downloading them inside the app on an iPhone is **not done** |
+| Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. On December 27, 2026 the first answer of the bank took 10 to 29 seconds from a server, and the same question again about half a second. The time inside the app on an iPhone is **not measured** yet |
 | OBD2 with a real adapter and car | **Not done**, planned for December 28 or 29, 2026; so far only with a simulated adapter and a stand-in for CoreBluetooth |
 | Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 and V1.4.7 on December 26, 2026, and again on December 27 (that build finished with one warning, solved in V1.5.2), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
@@ -39,6 +39,8 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `EraseTests.swift` holds the regression tests for V1.1.2 (issues #16, #26 and #28 to #36), with more in `OBDEvidenceTests.swift` (#12, #37) and `ReminderTests.swift` (#30). The faults of #12, #26, #28, #29, #31, #33, #34 and #36 were reproduced on an unchanged copy of V1.1.1 first; the others follow from the code of that version.
 
 `AuditTests.swift` holds the regression tests from the source audit, and `ErrorHandlingTests.swift` covers failures such as full storage and unreadable data.
+
+`PhoneFeedbackTests.swift` covers what the owner found on an iPhone with V1.5.3 (#69 to #72) and the button that follows Bluetooth: slow and silent sources, saved rates that are too old, broken or from a wrong clock, a refresh while the question is open, turning off the scanner twice or while connecting, and each state of Bluetooth. Layout and vibrations cannot be tested on Linux, so for those it searches the source code for the pattern that went wrong.
 
 `HardwareEvidenceTests.swift` has a regression test for each of the issues #59 to #68; all of them failed on V1.5.2. They cover two cars with one adapter, answers without values, stopping at each moment, log files that are missing or cut off, deleting while the history cannot be read, rates from the future, the confirmed rate, gaps in graphs, and lists and fault codes that could not be read. Everything runs with a simulated adapter.
 
@@ -147,7 +149,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5.3; the changelog shows V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.4; the changelog shows V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -166,6 +168,18 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 - [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
+
+**V1.5.4**
+
+- [ ] Settings > Currency > dollar: note how long the first search takes, on Wi-Fi and on mobile data. Cancel and open it again: the rate is there at once, with its date (#69)
+- [ ] The same in airplane mode after a first search: the saved rate is there. Without a saved rate: a message soon, and your own rate can be entered (#69)
+- [ ] OBD2 diagnostics of a vehicle without sessions: a wide blue button **Add session** with a plus, also in dark mode and with large text. It opens a new session. The buttons under Tires and Specifications look the same (#70)
+- [ ] Settings > OBD2 scanner > Turn off the scanner: **Cancel** changes nothing, **Turn off** turns it off and disconnects. After turning it on again, saved scans, reports and known adapters are still there (#71)
+- [ ] Haptic feedback off: no vibration with switches, checkboxes, an inspection result or a scan. The switches look and work normally, also in dark mode, in Arabic and with VoiceOver. Menus still show a check mark. Turn it on again: the vibrations are back (#72)
+- [ ] OBD2 scanner with Bluetooth off in Settings: the search button is grey, with the reason. Turn Bluetooth on: it works without reopening the screen. The simulated adapter works both times
+- [ ] Airplane mode with Bluetooth off, and airplane mode with Bluetooth turned on again: grey, then available
+- [ ] Refuse Bluetooth for the app in the iPhone settings: grey, with where to allow it
+- [ ] Turn Bluetooth off during a connection with a real adapter: a clear message, and connecting works after turning it on
 
 **V1.5.3**
 

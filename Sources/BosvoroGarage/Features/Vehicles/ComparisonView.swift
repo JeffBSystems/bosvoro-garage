@@ -75,7 +75,7 @@ struct ComparisonView: View {
                     Toggle(vehicle.title, isOn: Binding(get: { !hidden.contains(vehicle.id) },
                                                         set: { if $0 { hidden.remove(vehicle.id) } else { hidden.insert(vehicle.id) } }))
                 }
-            }
+            }.toggleStyle(.automatic)
         }
     }
 }

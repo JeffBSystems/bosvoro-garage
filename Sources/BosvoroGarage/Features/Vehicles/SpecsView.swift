@@ -19,10 +19,9 @@ struct SpecsView: View {
                     Label(tr("No specifications yet"), systemImage: "list.clipboard")
                 } description: {
                     Text(tr("Keep the oil type, tire pressure and torques at hand while you work on the car."))
-                } actions: {
-                    Button(tr("Fill in"), systemImage: "pencil") { model.sheet = .specs(specs) }.buttonStyle(.glassProminent)
                 }
                 .listRowBackground(Color.clear)
+                EmptyListButton(title: tr("Fill in"), symbol: "pencil") { model.sheet = .specs(specs) }
             }
             ForEach(VehicleSpecs.groups, id: \.name) { group in
                 let filled = group.fields.filter { !specs[keyPath: $0.path].isEmpty }

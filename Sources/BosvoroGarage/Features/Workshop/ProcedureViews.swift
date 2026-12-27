@@ -45,7 +45,7 @@ struct ProcedureListView: View {
                     ForEach(categories, id: \.self) { Text(Procedure.categories.label(of: $0)).tag($0) }
                 }
                 Toggle(tr("Archived"), isOn: $showArchived)
-            }
+            }.toggleStyle(.automatic)
             Button(tr("Add procedure"), systemImage: "plus") { model.sheet = .procedure(ProcedureDraft(procedure: Procedure()), isNew: true) }
         }
     }

@@ -107,13 +107,19 @@ struct ScannerConsentView: View {
     @Environment(AppModel.self) private var model
     @Environment(LegalConsent.self) private var consent
     @State private var accepted: Set<Int> = []
+    @State private var switchOff = ScannerTurnOff()
 
     var body: some View {
         List {
             Section {
                 LabeledContent(tr("OBD2 scanner (Beta)"), value: consent.isScannerOn ? tr("On") : tr("Off"))
                 if consent.isScannerOn {
-                    Button(tr("Turn off the scanner"), role: .destructive) { turnOff() }.disabled(model.obd.isClearing)
+                    Button(tr("Turn off the scanner"), role: .destructive) { switchOff.ask(consent, model.obd) }.disabled(model.obd.isClearing)
+                        // Een venster en geen lijst onderin: daar laat iOS de knop Annuleer soms weg.
+                        .alert(tr("Turn off the scanner?"), isPresented: $switchOff.isAsking) {
+                            Button(tr("Cancel"), role: .cancel) {}
+                            Button(tr("Turn off"), role: .destructive) { Task { await switchOff.confirm(consent, model.obd, stopSearching: model.bluetooth.stop) } }
+                        } message: { Text(tr("The adapter is disconnected and live data stops. Saved scans, reports and known adapters stay. To turn the scanner on again, you have to accept the conditions again.")) }
                 }
             } footer: { Text(consent.isScannerOn ? tr("You accepted the conditions below. Turning the scanner off also disconnects the adapter; saved scans stay.") : tr("The scanner is off until you accept every condition below. The rest of the app works without it.")) }
             Section { NavigationLink { LegalPage(kind: .scanner) } label: { Label(tr("OBD2 scanner terms"), systemImage: "exclamationmark.shield") } } footer: { Text(tr("Read these first. They apply during the beta and after it.")) }
@@ -135,12 +141,6 @@ struct ScannerConsentView: View {
         }
         .navigationTitle(tr("OBD2 scanner"))
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func turnOff() {
-        consent.turnOffScanner()
-        model.bluetooth.stop()
-        Task { await model.obd.disconnect() }
     }
 }
 

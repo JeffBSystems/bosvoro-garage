@@ -397,3 +397,18 @@ struct EditorSheet<Value: Codable & Equatable, Content: View>: View {
         dismiss()
     }
 }
+
+/// De grote knop onder een leeg scherm, als eigen rij in een lijst. Een `glassProminent`-knop binnen `ContentUnavailableView` mag niet in een
+/// lijstrij staan: iOS rekt hem daar uit tot een smalle streep zonder tekst of pictogram.
+struct EmptyListButton: View {
+    let title: String, symbol: String
+    let action: () -> Void
+
+    var body: some View {
+        Section {
+            Button(action: action) { Label(title, systemImage: symbol).labelStyle(.titleAndIcon).frame(maxWidth: .infinity) }
+                .buttonStyle(.glassProminent).controlSize(.large)
+        }
+        .listRowBackground(Color.clear)
+    }
+}

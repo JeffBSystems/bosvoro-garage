@@ -21,10 +21,9 @@ struct TiresView: View {
                     Label(tr("No tires yet"), systemImage: "circle.circle")
                 } description: {
                     Text(tr("Add your summer and winter set, with tread depth and age."))
-                } actions: {
-                    Button(tr("Add set"), systemImage: "plus", action: add).buttonStyle(.glassProminent)
                 }
                 .listRowBackground(Color.clear)
+                EmptyListButton(title: tr("Add set"), symbol: "plus", action: add)
             }
             TireSwapSection(vehicle: vehicle)
             ForEach(sets) { set in

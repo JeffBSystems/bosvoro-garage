@@ -66,13 +66,17 @@ public final class CBPeripheral: NSObject {
     public func writeValue(_ data: Data, for characteristic: CBCharacteristic, type: CBCharacteristicWriteType) { written.append((String(decoding: data, as: UTF8.self), type)) }
 }
 
+public enum CBManagerAuthorization: Int { case notDetermined, restricted, denied, allowedAlways }
+public let CBCentralManagerOptionShowPowerAlertKey = "kCBInitOptionShowPowerAlert"
+
 public final class CBCentralManager: NSObject {
+    nonisolated(unsafe) public static var authorization = CBManagerAuthorization.allowedAlways
     /// De laatst gemaakte, zodat een test erbij kan.
     nonisolated(unsafe) public static weak var latest: CBCentralManager?
     public var state = CBManagerState.unknown
     public weak var delegate: CBCentralManagerDelegate?
     public private(set) var connects = 0, cancels = 0, isScanning = false
-    public init(delegate: CBCentralManagerDelegate?, queue: DispatchQueue?) { self.delegate = delegate; super.init(); Self.latest = self }
+    public init(delegate: CBCentralManagerDelegate?, queue: DispatchQueue?, options: [String: Any]? = nil) { self.delegate = delegate; super.init(); Self.latest = self }
     public func scanForPeripherals(withServices ids: [CBUUID]?, options: [String: Any]? = nil) { isScanning = true }
     public func stopScan() { isScanning = false }
     public func connect(_ peripheral: CBPeripheral, options: [String: Any]? = nil) { connects += 1; peripheral.state = .connecting }

@@ -61,7 +61,7 @@ struct OBDView: View {
         }
         .navigationTitle(fixed == nil ? tr("OBD2 scanner") : tr("OBD2 adapter"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { prefill() }
+        .onAppear { prefill(); model.bluetooth.watch() }
         .onChange(of: obd.scan?.id) { prefill(); suggestVehicle() }
         .onChange(of: obd.isWorking) { _, working in keepAwake(working || obd.isLive) }
         .onDisappear { model.bluetooth.stop(); keepAwake(false) }
@@ -84,7 +84,8 @@ struct OBDView: View {
     }
 
     /// De naam klopte, maar het kanaal is onbekend. Dan beslist de gebruiker, net als bij een onbekend apparaat.
-    private var hasUnknownChannel: Bool { if case .failed(let error) = obd.state { error.code == .obdUnknownDevice } else { false } }
+    private var hasUnknownChannel: Bool { failure?.code == .obdUnknownDevice }
+    private var failure: GarageError? { if case .failed(let error) = obd.state { error } else { nil } }
 
     // MARK: Zoeken
 
@@ -94,7 +95,8 @@ struct OBDView: View {
         let bluetooth = model.bluetooth
         let devices = bluetooth.devices.filter { showAll || rank($0) < 2 }.sorted { (rank($0), -($0.signal ?? -200)) < (rank($1), -($1.signal ?? -200)) }
         Section {
-            if let problem = bluetooth.problem { ProblemLabel(error: problem) }
+            // Staat dezelfde reden al bij de weggevallen verbinding, dan niet nog een keer.
+            if let problem = bluetooth.unavailable ?? bluetooth.problem, problem.code != failure?.code { ProblemLabel(error: problem) }
             ForEach(devices) { device in
                 Button { if device.isLikely, !hasUnknownChannel { open(device, allowUnknown: false) } else { unknownDevice = device } } label: {
                     LabeledContent { if let signal = device.signal { Text(tr("\(signal) dBm")) } } label: {
@@ -106,11 +108,13 @@ struct OBDView: View {
                         } icon: { Image(systemName: rank(device) < 2 ? "cable.connector" : "dot.radiowaves.right") }
                     }
                 }
+                .disabled(!bluetooth.canSearch)
             }
             if bluetooth.isScanning {
                 HStack(spacing: 12) { ProgressView(); Text(tr("Searching…")) }
             } else {
                 Button(devices.isEmpty ? tr("Search for adapters") : tr("Search again"), systemImage: "magnifyingglass", action: bluetooth.start)
+                    .disabled(!bluetooth.canSearch).accessibilityHint(bluetooth.unavailable?.message ?? "")
             }
             if !bluetooth.devices.isEmpty { Toggle(tr("Show all Bluetooth devices"), isOn: $showAll) }
         } header: { Text(tr("Adapter")) } footer: {

@@ -2,6 +2,14 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.4
+
+- **OBD2 scanner:** the button for a real adapter is grey while Bluetooth is off, restarting, not available or not allowed, with the reason next to it. It works again by itself as soon as Bluetooth does. In airplane mode only Bluetooth itself counts, so with Bluetooth on you can connect. The simulated adapter and everything you saved stay available
+- **Faster exchange rates:** a rate that was downloaded before appears at once, with its date and source, and the app quietly checks for a newer one. If the European Central Bank is slow, the app no longer waits for it but asks the second source as well. Looking up a rate takes eight seconds at most, and you can enter your own rate without waiting ([#69](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/69))
+- **Add session:** the button on an empty OBD2 diagnostics page is a normal button again instead of a thin blue line. The same button under Tires and Specifications is fixed too ([#70](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/70))
+- **Turning off the scanner** asks first, with *Cancel* and *Turn off*. Saved scans, reports and known adapters stay ([#71](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/71))
+- **Haptic feedback off** now also covers the switches in the app. iOS itself can still vibrate, for example with a long press ([#72](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/72))
+
 ## V1.5.3
 
 ### Hardware test

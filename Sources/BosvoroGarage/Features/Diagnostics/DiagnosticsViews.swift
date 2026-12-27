@@ -37,9 +37,9 @@ struct DiagnosticsListView: View {
             if sessions.isEmpty {
                 ContentUnavailableView {
                     Label(tr("No diagnostic sessions"), systemImage: "cable.connector")
-                } description: { Text(tr("Read the car with an adapter, or record the result of an OBD2 scan by hand.")) } actions: {
-                    Button(tr("Add session"), systemImage: "plus") { model.newDiagnostics(vehicle: vehicleId) }.buttonStyle(.glassProminent)
-                }
+                } description: { Text(tr("Read the car with an adapter, or record the result of an OBD2 scan by hand.")) }
+                .listRowBackground(Color.clear)
+                EmptyListButton(title: tr("Add session"), symbol: "plus") { model.newDiagnostics(vehicle: vehicleId) }
             } else {
                 Section { Text(tr("A fault code alone does not prove that a specific part must be replaced.")).font(.footnote).foregroundStyle(.secondary) }
             }

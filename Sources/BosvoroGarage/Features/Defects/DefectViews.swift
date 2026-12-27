@@ -68,7 +68,7 @@ struct DefectListView: View {
         .navigationTitle(tr("Defects"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu(tr("View"), systemImage: "line.3.horizontal.decrease") { Toggle(tr("Show handled defects"), isOn: $showResolved) }
+                Menu(tr("View"), systemImage: "line.3.horizontal.decrease") { Toggle(tr("Show handled defects"), isOn: $showResolved) }.toggleStyle(.automatic)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(tr("Record defect"), systemImage: "plus") { model.newDefect(vehicle: vehicleId) }.disabled(model.activeVehicles.isEmpty && vehicleId == nil)

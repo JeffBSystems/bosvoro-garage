@@ -8,7 +8,7 @@ import Foundation
 
 /// Een lijst met koersen: hoeveel van elke valuta één euro waard is, met de dag waarvan die koers is.
 struct RateTable: Sendable {
-    enum Source: Sendable { case centralBank, openProject }
+    enum Source: Hashable, Sendable { case centralBank, openProject }
     struct Entry: Sendable { let perEuro: Decimal, date: Date }
 
     /// Ook met Pasen en Kerst zit er minder dan dit tussen twee koersen. Een oudere koers is van een valuta die is gestopt of een bron die stilstaat.
