@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Branding/png/bosvoro-garage-banner.png" alt="Bosvoro Garage – Your vehicle. Under control. – A Bosvoro Automotive product – Made by Jeffrey Boszhard. Three screens of the app: an inspection, live data from a simulated adapter, and maintenance" width="100%">
+  <img src="Branding/png/bosvoro-garage-banner.png" alt="Bosvoro Garage – Your vehicle. Under control. – A Bosvoro Automotive product – Made by JeffB Systems. Three screens of the app: an inspection, live data from a simulated adapter, and maintenance" width="100%">
 </p>
 
 <h1 align="center">Bosvoro Garage – open-source car maintenance and OBD2 app for iPhone</h1>
@@ -10,7 +10,12 @@
 </p>
 
 <p align="center">
-  <b>V1.5.10</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.5.11</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+</p>
+
+<p align="center">
+  <a href="https://github.com/JeffBSystems/bosvoro-garage/releases"><img src="https://img.shields.io/github/downloads/JeffBSystems/bosvoro-garage/total?label=downloads&color=0A66FF" alt="Number of downloads of all releases, counted by GitHub"></a>
+  <a href="https://github.com/JeffBSystems/bosvoro-garage/releases/latest"><img src="https://img.shields.io/github/downloads/JeffBSystems/bosvoro-garage/latest/total?label=latest%20release&color=0A66FF" alt="Number of downloads of the latest release, counted by GitHub"></a>
 </p>
 
 <p align="center">
@@ -23,7 +28,7 @@
   <a href="#documentation">Documentation</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap">Roadmap</a> ·
-  <a href="https://github.com/JeffreyBoszhard/bosvoro-garage/issues">Issues</a>
+  <a href="https://github.com/JeffBSystems/bosvoro-garage/issues">Issues</a>
 </p>
 
 ---
@@ -106,7 +111,7 @@ The supported way is Windows with WSL2 and a custom version of Xtool. Follow the
 With everything in place:
 
 ```bash
-git clone https://github.com/JeffreyBoszhard/bosvoro-garage.git Bosvoro-Garage
+git clone https://github.com/JeffBSystems/bosvoro-garage.git Bosvoro-Garage
 cd Bosvoro-Garage
 xtool-custom dev build
 xtool-custom dev run --usb
@@ -164,7 +169,7 @@ By using the app you accept the [terms of use](TERMS.md). The app shows them whe
 
 - **Reading a car with OBD2:** The OBD2 scanner has its own terms, which you accept before you can use it. They come on top of these terms, during the beta and after it. In short: using an adapter is your own choice and at your own risk, an adapter or a command can disturb or damage the electronics of a car, clearing fault codes repairs nothing, and you never operate the app while driving.
 - **No warranty:** The app comes as it is, without any warranty, as far as the law allows. Nobody promises that it works without errors, suits your car or stays available.
-- **Liability:** You use the app at your own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed to the app are not liable for damage from using the app or from not being able to use it. That includes damage to a car, adapter, iPhone or other property, lost data, repair costs, fines, a failed inspection, a wrong purchase and a wrong exchange rate.
+- **Liability:** You use the app at your own risk. As far as the law allows, JeffB Systems, Bosvoro Automotive and everyone who contributed to the app are not liable for damage from using the app or from not being able to use it. That includes damage to a car, adapter, iPhone or other property, lost data, repair costs, fines, a failed inspection, a wrong purchase and a wrong exchange rate.
 - **Your legal rights:** Nothing in these terms excludes or limits liability where the law does not allow that, such as for intent, deliberate recklessness or gross negligence, or for death or injury. You keep all your legal rights as a consumer.
 
 ### OBD2 scanner terms
@@ -177,7 +182,7 @@ The scanner has its own [OBD2 scanner terms](OBD2-TERMS.md), with the warnings a
 4. I know that an adapter or the scanner can cause warnings, drain the battery, or disturb or damage the electronics of the car.
 5. I know that clearing fault codes repairs nothing, erases information and can affect an official inspection.
 6. I do not decide on safety or repairs with this scanner alone, and ask a professional when in doubt.
-7. I use the scanner at my own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed are not liable for damage to my car, adapter or iPhone, or for other damage or costs.
+7. I use the scanner at my own risk. As far as the law allows, JeffB Systems, Bosvoro Automotive and everyone who contributed are not liable for damage to my car, adapter or iPhone, or for other damage or costs.
 
 The same terms apply during the beta and after it.
 
@@ -207,14 +212,14 @@ The same terms apply during the beta and after it.
 
 ## Contribute
 
-- **Found a bug?** Check the [open issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues) first, then open a new one with the version, the steps, what you expected and what happened. Leave out license plates, VINs and other personal data
+- **Found a bug?** Check the [open issues](https://github.com/JeffBSystems/bosvoro-garage/issues) first, then open a new one with the version, the steps, what you expected and what happened. Leave out license plates, VINs and other personal data
 - **Curious what is coming?** Planned and finished features, and a short overview of open and patched bugs, are on the [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap). The details of a bug are in its GitHub issue. Have an idea? Open an issue for that too
 
 Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the short version. Read [AGENTS.md](AGENTS.md) first, add a test and leave the attribution as it is. New source files start with the same notice as the others, and your contribution falls under the same license and additional terms. Run the tests on Linux or WSL2 with `Scripts/test.sh --parallel`.
 
 ## Made with help of AI
 
-AI tools were used while making this app, for writing, checking and testing code and texts. Jeffrey Boszhard decides what goes into the app. The app itself contains no AI service and sends nothing to one.
+AI tools were used while making this app, for writing, checking and testing code and texts. JeffB Systems decides what goes into the app. The app itself contains no AI service and sends nothing to one.
 
 ## Bosvoro Automotive
 
@@ -222,10 +227,12 @@ Bosvoro Garage is the first product of [Bosvoro Automotive](http://bosvoroautomo
 
 ## License and copyright
 
-Copyright © 2026 **Jeffrey Boszhard**, the maker and owner of Bosvoro Garage. Bosvoro Automotive is the brand of the product.
+Copyright © 2026 **JeffB Systems**, the maker and owner of Bosvoro Garage. Bosvoro Automotive is the brand of the product.
 
-- **Code and documentation:** [GNU General Public License, version 3](LICENSE), with [additional terms](NOTICE.md#additional-terms). You may use, change and share the app. Keep the credit to Jeffrey Boszhard and Bosvoro Automotive, mark your changes, and share the source code of your version under the same license
+- **Code and documentation:** [GNU General Public License, version 3](LICENSE), with [additional terms](NOTICE.md#additional-terms). You may use, change and share the app. The credit to JeffB Systems and Bosvoro Automotive always stays visible in the app, also if you release it again under another name. Mark your changes, and share the source code of your version under the same license
 - **Names, logos and app icon** of Bosvoro Garage and Bosvoro Automotive: **not** part of that license. Your own version needs its own name, logo and icon. See [NOTICE.md](NOTICE.md)
 - **Example photos** and other parts of third parties: their own licenses, see [third-party notices](THIRD-PARTY-NOTICES.md)
 
-<p align="center"><b><a href="https://github.com/JeffreyBoszhard">Made by Jeffrey Boszhard</a></b><br><a href="http://bosvoroautomotive.nl/">A Bosvoro Automotive product</a></p>
+<p align="center"><a href="https://github.com/JeffBSystems"><picture><source media="(prefers-color-scheme: dark)" srcset="Branding/png/jeffb-systems-logo-on-dark.png"><img src="Branding/png/jeffb-systems-logo-on-light.png" alt="JeffB Systems" width="220"></picture></a></p>
+
+<p align="center"><b><a href="https://github.com/JeffBSystems">Made by JeffB Systems</a></b><br><a href="http://bosvoroautomotive.nl/">A Bosvoro Automotive product</a></p>

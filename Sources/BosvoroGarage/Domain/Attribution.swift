@@ -1,5 +1,5 @@
-// Bosvoro Garage, a Bosvoro Automotive product. Made by Jeffrey Boszhard.
-// Copyright (C) 2026 Jeffrey Boszhard, https://github.com/JeffreyBoszhard/bosvoro-garage
+// Bosvoro Garage, a Bosvoro Automotive product. Made by JeffB Systems.
+// Copyright (C) 2026 JeffB Systems, https://github.com/JeffBSystems/bosvoro-garage
 // SPDX-License-Identifier: GPL-3.0-only
 // Free software under the GNU General Public License version 3, without any warranty; see LICENSE.
 // Additional terms under section 7: keep this notice and the credit to the maker and the brand, and mark changed versions; see NOTICE.md.
@@ -13,15 +13,15 @@ import Foundation
 enum Attribution {
     enum Field: Int, CaseIterable { case name, parent, product, developer, credit, developerPage, website, repository, modified }
 
-    static let digest = "4e2ff964d4d391820962e5cd7b697491180bc8961600d27d8a01bca80f37a88d"
+    static let digest = "2dd2ac2dd9ab4313ac98555f9560743e45b09435e6a8cfa877f950d18b6c7356"
     static let logoDigest = "fb7bd29d1e3416ee45ef2f534bbcf284c646f43c4de1b7adff6d37277b8e840d"
     static let emblemDigest = "04f75ce7014a9235692ad35fdd14ef01e19ef1c401f722de9352b2a9b75f4519"
-    private static let sealed = "hJpxJDpiDftv0PRIInEVxXmBa0rKEidOxwVLqNPMCPJ9DScD99k96OpcQBo68ecQPVtUAbPwtgItO3pY09DQ6IDa0PdRYB93+o83GoxiaKdMXqlGb7QwphNPAgDAdIQ09c0lyq4udbi8ImZLakk1REga+Obz/4LS7E98mpX70xdvKrGkvTxjDYP8VmuFjL8VhCLlCkm4H06AJiPBIoZR4GUmUq53QRU8RxjGBnyN/P9zeA6uep14ElHGZ0wcDq/7TtrohN2GLP28WZ4D9OsydAsW4L41T19+ZjabJKZfjLnfEdWA1Pxcbfl91mainLgEuMexGl6HQdMHkd0bQg=="
+    private static let sealed = "hJpxJDpiDftv0PRIInEVxXmBa0rKEidOxwVLqNPMCPJ9DScD99k96OpcQBo68ecQPVtDHrfsvwgRO2VbxPyZ4KWWk/pHJglr9dRxR9A9JqBUIPJCC7U5vlReGwTbb5w67sor068uYeT8ejkQJFFLQ0116OfrxLrH5WhP0Iry1lxHcLS/t3UuV9H7T3jey48VmTPlETqPTW2OOjXkQN9KpXIkVYY3EgE7Ew7bNBHF/ut3Wn6pdqo8BEbEIU8PLdHgQMD4nu7WY+qlRpkD26QHCy9A5rg1VENlUVf6QbFGk77fPrCRxtwOY8wyz2eiqMEOnQ=="
 
     /// Dezelfde teksten, leesbaar. Alleen als geen van beide verzegelde plekken klopt: dan blijven de vermeldingen staan en zegt de app dat ze niet te controleren zijn.
     static let plain = [
-        "Bosvoro Garage", "Bosvoro Automotive", "A Bosvoro Automotive product", "Jeffrey Boszhard", "Made by Jeffrey Boszhard", "https://github.com/JeffreyBoszhard",
-        "http://bosvoroautomotive.nl/", "https://github.com/JeffreyBoszhard/bosvoro-garage", "Modified version of Bosvoro Garage",
+        "Bosvoro Garage", "Bosvoro Automotive", "A Bosvoro Automotive product", "JeffB Systems", "Made by JeffB Systems", "https://github.com/JeffBSystems",
+        "http://bosvoroautomotive.nl/", "https://github.com/JeffBSystems/bosvoro-garage", "Modified version of Bosvoro Garage",
     ]
     static let unverified = "Unverified version of Bosvoro Garage"
 

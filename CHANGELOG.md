@@ -2,13 +2,20 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.11
+
+- **New name of the maker:** Bosvoro Garage is now made by **JeffB Systems**, everywhere in the app, its texts and the documentation. It is the same maker; only the name and the address on GitHub are new
+- **License:** still the GPL-3.0. The additional terms now say in more words that the credit to JeffB Systems always stays visible, in every copy and every new release
+- **Downloads:** the README shows how often the releases were downloaded. GitHub counts that; the app itself still counts and sends nothing
+- Your data stays as it is
+
 ## V1.5.10
 
-- **Photos and documents:** **Save** waits until a photo, scan or PDF is ready, and **Cancel** asks first. Before, it could get lost without a message if you saved a new record too soon ([#98](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/98))
-- **Project tasks:** the title, warning and specification are no longer shown twice if the app is not in English ([#99](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/99))
-- **Dashboard:** **Active inspections** always opens the active inspections. An earlier filter or search could hide them ([#100](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/100))
-- **Languages:** the button for the OBD2 scanner on the Dashboard and the text below the button of an inspection report follow the language of the app ([#101](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/101))
-- **PDF files:** a safety text or warning that is longer than a page is complete. Before, the end was missing ([#102](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/102))
+- **Photos and documents:** **Save** waits until a photo, scan or PDF is ready, and **Cancel** asks first. Before, it could get lost without a message if you saved a new record too soon ([#98](https://github.com/JeffBSystems/bosvoro-garage/issues/98))
+- **Project tasks:** the title, warning and specification are no longer shown twice if the app is not in English ([#99](https://github.com/JeffBSystems/bosvoro-garage/issues/99))
+- **Dashboard:** **Active inspections** always opens the active inspections. An earlier filter or search could hide them ([#100](https://github.com/JeffBSystems/bosvoro-garage/issues/100))
+- **Languages:** the button for the OBD2 scanner on the Dashboard and the text below the button of an inspection report follow the language of the app ([#101](https://github.com/JeffBSystems/bosvoro-garage/issues/101))
+- **PDF files:** a safety text or warning that is longer than a page is complete. Before, the end was missing ([#102](https://github.com/JeffBSystems/bosvoro-garage/issues/102))
 - **Inspections:** the filter button shows when a filter is on
 - **Maintenance:** **Start over** also clears the standard service that you picked
 - **Cleanup:** code that was no longer used is gone
@@ -19,45 +26,45 @@ Your data stays as it is.
 
 ### PDF files
 
-- **Private notes:** a tool report without private details no longer has the notes of maintenance, inspections, calibrations and loans. The kind of work and the date stay ([#90](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/90))
-- **Results:** a check or defect with a very long name keeps its result, such as failed, if the name goes on to the next page ([#91](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/91))
-- **Missing photos:** a report now says so if a photo of a tool, part, project, procedure or pre-trip check is missing or damaged, instead of leaving it out ([#95](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/95))
-- **Files:** every PDF gets its own place, so two reports of the same inspection never replace each other. If a new file cannot be put in place, the old one stays ([#96](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/96))
+- **Private notes:** a tool report without private details no longer has the notes of maintenance, inspections, calibrations and loans. The kind of work and the date stay ([#90](https://github.com/JeffBSystems/bosvoro-garage/issues/90))
+- **Results:** a check or defect with a very long name keeps its result, such as failed, if the name goes on to the next page ([#91](https://github.com/JeffBSystems/bosvoro-garage/issues/91))
+- **Missing photos:** a report now says so if a photo of a tool, part, project, procedure or pre-trip check is missing or damaged, instead of leaving it out ([#95](https://github.com/JeffBSystems/bosvoro-garage/issues/95))
+- **Files:** every PDF gets its own place, so two reports of the same inspection never replace each other. If a new file cannot be put in place, the old one stays ([#96](https://github.com/JeffBSystems/bosvoro-garage/issues/96))
 
 ### Mileage and fuel
 
-- **Fuel use:** a refill without a mileage now stays at its own time of the day. If the times and mileages of a day contradict each other, that stretch does not count, instead of giving a wrong number ([#92](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/92))
-- **Verified readings:** **Verified** and **Ignored** belong to one mileage on one day. If you change either of them, the app checks the reading again. Changing only text keeps your choice ([#93](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/93))
-- **Clearing the mileage:** the app then follows the mileage history right away. Without a history it stays unknown ([#94](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/94))
+- **Fuel use:** a refill without a mileage now stays at its own time of the day. If the times and mileages of a day contradict each other, that stretch does not count, instead of giving a wrong number ([#92](https://github.com/JeffBSystems/bosvoro-garage/issues/92))
+- **Verified readings:** **Verified** and **Ignored** belong to one mileage on one day. If you change either of them, the app checks the reading again. Changing only text keeps your choice ([#93](https://github.com/JeffBSystems/bosvoro-garage/issues/93))
+- **Clearing the mileage:** the app then follows the mileage history right away. Without a history it stays unknown ([#94](https://github.com/JeffBSystems/bosvoro-garage/issues/94))
 
 ### OBD2 (Beta)
 
-- **Hardware test:** a live data log only passes if it also has its first line and the times never go back ([#62](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/62))
+- **Hardware test:** a live data log only passes if it also has its first line and the times never go back ([#62](https://github.com/JeffBSystems/bosvoro-garage/issues/62))
 
 Your data stays as it is. A reading that you verified before and changed later stays verified, because the app cannot see that afterwards. You can check it in the mileage history.
 
 ## V1.5.9.1
 
-- **PDF files:** the top of every page now has the current logo of Bosvoro Garage, the same as in the app, instead of the old flat one ([#89](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/89))
+- **PDF files:** the top of every page now has the current logo of Bosvoro Garage, the same as in the app, instead of the old flat one ([#89](https://github.com/JeffBSystems/bosvoro-garage/issues/89))
 
 ## V1.5.9
 
 - **PDF files:** every report, dossier and scan now only carries the name Bosvoro Garage, at the top, at the bottom and in the properties of the file. The maker and Bosvoro Automotive stay in the app itself
-- **Always your data:** the app no longer stops at the start if it cannot read its own name and links. It says so above the credits, and everything else keeps working ([#88](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/88))
+- **Always your data:** the app no longer stops at the start if it cannot read its own name and links. It says so above the credits, and everything else keeps working ([#88](https://github.com/JeffBSystems/bosvoro-garage/issues/88))
 - Your data stays as it is
 
 ## V1.5.8
 
 ### Privacy
 
-- **Widgets:** the app and its widgets only share a folder that belongs to Bosvoro Garage. If the signing profile also has the App Group of another app, that one is never used. Without the right group the widgets stay empty ([#84](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/84))
-- **Erase all data:** says so when saved exchange rates could not be removed, remembers it, and removes them with **Try again**. A download that was still busy no longer puts them back ([#86](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/86))
+- **Widgets:** the app and its widgets only share a folder that belongs to Bosvoro Garage. If the signing profile also has the App Group of another app, that one is never used. Without the right group the widgets stay empty ([#84](https://github.com/JeffBSystems/bosvoro-garage/issues/84))
+- **Erase all data:** says so when saved exchange rates could not be removed, remembers it, and removes them with **Try again**. A download that was still busy no longer puts them back ([#86](https://github.com/JeffBSystems/bosvoro-garage/issues/86))
 
 ### Stability
 
-- **Country, language and currency:** a report, invoice or other task in the background keeps the choice it started with, also if you change it halfway. Reading and changing them at the same moment could stop the app ([#85](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/85))
-- **Import:** a file that is too large is refused before it is copied, and copying stops at the limit if the size was missing, wrong or grew. Nothing half copied stays behind. SQL files can be 200 MB, documents and invoices 25 MB. Full backups can be larger, as before ([#87](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/87))
-- **Live data widget:** if saving fails once, the app tries again soon instead of waiting up to ten minutes. If the last message cannot be saved when live data stops, old values no longer stay there as live ([#82](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/82))
+- **Country, language and currency:** a report, invoice or other task in the background keeps the choice it started with, also if you change it halfway. Reading and changing them at the same moment could stop the app ([#85](https://github.com/JeffBSystems/bosvoro-garage/issues/85))
+- **Import:** a file that is too large is refused before it is copied, and copying stops at the limit if the size was missing, wrong or grew. Nothing half copied stays behind. SQL files can be 200 MB, documents and invoices 25 MB. Full backups can be larger, as before ([#87](https://github.com/JeffBSystems/bosvoro-garage/issues/87))
+- **Live data widget:** if saving fails once, the app tries again soon instead of waiting up to ten minutes. If the last message cannot be saved when live data stops, old values no longer stay there as live ([#82](https://github.com/JeffBSystems/bosvoro-garage/issues/82))
 - Closing a screen also stops reading an invoice or making a report that it was waiting for
 - Three errors that were passed over now end up in the error log: exchange rates that cannot be saved, a folder with temporary files that cannot be read, and the original of a scan that cannot be read
 
@@ -65,56 +72,56 @@ Your data stays as it is. A reading that you verified before and changed later s
 
 - **Swift 6:** the whole app, the widgets, the Live Activity and the tests now use the Swift 6 language mode. The compiler checks much more strictly that parts of the app that work at the same time do not get in each other's way
 - **Bluetooth (Beta):** the compiler now checks that every message of the adapter is handled on the main thread. What is sent to the car stays the same
-- **Live data widget, simulated adapter:** the coming ten minutes are ready before the app leaves the screen, and are no longer replaced by a single value after two minutes. With a real car the widget still follows the pace of iOS; the Lock Screen is the place for live values ([#82](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/82))
+- **Live data widget, simulated adapter:** the coming ten minutes are ready before the app leaves the screen, and are no longer replaced by a single value after two minutes. With a real car the widget still follows the pace of iOS; the Lock Screen is the place for live values ([#82](https://github.com/JeffBSystems/bosvoro-garage/issues/82))
 - Nothing else changes in how the app works, and your data stays as it is
 
 ## V1.5.6
 
-- **Hardware test (Beta), connect again:** a check of the car that was overtaken by a newer connection no longer changes anything for that newer connection. A new connection counts as another car until the app has read exactly the same identification number, also if you stop or disconnect during that check, or if it takes too long ([#59](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/59))
-- **Building the app:** no more warning about the header of a live data log, which would be an error in the Swift 6 language mode. The log files stay exactly the same ([#79](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/79))
+- **Hardware test (Beta), connect again:** a check of the car that was overtaken by a newer connection no longer changes anything for that newer connection. A new connection counts as another car until the app has read exactly the same identification number, also if you stop or disconnect during that check, or if it takes too long ([#59](https://github.com/JeffBSystems/bosvoro-garage/issues/59))
+- **Building the app:** no more warning about the header of a live data log, which would be an error in the Swift 6 language mode. The log files stay exactly the same ([#79](https://github.com/JeffBSystems/bosvoro-garage/issues/79))
 
 ## V1.5.5
 
 ### OBD2 (Beta)
 
-- **Connection history:** cleaning up by date no longer loses newer connections, measurements and tests that could not be written earlier, for example because storage was full. It only counts as done when what stays is really in the file, and the app tries again later ([#73](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/73))
-- **Hardware test, connect again:** only passes if the car gives exactly the same identification number just before and just after. Another car, no number or an incomplete answer gives *Not tested*, and the next steps start a new test. The numbers stay in memory and are in no report ([#59](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/59))
-- **Hardware test, log file:** a file that was cut off anywhere no longer counts, also not if it stopped halfway through the last number ([#62](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/62))
-- **Hardware test, evidence:** technical details of a test are only kept as long as the test itself is in the list ([#74](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/74))
-- **Searching for an adapter:** ends with a message if Bluetooth does not get ready within ten seconds, and has a button to stop. The time that iOS asks for permission does not count. If Bluetooth restarts, found adapters disappear and the search goes on when it is back in time. A late message no longer puts an old adapter in the list ([#75](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/75))
+- **Connection history:** cleaning up by date no longer loses newer connections, measurements and tests that could not be written earlier, for example because storage was full. It only counts as done when what stays is really in the file, and the app tries again later ([#73](https://github.com/JeffBSystems/bosvoro-garage/issues/73))
+- **Hardware test, connect again:** only passes if the car gives exactly the same identification number just before and just after. Another car, no number or an incomplete answer gives *Not tested*, and the next steps start a new test. The numbers stay in memory and are in no report ([#59](https://github.com/JeffBSystems/bosvoro-garage/issues/59))
+- **Hardware test, log file:** a file that was cut off anywhere no longer counts, also not if it stopped halfway through the last number ([#62](https://github.com/JeffBSystems/bosvoro-garage/issues/62))
+- **Hardware test, evidence:** technical details of a test are only kept as long as the test itself is in the list ([#74](https://github.com/JeffBSystems/bosvoro-garage/issues/74))
+- **Searching for an adapter:** ends with a message if Bluetooth does not get ready within ten seconds, and has a button to stop. The time that iOS asks for permission does not count. If Bluetooth restarts, found adapters disappear and the search goes on when it is back in time. A late message no longer puts an old adapter in the list ([#75](https://github.com/JeffBSystems/bosvoro-garage/issues/75))
 - Connecting again after a restart of Bluetooth asks iOS for the adapter anew
 - If the history file was damaged and is gone now, the app saves again instead of keeping the message
 
 ### Exchange rates
 
-- A good rate that was already found is used if the connection drops while the app still waits for the European Central Bank ([#76](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/76))
-- A rate between two currencies uses the last day on which both were published, and never mixes two days. Without such a day the app asks the second source, or you enter the rate yourself ([#77](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/77))
+- A good rate that was already found is used if the connection drops while the app still waits for the European Central Bank ([#76](https://github.com/JeffBSystems/bosvoro-garage/issues/76))
+- A rate between two currencies uses the last day on which both were published, and never mixes two days. Without such a day the app asks the second source, or you enter the rate yourself ([#77](https://github.com/JeffBSystems/bosvoro-garage/issues/77))
 
 ## V1.5.4
 
 - **OBD2 scanner:** the button for a real adapter is grey while Bluetooth is off, restarting, not available or not allowed, with the reason next to it. It works again by itself as soon as Bluetooth does. In airplane mode only Bluetooth itself counts, so with Bluetooth on you can connect. The simulated adapter and everything you saved stay available
-- **Faster exchange rates:** a rate that was downloaded before appears at once, with its date and source, and the app quietly checks for a newer one. If the European Central Bank is slow, the app no longer waits for it but asks the second source as well. Looking up a rate takes eight seconds at most, and you can enter your own rate without waiting ([#69](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/69))
-- **Add session:** the button on an empty OBD2 diagnostics page is a normal button again instead of a thin blue line. The same button under Tires and Specifications is fixed too ([#70](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/70))
-- **Turning off the scanner** asks first, with *Cancel* and *Turn off*. Saved scans, reports and known adapters stay ([#71](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/71))
-- **Haptic feedback off** now also covers the switches in the app. iOS itself can still vibrate, for example with a long press ([#72](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/72))
+- **Faster exchange rates:** a rate that was downloaded before appears at once, with its date and source, and the app quietly checks for a newer one. If the European Central Bank is slow, the app no longer waits for it but asks the second source as well. Looking up a rate takes eight seconds at most, and you can enter your own rate without waiting ([#69](https://github.com/JeffBSystems/bosvoro-garage/issues/69))
+- **Add session:** the button on an empty OBD2 diagnostics page is a normal button again instead of a thin blue line. The same button under Tires and Specifications is fixed too ([#70](https://github.com/JeffBSystems/bosvoro-garage/issues/70))
+- **Turning off the scanner** asks first, with *Cancel* and *Turn off*. Saved scans, reports and known adapters stay ([#71](https://github.com/JeffBSystems/bosvoro-garage/issues/71))
+- **Haptic feedback off** now also covers the switches in the app. iOS itself can still vibrate, for example with a long press ([#72](https://github.com/JeffBSystems/bosvoro-garage/issues/72))
 
 ## V1.5.3
 
 ### Hardware test
 
-- **One car, one test:** each time you connect, a new test starts. Connecting again as part of the test stays in the same one, and so does an automatic new connection if the app can confirm that it is the same car. A shared report keeps the evidence of its own connection ([#59](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/59))
-- **Background:** only passes with real values from the car, without a long gap. An adapter that answers without values is no longer enough ([#60](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/60))
-- **Stop always wins:** a test that you stop no longer opens the connection again, never becomes *Passed* afterwards, and does not stop work that started later ([#61](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/61))
-- **Log file:** checks the measurement of this test, with every file it has and the exact number of measurements ([#62](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/62))
-- **Fault codes:** stored, pending and permanent codes each count. A car without permanent codes still passes, and the report says so ([#68](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/68))
-- **Available values:** if the car does not give a complete list of what it supports, the step is no longer passed, and the values that are missing are listed as not known instead of not supported ([#67](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/67))
+- **One car, one test:** each time you connect, a new test starts. Connecting again as part of the test stays in the same one, and so does an automatic new connection if the app can confirm that it is the same car. A shared report keeps the evidence of its own connection ([#59](https://github.com/JeffBSystems/bosvoro-garage/issues/59))
+- **Background:** only passes with real values from the car, without a long gap. An adapter that answers without values is no longer enough ([#60](https://github.com/JeffBSystems/bosvoro-garage/issues/60))
+- **Stop always wins:** a test that you stop no longer opens the connection again, never becomes *Passed* afterwards, and does not stop work that started later ([#61](https://github.com/JeffBSystems/bosvoro-garage/issues/61))
+- **Log file:** checks the measurement of this test, with every file it has and the exact number of measurements ([#62](https://github.com/JeffBSystems/bosvoro-garage/issues/62))
+- **Fault codes:** stored, pending and permanent codes each count. A car without permanent codes still passes, and the report says so ([#68](https://github.com/JeffBSystems/bosvoro-garage/issues/68))
+- **Available values:** if the car does not give a complete list of what it supports, the step is no longer passed, and the values that are missing are listed as not known instead of not supported ([#67](https://github.com/JeffBSystems/bosvoro-garage/issues/67))
 
 ### Other fixes
 
-- **Exchange rates:** the app converts with exactly the rate that you confirmed. You can only confirm when looking up a rate has finished ([#65](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/65))
-- A rate with a date that is still to come, or a date that does not exist, is refused and never replaces a good one ([#64](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/64))
-- **Connection history:** what you delete stays deleted if the history could not be read at that moment, and the lists keep their maximum length ([#63](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/63))
-- Preparation for V1.6: the line of a graph never joins what was measured before and after a gap ([#66](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/66))
+- **Exchange rates:** the app converts with exactly the rate that you confirmed. You can only confirm when looking up a rate has finished ([#65](https://github.com/JeffBSystems/bosvoro-garage/issues/65))
+- A rate with a date that is still to come, or a date that does not exist, is refused and never replaces a good one ([#64](https://github.com/JeffBSystems/bosvoro-garage/issues/64))
+- **Connection history:** what you delete stays deleted if the history could not be read at that moment, and the lists keep their maximum length ([#63](https://github.com/JeffBSystems/bosvoro-garage/issues/63))
+- Preparation for V1.6: the line of a graph never joins what was measured before and after a gap ([#66](https://github.com/JeffBSystems/bosvoro-garage/issues/66))
 
 ## V1.5.2
 
@@ -319,30 +326,30 @@ A release with only fixes. Your data, settings and backups keep working, and the
 
 ### Privacy
 
-- **Erase all data:** the erased text is also removed from the database file and the file next to it, while the app is open. If the database is busy, the app says so and you can try again ([#28](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/28))
-- **Something left after erasing:** the app says so on every first screen and after a restart, until it is solved. **Try again** removes only the rest and keeps what you added in the meantime ([#16](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/16))
-- **Notifications:** ones that were already shown are removed too when you erase everything ([#30](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/30))
-- **Error log:** entries older than 90 days also leave the file ([#36](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/36)), and clearing can be tried again if it failed ([#26](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/26))
+- **Erase all data:** the erased text is also removed from the database file and the file next to it, while the app is open. If the database is busy, the app says so and you can try again ([#28](https://github.com/JeffBSystems/bosvoro-garage/issues/28))
+- **Something left after erasing:** the app says so on every first screen and after a restart, until it is solved. **Try again** removes only the rest and keeps what you added in the meantime ([#16](https://github.com/JeffBSystems/bosvoro-garage/issues/16))
+- **Notifications:** ones that were already shown are removed too when you erase everything ([#30](https://github.com/JeffBSystems/bosvoro-garage/issues/30))
+- **Error log:** entries older than 90 days also leave the file ([#36](https://github.com/JeffBSystems/bosvoro-garage/issues/36)), and clearing can be tried again if it failed ([#26](https://github.com/JeffBSystems/bosvoro-garage/issues/26))
 
 ### OBD2 scanner (Beta)
 
-- **Clearing fault codes:** nothing is cleared if a module answers for the first time during the last checks. The app reads the car again first ([#12](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/12))
-- **Live data log:** if the file cannot be written, you see it right away instead of after stopping. Measuring goes on ([#37](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/37))
+- **Clearing fault codes:** nothing is cleared if a module answers for the first time during the last checks. The app reads the car again first ([#12](https://github.com/JeffBSystems/bosvoro-garage/issues/12))
+- **Live data log:** if the file cannot be written, you see it right away instead of after stopping. Measuring goes on ([#37](https://github.com/JeffBSystems/bosvoro-garage/issues/37))
 
 ### Amounts
 
-- **Typing another currency:** €12.50 in an app that uses dollars is refused instead of becoming $12.50 ([#31](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/31))
-- **After a restore:** no amounts are shown until the currency of the backup is known, with a button to try again ([#32](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/32))
+- **Typing another currency:** €12.50 in an app that uses dollars is refused instead of becoming $12.50 ([#31](https://github.com/JeffBSystems/bosvoro-garage/issues/31))
+- **After a restore:** no amounts are shown until the currency of the backup is known, with a button to try again ([#32](https://github.com/JeffBSystems/bosvoro-garage/issues/32))
 
 ### Backups
 
-- **Safety backups:** the latest three are kept in the order in which they were made, also after changing the clock ([#29](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/29))
-- **SQL export:** a file that is too large to import again is no longer made. The app says so and advises a full backup ([#33](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/33))
-- **Cancel:** also stops while the database or a chosen file is being copied ([#34](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/34))
+- **Safety backups:** the latest three are kept in the order in which they were made, also after changing the clock ([#29](https://github.com/JeffBSystems/bosvoro-garage/issues/29))
+- **SQL export:** a file that is too large to import again is no longer made. The app says so and advises a full backup ([#33](https://github.com/JeffBSystems/bosvoro-garage/issues/33))
+- **Cancel:** also stops while the database or a chosen file is being copied ([#34](https://github.com/JeffBSystems/bosvoro-garage/issues/34))
 
 ### Messages
 
-- **Problems in an open window:** the message appears right away in that window, once ([#35](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/35))
+- **Problems in an open window:** the message appears right away in that window, once ([#35](https://github.com/JeffBSystems/bosvoro-garage/issues/35))
 
 ### Known limits
 
@@ -355,33 +362,33 @@ A release with only fixes. Your data, settings and older backups keep working. T
 
 ### OBD2 scanner (Beta)
 
-- **Clearing fault codes:** only possible after both the stored and the pending codes of every module were read. The app says what is missing ([#12](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/12))
-- **Checked again just before clearing:** if the car then reports other codes than in the saved scan, nothing is cleared. You see the new scan, save it and choose again. You can stop during this check ([#19](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/19))
-- **Freeze frame:** a value that one of the modules does not give is now shown as not read, instead of being left out quietly ([#21](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/21))
-- **Bluetooth search:** every search starts with an empty list, so an unknown adapter also appears after a search in a busy place ([#15](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/15))
-- **Live data logs:** the newest ten are kept in the order in which they were made, also after changing the clock or the time zone ([#22](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/22))
-- **Scanner titles:** translated in all languages ([#24](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/24))
+- **Clearing fault codes:** only possible after both the stored and the pending codes of every module were read. The app says what is missing ([#12](https://github.com/JeffBSystems/bosvoro-garage/issues/12))
+- **Checked again just before clearing:** if the car then reports other codes than in the saved scan, nothing is cleared. You see the new scan, save it and choose again. You can stop during this check ([#19](https://github.com/JeffBSystems/bosvoro-garage/issues/19))
+- **Freeze frame:** a value that one of the modules does not give is now shown as not read, instead of being left out quietly ([#21](https://github.com/JeffBSystems/bosvoro-garage/issues/21))
+- **Bluetooth search:** every search starts with an empty list, so an unknown adapter also appears after a search in a busy place ([#15](https://github.com/JeffBSystems/bosvoro-garage/issues/15))
+- **Live data logs:** the newest ten are kept in the order in which they were made, also after changing the clock or the time zone ([#22](https://github.com/JeffBSystems/bosvoro-garage/issues/22))
+- **Scanner titles:** translated in all languages ([#24](https://github.com/JeffBSystems/bosvoro-garage/issues/24))
 
 ### Backups
 
-- **SQL import:** an incomplete or damaged file is refused before anything changes. New exports end with a checksum; complete exports from older versions still work ([#11](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/11))
-- **SQL export:** keeps every character, also unusual ones that were lost before ([#20](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/20))
-- **Large SQL files:** read in small parts, so they need much less memory ([#10](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/10))
-- **Cancel:** stops a backup, export or import within a moment and cleans up ([#17](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/17))
+- **SQL import:** an incomplete or damaged file is refused before anything changes. New exports end with a checksum; complete exports from older versions still work ([#11](https://github.com/JeffBSystems/bosvoro-garage/issues/11))
+- **SQL export:** keeps every character, also unusual ones that were lost before ([#20](https://github.com/JeffBSystems/bosvoro-garage/issues/20))
+- **Large SQL files:** read in small parts, so they need much less memory ([#10](https://github.com/JeffBSystems/bosvoro-garage/issues/10))
+- **Cancel:** stops a backup, export or import within a moment and cleans up ([#17](https://github.com/JeffBSystems/bosvoro-garage/issues/17))
 
 ### Costs and stock
 
-- **Recurring payments:** the day of the month stays the same when you edit one. A payment on the 31st is on the last day of a short month and on the 31st again after that ([#13](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/13))
-- **Dates:** a day stays the same day in another time zone, for expenses, maintenance, parts, tools, projects and the inspection date. Records from before this version change only when you edit them ([#7](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/7), [#9](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/9))
-- **RDW lookup:** the APK date stays right after changing the time zone ([#25](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/25))
-- **Invoices:** a returned quantity, such as `-1 pc` or `-x2`, is never read as a purchase. It is under "Left out" with the reason ([#14](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/14))
-- **Amounts:** a currency sign in the middle or twice, such as `1€2`, is a typing mistake and no longer an amount ([#23](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/23))
-- **Whole numbers:** `12.5` or `-12000` is no longer changed into 125 or 12000. The field says what is possible and Save waits ([#18](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/18))
+- **Recurring payments:** the day of the month stays the same when you edit one. A payment on the 31st is on the last day of a short month and on the 31st again after that ([#13](https://github.com/JeffBSystems/bosvoro-garage/issues/13))
+- **Dates:** a day stays the same day in another time zone, for expenses, maintenance, parts, tools, projects and the inspection date. Records from before this version change only when you edit them ([#7](https://github.com/JeffBSystems/bosvoro-garage/issues/7), [#9](https://github.com/JeffBSystems/bosvoro-garage/issues/9))
+- **RDW lookup:** the APK date stays right after changing the time zone ([#25](https://github.com/JeffBSystems/bosvoro-garage/issues/25))
+- **Invoices:** a returned quantity, such as `-1 pc` or `-x2`, is never read as a purchase. It is under "Left out" with the reason ([#14](https://github.com/JeffBSystems/bosvoro-garage/issues/14))
+- **Amounts:** a currency sign in the middle or twice, such as `1€2`, is a typing mistake and no longer an amount ([#23](https://github.com/JeffBSystems/bosvoro-garage/issues/23))
+- **Whole numbers:** `12.5` or `-12000` is no longer changed into 125 or 12000. The field says what is possible and Save waits ([#18](https://github.com/JeffBSystems/bosvoro-garage/issues/18))
 
 ### Privacy
 
-- **Erase all data:** also removes the live data logs, the error log and the choices for the Lock Screen, and says what could not be removed so you can try again ([#16](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/16), [#27](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/27))
-- **Clear log:** says when the error log could not be deleted ([#26](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/26))
+- **Erase all data:** also removes the live data logs, the error log and the choices for the Lock Screen, and says what could not be removed so you can try again ([#16](https://github.com/JeffBSystems/bosvoro-garage/issues/16), [#27](https://github.com/JeffBSystems/bosvoro-garage/issues/27))
+- **Clear log:** says when the error log could not be deleted ([#26](https://github.com/JeffBSystems/bosvoro-garage/issues/26))
 
 ### Known limits
 
@@ -406,23 +413,23 @@ A release with only fixes. Your data, settings and older backups keep working. T
 
 ### Workshop and invoices
 
-- **Unit of a part:** cannot change any more once there is stock, a reservation or history, so 5 L never turns into 5 ml ([#1](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/1))
-- **Invoices:** a minus sign apart from the amount, such as `- 7,49`, is never read as a purchase. The line is under "Left out", with the reason ([#3](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/3))
+- **Unit of a part:** cannot change any more once there is stock, a reservation or history, so 5 L never turns into 5 ml ([#1](https://github.com/JeffBSystems/bosvoro-garage/issues/1))
+- **Invoices:** a minus sign apart from the amount, such as `- 7,49`, is never read as a purchase. The line is under "Left out", with the reason ([#3](https://github.com/JeffBSystems/bosvoro-garage/issues/3))
 
 ### Amounts and dates
 
-- **Amounts:** a point, comma, space or other sign per thousand in the wrong place is refused, also in Arabic digits. `12.50,00` is no longer read as 1250 ([#2](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/2))
-- **Recurring payments** keep their day in every time zone, with reminders, when editing and after a restore ([#7](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/7))
+- **Amounts:** a point, comma, space or other sign per thousand in the wrong place is refused, also in Arabic digits. `12.50,00` is no longer read as 1250 ([#2](https://github.com/JeffBSystems/bosvoro-garage/issues/2))
+- **Recurring payments** keep their day in every time zone, with reminders, when editing and after a restore ([#7](https://github.com/JeffBSystems/bosvoro-garage/issues/7))
 
 ### OBD2 (Beta)
 
-- **Freeze frame:** a module with a fault code that does not answer is named, and the scan is then incomplete ([#4](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/4))
-- **Original scan:** kept apart from what you edit, and shown with the session. Clearing is only possible when the original is unchanged and the saved codes still have their own module, status and freeze frame ([#5](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/5))
-- **Live data logs:** two logs in the same second no longer overwrite each other ([#8](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/8))
+- **Freeze frame:** a module with a fault code that does not answer is named, and the scan is then incomplete ([#4](https://github.com/JeffBSystems/bosvoro-garage/issues/4))
+- **Original scan:** kept apart from what you edit, and shown with the session. Clearing is only possible when the original is unchanged and the saved codes still have their own module, status and freeze frame ([#5](https://github.com/JeffBSystems/bosvoro-garage/issues/5))
+- **Live data logs:** two logs in the same second no longer overwrite each other ([#8](https://github.com/JeffBSystems/bosvoro-garage/issues/8))
 
 ### Backup
 
-- **Restore:** a damaged or fake ZIP is refused before it can fill the memory ([#6](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/6))
+- **Restore:** a damaged or fake ZIP is refused before it can fill the memory ([#6](https://github.com/JeffBSystems/bosvoro-garage/issues/6))
 
 ## V1.0
 
@@ -430,8 +437,8 @@ Everything that was numbered V3.0 to V4.0.4 before is now V1.0. OBD2 with an ada
 
 ### Name and design
 
-- **Bosvoro Garage**, a Bosvoro Automotive product, made by Jeffrey Boszhard, with its own logo, icon and colors
-- **Links at the bottom:** tap Jeffrey Boszhard for GitHub or Bosvoro Automotive for the website
+- **Bosvoro Garage**, a Bosvoro Automotive product, made by JeffB Systems, with its own logo, icon and colors
+- **Links at the bottom:** tap JeffB Systems for GitHub or Bosvoro Automotive for the website
 - New pages for the changelog and the licenses
 
 ### Languages, countries and units

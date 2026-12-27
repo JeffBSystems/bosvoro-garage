@@ -1,5 +1,5 @@
-// Bosvoro Garage, a Bosvoro Automotive product. Made by Jeffrey Boszhard.
-// Copyright (C) 2026 Jeffrey Boszhard, https://github.com/JeffreyBoszhard/bosvoro-garage
+// Bosvoro Garage, a Bosvoro Automotive product. Made by JeffB Systems.
+// Copyright (C) 2026 JeffB Systems, https://github.com/JeffBSystems/bosvoro-garage
 // SPDX-License-Identifier: GPL-3.0-only
 // Free software under the GNU General Public License version 3, without any warranty; see LICENSE.
 // Additional terms under section 7: keep this notice and the credit to the maker and the brand, and mark changed versions; see NOTICE.md.
@@ -8,7 +8,7 @@
 import XCTest
 @testable import GarageCore
 
-/// Regressies van de meldingen op GitHub; de nummers zijn die van https://github.com/JeffreyBoszhard/bosvoro-garage/issues.
+/// Regressies van de meldingen op GitHub; de nummers zijn die van https://github.com/JeffBSystems/bosvoro-garage/issues.
 /// Alle OBD-gegevens hier zijn nagebootst: er is geen echte auto of adapter bij.
 final class IssueRegressionTests: StoreTestCase {
     private let original = Region.current

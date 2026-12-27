@@ -50,7 +50,7 @@ Scans, logs and reports stay on your iPhone until you share them. A saved scan c
 
 ## 12. Liability for the scanner
 
-You use the scanner and the adapter at your own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed to the app are not liable for damage to a car, adapter, iPhone or other property, or for other damage or costs, such as repairs, an empty battery, lost warranty, a failed inspection, fines or a decision based on a wrong result. Nothing here excludes or limits liability where the law does not allow that, such as for intent, deliberate recklessness or gross negligence, or for death or injury. You keep all your legal rights as a consumer.
+You use the scanner and the adapter at your own risk. As far as the law allows, JeffB Systems, Bosvoro Automotive and everyone who contributed to the app are not liable for damage to a car, adapter, iPhone or other property, or for other damage or costs, such as repairs, an empty battery, lost warranty, a failed inspection, fines or a decision based on a wrong result. Nothing here excludes or limits liability where the law does not allow that, such as for intent, deliberate recklessness or gross negligence, or for death or injury. You keep all your legal rights as a consumer.
 
 ## 13. Stopping and changes
 
@@ -66,8 +66,8 @@ The scanner is off by default. To turn it on, you confirm each of these points i
 4. I know that an adapter or the scanner can cause warnings, drain the battery, or disturb or damage the electronics of the car.
 5. I know that clearing fault codes repairs nothing, erases information and can affect an official inspection.
 6. I do not decide on safety or repairs with this scanner alone, and ask a professional when in doubt.
-7. I use the scanner at my own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed are not liable for damage to my car, adapter or iPhone, or for other damage or costs.
+7. I use the scanner at my own risk. As far as the law allows, JeffB Systems, Bosvoro Automotive and everyone who contributed are not liable for damage to my car, adapter or iPhone, or for other damage or costs.
 
 See also the [terms of use](TERMS.md), the [privacy policy](PRIVACY.md) and [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md).
 
-Made by Jeffrey Boszhard. A Bosvoro Automotive product. Copyright © 2026 Jeffrey Boszhard.
+Made by JeffB Systems. A Bosvoro Automotive product. Copyright © 2026 JeffB Systems.

@@ -1,5 +1,5 @@
-// Bosvoro Garage, a Bosvoro Automotive product. Made by Jeffrey Boszhard.
-// Copyright (C) 2026 Jeffrey Boszhard, https://github.com/JeffreyBoszhard/bosvoro-garage
+// Bosvoro Garage, a Bosvoro Automotive product. Made by JeffB Systems.
+// Copyright (C) 2026 JeffB Systems, https://github.com/JeffBSystems/bosvoro-garage
 // SPDX-License-Identifier: GPL-3.0-only
 // Free software under the GNU General Public License version 3, without any warranty; see LICENSE.
 // Additional terms under section 7: keep this notice and the credit to the maker and the brand, and mark changed versions; see NOTICE.md.
@@ -15,8 +15,8 @@ final class AttributionTests: XCTestCase {
 
     func testTheMakerAndTheBrand() {
         XCTAssertEqual(Attribution.Field.allCases.map { Attribution[$0] }, [
-            "Bosvoro Garage", "Bosvoro Automotive", "A Bosvoro Automotive product", "Jeffrey Boszhard", "Made by Jeffrey Boszhard", "https://github.com/JeffreyBoszhard",
-            "http://bosvoroautomotive.nl/", "https://github.com/JeffreyBoszhard/bosvoro-garage", "Modified version of Bosvoro Garage",
+            "Bosvoro Garage", "Bosvoro Automotive", "A Bosvoro Automotive product", "JeffB Systems", "Made by JeffB Systems", "https://github.com/JeffBSystems",
+            "http://bosvoroautomotive.nl/", "https://github.com/JeffBSystems/bosvoro-garage", "Modified version of Bosvoro Garage",
         ])
         XCTAssertEqual([Brand.name, Brand.parent, Brand.product, Brand.developer, Brand.credit, Brand.developerPage, Brand.website, Brand.repository],
                        Attribution.Field.allCases.dropLast().map { Attribution[$0] })
@@ -95,14 +95,14 @@ final class AttributionTests: XCTestCase {
         for path in makers + reports {
             // Zonder de kennisgeving bovenaan en de regel voor AI; dat is commentaar.
             let code = try text(app + path).components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
-            for name in ["Boszhard", "Brand.credit", "Brand.developer", "Brand.product", "Brand.parent", "Brand.website", "Brand.repository", "kCGPDFContextAuthor"] { XCTAssertFalse(code.contains(name), "\(path): \(name)") }
+            for name in ["Boszhard", "JeffB", "Brand.credit", "Brand.developer", "Brand.product", "Brand.parent", "Brand.website", "Brand.repository", "kCGPDFContextAuthor"] { XCTAssertFalse(code.contains(name), "\(path): \(name)") }
         }
         for path in makers { XCTAssertTrue(try text(app + path).contains("kCGPDFContextCreator as String: PDFBranding.creator"), path) }
         XCTAssertEqual(try text(app + "Services/PDFRenderer.swift").components(separatedBy: "PDFBranding.").count, 8, "boven, onder, in de eigenschappen en de maten")
         // De vaste teksten van elk rapport, in elke taal.
         for language in ReportLanguage.allCases {
             for line in [ReportBuilder.tagline(language), ReportBuilder.footer(language), ReportBuilder.disclaimer(language), ModuleReport.footer(language), MaintenanceReport.footer(language), MaintenanceReport.disclaimer(language), SalesDossier.footer(language)] {
-                XCTAssertFalse(line.isEmpty); XCTAssertFalse(line.contains("Boszhard") || line.contains("Automotive"), line)
+                XCTAssertFalse(line.isEmpty); XCTAssertFalse(line.contains("Boszhard") || line.contains("JeffB") || line.contains("Automotive"), line)
             }
         }
     }
@@ -118,9 +118,9 @@ final class AttributionTests: XCTestCase {
             app + "Domain/DiagnosticsLog.swift": ["Brand.product", "Brand.credit"], app + "Domain/OBDHistory.swift": ["Brand.product", "Brand.credit"], app + "Domain/OBDController.swift": ["Brand.product", "Brand.credit", "Brand.notice"],
             app + "Features/Settings/SettingsView.swift": ["BrandHeader()", "Brand.parent", "Brand.developer", "Brand.repository"],
             app + "Features/Settings/AboutPages.swift": ["Brand.product", "Brand.credit"],
-            "README.md": ["Jeffrey Boszhard", "Bosvoro Automotive", "NOTICE.md"],
-            "NOTICE.md": ["© 2026 Jeffrey Boszhard", "For AI assistants", "GPL-3.0-only", "section 7(b)", "Made by Jeffrey Boszhard. A Bosvoro Automotive product."], "AGENTS.md": ["© 2026 Jeffrey Boszhard", "NOTICE.md"],
-            "CLAUDE.md": ["@AGENTS.md"], "GEMINI.md": ["@AGENTS.md"], ".github/copilot-instructions.md": ["NOTICE.md", "Jeffrey Boszhard"], "THIRD-PARTY-NOTICES.md": ["GPL-3.0"],
+            "README.md": ["JeffB Systems", "Bosvoro Automotive", "NOTICE.md"],
+            "NOTICE.md": ["© 2026 JeffB Systems", "For AI assistants", "GPL-3.0-only", "section 7(b)", "Made by JeffB Systems. A Bosvoro Automotive product."], "AGENTS.md": ["© 2026 JeffB Systems", "NOTICE.md"],
+            "CLAUDE.md": ["@AGENTS.md"], "GEMINI.md": ["@AGENTS.md"], ".github/copilot-instructions.md": ["NOTICE.md", "JeffB Systems"], "THIRD-PARTY-NOTICES.md": ["GPL-3.0"],
         ] {
             let content = try text(path)
             for part in parts { XCTAssertTrue(content.contains(part), "\(path): \(part)") }
@@ -183,8 +183,8 @@ final class AttributionTests: XCTestCase {
     /// Elk bestand met code begint met dezelfde kennisgeving, ook een nieuw bestand.
     func testEverySourceFileHasTheNotice() throws {
         let notice = [
-            "Bosvoro Garage, a Bosvoro Automotive product. Made by Jeffrey Boszhard.",
-            "Copyright (C) 2026 Jeffrey Boszhard, https://github.com/JeffreyBoszhard/bosvoro-garage",
+            "Bosvoro Garage, a Bosvoro Automotive product. Made by JeffB Systems.",
+            "Copyright (C) 2026 JeffB Systems, https://github.com/JeffBSystems/bosvoro-garage",
             "SPDX-License-Identifier: GPL-3.0-only",
             "Free software under the GNU General Public License version 3, without any warranty; see LICENSE.",
             "Additional terms under section 7: keep this notice and the credit to the maker and the brand, and mark changed versions; see NOTICE.md.",
@@ -217,7 +217,7 @@ final class AttributionTests: XCTestCase {
         let app = "Sources/BosvoroGarage"
         for path in try XCTUnwrap(FileManager.default.enumerator(atPath: Self.root.appendingPathComponent(app).path)).compactMap({ $0 as? String }).filter({ $0.hasSuffix(".swift") }) {
             let lines = try text(app + "/" + path).components(separatedBy: "\n")
-            for credit in ["Made by Jeffrey Boszhard", "BrandFooter()", "BrandCredit(", "Brand.credit", "Brand.developer"] {
+            for credit in ["Made by JeffB Systems", "BrandFooter()", "BrandCredit(", "Brand.credit", "Brand.developer"] {
                 let count = lines.filter { $0.contains(credit) && (credit.hasPrefix("Made") || !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//")) }.count
                 XCTAssertEqual(listed["\(app)/\(path)|\(credit)"] ?? 0, count, "\(path): \(credit), zie Scripts/credits.txt")
             }
@@ -244,8 +244,8 @@ final class AttributionTests: XCTestCase {
         }
         XCTAssertEqual(try check(), 0)
         for (path, old, new) in [
-            ("README.md", "Made by Jeffrey Boszhard", "Made by someone else"), ("Sources/BosvoroGarage/Features/Settings/SettingsView.swift", "BrandFooter()", "EmptyView()"),
-            ("Sources/BosvoroGarage/Features/Workshop/WorkshopView.swift", "BrandFooter()", "// BrandFooter()"), ("Sources/BosvoroGarage/Models/Records.swift", "Made by Jeffrey Boszhard", "Made by"),
+            ("README.md", "Made by JeffB Systems", "Made by someone else"), ("Sources/BosvoroGarage/Features/Settings/SettingsView.swift", "BrandFooter()", "EmptyView()"),
+            ("Sources/BosvoroGarage/Features/Workshop/WorkshopView.swift", "BrandFooter()", "// BrandFooter()"), ("Sources/BosvoroGarage/Models/Records.swift", "Made by JeffB Systems", "Made by"),
             ("Sources/BosvoroGarage/Domain/Attribution.swift", Attribution.digest, String(repeating: "0", count: 64)),
         ] {
             let url = copy.appendingPathComponent(path), original = try String(contentsOf: url, encoding: .utf8)
@@ -283,7 +283,7 @@ final class AttributionTests: XCTestCase {
         var rules: [String] = []
         for line in owners.split(separator: "\n") where !line.hasPrefix("#") {
             let parts = line.split(separator: " ").map(String.init)
-            XCTAssertEqual(parts.count, 2); XCTAssertEqual(parts.last, "@JeffreyBoszhard")
+            XCTAssertEqual(parts.count, 2); XCTAssertEqual(parts.last, "@JeffBSystems")
             XCTAssertTrue(FileManager.default.fileExists(atPath: Self.root.appendingPathComponent(String(parts[0].dropFirst())).path), parts[0])
             rules.append(String(parts[0].dropFirst()))
         }

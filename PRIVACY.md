@@ -8,7 +8,7 @@ The app has no account, ads, analytics or tracking, and no server of its own. Th
 
 ## 2. Who is responsible
 
-Jeffrey Boszhard in the Netherlands makes the app, but does not receive, see or keep the data in it. You decide what you enter and what you share. If you use the app for a business, or keep data about other people outside your own household, privacy law can also give you duties.
+JeffB Systems in the Netherlands makes the app, but does not receive, see or keep the data in it. You decide what you enter and what you share. If you use the app for a business, or keep data about other people outside your own household, privacy law can also give you duties.
 
 ## 3. What is stored
 

@@ -90,7 +90,7 @@ Both device checks must succeed before installation. Do not bind or attach the p
 
 ```bash
 cd ~/Development
-git clone https://github.com/JeffreyBoszhard/bosvoro-garage.git Bosvoro-Garage
+git clone https://github.com/JeffBSystems/bosvoro-garage.git Bosvoro-Garage
 cd Bosvoro-Garage
 unset BG_HOST_TESTS
 xtool-custom dev build
@@ -155,6 +155,6 @@ Set the trusted anisette URL again if required. You can put the PATH, library pa
 
 Run host tests with `bash Scripts/test.sh --parallel`. See [Testing.md](Testing.md). Linux tests do not establish iOS or real OBD hardware compatibility.
 
-Open an issue at https://github.com/JeffreyBoszhard/bosvoro-garage/issues. Include OS/WSL, Swift, SDK, Xtool and iOS versions, commit SHA, exact failing command and sanitized error. Never include Apple ID, tokens, certificates, device IDs, VIN, licence plates or private vehicle data.
+Open an issue at https://github.com/JeffBSystems/bosvoro-garage/issues. Include OS/WSL, Swift, SDK, Xtool and iOS versions, commit SHA, exact failing command and sanitized error. Never include Apple ID, tokens, certificates, device IDs, VIN, licence plates or private vehicle data.
 
 Verified maintainer environment on 25 December 2026: Ubuntu 24.04.5, WSL mirrored networking, iPhone iOS 27.0.1, custom Xtool and Windows Apple Devices socket. An earlier app installation succeeded. A fresh-machine bootstrap and current Beta hardware installation have not been independently reproduced.

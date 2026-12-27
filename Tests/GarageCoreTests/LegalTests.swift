@@ -1,5 +1,5 @@
-// Bosvoro Garage, a Bosvoro Automotive product. Made by Jeffrey Boszhard.
-// Copyright (C) 2026 Jeffrey Boszhard, https://github.com/JeffreyBoszhard/bosvoro-garage
+// Bosvoro Garage, a Bosvoro Automotive product. Made by JeffB Systems.
+// Copyright (C) 2026 JeffB Systems, https://github.com/JeffBSystems/bosvoro-garage
 // SPDX-License-Identifier: GPL-3.0-only
 // Free software under the GNU General Public License version 3, without any warranty; see LICENSE.
 // Additional terms under section 7: keep this notice and the credit to the maker and the brand, and mark changed versions; see NOTICE.md.
@@ -41,7 +41,7 @@ final class LegalTests: XCTestCase {
         for language in ReportLanguage.allCases where language != .en {
             for text in texts { XCTAssertNotEqual(text.text(language), text.key, "\(language)") }
             for text in [Legal.terms.first { $0.title.key == "Liability" }!.text, Legal.scannerTerms.first { $0.title.key == "Liability for the scanner" }!.text, Legal.scanner.last!] {
-                XCTAssertTrue(text.text(language).contains("Jeffrey Boszhard") && text.text(language).contains("Bosvoro Automotive"), "\(language)")
+                XCTAssertTrue(text.text(language).contains("JeffB Systems") && text.text(language).contains("Bosvoro Automotive"), "\(language)")
             }
         }
     }

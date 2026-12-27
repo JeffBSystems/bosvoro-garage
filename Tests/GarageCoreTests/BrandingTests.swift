@@ -1,5 +1,5 @@
-// Bosvoro Garage, a Bosvoro Automotive product. Made by Jeffrey Boszhard.
-// Copyright (C) 2026 Jeffrey Boszhard, https://github.com/JeffreyBoszhard/bosvoro-garage
+// Bosvoro Garage, a Bosvoro Automotive product. Made by JeffB Systems.
+// Copyright (C) 2026 JeffB Systems, https://github.com/JeffBSystems/bosvoro-garage
 // SPDX-License-Identifier: GPL-3.0-only
 // Free software under the GNU General Public License version 3, without any warranty; see LICENSE.
 // Additional terms under section 7: keep this notice and the credit to the maker and the brand, and mark changed versions; see NOTICE.md.
@@ -65,7 +65,7 @@ final class BrandingTests: StoreTestCase {
     func testNewFilesAndReportsCarryTheBrand() {
         XCTAssertTrue(Format.fileName("Bravo", date: Date()).hasPrefix("Bosvoro-Garage-Bravo-"))
         let log = DiagnosticsLog.report([], appVersion: "1.0", system: "iOS")
-        XCTAssertTrue(log.hasPrefix("Bosvoro Garage – diagnostics\nA Bosvoro Automotive product. Made by Jeffrey Boszhard\n"))
+        XCTAssertTrue(log.hasPrefix("Bosvoro Garage – diagnostics\nA Bosvoro Automotive product. Made by JeffB Systems\n"))
         for language in ReportLanguage.allCases { XCTAssertTrue(ModuleReport.footer(language).contains("Bosvoro Garage")) }
         XCTAssertEqual(ReportBuilder.tagline(.en), "Vehicle Management & Diagnostics")
     }
@@ -82,14 +82,14 @@ final class BrandingTests: StoreTestCase {
         XCTAssertGreaterThan(paths.count, 100)
         for path in paths where !allowed.contains(path) {
             let content = try text(path)
-            for old in ["Boszhard Garage", "BOSZHARD GARAGE", "BoszhardGarage", "Boszhard Connect", "nl.boszhard", "JeffreyBoszhard/boszhardgarage", "Revlo", "revlo"] { XCTAssertFalse(content.contains(old), "\(path): \(old)") }
+            for old in ["Boszhard Garage", "BOSZHARD GARAGE", "BoszhardGarage", "Boszhard Connect", "nl.boszhard", "Jeffrey Boszhard", "JeffreyBoszhard", "Revlo", "revlo"] { XCTAssertFalse(content.contains(old), "\(path): \(old)") }
         }
     }
 
     func testInfoAndLicense() throws {
         let info = try text("AppInfo.plist")
         XCTAssertTrue(info.contains("<key>CFBundleDisplayName</key><string>Bosvoro Garage</string>"))
-        XCTAssertTrue(info.contains("<key>CFBundleShortVersionString</key><string>1.5.10</string>"))
+        XCTAssertTrue(info.contains("<key>CFBundleShortVersionString</key><string>1.5.11</string>"))
         // De officiële tekst, letter voor letter; de extra voorwaarden staan in NOTICE.md.
         XCTAssertEqual(Attribution.fingerprint(Array(try text("LICENSE").utf8)), "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986")
         XCTAssertTrue(try text("THIRD-PARTY-NOTICES.md").contains("examples.json"))
@@ -105,7 +105,7 @@ final class BrandingTests: StoreTestCase {
         XCTAssertTrue(try text("NOTICE.md").contains("```text\n\(LicenseNote.terms)\n```"), "de extra voorwaarden staan in de app")
         for note in LicenseNote.others { XCTAssertEqual(URL(string: note.url)?.scheme, "https", note.name) }
         let notes = ReleaseNote.all
-        XCTAssertEqual(notes.map(\.version), ["V1.5.10", "V1.5.9.2", "V1.5.9.1", "V1.5.9", "V1.5.8", "V1.5.7", "V1.5.6", "V1.5.5", "V1.5.4", "V1.5.3", "V1.5.2", "V1.5.1", "V1.5", "V1.4.8", "V1.4.7", "V1.4.6", "V1.4.5", "V1.4.4", "V1.4.3", "V1.4.2", "V1.4.1", "V1.4", "V1.3", "V1.2", "V1.1.2", "V1.1.1", "V1.1", "V1.0.3", "V1.0.2", "V1.0.1", "V1.0", "V0.2.0", "V0.1.0"])
+        XCTAssertEqual(notes.map(\.version), ["V1.5.11", "V1.5.10", "V1.5.9.2", "V1.5.9.1", "V1.5.9", "V1.5.8", "V1.5.7", "V1.5.6", "V1.5.5", "V1.5.4", "V1.5.3", "V1.5.2", "V1.5.1", "V1.5", "V1.4.8", "V1.4.7", "V1.4.6", "V1.4.5", "V1.4.4", "V1.4.3", "V1.4.2", "V1.4.1", "V1.4", "V1.3", "V1.2", "V1.1.2", "V1.1.1", "V1.1", "V1.0.3", "V1.0.2", "V1.0.1", "V1.0", "V0.2.0", "V0.1.0"])
         XCTAssertTrue(try text("AppInfo.plist").contains("<string>\(notes[0].version.dropFirst())</string>"), "de nieuwste versie staat bovenaan")
         for note in notes {
             XCTAssertEqual(Set(note.items.map(\.id)).count, note.items.count, "\(note.version): dubbele titel")

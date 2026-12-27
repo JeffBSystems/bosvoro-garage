@@ -1,6 +1,6 @@
 # Testing
 
-## Status of V1.5.10
+## Status of V1.5.11
 
 | Check | Result |
 | --- | --- |
@@ -10,12 +10,13 @@
 | Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
 | Build and use of V1.5.9.2 (build 44) on an iPhone | **Not done yet**. PDF files are made by iOS, so for #91 and #95 only the contents and the source code are checked on Linux |
 | Build and use of V1.5.10 (build 45) on an iPhone | **Not done yet**. #98 to #102 are in screens and PDF files, which do not run on Linux: there only the logic behind them and the source code are checked |
+| Build and use of V1.5.11 (build 46) on an iPhone | **Not done yet** |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
-| Attribution and brand on GitHub | Checked on every push to `main` and every pull request since V1.5.9; the results are under [Actions](https://github.com/JeffreyBoszhard/bosvoro-garage/actions) |
+| Attribution and brand on GitHub | Checked on every push to `main` and every pull request since V1.5.9; the results are under [Actions](https://github.com/JeffBSystems/bosvoro-garage/actions) |
 | Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. On December 27, 2026 the first answer of the bank took 10 to 29 seconds from a server, and the same question again about half a second. In the app on an iPhone the rate was there "almost at once", as reported by the owner |
 | OBD2 with a real adapter and car | **Not done**, planned for December 28 or 29, 2026; so far only with a simulated adapter and a stand-in for CoreBluetooth |
-| Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 and V1.4.7 on December 26, 2026, and again on December 27 (that build finished with one warning, solved in V1.5.2), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
+| Compile with the iOS SDK, sign and install | Done by the owner, JeffB Systems, for V1.2 and V1.4.7 on December 26, 2026, and again on December 27 (that build finished with one warning, solved in V1.5.2), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Build and install of V1.5.6 (build 37) | Done by the owner on December 27, 2026, with their own xtool: built without warnings and installed on an iPhone. This says nothing yet about how the app works |
 | Build and use of V1.5.7 in the Swift 6 language mode | Built without errors or warnings and installed on an iPhone by the owner with Xtool (build 39, c885f9b, December 27, 2026). Use on the iPhone: partly done, see the checklist. The document scanner and live data in the background (#82) are still open. The first build of the owner with Xtool (build 38, December 27, 2026) stopped with three errors in `LiveActivityDisplay.swift`: a Live Activity may not go to another thread. Build 39 only passes its number. The core and its tests run in that mode on Linux; the interface, widgets and Live Activity are type checked in it against the stand-ins |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
@@ -69,7 +70,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `ExchangeRateTests.swift` covers both lists of exchange rates, rounding, old rates, the second source, stopping and what is sent, against a local server. With `BG_RATES` set to a folder with real files (`bank.csv`, `project.json`), it also reads those and compares them.
 
 `LegalTests.swift` checks that the terms, privacy policy and conditions in the app equal `TERMS.md`, `OBD2-TERMS.md`, `PRIVACY.md` and the README, that the scanner is off until every condition is accepted, and that no connection is possible while it is off.
-`IssueRegressionTests.swift` has the regression tests of [GitHub Issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues), by issue number. Each was first run on the unchanged code to show the bug. The OBD2 ones use the simulated adapter. Tests about dates are also worth running with another clock, such as `TZ=Pacific/Auckland`.
+`IssueRegressionTests.swift` has the regression tests of [GitHub Issues](https://github.com/JeffBSystems/bosvoro-garage/issues), by issue number. Each was first run on the unchanged code to show the bug. The OBD2 ones use the simulated adapter. Tests about dates are also worth running with another clock, such as `TZ=Pacific/Auckland`.
 `BluetoothTests.swift` runs the Bluetooth code of the app against `Tests/CoreBluetoothFake`, a small stand-in with the names of Apple's framework. It checks the logic of the app, not the behavior of iOS or an adapter.
 `BG_LONG_TESTS=300 Scripts/test.sh --filter testLongRealTimeLiveSession` measures live data in real time for that many seconds; without it, this test is skipped.
 `MileageTests.swift` covers the mileage history, the current mileage, corrections, distances, the tire history and the upgrade from schema 3.
@@ -89,7 +90,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `BrandingTests.swift` checks that the old name is only left where it is needed, that the bundle ID and data folder do not change by accident, that old backups and SQL exports can be restored, and that the logo in the app equals the files in `Branding`.
 `AttributionTests.swift` checks the copyright, maker credit and brand in the app and the documents, that the credits are visible, that PDF files only carry Bosvoro Garage, and that a failed check never stops the app (#88, reproduced on V1.5.8 first). The PDF files themselves are made by iOS, so on Linux only their texts and the source code are checked; see [NOTICE.md](../NOTICE.md).
 
-`Scripts/check-credits.sh` runs with every build and stops it if "Made by Jeffrey Boszhard" is missing in one of the places of `Scripts/credits.txt`. If you moved a screen or file, change its line there.
+`Scripts/check-credits.sh` runs with every build and stops it if "Made by JeffB Systems" is missing in one of the places of `Scripts/credits.txt`. If you moved a screen or file, change its line there.
 
 `PartScanTests.swift` covers barcodes, reading boxes, and parts from an invoice. `PartAuditTests.swift` has a regression test for the findings of the [third audit](Audits/3-Parts-and-Clearing.md) about parts, plus the upgrade from schema 12 to 13. `WorldwideTests.swift` covers other calendars, digits and ways to write amounts. `RegionTests.swift` covers countries, units, currency, amounts in every language, and which Autodoc page belongs to a part. `TranslationTests.swift` checks that every text exists in all languages with the same values and the right plural forms; it cannot tell whether a translation reads well.
 
@@ -106,7 +107,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] The same with the latest build, and check that every vehicle, photo and document is there
 - [ ] The new app asks for Bluetooth, camera and notifications itself, and the app lock can be turned on
 - [ ] The logo is sharp and readable on the lock screen, the empty dashboard and in Settings > About, in light and dark, and with the largest text
-- [ ] "Made by Jeffrey Boszhard" and "A Bosvoro Automotive product" are the last lines of lists and scroll along; they never cover a button, field or live value
+- [ ] "Made by JeffB Systems" and "A Bosvoro Automotive product" are the last lines of lists and scroll along; they never cover a button, field or live value
 - [ ] VoiceOver reads the logo once, as "Bosvoro Garage"
 - [ ] A PDF has the current logo with BOSVORO GARAGE at the top and Bosvoro Garage at the bottom, without the maker; nothing overlaps, in both languages
 - [ ] Load and remove demo data
@@ -153,7 +154,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] Make each PDF once in Dutch and once in English: headings, parts and page numbers follow the choice
 
 **Costs, archive and footer**
-- [ ] Footer: "Made by Jeffrey Boszhard" opens GitHub and "A Bosvoro Automotive product" opens the website, each only its own page; also in Arabic, with the largest text and with VoiceOver. On the lock screen both are plain text
+- [ ] Footer: "Made by JeffB Systems" opens GitHub and "A Bosvoro Automotive product" opens the website, each only its own page; also in Arabic, with the largest text and with VoiceOver. On the lock screen both are plain text
 - [ ] New maintenance and new diagnostic session: choose another vehicle and the mileage changes; type a mileage first and it stays
 - [ ] Archive a vehicle with a recurring expense: the app asks first, the expense ends today and the costs stay
 - [ ] Erase all data with the simulated adapter connected: it disconnects and the scanner screen is empty
@@ -163,7 +164,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5.10; the changelog shows V1.5.10, V1.5.9.2, V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.11; the changelog shows V1.5.11, V1.5.10, V1.5.9.2, V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -182,6 +183,11 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 - [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
+
+**V1.5.11**
+
+- [ ] Build with Xtool: no errors and no warnings, and it installs over the version before, with all data
+- [ ] Settings > About and the footers show "Made by JeffB Systems", without "Modified version" or "Unverified version", and a tap opens the new GitHub page
 
 **V1.5.10**
 
@@ -213,7 +219,7 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 **V1.5.9**
 
 - [ ] Build with Xtool: no errors and no warnings
-- [x] Settings > About shows the logo, "Made by Jeffrey Boszhard" and "A Bosvoro Automotive product", and **not** "Modified version" or "Unverified version" *(build 43, December 27, 2026, reported by the owner)*
+- [x] Settings > About shows the logo, "Made by JeffB Systems" and "A Bosvoro Automotive product", and **not** "Modified version" or "Unverified version" *(build 43, December 27, 2026, reported by the owner)*
 - [ ] Make an inspection report, a maintenance report, a sales dossier and one other report, and share each: only Bosvoro Garage at the top and bottom
 - [ ] The same for a scanned document. On a computer, the properties of these files show no author and no maker
 

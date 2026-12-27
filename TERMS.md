@@ -4,7 +4,7 @@ Version of December 27, 2026. The app shows the same text and asks you to accept
 
 ## 1. About these terms
 
-Bosvoro Garage is made by Jeffrey Boszhard in the Netherlands and is a Bosvoro Automotive product. The app is free of charge, and you use it under these terms. If you do not agree, do not use the app. If you are a minor, let a parent or guardian read and accept them with you. You can stop at any time by deleting the app.
+Bosvoro Garage is made by JeffB Systems in the Netherlands and is a Bosvoro Automotive product. The app is free of charge, and you use it under these terms. If you do not agree, do not use the app. If you are a minor, let a parent or guardian read and accept them with you. You can stop at any time by deleting the app.
 
 ## 2. What the app is for
 
@@ -36,7 +36,7 @@ The app comes as it is, without any warranty, as far as the law allows. Nobody p
 
 ## 9. Liability
 
-You use the app at your own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed to the app are not liable for damage from using the app or from not being able to use it. That includes damage to a car, adapter, iPhone or other property, lost data, repair costs, fines, a failed inspection, a wrong purchase and a wrong exchange rate.
+You use the app at your own risk. As far as the law allows, JeffB Systems, Bosvoro Automotive and everyone who contributed to the app are not liable for damage from using the app or from not being able to use it. That includes damage to a car, adapter, iPhone or other property, lost data, repair costs, fines, a failed inspection, a wrong purchase and a wrong exchange rate.
 
 ## 10. Your legal rights
 
@@ -44,7 +44,7 @@ Nothing in these terms excludes or limits liability where the law does not allow
 
 ## 11. Owner and license
 
-Copyright © 2026 Jeffrey Boszhard. The code is free software under the GNU General Public License, version 3, with additional terms. Nothing here limits the rights that license gives you, and for the code that license comes first. These terms are about the app as Jeffrey Boszhard shares it; someone who shares a changed version is responsible for that version. The Bosvoro names, logos and app icon are not part of the license, and the example photos have their own licenses.
+Copyright © 2026 JeffB Systems. The code is free software under the GNU General Public License, version 3, with additional terms. Nothing here limits the rights that license gives you, and for the code that license comes first. These terms are about the app as JeffB Systems shares it; someone who shares a changed version is responsible for that version. The Bosvoro names, logos and app icon are not part of the license, and the example photos have their own licenses.
 
 ## 12. Changes and applicable law
 

@@ -5,7 +5,7 @@
 | **Bosvoro Automotive** | Parent brand. Tagline: *Your vehicle. Under control.* |
 | **Bosvoro Garage** | Vehicle Management & Diagnostics; this app |
 | **Bosvoro Connect** | Future connected vehicle platform. Now: Boszhard Connect, a separate project that has not been changed |
-| **Made by Jeffrey Boszhard** | Developer credit |
+| **JeffB Systems** | The maker, shown as *Made by JeffB Systems* |
 
 Use *Bosvoro Garage* for the app. Use *Bosvoro Automotive* only for the parent brand, as in "A Bosvoro Automotive product".
 
@@ -22,8 +22,9 @@ There are two styles:
 | --- | --- |
 | `bosvoro-garage-emblem` | App icon, 1024×1024 without transparency or rounded corners. Copies are in `Resources` for Xtool and, at 512 pixels, in `Resources/Brand` of the app |
 | `bosvoro-garage-logo-detailed`, `bosvoro-garage-logo`, `bosvoro-garage-compact`, `bosvoro-garage-icon` | The app |
-| `bosvoro-garage-banner`, `bosvoro-garage-social-preview` (PNG only) | Top of the README, and the social preview on GitHub. Real screens of the app, with live data from the simulated adapter; only the status bar was drawn again |
+| `bosvoro-garage-banner`, `bosvoro-garage-social-preview` (PNG only) | Top of the README, and the social preview on GitHub. Real screens of the app, with live data from the simulated adapter; only the status bar and the name of the maker were drawn again |
 | `bosvoro-automotive-emblem`, `-logo-detailed`, `-logo`, `-icon` | Parent brand |
+| `jeffb-systems-emblem`, `-logo`, `-icon` | The maker: a J that ends in a connection point, with the curves of a B. The emblem is the profile picture on GitHub, and the logo is at the bottom of the README. Not used in the app, which shows the name as text |
 | `bosvoro-connect-concept-emblem`, `-logo-detailed`, `-logo`, `-icon` | Concepts for later, not used anywhere |
 
 Every logo and icon has a version `-on-light` and `-on-dark` with a transparent background. The SVG files are the source and need no font. The app draws the flat mark and the wordmark from the same shapes in `Domain/Brand.swift`; after changing an SVG, change that file too. A test compares the mark.
@@ -48,7 +49,7 @@ In the app, blue is the accent color. Backgrounds, bars and Liquid Glass stay th
 | `BrandCredit` | Lock screen (text only), start-up error, empty dashboard |
 | `PDFBranding` | PDF files: the emblem of the app with the wordmark BOSVORO GARAGE at the top and *Bosvoro Garage* at the bottom, nothing else. No maker, no parent brand and no author in the file properties |
 
-Tapping "Made by Jeffrey Boszhard" opens the GitHub profile, and "A Bosvoro Automotive product" opens `http://bosvoroautomotive.nl/`. In a version with another name or logo, "Modified version of Bosvoro Garage" is shown above them.
+Tapping "Made by JeffB Systems" opens the GitHub profile, and "A Bosvoro Automotive product" opens `http://bosvoroautomotive.nl/`. In a version with another name or logo, "Modified version of Bosvoro Garage" is shown above them.
 
 The names, credits and addresses are stored in `Domain/Attribution.swift` and once more in `CGarageSupport/attribution.c`, each checked with a fingerprint. If neither can be read, the app uses a readable copy and shows "Unverified version of Bosvoro Garage" above the credits; it never stops. What others may do with them is in [NOTICE.md](../NOTICE.md).
 

@@ -1,5 +1,5 @@
-// Bosvoro Garage, a Bosvoro Automotive product. Made by Jeffrey Boszhard.
-// Copyright (C) 2026 Jeffrey Boszhard, https://github.com/JeffreyBoszhard/bosvoro-garage
+// Bosvoro Garage, a Bosvoro Automotive product. Made by JeffB Systems.
+// Copyright (C) 2026 JeffB Systems, https://github.com/JeffBSystems/bosvoro-garage
 // SPDX-License-Identifier: GPL-3.0-only
 // Free software under the GNU General Public License version 3, without any warranty; see LICENSE.
 // Additional terms under section 7: keep this notice and the credit to the maker and the brand, and mark changed versions; see NOTICE.md.
@@ -30,6 +30,10 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.11", headline: "Made by JeffB Systems.", items: [
+            improved("person.crop.circle", "New name of the maker", "Bosvoro Garage is now made by JeffB Systems. It is the same maker with a new name and a new address on GitHub. Your data stays as it is."),
+            improved("doc.text", "License", "Still the GPL-3.0. The terms now say in more words that the credit to the maker stays visible in every copy and every new release."),
+        ]),
         ReleaseNote(version: "V1.5.10", headline: "No photo or document gets lost.", items: [
             fixed("photo.on.rectangle", "Photos and documents", "Save waits until a photo, scan or PDF is ready. Before, it could get lost without a message if you saved a new record too soon."),
             fixed("rectangle.grid.2x2", "Dashboard", "Active inspections always opens the active inspections, also if you used another filter before."),
@@ -236,7 +240,7 @@ struct ReleaseNote: Identifiable, Sendable {
             improved("archivebox", "Archive", "Archiving a vehicle stops its recurring expenses and keeps what was paid."),
             improved("exclamationmark.bubble", "Clearer errors", "What went wrong, whether your data was saved and what you can do."),
             improved("xmark.circle", "Stop and try again", "Backups, checks and exports can be cancelled, and photos that could not be added can be tried again."),
-            improved("link", "Links at the bottom", "Tap Jeffrey Boszhard for GitHub, or Bosvoro Automotive for the website."),
+            improved("link", "Links at the bottom", "Tap JeffB Systems for GitHub, or Bosvoro Automotive for the website."),
             fixed("eye.slash", "No false zeros", "A failed read never shows as zero costs, an empty list or a car without fault codes."),
             fixed("externaldrive.badge.checkmark", "Safer backup and restore", "Also when storage is full or files are missing."),
             fixed("checkmark.seal", "Many calculations", "Recurring expenses, cost per kilometer, fuel consumption, stock and reminders."),
@@ -295,15 +299,15 @@ struct LicenseNote: Identifiable, Sendable {
     /// De extra voorwaarden, gelijk aan NOTICE.md; een test bewaakt dat.
     static let terms = """
     Additional terms for Bosvoro Garage under section 7 of the GNU General Public License, version 3.
-    Copyright (C) 2026 Jeffrey Boszhard
+    Copyright (C) 2026 JeffB Systems
 
-    1. Attribution, section 7(b). Every copy and every work based on Bosvoro Garage must keep the copyright notices, the notice at the top of each source file, and these terms. If the work has a user interface, its legal notices must show this credit, clearly readable: "Based on Bosvoro Garage. Made by Jeffrey Boszhard. A Bosvoro Automotive product." The credit names https://github.com/JeffreyBoszhard/bosvoro-garage as its source. An unchanged copy keeps the credits that it already shows.
+    1. Attribution, section 7(b). Every copy and every work based on Bosvoro Garage must keep the copyright notices, the notice at the top of each source file, and these terms. If the work has a user interface, its legal notices must show this credit, clearly readable: "Based on Bosvoro Garage. Made by JeffB Systems. A Bosvoro Automotive product." The credit names https://github.com/JeffBSystems/bosvoro-garage as its source. An unchanged copy keeps the credits that it already shows. This applies to every copy and every new release, also under another name, in an app store or for money: the credit may not be removed, hidden, shortened or replaced.
 
     2. Origin, section 7(c). You may not misrepresent where Bosvoro Garage comes from. A changed version must be clearly marked as changed and as different from the original.
 
-    3. Publicity, section 7(d). You may not use the names Jeffrey Boszhard or Bosvoro Automotive to promote your version, other than for the credit above.
+    3. Publicity, section 7(d). You may not use the names JeffB Systems or Bosvoro Automotive to promote your version, other than for the credit above.
 
-    4. Names and logos, section 7(e). The license gives no rights under trademark law to the names Bosvoro, Bosvoro Garage and Bosvoro Automotive, the logos, the B mark or the app icon. A changed version needs its own name, logo and icon.
+    4. Names and logos, section 7(e). The license gives no rights under trademark law to the names Bosvoro, Bosvoro Garage, Bosvoro Automotive and JeffB Systems, the logos, the B mark or the app icon. A changed version needs its own name, logo and icon.
 
     5. Warranty and liability, section 7(a). Sections 15 and 16 of the license apply as far as the law allows. They do not exclude liability that the law does not allow to be excluded.
     """

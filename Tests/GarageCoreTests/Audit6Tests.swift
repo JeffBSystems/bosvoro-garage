@@ -1,5 +1,5 @@
-// Bosvoro Garage, a Bosvoro Automotive product. Made by Jeffrey Boszhard.
-// Copyright (C) 2026 Jeffrey Boszhard, https://github.com/JeffreyBoszhard/bosvoro-garage
+// Bosvoro Garage, a Bosvoro Automotive product. Made by JeffB Systems.
+// Copyright (C) 2026 JeffB Systems, https://github.com/JeffBSystems/bosvoro-garage
 // SPDX-License-Identifier: GPL-3.0-only
 // Free software under the GNU General Public License version 3, without any warranty; see LICENSE.
 // Additional terms under section 7: keep this notice and the credit to the maker and the brand, and mark changed versions; see NOTICE.md.
@@ -265,7 +265,7 @@ final class Audit6Tests: StoreTestCase {
     // MARK: Voettekst
 
     func testTheFooterLinks() {
-        XCTAssertEqual(Brand.developerPage, "https://github.com/JeffreyBoszhard"); XCTAssertEqual(Brand.website, "http://bosvoroautomotive.nl/")
+        XCTAssertEqual(Brand.developerPage, "https://github.com/JeffBSystems"); XCTAssertEqual(Brand.website, "http://bosvoroautomotive.nl/")
         for address in [Brand.developerPage, Brand.website] { XCTAssertNotNil(URL(string: address)?.host) }
         XCTAssertTrue(Brand.credit.contains(Brand.developer)); XCTAssertTrue(Brand.product.contains(Brand.parent))
     }

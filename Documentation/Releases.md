@@ -4,8 +4,9 @@ How an official release of Bosvoro Garage is made, and how anyone can check one.
 
 ## What is official
 
-- Only releases on [github.com/JeffreyBoszhard/bosvoro-garage](https://github.com/JeffreyBoszhard/bosvoro-garage/releases), approved by Jeffrey Boszhard
+- Only releases on [github.com/JeffBSystems/bosvoro-garage](https://github.com/JeffBSystems/bosvoro-garage/releases), approved by JeffB Systems
 - A release has the source code only. There is no ready-made app file. An `.ipa` that someone offers as Bosvoro Garage is not official
+- GitHub adds the file `Bosvoro-Garage-V….zip` to a release, with the source code of its tag. It is the same code as **Source code (zip)**, but GitHub counts how often it is downloaded
 - Whoever builds the app signs it with their own Apple ID. That signature says who built it, not that the code is original
 
 ## Status of the signatures
@@ -14,12 +15,12 @@ How an official release of Bosvoro Garage is made, and how anyone can check one.
 
 ## Check a release
 
-1. Open the tag on GitHub. A signed tag shows **Verified** with the account JeffreyBoszhard
+1. Open the tag on GitHub. A signed tag shows **Verified** with the account JeffBSystems
 2. Or check it yourself. GitHub lists the public signing keys of the account:
 
    ```sh
-   git clone https://github.com/JeffreyBoszhard/bosvoro-garage.git && cd bosvoro-garage
-   curl -s https://api.github.com/users/JeffreyBoszhard/ssh_signing_keys | grep '"key"' | sed 's/.*"key": "\(.*\)".*/release \1/' > /tmp/bosvoro-signers
+   git clone https://github.com/JeffBSystems/bosvoro-garage.git && cd bosvoro-garage
+   curl -s https://api.github.com/users/JeffBSystems/ssh_signing_keys | grep '"key"' | sed 's/.*"key": "\(.*\)".*/release \1/' > /tmp/bosvoro-signers
    git -c gpg.ssh.allowedSignersFile=/tmp/bosvoro-signers verify-tag V1.5.9
    ```
 
@@ -56,6 +57,14 @@ git push origin V1.5.9
 Push the signed tag first. Then choose that existing tag when you make the release on GitHub. A tag that GitHub makes itself while you publish is not signed.
 
 Never move or replace a tag that is published. Something wrong? Make the next version.
+
+## How often it is downloaded
+
+GitHub only counts files that were added to a release, not **Source code (zip)** or a `git clone`. When a release is published, `.github/workflows/downloads.yml` therefore adds the source code as `Bosvoro-Garage-V….zip`. The app itself counts and sends nothing.
+
+- **Everyone:** the badges at the top of the README, or `curl -s https://api.github.com/repos/JeffBSystems/bosvoro-garage/releases | grep -E '"(name|download_count)"'`
+- **Owner:** clones and visitors of the last 14 days are under **Insights > Traffic**
+- **A release from before this workflow:** **Actions > Countable download > Run workflow**, with its tag, such as V1.5.9.1. Counting starts at that moment
 
 ## Guard the main branch
 
