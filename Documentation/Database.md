@@ -46,7 +46,7 @@ Distances are always kilometers, fuel liters, and temperatures °C. `UnitSystem`
 | `tire_sets` | Tire sets; tread depths in tenths of a millimeter | Deleted with vehicle |
 | `service_templates` | Own standard services, for all vehicles | – |
 | `mileage_entries` | Readings entered by hand, or by changing the mileage of a vehicle | Deleted with vehicle |
-| `mileage_checks` | Verified or ignored readings, per source | Deleted with vehicle, or by trigger with the source |
+| `mileage_checks` | Verified or ignored readings, per source | Deleted with vehicle, by trigger with the source, or by the app when the mileage or the day of that reading changes |
 | `mileage_corrections` | Old and new value with the reason | Deleted with vehicle |
 | `tire_mounts` | Every period a tire set was on the car | Deleted with vehicle; kept when the set is deleted |
 | `parts` | Parts and fluids; quantities in thousandths of the unit | Cannot be deleted while used |

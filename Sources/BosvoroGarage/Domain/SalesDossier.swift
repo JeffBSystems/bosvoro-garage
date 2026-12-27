@@ -152,7 +152,7 @@ extension GarageStore {
     /// Foto's (of documenten) per onderdeel. Ook een ontbrekend bestand blijft als regel zichtbaar in de PDF.
     func files(_ owner: AttachmentOwner, documents: Bool = false) throws -> [UUID: [(url: URL, caption: String)]] {
         Dictionary(grouping: try all(Attachment.self, where: "owner_type = ?", [.text(owner.rawValue)], order: "created_at").filter { $0.isDocument == documents }, by: \.ownerId)
-            .mapValues { $0.map { (attachmentsDirectory.appendingPathComponent($0.fileName), $0.caption) } }
+            .mapValues { $0.map { (expectedURL($0), $0.caption) } }
     }
 
     func salesDossier(vehicleId: UUID, options: SalesDossier.Options) throws -> SalesDossier {

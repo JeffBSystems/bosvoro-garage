@@ -30,6 +30,13 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.9.2", headline: "More reliable PDF files, mileage and fuel use.", items: [
+            fixed("lock.doc", "Private notes", "A tool report without private details no longer has the notes of maintenance, inspections, calibrations and loans."),
+            fixed("doc.richtext", "PDF files", "A result stays visible next to a very long name, a missing or damaged photo is named, and two reports never replace each other."),
+            fixed("fuelpump", "Fuel use", "A refill without a mileage stays at its own time of the day. If the times and mileages of a day contradict each other, that stretch does not count."),
+            fixed("gauge.with.needle", "Mileage", "Change a verified or ignored reading and the app checks it again. Clear the mileage of a car and the app follows its history right away."),
+            fixed("checklist", "Hardware test (Beta)", "A live data log only passes if it is complete from the first to the last line."),
+        ]),
         ReleaseNote(version: "V1.5.9.1", headline: "The right logo in PDF files.", items: [
             fixed("doc.richtext", "Logo in PDF files", "Every page now has the current logo of Bosvoro Garage, the same as in the app."),
         ]),

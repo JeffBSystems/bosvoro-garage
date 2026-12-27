@@ -300,9 +300,9 @@ extension GarageStore {
     // MARK: PDF
 
     func stagedFiles(of owner: AttachmentOwner, _ id: UUID, _ t: ReportLanguage) throws -> [ReportBlock] {
-        try photos(owner, id).sorted { PhotoStage.allCases.firstIndex(of: $0.stage)! < PhotoStage.allCases.firstIndex(of: $1.stage)! }.compactMap { photo in
+        try photos(owner, id).sorted { PhotoStage.allCases.firstIndex(of: $0.stage)! < PhotoStage.allCases.firstIndex(of: $1.stage)! }.map { photo in
             let parts = [photo.stage == .none ? "" : photo.stage.label(t), photo.caption].filter { !$0.isEmpty }
-            return fileURL(photo).map { .photo($0, caption: parts.joined(separator: " – ")) }
+            return .photo(expectedURL(photo), caption: parts.joined(separator: " – "))
         }
     }
 

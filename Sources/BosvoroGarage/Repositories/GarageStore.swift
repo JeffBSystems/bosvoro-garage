@@ -151,7 +151,8 @@ final class GarageStore: @unchecked Sendable {
             INSERT INTO \(T.table) (\(columns.joined(separator: ", "))) VALUES (\(columns.map { _ in "?" }.joined(separator: ", ")))
             ON CONFLICT(id) DO UPDATE SET \(columns.filter { $0 != "id" }.map { "\($0) = excluded.\($0)" }.joined(separator: ", "))
             """
-            try db.transaction {
+            try transaction {
+                try dropOutdatedChecks(records)
                 try db.runMany(sql, records.map { record in
                     let row = try RowCoding.encode(record)
                     // Dezelfde grens als bij het terugzetten, zodat een back-up van bewaarde gegevens altijd bruikbaar is.
@@ -544,6 +545,9 @@ final class GarageStore: @unchecked Sendable {
         let url = attachmentsDirectory.appendingPathComponent(attachment.fileName)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
+
+    /// Waar het bestand hoort te staan, ook als het er niet is. Een onveilige naam wijst nooit buiten de map met bijlagen; zo'n naam zonder extensie bestaat niet.
+    func expectedURL(_ attachment: Attachment) -> URL { attachmentsDirectory.appendingPathComponent(Self.isSafeFileName(attachment.fileName) ? attachment.fileName : "missing") }
 
     static func isSafeFileName(_ name: String) -> Bool {
         name.range(of: "^[A-Za-z0-9][A-Za-z0-9_-]*\\.[A-Za-z0-9]{1,8}\\z", options: .regularExpression) != nil && name.utf8.count <= 128

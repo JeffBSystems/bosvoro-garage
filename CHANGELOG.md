@@ -2,6 +2,27 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.9.2
+
+### PDF files
+
+- **Private notes:** a tool report without private details no longer has the notes of maintenance, inspections, calibrations and loans. The kind of work and the date stay ([#90](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/90))
+- **Results:** a check or defect with a very long name keeps its result, such as failed, if the name goes on to the next page ([#91](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/91))
+- **Missing photos:** a report now says so if a photo of a tool, part, project, procedure or pre-trip check is missing or damaged, instead of leaving it out ([#95](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/95))
+- **Files:** every PDF gets its own place, so two reports of the same inspection never replace each other. If a new file cannot be put in place, the old one stays ([#96](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/96))
+
+### Mileage and fuel
+
+- **Fuel use:** a refill without a mileage now stays at its own time of the day. If the times and mileages of a day contradict each other, that stretch does not count, instead of giving a wrong number ([#92](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/92))
+- **Verified readings:** **Verified** and **Ignored** belong to one mileage on one day. If you change either of them, the app checks the reading again. Changing only text keeps your choice ([#93](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/93))
+- **Clearing the mileage:** the app then follows the mileage history right away. Without a history it stays unknown ([#94](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/94))
+
+### OBD2 (Beta)
+
+- **Hardware test:** a live data log only passes if it also has its first line and the times never go back ([#62](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/62))
+
+Your data stays as it is. A reading that you verified before and changed later stays verified, because the app cannot see that afterwards. You can check it in the mileage history.
+
 ## V1.5.9.1
 
 - **PDF files:** the top of every page now has the current logo of Bosvoro Garage, the same as in the app, instead of the old flat one ([#89](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/89))

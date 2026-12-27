@@ -105,7 +105,7 @@ extension Tool: DescribedRecord {
         var fields = reportFields(t, includePrivate: includePrivate, skipping: ["Name"])
         if includePrivate, status == .borrowed, !borrowedTo.isEmpty { fields.append(.init(t("Lent to", "Uitgeleend aan"), borrowedTo)) }
         let history = events.filter { includePrivate || ($0.kind != .borrowed && $0.kind != .returned) }.map { event -> ReportBlock.Field in
-            let text = [event.kind.label(t), event.note, includePrivate ? event.cost.map { Money.format($0) } ?? "" : ""].filter { !$0.isEmpty }
+            let text = [event.kind.label(t), includePrivate ? event.note : "", includePrivate ? event.cost.map { Money.format($0) } ?? "" : ""].filter { !$0.isEmpty }
             return .init(Format.date(event.date, t), text.joined(separator: " · "))
         }
         return [.subheading(name), .fields(fields + history)] + photos

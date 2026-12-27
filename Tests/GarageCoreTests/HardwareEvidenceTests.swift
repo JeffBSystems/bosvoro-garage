@@ -182,7 +182,7 @@ final class HardwareEvidenceTests: StoreTestCase {
 
     /// Na een onderbreking heeft een meting twee bestanden, en die moeten samen kloppen.
     @MainActor func testEveryLogFileOfTheMeasurementCounts() async throws {
-        let head = "seconds,time,type,name,value,unit,module,response_ms\n", row = "0.1,2026-12-27T10:00:00Z,sample,Engine RPM,850,rpm,7E8,20\n", end = "0.3,2026-12-27T10:00:01Z,stop,stopped,,,,\n"
+        let head = "seconds,time,type,name,value,unit,module,response_ms\n0.0,2026-12-27T10:00:00Z,start,,,,,\n", row = "0.1,2026-12-27T10:00:00Z,sample,Engine RPM,850,rpm,7E8,20\n", end = "0.3,2026-12-27T10:00:01Z,stop,stopped,,,,\n"
         func check(_ files: [String?], samples: Int, isIncomplete: Bool = false) async throws -> OBDTestRun.Result? {
             let car = SlowCar(), test = hardwareTest(car, OBDHistory()), urls = files.indices.map { directory.appendingPathComponent("live-\($0).csv") }
             var session = OBDLiveSession(isSimulated: false, adapter: "OBDII")

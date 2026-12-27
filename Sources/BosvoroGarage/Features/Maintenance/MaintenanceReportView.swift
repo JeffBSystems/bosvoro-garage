@@ -86,7 +86,7 @@ extension ReportService {
         if selection != nil, chosen.isEmpty { throw GarageError("Choose at least one service.") }
         let single = selection != nil && chosen.count == 1 ? chosen[0] : nil
         let title = single?.kind.label(t) ?? t("Maintenance overview", "Onderhoudsoverzicht"), name = "\(single?.title(t) ?? t("Maintenance", "Onderhoud")) \(vehicle.title)"
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(Format.fileName(name, date: Date()) + ".pdf")
+        let url = try PDFExport.location(Format.fileName(name, date: Date()))
         try PDFRenderer(footer: MaintenanceReport.footer(t), language: t).render(report.blocks(), title: title, subtitle: "\(vehicle.title) · \(t("created on", "gemaakt op")) \(Format.date(Date(), t))", to: url)
         return url
     }

@@ -15,7 +15,7 @@ extension GarageStore {
         func load<T: MileageBearing>(_ type: T.Type) throws -> [MileageReading] {
             try all(type, where: "vehicle_id = ?", [.text(vehicle.id.uuidString)]).flatMap(\.mileageReadings)
         }
-        var readings = MaintenanceRecord.reading(.purchase, vehicle.id, vehicle.purchaseDate, vehicle.purchaseMileage, "Purchase")
+        var readings = Self.purchase(vehicle)
         for type in Self.mileageTypes { readings += try load(type) }
         // Is een project onderhoud geworden, dan geldt de stand van het onderhoud; anders staat dezelfde stand er twee keer.
         // Is het project daarna heropend en later nog eens afgerond, dan is dat wel een nieuwe stand.
@@ -27,6 +27,24 @@ extension GarageStore {
         let checks = Dictionary(try all(MileageCheck.self, where: "vehicle_id = ?", [.text(vehicle.id.uuidString)])
             .map { ("\($0.source.rawValue).\($0.sourceId.uuidString)", $0.status) }, uniquingKeysWith: { first, _ in first })
         return readings.map { var reading = $0; reading.status = checks[$0.id] ?? .unverified; return reading }
+    }
+
+    private static func purchase(_ vehicle: Vehicle) -> [MileageReading] { MaintenanceRecord.reading(.purchase, vehicle.id, vehicle.purchaseDate, vehicle.purchaseMileage, "Purchase") }
+
+    /// Een oordeel (gecontroleerd of telt niet mee) hoort bij één stand op één dag. Verandert een van de twee, dan vervalt het en controleert de app de stand opnieuw.
+    func dropOutdatedChecks<T: Record>(_ records: [T]) throws {
+        func readings(_ record: T) -> [MileageReading]? { (record as? any MileageBearing)?.mileageReadings ?? (record as? Vehicle).map(Self.purchase) }
+        for record in records {
+            guard let new = readings(record) else { return }
+            let checks = try all(MileageCheck.self, where: "source_id = ?", [.text(record.id.uuidString)])
+            guard !checks.isEmpty, let old = try find(T.self, record.id).flatMap(readings) else { continue }
+            func value(_ readings: [MileageReading], _ source: MileageSource) -> [AnyHashable]? {
+                readings.first { $0.source == source }.map { [$0.mileage, Calendar.garage.startOfDay(for: $0.date)] }
+            }
+            for check in checks where value(old, check.source) != value(new, check.source) {
+                try sync { try $0.run("DELETE FROM mileage_checks WHERE id = ?", [.text(check.id.uuidString)]) }
+            }
+        }
     }
 
     func mileageHistory(of vehicle: Vehicle) throws -> MileageHistory { MileageHistory(try mileageReadings(of: vehicle)) }
@@ -60,7 +78,8 @@ extension GarageStore {
                 vehicle.baseMileage = nil
                 try saveAll([vehicle])
                 if let entry { try sync { try $0.run("DELETE FROM mileage_entries WHERE id = ?", [.text(entry.id.uuidString)]) } }
-                return
+                // Alleen de zelf ingevulde stand is weg. Wat in de historie staat, geldt meteen weer.
+                return try refreshMileage(of: vehicle.id)
             }
             var updated = entry ?? MileageEntry(vehicleId: vehicle.id, source: .vehicle)
             (updated.mileage, updated.updatedAt) = (mileage, Date())
@@ -89,8 +108,8 @@ extension GarageStore {
         }
     }
 
-    /// Verbetert de stand in het bronrecord zelf en bewaart de oude waarde met de uitleg.
-    func correctMileage(_ reading: MileageReading, vehicle id: UUID, to mileage: Int, reason: String) throws {
+    /// Verbetert de stand in het bronrecord zelf en bewaart de oude waarde met de uitleg. Een oordeel over de oude stand vervalt; `status` is wat de eigenaar voor de nieuwe koos.
+    func correctMileage(_ reading: MileageReading, vehicle id: UUID, to mileage: Int, reason: String, status: MileageStatus = .unverified) throws {
         func correct<T: MileageBearing>(_ type: T.Type) throws -> Bool {
             guard var record = try find(type, reading.sourceId), record.mileageReadings.contains(where: { $0.id == reading.id }) else { return false }
             record.setMileage(mileage, for: reading.source)
@@ -107,7 +126,7 @@ extension GarageStore {
                 guard try Self.mileageTypes.contains(where: { try correct($0) }) else { throw GarageError("This reading no longer exists.", .itemGone) }
             }
             try save(MileageCorrection(vehicleId: id, source: reading.source, sourceId: reading.sourceId, previousMileage: reading.mileage, newMileage: mileage, reason: reason))
-            try refreshMileage(of: id)
+            try setMileageStatus(MileageReading(source: reading.source, sourceId: reading.sourceId, date: reading.date, mileage: mileage, title: reading.title), vehicle: id, status)
         }
     }
 

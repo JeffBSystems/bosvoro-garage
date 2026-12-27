@@ -50,7 +50,7 @@ struct ModuleReportView: View {
 extension ReportService {
     static func create(_ report: ModuleReport, options: ModuleReport.Options, store: GarageStore) throws -> URL {
         let t = options.language, content = try store.content(of: report, options)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(Format.fileName("\(content.title) \(content.subject)", date: Date()) + ".pdf")
+        let url = try PDFExport.location(Format.fileName("\(content.title) \(content.subject)", date: Date()))
         let subtitle = [content.subject, Format.date(Date(), t)].filter { !$0.isEmpty }.joined(separator: " · ")
         try PDFRenderer(footer: ModuleReport.footer(t), language: t).render(content.blocks, title: content.title, subtitle: subtitle, to: url)
         return url

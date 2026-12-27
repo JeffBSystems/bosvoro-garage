@@ -60,7 +60,7 @@ enum ReportService {
             input.itemPhotos = try photos(.inspectionItem, store: store)
             input.defectPhotos = try photos(.defect, store: store)
         }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(Format.fileName(vehicle.title, date: inspection.date) + ".pdf")
+        let url = try PDFExport.location(Format.fileName("\(kind.label(language)) \(vehicle.title)", date: inspection.date))
         try PDFRenderer(footer: ReportBuilder.footer(language), language: language).render(ReportBuilder.build(kind, input), title: kind.label(language), subtitle: "\(vehicle.title) · \(Format.date(inspection.date, language))", to: url)
         return url
     }

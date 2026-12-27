@@ -201,8 +201,8 @@ struct MileageReadingView: View {
     private func save() {
         do {
             try model.store.transaction {
-                if isCorrection, let corrected { try model.store.correctMileage(reading, vehicle: vehicleId, to: corrected, reason: reason.trimmed) }
-                if status != reading.status { try model.store.setMileageStatus(reading, vehicle: vehicleId, status) }
+                if isCorrection, let corrected { try model.store.correctMileage(reading, vehicle: vehicleId, to: corrected, reason: reason.trimmed, status: status) }
+                else if status != reading.status { try model.store.setMileageStatus(reading, vehicle: vehicleId, status) }
             }
             model.reload()
             Haptics.success()

@@ -72,8 +72,7 @@ struct FuelStatistics {
         self.family = family
         let readings = (history?.readings ?? []).filter { $0.source == .fuel }
         let unusable = Set(readings.filter { $0.status == .ignored || history?.concerns[$0.id] != nil }.map(\.sourceId)), verified = Set(readings.filter { $0.status == .verified }.map(\.sourceId))
-        let sorted = all.map { ($0, calendar.startOfDay(for: $0.date)) }
-            .sorted { ($0.1, $0.0.mileage ?? 0, $0.0.date, $0.0.createdAt) < ($1.1, $1.0.mileage ?? 0, $1.0.date, $1.0.createdAt) }.map(\.0)
+        let (sorted, uncertain) = Self.ordered(all, unusable: unusable, calendar: calendar)
         entries = sorted.filter { $0.kind.family == family }
         counted = entries.filter(\.isPlausible)
         implausible = entries.count - counted.count
@@ -82,6 +81,7 @@ struct FuelStatistics {
         var isRunning = false
         func restart() { (start, previous, isRunning) = (nil, nil, false) }
         for entry in sorted {
+            if uncertain.contains(entry.id) { restart() }
             // Rijden op een andere brandstof maakt de afstand onbruikbaar voor deze soort.
             guard entry.kind.family == family, entry.isPlausible else { restart(); continue }
             if entry.missedPrevious { restart() }
@@ -103,6 +103,25 @@ struct FuelStatistics {
             (start, used) = (mileage, 0)
         }
         (self.segments, self.distances, self.doubtful) = (segments, distances, doubtful)
+    }
+
+    /// Per dag op kilometerstand. Een beurt zonder bruikbare stand komt op zijn tijd ertussen. Spreken de tijden en de standen van die dag elkaar tegen, dan is
+    /// niet te zeggen bij welk stuk hij hoort: alle stukken waar hij in kan zitten, zijn `uncertain` en tellen niet mee.
+    private static func ordered(_ all: [FuelEntry], unusable: Set<UUID>, calendar: Calendar) -> (entries: [FuelEntry], uncertain: Set<UUID>) {
+        var entries: [FuelEntry] = [], uncertain: Set<UUID> = []
+        for (_, day) in Dictionary(grouping: all, by: { calendar.startOfDay(for: $0.date) }).sorted(by: { $0.key < $1.key }) {
+            func isPlaced(_ entry: FuelEntry) -> Bool { entry.mileage != nil && !unusable.contains(entry.id) }
+            let placed = day.filter(isPlaced).sorted { ($0.mileage ?? 0, $0.date, $0.createdAt) < ($1.mileage ?? 0, $1.date, $1.createdAt) }
+            var slots = Array(repeating: [FuelEntry](), count: placed.count + 1)
+            for entry in day.filter({ !isPlaced($0) }).sorted(by: { ($0.date, $0.createdAt) < ($1.date, $1.createdAt) }) {
+                func isLater(_ other: FuelEntry) -> Bool { (other.date, other.createdAt) > (entry.date, entry.createdAt) }
+                let first = placed.firstIndex(where: isLater) ?? placed.count, last = placed.lastIndex { !isLater($0) }.map { $0 + 1 } ?? 0
+                slots[last].append(entry)
+                if first < last { uncertain.formUnion([entry.id] + placed[first..<last].map(\.id)) }
+            }
+            for (index, slot) in slots.enumerated() { entries += slot + (index < placed.count ? [placed[index]] : []) }
+        }
+        return (entries, uncertain)
     }
 
     static func families(_ entries: [FuelEntry]) -> [FuelKind] { FuelKind.allCases.filter { kind in entries.contains { $0.kind.family == kind } } }

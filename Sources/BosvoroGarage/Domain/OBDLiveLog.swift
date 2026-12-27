@@ -28,18 +28,19 @@ final class OBDLiveLog {
     /// Vaste tekst; ook buiten de hoofdthread te lezen, net als `samples(in:)`.
     nonisolated static let header = "seconds,time,type,name,value,unit,module,response_ms"
 
-    /// Hoeveel metingen er in een afgerond logboek staan. `nil` als er iets ontbreekt: de kop, een heel veld, het einde van een regel of de laatste regel `stop`.
+    /// Hoeveel metingen er in een afgerond logboek staan. `nil` als er iets ontbreekt: de kop, de eerste regel `start`, een heel veld, het einde van een regel of de laatste regel `stop`.
     /// Een getal dat halverwege is afgebroken is nog steeds een getal; alleen het einde van de regel laat zien dat het er helemaal staat.
     nonisolated static func samples(in text: String) -> Int? {
-        guard let rows = rows(text), rows.count >= 2, rows[0].joined(separator: ",") == header, rows[rows.count - 1].count == 8, rows[rows.count - 1][2] == "stop" else { return nil }
-        var count = 0
+        guard let rows = rows(text), rows.count >= 3, rows[0].joined(separator: ",") == header, rows[1].count == 8, rows[1][2] == "start", rows[rows.count - 1].count == 8, rows[rows.count - 1][2] == "stop" else { return nil }
+        var count = 0, last = 0.0
         for (index, row) in rows.enumerated().dropFirst() {
-            guard row.count == 8, let seconds = Double(row[0]), seconds >= 0, !row[1].isEmpty else { return nil }
+            guard row.count == 8, let seconds = Double(row[0]), seconds.isFinite, seconds >= last, !row[1].isEmpty else { return nil }
+            last = seconds
             switch row[2] {
             case "sample": guard !row[3].isEmpty, !row[4].isEmpty, let time = Int(row[7]), time >= 0 else { return nil }; count += 1
             case "no value": guard !row[3].isEmpty, Int(row[7]) != nil else { return nil }
-            case "start": guard index == 1 else { return nil }
-            case "stop": guard index == rows.count - 1 else { return nil }
+            case "start": guard index == 1, row[4...].allSatisfy(\.isEmpty) else { return nil }
+            case "stop": guard index == rows.count - 1, row[4...].allSatisfy(\.isEmpty) else { return nil }
             default: return nil
             }
         }

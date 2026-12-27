@@ -33,8 +33,7 @@ struct PDFRenderer {
             try renderer(title).writePDF(to: partial) { draw(blocks, title: title, subtitle: subtitle, context: $0, pages: count, total: total) }
             guard let made = StoredPDF(url: partial), made.pageCount == total else { throw GarageError("The PDF is not complete.", .pdfFailed, detail: "expected \(total) pages") }
             FileProtection.protect(partial, "report")
-            if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
-            try FileManager.default.moveItem(at: partial, to: url)
+            try PDFExport.install(partial, at: url)
         } catch {
             if FileManager.default.fileExists(atPath: partial.path) { Diagnostics.tidy("Remove unfinished PDF") { try FileManager.default.removeItem(at: partial) } }
             let cause = GarageError.from(error, "Create a PDF")
@@ -155,16 +154,16 @@ struct PDFRenderer {
                 case .fail: UIColor(red: 0.75, green: 0.1, blue: 0.1, alpha: 1)
                 default: .darkGray
                 }
-                let start = y, startPage = pages.value
+                // Eerst de uitkomst, naast de eerste regel van de naam: een lange naam kan daarna op een volgende bladzijde verdergaan.
+                text("\(marker) \(label)", .systemFont(ofSize: 10, weight: .semibold), color).draw(at: CGPoint(x: isMirrored ? margin : page.width - margin - 140, y: y))
                 flow(text(name, .systemFont(ofSize: 10, weight: .medium)), x: isMirrored ? margin + 150 : margin, width: width - 150)
-                if startPage == pages.value {
-                    text("\(marker) \(label)", .systemFont(ofSize: 10, weight: .semibold), color).draw(at: CGPoint(x: isMirrored ? margin : page.width - margin - 140, y: start))
-                }
                 if !details.isEmpty { flow(text(details, .systemFont(ofSize: 9), .darkGray), x: margin + 10, width: width - 20) }
                 y += 5
             case .photo(let url, let caption):
                 guard let size = PhotoProcessor.size(at: url) else {
-                    flow(text(language("Photo missing", "Foto ontbreekt") + ": \(caption)", .italicSystemFont(ofSize: 9), .gray), x: margin + 10, width: width - 20)
+                    // Het bestand is weg, of het staat er nog maar is geen leesbare foto.
+                    let problem = FileManager.default.fileExists(atPath: url.path) ? language("Photo damaged", "Foto beschadigd") : language("Photo missing", "Foto ontbreekt")
+                    flow(text(problem + ": \(caption)", .italicSystemFont(ofSize: 9), .gray), x: margin + 10, width: width - 20)
                     continue
                 }
                 let scale = min(240 / size.width, 200 / size.height)

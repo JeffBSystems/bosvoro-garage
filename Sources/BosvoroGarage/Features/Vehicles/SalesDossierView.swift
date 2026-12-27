@@ -85,7 +85,7 @@ extension ReportService {
     static func createDossier(vehicleId: UUID, options: SalesDossier.Options, store: GarageStore) throws -> URL {
         let t = options.language, dossier = try store.salesDossier(vehicleId: vehicleId, options: options)
         let title = t("Sales dossier", "Verkoopdossier"), name = dossier.vehicle.title
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(Format.fileName("\(title) \(name)", date: Date()) + ".pdf")
+        let url = try PDFExport.location(Format.fileName("\(title) \(name)", date: Date()))
         try PDFRenderer(footer: SalesDossier.footer(t), language: t).render(dossier.blocks(), title: name, subtitle: "\(title) · \(Format.date(Date(), t))", to: url)
         return url
     }

@@ -98,8 +98,9 @@ extension GarageStore {
         return record
     }
 
+    /// Ook een ontbrekende foto komt in het rapport; de PDF noemt dan dat hij er niet is.
     func files(of owner: AttachmentOwner, _ id: UUID) throws -> [ReportBlock] {
-        try photos(owner, id).compactMap { photo in fileURL(photo).map { .photo($0, caption: photo.caption) } }
+        try photos(owner, id).map { .photo(expectedURL($0), caption: $0.caption) }
     }
 
     func content(of report: ModuleReport, _ options: ModuleReport.Options) throws -> ModuleReport.Content {
