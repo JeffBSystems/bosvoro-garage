@@ -6,8 +6,8 @@
 | --- | --- |
 | Core tests on Linux (Swift 6.2.4 and 6.4.3) | 861 of 864 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.9.1; the export of texts to translate; and real files with exchange rates) |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
-| Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). Nothing else of V1.5.8 and V1.5.9 has been reported yet |
-| Build and use of V1.5.9.1 (build 43) on an iPhone | **Not done yet**. PDF files are made by iOS, so on Linux only the sizes, the shapes and the source code are checked, and a preview of the top of a page was made with the same sizes and shapes in a browser |
+| Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). The rest was checked with V1.5.9.1 |
+| Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Attribution and brand on GitHub | Checked on every push to `main` and every pull request since V1.5.9; the results are under [Actions](https://github.com/JeffreyBoszhard/bosvoro-garage/actions) |
@@ -184,28 +184,28 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 **V1.5.9.1**
 
 - [ ] Build with Xtool: no errors and no warnings, and it installs over the version before
-- [ ] Make each of these and look at the top of every page: inspection report (three kinds), maintenance report, sales dossier, and a report of costs, mileage, parts and tools. The logo is the one of the app, sharp and not stretched, and nothing overlaps (#89)
+- [x] Make each of these and look at the top of every page: inspection report (three kinds), maintenance report, sales dossier, and a report of costs, mileage, parts and tools. The logo is the one of the app, sharp and not stretched, and nothing overlaps (#89) *(build 43, December 27, 2026, reported by the owner)*. Not said: which kinds of report
 - [ ] The same in Arabic, and for a report of more pages with photos and an added PDF
 - [ ] The properties of these files still show no author and no maker
 
 **V1.5.9**
 
 - [ ] Build with Xtool: no errors and no warnings
-- [ ] Settings > About shows the logo, "Made by Jeffrey Boszhard" and "A Bosvoro Automotive product", and **not** "Modified version" or "Unverified version"
+- [x] Settings > About shows the logo, "Made by Jeffrey Boszhard" and "A Bosvoro Automotive product", and **not** "Modified version" or "Unverified version" *(build 43, December 27, 2026, reported by the owner)*
 - [ ] Make an inspection report, a maintenance report, a sales dossier and one other report, and share each: only Bosvoro Garage at the top and bottom
 - [ ] The same for a scanned document. On a computer, the properties of these files show no author and no maker
 
 **V1.5.8**
 
-Make a full backup first. Nothing below has been done yet.
+Make a full backup first.
 
 - [ ] Build with Xtool: no errors and no warnings
-- [ ] Installing over V1.5.7 keeps your vehicles and photos, and the Home Screen widgets still show the right data (#84)
+- [x] Installing over V1.5.7 keeps your vehicles and photos, and the Home Screen widgets still show the right data (#84) *(build 43, December 27, 2026, reported by the owner)*. Installed over a later version
 - [ ] Settings > Widgets shows no warning about an App Group
 - [ ] Make a report, and import a PDF invoice and a document (#85, #87)
 - [ ] Import a full backup, and an SQL file
 - [ ] Look up an exchange rate, then **Erase all data**: the first screen says that it worked (#86)
-- [ ] Simulated adapter: go to the Home Screen and watch the widget for three minutes, then disconnect: it no longer says live (#82)
+- [x] Simulated adapter: go to the Home Screen and watch the widget for three minutes, then disconnect: it no longer says live (#82) *(build 43, December 27, 2026, reported by the owner)*. Disconnecting was not reported
 
 **V1.5.7, Swift 6**
 
