@@ -67,7 +67,7 @@ There is also an older private board. It is history: do not change it, copy from
 
 - Changelogs show only the version and what changed, without a label such as "in development". OBD2 keeps the word Beta until the owner has confirmed it with a real adapter and car
 - V1.0 is the starting point. It holds everything that was numbered V3.0 to V4.0.4 before; only V0.1.0 and V0.2.0 keep their own number
-- Small improvements and fixes: V1.0.1, V1.0.2, … V1.0.10, V1.0.11
+- Small improvements and fixes: V1.0.1, V1.0.2, … V1.0.10, V1.0.11. A fourth number, such as V1.5.9.1, only when the owner asks for it
 - Larger feature updates: V1.1. Major updates: V2.0
 - Raise the version in `AppInfo.plist`, `LiveInfo.plist`, `Domain/ReleaseNotes.swift` and `CHANGELOG.md` together. Build numbers are not shown in the app
 

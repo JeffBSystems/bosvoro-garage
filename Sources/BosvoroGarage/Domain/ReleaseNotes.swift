@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.9.1", headline: "The right logo in PDF files.", items: [
+            fixed("doc.richtext", "Logo in PDF files", "Every page now has the current logo of Bosvoro Garage, the same as in the app."),
+        ]),
         ReleaseNote(version: "V1.5.9", headline: "Cleaner PDF files.", items: [
             improved("doc.richtext", "PDF files", "Every report, dossier and scan now only carries the name Bosvoro Garage."),
             fixed("lock.open", "Always your data", "The app no longer stops at the start if it cannot read its own name and links. It says so, and everything else keeps working."),

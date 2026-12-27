@@ -52,7 +52,7 @@ You keep the copyright on what you contribute. By contributing, you say that you
 
 "Made by Jeffrey Boszhard" and "A Bosvoro Automotive product" are part of the app, its text reports and its error log. The app compares these texts, its name, its logo and the picture of its icon with a fingerprint. If the name or logo was changed, it says that it is a modified version. If the texts themselves cannot be checked, the credits stay and it says that it is an unverified version. This check never touches your data, never locks or stops the app and sends nothing.
 
-PDF files only carry the name Bosvoro Garage and its mark, without the maker or Bosvoro Automotive. Jeffrey Boszhard decided that on December 27, 2026: a PDF is about your car, and often goes to someone else.
+PDF files only carry the name Bosvoro Garage and its logo, without the maker or Bosvoro Automotive. Jeffrey Boszhard decided that on December 27, 2026: a PDF is about your car, and often goes to someone else.
 
 The build stops with an error if "Made by Jeffrey Boszhard" is missing in one of the places listed in `Scripts/credits.txt`, or if a source file does not have the notice. GitHub also checks that the logos, the app icon and the license are the original files; that does not stop a build, because a changed version needs its own. Changing or removing these checks does not change the terms above.
 

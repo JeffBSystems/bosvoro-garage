@@ -14,6 +14,7 @@ struct PDFRenderer {
     var language = ReportLanguage.en
     private let page = CGRect(x: 0, y: 0, width: 595.2, height: 841.8)
     private let margin: CGFloat = 44
+    private let emblem = Brand.emblem.flatMap { UIImage(contentsOfFile: $0.path) }
     private var isMirrored: Bool { language.isRightToLeft }
     private var width: CGFloat { page.width - 2 * margin }
     private var bottom: CGFloat { page.height - 56 }
@@ -55,19 +56,25 @@ struct PDFRenderer {
         func newPage() {
             context.beginPage()
             pages.value += 1
-            let mark = CGRect(x: margin, y: 16, width: 22, height: 22)
-            fill(Brand.mark, in: mark, Brand.anthracite)
-            fill(Brand.markAccent, in: mark, Brand.printBlue)
-            text(PDFBranding.header, .systemFont(ofSize: 9, weight: .bold), Brand.anthracite).draw(at: CGPoint(x: mark.maxX + 6, y: 26))
+            let header = PDFBranding.header(margin: margin, hasEmblem: emblem != nil)
+            if let emblem, let area = header.emblem {
+                let graphics = UIGraphicsGetCurrentContext()
+                graphics?.saveGState()
+                UIBezierPath(roundedRect: area, cornerRadius: PDFBranding.Header.corner).addClip()
+                emblem.draw(in: area)
+                graphics?.restoreGState()
+            }
+            fill(Brand.word, in: header.word, Brand.anthracite)
+            fill(Brand.wordAccent, in: header.word, Brand.printBlue)
             let stamp = text(ReportBuilder.tagline(language), .systemFont(ofSize: 9), .gray)
-            stamp.draw(at: CGPoint(x: page.width - margin - stamp.size().width, y: 26))
-            line(at: 42)
+            stamp.draw(at: CGPoint(x: page.width - margin - stamp.size().width, y: header.word.midY - stamp.size().height / 2))
+            line(at: PDFBranding.Header.line)
             let number = text(total.map { language("Page \(pages.value) of \($0)", "Pagina \(pages.value) van \($0)") } ?? "\(pages.value)", .systemFont(ofSize: 9), .gray)
             number.draw(at: CGPoint(x: page.width - margin - number.size().width, y: page.height - 36))
             text(footer, .systemFont(ofSize: 9), .gray)
                 .draw(at: CGPoint(x: margin, y: page.height - 36))
             text(PDFBranding.footer(), .systemFont(ofSize: 7.5), .gray).draw(at: CGPoint(x: margin, y: page.height - 23))
-            y = 56
+            y = PDFBranding.Header.top
         }
         func line(at position: CGFloat) {
             UIColor.lightGray.setFill()
@@ -87,7 +94,7 @@ struct PDFRenderer {
                 }
                 let fitting = fittingLength(remaining, width: width, height: bottom - y)
                 if fitting == 0 {
-                    if y <= 57 { return } // past zelfs niet op een lege pagina
+                    if y <= PDFBranding.Header.top + 1 { return } // past zelfs niet op een lege pagina
                     newPage()
                     continue
                 }

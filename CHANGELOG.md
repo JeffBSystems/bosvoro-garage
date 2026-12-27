@@ -2,6 +2,10 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.9.1
+
+- **PDF files:** the top of every page now has the current logo of Bosvoro Garage, the same as in the app, instead of the old flat one ([#89](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/89))
+
 ## V1.5.9
 
 - **PDF files:** every report, dossier and scan now only carries the name Bosvoro Garage, at the top, at the bottom and in the properties of the file. The maker and Bosvoro Automotive stay in the app itself

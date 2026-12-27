@@ -15,8 +15,8 @@ The mark is a split B with a blue bar as its stem. Each product adds one sign to
 
 There are two styles:
 
-- **Detailed**, with metal and light: app icon, README, About, lock screen. Not smaller than about 60 points
-- **Flat**: PDF files and every small place
+- **Detailed**, with metal and light: app icon, README, About, lock screen, and the top of PDF files. On a screen not smaller than about 60 points; in a PDF it is 34 points, because paper and zooming show more detail
+- **Flat**: small places without room for detail. Until V1.5.9 also in PDF files
 
 | Files in `Branding/svg` and `Branding/png` | Use |
 | --- | --- |
@@ -46,7 +46,7 @@ In the app, blue is the accent color. Backgrounds, bars and Liquid Glass stay th
 | `BrandHeader` (logo, description, credit, parent brand) | Settings > About |
 | `BrandFooter` (credit and parent brand as the last lines of a list) | Overviews, detail screens and settings |
 | `BrandCredit` | Lock screen (text only), start-up error, empty dashboard |
-| `PDFBranding` | PDF files: the mark and *Bosvoro Garage*, nothing else. No maker, no parent brand and no author in the file properties |
+| `PDFBranding` | PDF files: the emblem of the app with the wordmark BOSVORO GARAGE at the top and *Bosvoro Garage* at the bottom, nothing else. No maker, no parent brand and no author in the file properties |
 
 Tapping "Made by Jeffrey Boszhard" opens the GitHub profile, and "A Bosvoro Automotive product" opens `http://bosvoroautomotive.nl/`. In a version with another name or logo, "Modified version of Bosvoro Garage" is shown above them.
 

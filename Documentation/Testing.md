@@ -1,12 +1,13 @@
 # Testing
 
-## Status of V1.5.9
+## Status of V1.5.9.1
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 859 of 862 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.9; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 861 of 864 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.9.1; the export of texts to translate; and real files with exchange rates) |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
-| Build and use of V1.5.8 and V1.5.9 on an iPhone | **Not done yet**: builds 41 and 42 have not been built with Xtool, and nothing in them has been tried on an iPhone |
+| Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). Nothing else of V1.5.8 and V1.5.9 has been reported yet |
+| Build and use of V1.5.9.1 (build 43) on an iPhone | **Not done yet**. PDF files are made by iOS, so on Linux only the sizes, the shapes and the source code are checked, and a preview of the top of a page was made with the same sizes and shapes in a browser |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Attribution and brand on GitHub | Checked on every push to `main` and every pull request since V1.5.9; the results are under [Actions](https://github.com/JeffreyBoszhard/bosvoro-garage/actions) |
@@ -105,7 +106,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] The logo is sharp and readable on the lock screen, the empty dashboard and in Settings > About, in light and dark, and with the largest text
 - [ ] "Made by Jeffrey Boszhard" and "A Bosvoro Automotive product" are the last lines of lists and scroll along; they never cover a button, field or live value
 - [ ] VoiceOver reads the logo once, as "Bosvoro Garage"
-- [ ] A PDF has the mark and BOSVORO GARAGE at the top and Bosvoro Garage at the bottom, without the maker; nothing overlaps, in both languages
+- [ ] A PDF has the current logo with BOSVORO GARAGE at the top and Bosvoro Garage at the bottom, without the maker; nothing overlaps, in both languages
 - [ ] Load and remove demo data
 - [ ] Create, edit, archive and delete a vehicle
 - [ ] Paste an AutoScout24 link in a new vehicle; details and photos are filled in and still there after saving
@@ -160,7 +161,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5.9; the changelog shows V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.9.1; the changelog shows V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -179,6 +180,13 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 - [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
+
+**V1.5.9.1**
+
+- [ ] Build with Xtool: no errors and no warnings, and it installs over the version before
+- [ ] Make each of these and look at the top of every page: inspection report (three kinds), maintenance report, sales dossier, and a report of costs, mileage, parts and tools. The logo is the one of the app, sharp and not stretched, and nothing overlaps (#89)
+- [ ] The same in Arabic, and for a report of more pages with photos and an added PDF
+- [ ] The properties of these files still show no author and no maker
 
 **V1.5.9**
 

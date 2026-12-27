@@ -10,7 +10,7 @@ How an official release of Bosvoro Garage is made, and how anyone can check one.
 
 ## Status of the signatures
 
-The tags up to V1.5.7 were **not signed** as a tag. Many commits have a signature of the computer they were made on, with a key that GitHub does not know, so GitHub shows them as unverified. That says nothing bad about the code, but proves nothing either. The first signed tag will be named here.
+**V1.5.9** is the first release with a signed tag, and GitHub shows it as verified. The tags up to V1.5.8 were **not signed** as a tag. Many commits have a signature of the computer they were made on, with a key that GitHub does not know, so GitHub shows them as unverified. That says nothing bad about the code, but proves nothing either.
 
 ## Check a release
 

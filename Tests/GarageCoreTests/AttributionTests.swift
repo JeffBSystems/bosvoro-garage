@@ -81,7 +81,7 @@ final class AttributionTests: XCTestCase {
 
     /// Een PDF draagt alleen Bosvoro Garage: besluit van de eigenaar van 27 december 2026. De maker staat er nergens in, ook niet in de eigenschappen.
     func testPDFFilesOnlyCarryTheNameOfTheApp() throws {
-        XCTAssertEqual([PDFBranding.header, PDFBranding.footer(), PDFBranding.creator], ["BOSVORO GARAGE", "Bosvoro Garage", "Bosvoro Garage"])
+        XCTAssertEqual([PDFBranding.footer(), PDFBranding.creator], ["Bosvoro Garage", "Bosvoro Garage"])
         XCTAssertEqual(PDFBranding.footer(notice: "Modified version of Bosvoro Garage"), "Modified version of Bosvoro Garage", "een aangepaste versie zegt dat ook in een PDF")
         let app = "Sources/BosvoroGarage/"
         var makers: [String] = []
@@ -98,7 +98,7 @@ final class AttributionTests: XCTestCase {
             for name in ["Boszhard", "Brand.credit", "Brand.developer", "Brand.product", "Brand.parent", "Brand.website", "Brand.repository", "kCGPDFContextAuthor"] { XCTAssertFalse(code.contains(name), "\(path): \(name)") }
         }
         for path in makers { XCTAssertTrue(try text(app + path).contains("kCGPDFContextCreator as String: PDFBranding.creator"), path) }
-        XCTAssertEqual(try text(app + "Services/PDFRenderer.swift").components(separatedBy: "PDFBranding.").count, 4, "boven, onder en in de eigenschappen")
+        XCTAssertEqual(try text(app + "Services/PDFRenderer.swift").components(separatedBy: "PDFBranding.").count, 8, "boven, onder, in de eigenschappen en de maten")
         // De vaste teksten van elk rapport, in elke taal.
         for language in ReportLanguage.allCases {
             for line in [ReportBuilder.tagline(language), ReportBuilder.footer(language), ReportBuilder.disclaimer(language), ModuleReport.footer(language), MaintenanceReport.footer(language), MaintenanceReport.disclaimer(language), SalesDossier.footer(language)] {
@@ -114,7 +114,7 @@ final class AttributionTests: XCTestCase {
         let app = "Sources/BosvoroGarage/"
         for (path, parts) in [
             app + "Components/Branding.swift": ["Brand.credit", "Brand.product", "Brand.developerPage", "Brand.website", "Brand.notice"],
-            app + "Services/PDFRenderer.swift": ["PDFBranding.header", "PDFBranding.footer()", "Brand.mark"], app + "Domain/PDFBranding.swift": ["Brand.name", "Brand.notice"],
+            app + "Services/PDFRenderer.swift": ["PDFBranding.header(", "PDFBranding.footer()", "Brand.emblem", "Brand.word"], app + "Domain/PDFBranding.swift": ["Brand.name", "Brand.notice"],
             app + "Domain/DiagnosticsLog.swift": ["Brand.product", "Brand.credit"], app + "Domain/OBDHistory.swift": ["Brand.product", "Brand.credit"], app + "Domain/OBDController.swift": ["Brand.product", "Brand.credit", "Brand.notice"],
             app + "Features/Settings/SettingsView.swift": ["BrandHeader()", "Brand.parent", "Brand.developer", "Brand.repository"],
             app + "Features/Settings/AboutPages.swift": ["Brand.product", "Brand.credit"],
@@ -128,6 +128,33 @@ final class AttributionTests: XCTestCase {
         let root = Self.root.appendingPathComponent(app + "Features")
         let screens = try XCTUnwrap(FileManager.default.enumerator(atPath: root.path)).compactMap { $0 as? String }.filter { $0.hasSuffix(".swift") }
         XCTAssertGreaterThan(try screens.filter { try String(contentsOf: root.appendingPathComponent($0), encoding: .utf8).contains("BrandFooter()") }.count, 10)
+    }
+
+    /// #89: tot V1.5.9 stond in elke PDF nog het oude, platte teken. Een PDF draagt hetzelfde embleem als de app.
+    func testPDFFilesCarryTheCurrentLogo() throws {
+        let renderer = try text("Sources/BosvoroGarage/Services/PDFRenderer.swift")
+        for part in ["Brand.emblem", "Brand.word,", "Brand.wordAccent,"] { XCTAssertTrue(renderer.contains(part), part) }
+        for part in ["Brand.mark,", "Brand.markAccent"] { XCTAssertFalse(renderer.contains(part), "het oude teken: \(part)") }
+        XCTAssertTrue(renderer.contains("emblem.draw(in: area)"))
+        // Dezelfde vorm en hetzelfde plaatje als in de app, op het toegangsscherm en onder Over.
+        let app = try text("Sources/BosvoroGarage/Components/Branding.swift")
+        XCTAssertTrue(app.contains("Brand.emblem")); XCTAssertTrue(app.contains("RoundedRectangle(cornerRadius: 22)")); XCTAssertTrue(app.contains(".frame(width: 96, height: 96)"))
+    }
+
+    /// Niet vervormd, naast elkaar, en vrij van de rand, de streep en de inhoud.
+    func testTheLogoFitsAtTheTopOfAPDF() throws {
+        for hasEmblem in [true, false] {
+            let header = PDFBranding.header(margin: 44, hasEmblem: hasEmblem)
+            XCTAssertEqual(header.word.width / header.word.height, Brand.word.size.width / Brand.word.size.height, accuracy: 0.001)
+            XCTAssertEqual(Brand.word.size, Brand.wordAccent.size, "beide delen van het woordmerk passen op elkaar")
+            XCTAssertGreaterThan(header.word.height, 18, "GARAGE blijft leesbaar"); XCTAssertLessThan(header.word.maxX, 240, "rechts staat de omschrijving")
+            XCTAssertLessThan(header.word.maxY, PDFBranding.Header.line); XCTAssertLessThan(PDFBranding.Header.line, PDFBranding.Header.top)
+            guard hasEmblem else { XCTAssertNil(header.emblem); XCTAssertEqual(header.word.minX, 44); continue }
+            let emblem = try XCTUnwrap(header.emblem)
+            XCTAssertEqual(emblem.width, emblem.height); XCTAssertEqual(emblem.minX, 44); XCTAssertGreaterThan(emblem.minY, 12); XCTAssertLessThan(emblem.maxY, PDFBranding.Header.line - 4)
+            XCTAssertGreaterThan(header.word.minX, emblem.maxX + 5); XCTAssertEqual(header.word.midY, emblem.midY, accuracy: 0.001)
+            XCTAssertEqual(PDFBranding.Header.corner / emblem.width, 22.0 / 96, accuracy: 0.001)
+        }
     }
 
     /// De maker staat op elk soort scherm in beeld en is nergens onzichtbaar gemaakt.
