@@ -92,6 +92,7 @@ struct PendingPhoto: Identifiable {
 /// Met `pending` blijven foto's in het geheugen totdat het bijbehorende nieuwe record is opgeslagen.
 struct PhotoSection: View {
     @Environment(AppModel.self) private var model
+    @Environment(InputValidation.self) private var validation: InputValidation?
     let owner: AttachmentOwner
     let ownerId: UUID
     var pending: Binding<[PendingPhoto]>?
@@ -195,8 +196,9 @@ struct PhotoSection: View {
 
     /// Verwerkt foto's één voor één, zodat er nooit meerdere originelen tegelijk in het geheugen staan.
     private func importItems(_ items: [PhotosPickerItem]) async {
+        let hold = pending == nil ? nil : validation?.hold()
         isImporting = true
-        defer { isImporting = false }
+        defer { isImporting = false; validation?.release(hold) }
         problem = nil
         let report = await ImportReport.run(items) { item in
             guard let data = try await item.loadTransferable(type: Data.self) else { throw GarageError("A photo could not be fetched from your library.", .attachmentInvalid) }
@@ -208,8 +210,9 @@ struct PhotoSection: View {
     }
 
     private func add(_ data: Data) async {
+        let hold = pending == nil ? nil : validation?.hold()
         isImporting = true
-        defer { isImporting = false }
+        defer { isImporting = false; validation?.release(hold) }
         do { try await store(data); problem = nil } catch {
             problem = GarageError.from(error, "Add a photo", area: ErrorCategory.attachments.rawValue)
             Diagnostics.record(problem)

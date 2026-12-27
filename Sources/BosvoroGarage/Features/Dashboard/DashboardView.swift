@@ -81,13 +81,20 @@ struct DashboardView: View {
             tile(tr("Vehicles"), "\(model.activeVehicles.count)", "car.2") { openVehicles(nil) }
             tile(tr("Considering"), "\(model.activeVehicles.filter(\.status.isUnderConsideration).count)", "eye") { openVehicles(nil) }
             tile(tr("Purchased"), "\(model.activeVehicles.filter { $0.status == .purchased }.count)", "key") { openVehicles(.purchased) }
-            tile(tr("Active inspections"), "\(active.count)", "checklist") { navigation.open(.inspections, []) }
+            tile(tr("Active inspections"), "\(active.count)", "checklist") { openActiveInspections() }
             tile(tr("Open defects"), "\(outstanding.count)", "wrench.adjustable") { navigation.open(.dashboard, [.defects(vehicle: nil)]) }
             tile(tr("Estimated repairs"), Money.format(repairCosts), "eurosign.circle") { navigation.open(.vehicles, [.comparison]) }
         }
     }
 
     /// Een eerder ingesteld filter mag niet verbergen wat de tegel telt.
+    /// Zonder een eerder filter: dat kan juist de inspecties verbergen die de tegel telt.
+    private func openActiveInspections() {
+        navigation.state.inspectionQuery = ""
+        navigation.state.inspectionStatus = .active
+        navigation.open(.inspections, [])
+    }
+
     private func openVehicles(_ status: VehicleStatus?) {
         navigation.state.vehicleQuery = ""
         navigation.state.vehicleStatus = status
@@ -122,7 +129,7 @@ struct DashboardView: View {
                     action(tr("Refill"), "fuelpump") { model.newFuel() }
                     action(tr("Pre-trip check"), "road.lanes") { if let id = model.startingVehicle(nil) { model.sheet = .startTrip(id) } }
                     action(tr("Defect"), "exclamationmark.triangle") { model.newDefect() }
-                    if consent.isScannerOn { action("OBD2 scanner", "antenna.radiowaves.left.and.right", needsVehicle: false) { navigation.open(.maintenance, [.scanner]) } }
+                    if consent.isScannerOn { action(tr("OBD2 scanner"), "antenna.radiowaves.left.and.right", needsVehicle: false) { navigation.open(.maintenance, [.scanner]) } }
                     action(tr("OBD2 fault code"), "cable.connector") { model.newDiagnostics(withCode: true) }
                 }
                 .padding(.vertical, 6)

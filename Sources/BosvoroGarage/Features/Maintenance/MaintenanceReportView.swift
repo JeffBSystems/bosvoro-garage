@@ -80,8 +80,8 @@ extension ReportService {
         guard let vehicle = try store.find(Vehicle.self, vehicleId) else { throw GarageError("This vehicle no longer exists.", .itemGone) }
         let report = MaintenanceReport(vehicle: vehicle, records: try store.all(MaintenanceRecord.self, where: "vehicle_id = ?", [id]), selection: selection,
                                        tasks: try store.all(MaintenanceTask.self, where: "vehicle_id = ?", [id]),
-                                       photos: options.photos ? try photos(.maintenanceRecord, store: store) : [:],
-                                       documents: try photos(.maintenanceRecord, documents: true, store: store), parts: try store.usedParts(vehicle: vehicleId), options: options)
+                                       photos: options.photos ? try store.files(.maintenanceRecord) : [:],
+                                       documents: try store.files(.maintenanceRecord, documents: true), parts: try store.usedParts(vehicle: vehicleId), options: options)
         let t = options.language, chosen = report.records.filter { selection?.contains($0.id) ?? true }
         if selection != nil, chosen.isEmpty { throw GarageError("Choose at least one service.") }
         let single = selection != nil && chosen.count == 1 ? chosen[0] : nil

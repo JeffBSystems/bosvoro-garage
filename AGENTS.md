@@ -32,6 +32,8 @@ Native iOS app for vehicle management and OBD2 diagnostics. Start with the [READ
 5. **Close** it only when the fix is on `main` and verified. An issue that needs an iPhone, adapter or car to be sure stays open and says which check is missing
 6. **Update the card** of the issue on the public roadmap, see below
 
+**Straight to `main`:** by decision of the owner, finished work that they asked for goes directly to `main`, without a pull request, once all tests and checks pass. Never force-push, and never push something half finished. This is only for the owner and assistants who work for the owner; everyone else opens a pull request.
+
 A new issue has the label `bug` and contains: affected version, priority, steps to reproduce, expected behavior, actual behavior, evidence and investigation status. Priorities: **P0** security, data loss or OBD2 safety; **P1** important; **P2** normal.
 
 ## Trello follows GitHub

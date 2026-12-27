@@ -69,3 +69,10 @@ func inZone<T>(_ name: String, file: StaticString = #filePath, line: UInt = #lin
     XCTAssertEqual(TimeZone.current.secondsFromGMT(), TimeZone(identifier: name)?.secondsFromGMT(), "de tijdzone is niet gewisseld", file: file, line: line)
     return try work()
 }
+
+extension GarageStore {
+    /// Zoals `eraseEverything`, maar wat blijft liggen is hier een fout. `partiallySaved` betekent dat de records weg zijn.
+    func resetAll(temporary: URL? = nil, remove: Remove = GarageStore.removeFile) throws {
+        if let problem = try eraseEverything(temporary: temporary, log: nil, remove: remove, liveLogs: { nil }) { throw problem }
+    }
+}

@@ -22,6 +22,7 @@ struct PendingDocument: Identifiable {
 /// Met `pending` blijven documenten in het geheugen totdat het bijbehorende nieuwe record is opgeslagen.
 struct DocumentSection: View {
     @Environment(AppModel.self) private var model
+    @Environment(InputValidation.self) private var validation: InputValidation?
     let owner: AttachmentOwner
     let ownerId: UUID
     var pending: Binding<[PendingDocument]>?
@@ -170,8 +171,9 @@ struct DocumentSection: View {
     }
 
     private func importFile(_ url: URL) async {
+        let hold = pending == nil ? nil : validation?.hold()
         isWorking = true
-        defer { isWorking = false }
+        defer { isWorking = false; validation?.release(hold) }
         do {
             let data = try await Offscreen.run { try DocumentFile.read(url) }
             try add(data, title: DocumentFile.title(fileName: url.lastPathComponent))
@@ -179,8 +181,9 @@ struct DocumentSection: View {
     }
 
     private func store(_ scan: VNDocumentCameraScan) async {
+        let hold = pending == nil ? nil : validation?.hold()
         isWorking = true
-        defer { isWorking = false }
+        defer { isWorking = false; validation?.release(hold) }
         let finished = FinishedScan(scan: scan)
         do {
             let data = try await Offscreen.run { try StoredPDF.data(pageCount: finished.scan.pageCount) { finished.scan.imageOfPage(at: $0) } }

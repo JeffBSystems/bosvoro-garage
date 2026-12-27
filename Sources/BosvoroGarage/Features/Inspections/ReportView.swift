@@ -24,7 +24,7 @@ struct ReportView: View {
                     EnumPicker(tr("Language"), selection: $language)
                     Toggle(tr("Include photos"), isOn: $includePhotos).disabled(kind == .purchaseSummary)
                 }
-                PDFSection(options: [kind.rawValue, String(includePhotos), language.rawValue], isWorking: $isWorking, footer: ReportBuilder.disclaimer(.en), create: create)
+                PDFSection(options: [kind.rawValue, String(includePhotos), language.rawValue], isWorking: $isWorking, footer: ReportBuilder.disclaimer(.app), create: create)
             }
             .navigationTitle(tr("PDF report"))
             .navigationBarTitleDisplayMode(.inline)
@@ -43,10 +43,6 @@ struct ReportView: View {
 }
 
 enum ReportService {
-    static func photos(_ owner: AttachmentOwner, documents: Bool = false, store: GarageStore) throws -> [UUID: [(url: URL, caption: String)]] {
-        try store.files(owner, documents: documents)
-    }
-
     static func create(_ kind: ReportKind, vehicle: Vehicle, inspection: Inspection, withPhotos: Bool, language: ReportLanguage, store: GarageStore) throws -> URL {
         let id = SQLValue.text(vehicle.id.uuidString)
         let items = try store.items(of: inspection.id)
@@ -57,8 +53,8 @@ enum ReportService {
                                 codes: try store.all(DiagnosticCode.self, order: "code").filter { sessions.contains($0.sessionId) }, language: language)
         input.incompleteScans = scans.filter(\.hasIncompleteCodes).count
         if withPhotos {
-            input.itemPhotos = try photos(.inspectionItem, store: store)
-            input.defectPhotos = try photos(.defect, store: store)
+            input.itemPhotos = try store.files(.inspectionItem)
+            input.defectPhotos = try store.files(.defect)
         }
         let url = try PDFExport.location(Format.fileName("\(kind.label(language)) \(vehicle.title)", date: inspection.date))
         try PDFRenderer(footer: ReportBuilder.footer(language), language: language).render(ReportBuilder.build(kind, input), title: kind.label(language), subtitle: "\(vehicle.title) · \(Format.date(inspection.date, language))", to: url)

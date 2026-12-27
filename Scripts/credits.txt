@@ -342,6 +342,7 @@
 1|Tests/GarageCoreTests/ReportAndMileageRegressionTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/SQLExportTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/SafeFailureTests.swift|Made by Jeffrey Boszhard
+1|Tests/GarageCoreTests/ScreenAuditTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/StabilitySecondRoundTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/StabilityTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/StoreTests.swift|Made by Jeffrey Boszhard

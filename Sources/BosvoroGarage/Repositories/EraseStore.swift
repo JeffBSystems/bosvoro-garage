@@ -38,13 +38,6 @@ extension GarageStore {
     }
     private var leftoversURL: URL { directory.appendingPathComponent("erase-incomplete.json") }
 
-    /// Verwijdert alle gegevens en foto's. Veiligheidsback-ups en opzijgezette databases worden ook gewist.
-    /// Een fout met `partiallySaved` betekent dat de records weg zijn, maar dat er nog iets is op te ruimen.
-    /// `temporary` is de tijdelijke map met exports, PDF's en gedeelde documenten; de app geeft die altijd mee.
-    func resetAll(temporary: URL? = nil, remove: Remove = GarageStore.removeFile) throws {
-        if let problem = try eraseEverything(temporary: temporary, log: nil, remove: remove, liveLogs: { nil }) { throw problem }
-    }
-
     /// Alles wat de app over de gebruiker bewaart: records, foto's, documenten en kopieën, de logboeken met live data en het foutenlogboek.
     /// Gooit alleen een fout als er niets is gewist. Zijn de records weg, dan gaat de rest door en staat in het resultaat wat er nog is; `retryErase` ruimt dat op.
     /// `pending`: wat de aanroeper zelf nog doet en daarna meldt met `settleErase`.

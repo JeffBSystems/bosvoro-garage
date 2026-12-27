@@ -272,7 +272,7 @@ struct ProjectTaskView: View {
                     LabeledContent(task.specification, value: model.specs(of: project.vehicleId).value(named: task.specification) ?? tr("Not filled in for this car"))
                 }
             }
-            RecordDetails(record: task, hidden: Set([tr("Title"), tr("Warning"), tr("Value from Specifications")]).union(project?.kind == .learning ? [] : ProjectTask.learningFields))
+            RecordDetails(record: task, hidden: Set(["Title", "Warning", "Value from Specifications"]).union(project?.kind == .learning ? [] : ProjectTask.learningFields))
             AttachmentSections(record: task)
             BrandFooter()
         }

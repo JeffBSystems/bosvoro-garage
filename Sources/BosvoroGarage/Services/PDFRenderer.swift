@@ -81,6 +81,8 @@ struct PDFRenderer {
         }
         func reserve(_ height: CGFloat) { if y + height > bottom { newPage() } }
 
+        let wholePage = bottom - PDFBranding.Header.top
+
         /// Tekent tekst en splitst alinea's die niet meer op de pagina passen.
         func flow(_ string: NSAttributedString, x: CGFloat, width: CGFloat) {
             var remaining = string
@@ -93,7 +95,7 @@ struct PDFRenderer {
                 }
                 let fitting = fittingLength(remaining, width: width, height: bottom - y)
                 if fitting == 0 {
-                    if y <= PDFBranding.Header.top + 1 { return } // past zelfs niet op een lege pagina
+                    if bottom - y >= wholePage - 1 { return } // past zelfs niet op een lege pagina
                     newPage()
                     continue
                 }
@@ -129,6 +131,8 @@ struct PDFRenderer {
             case .notice(let value):
                 let string = text(value, .systemFont(ofSize: 10, weight: .medium), UIColor(red: 0.55, green: 0.27, blue: 0, alpha: 1))
                 let height = size(string, width - 20).height + 14
+                // Een kader past niet over twee pagina's; langere tekst loopt door als gewone alinea.
+                guard height <= wholePage else { flow(string, x: margin, width: width); y += 8; continue }
                 reserve(height)
                 UIColor(red: 1, green: 0.95, blue: 0.86, alpha: 1).setFill()
                 UIBezierPath(roundedRect: CGRect(x: margin, y: y, width: width, height: height), cornerRadius: 6).fill()

@@ -68,12 +68,14 @@ final class OBDMessageTests: XCTestCase {
 
     func testAnswersMustBelongToTheRequest() throws {
         let rpm = [OBDMessage(ecu: "7E8", bytes: [0x41, 0x0C, 0x1A, 0xF8])]
-        XCTAssertEqual(try OBDReply.answers(rpm, to: [1, 0x0C]).first?.bytes, [0x1A, 0xF8])
-        assertCode(.obdInvalidReply) { _ = try OBDReply.answers(rpm, to: [1, 0x0D]) }
-        assertCode(.obdRefused) { _ = try OBDReply.answers([OBDMessage(ecu: "7E8", bytes: [0x7F, 4, 0x22])], to: [4]) }
-        assertCode(.obdUnsupported) { _ = try OBDReply.answers([OBDMessage(ecu: "7E8", bytes: [0x7F, 0x0A, 0x11])], to: [0x0A]) }
+        XCTAssertEqual(try OBDReply.outcomes(rpm, to: [1, 0x0C], .can11), ["7E8": .data([[0x1A, 0xF8]])])
+        assertCode(.obdInvalidReply) { _ = try OBDReply.outcomes(rpm, to: [1, 0x0D], .can11) }
+        let refused = try OBDReply.outcomes([OBDMessage(ecu: "7E8", bytes: [0x7F, 4, 0x22])], to: [4], .can11)["7E8"]
+        XCTAssertEqual(refused, .refused(0x22)); XCTAssertEqual(refused?.isUnsupported, false)
+        let unsupported = try OBDReply.outcomes([OBDMessage(ecu: "7E8", bytes: [0x7F, 0x0A, 0x11])], to: [0x0A], .can11)["7E8"]
+        XCTAssertEqual(unsupported, .refused(0x11)); XCTAssertEqual(unsupported?.isUnsupported, true)
         // "Even geduld" is geen antwoord en ook geen bevestiging.
-        XCTAssertEqual(try OBDReply.answers([OBDMessage(ecu: "7E8", bytes: [0x7F, 4, 0x78])], to: [4]), [])
+        XCTAssertEqual(try OBDReply.outcomes([OBDMessage(ecu: "7E8", bytes: [0x7F, 4, 0x78])], to: [4], .can11), ["7E8": .pending])
     }
 
     func testCodesOfAllSystems() {
@@ -127,8 +129,9 @@ final class OBDMessageTests: XCTestCase {
     }
 
     func testVehicleIdentificationNumber() throws {
-        let can = try OBDReply.answers(OBDReply.messages("7E8101449020153584D\r7E82130303030303030\r7E82230303030303031\r>", .can11), to: [9, 2])
-        XCTAssertEqual(OBDDecode.vin(can, .can11), "SXM00000000000001")
+        let can = try OBDReply.outcomes(OBDReply.messages("7E8101449020153584D\r7E82130303030303030\r7E82230303030303031\r>", .can11), to: [9, 2], .can11)
+        guard case .data(let parts)? = can["7E8"] else { return XCTFail("geen antwoord") }
+        XCTAssertEqual(OBDDecode.vin(parts.map { OBDMessage(ecu: "7E8", bytes: $0) }, .can11), "SXM00000000000001")
         let old = (0..<5).reversed().map { part -> OBDMessage in
             let all = Array("\0\0\0SXM00000000000001".utf8)
             return OBDMessage(ecu: "10", bytes: [UInt8(part + 1)] + all[part * 4..<part * 4 + 4])

@@ -157,20 +157,6 @@ enum OBDReply {
         let digits = Array(text)
         return stride(from: 0, to: digits.count, by: 2).compactMap { UInt8(String(digits[$0...$0 + 1]), radix: 16) }
     }
-
-    /// Houdt alleen antwoorden over die bij de vraag horen. Zo kan een te laat antwoord nooit bij een andere waarde terechtkomen.
-    static func answers(_ messages: [OBDMessage], to request: [UInt8]) throws -> [OBDMessage] {
-        guard let service = request.first else { return [] }
-        let expected = [service + 0x40] + request.dropFirst()
-        let found = messages.filter { $0.bytes.starts(with: expected) }.map { OBDMessage(ecu: $0.ecu, bytes: Array($0.bytes.dropFirst(expected.count))) }
-        guard found.isEmpty else { return found }
-        if let refusal = messages.first(where: { $0.bytes.count >= 3 && $0.bytes[0] == 0x7F && $0.bytes[1] == service && $0.bytes[2] != 0x78 }) {
-            let code = String(format: "7F %02X %02X", service, refusal.bytes[2])
-            throw GarageError("The car refused this request.", refusal.bytes[2] == 0x22 ? .obdRefused : .obdUnsupported, detail: code)
-        }
-        guard messages.allSatisfy({ $0.bytes.first == 0x7F }) else { throw invalid("unexpected answer") }
-        return []
-    }
 }
 
 /// Wat één regelapparaat met een vraag deed. Zo kan het antwoord van het ene nooit de weigering van het andere verbergen.

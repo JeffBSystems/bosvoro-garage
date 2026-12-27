@@ -218,7 +218,7 @@ struct MaintenanceRecordEditor: View {
 
     var body: some View {
         EditorSheet(isNew ? tr("Add maintenance") : tr("Edit maintenance"), draftKey: draftKey, initial: record, hasOtherChanges: !pending.isEmpty || !documents.isEmpty || usages != nil,
-                    onReset: { pending = []; documents = []; usages = nil }, canSave: { !$0.title.trimmed.isEmpty || !$0.workLabels.isEmpty },
+                    onReset: { pending = []; documents = []; usages = nil; service = nil }, canSave: { !$0.title.trimmed.isEmpty || !$0.workLabels.isEmpty },
                     save: { input in
                         var value = input
                         if value.title.trimmed.isEmpty { value.title = value.suggestedTitle }

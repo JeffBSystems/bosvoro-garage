@@ -2,6 +2,19 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.10
+
+- **Photos and documents:** **Save** waits until a photo, scan or PDF is ready, and **Cancel** asks first. Before, it could get lost without a message if you saved a new record too soon ([#98](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/98))
+- **Project tasks:** the title, warning and specification are no longer shown twice if the app is not in English ([#99](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/99))
+- **Dashboard:** **Active inspections** always opens the active inspections. An earlier filter or search could hide them ([#100](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/100))
+- **Languages:** the button for the OBD2 scanner on the Dashboard and the text below the button of an inspection report follow the language of the app ([#101](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/101))
+- **PDF files:** a safety text or warning that is longer than a page is complete. Before, the end was missing ([#102](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/102))
+- **Inspections:** the filter button shows when a filter is on
+- **Maintenance:** **Start over** also clears the standard service that you picked
+- **Cleanup:** code that was no longer used is gone
+
+Your data stays as it is.
+
 ## V1.5.9.2
 
 ### PDF files

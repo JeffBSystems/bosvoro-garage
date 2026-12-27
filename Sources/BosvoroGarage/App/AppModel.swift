@@ -196,8 +196,8 @@ final class AppModel {
     func isUnknown(_ key: String) -> Bool { _ = revision; return reader.isUnknown(key) }
     static let costsKey = "costs", upcomingKey = "upcoming", stockKey = "stock"
     static func key<T: Record>(_ type: T.Type, order: String = "created_at DESC") -> String { "\(T.table) \(order)" }
-    static func timelineKey(_ vehicle: UUID) -> String { tr("timeline \(vehicle)") }
-    static func mileageKey(_ vehicle: UUID) -> String { tr("mileage \(vehicle)") }
+    static func timelineKey(_ vehicle: UUID) -> String { "timeline \(vehicle)" }
+    static func mileageKey(_ vehicle: UUID) -> String { "mileage \(vehicle)" }
 
     /// Knop "Try again" bij verouderde of ontbrekende gegevens.
     func retryReading() {
@@ -467,7 +467,7 @@ final class AppModel {
     /// Onthoudt het geopende hoofdstuk, ook in de ingelezen kopie, zodat latere opslag het niet terugzet.
     func sectionOpened(_ section: UUID, inspection: UUID) {
         // Alleen de plek waar iemand gebleven was; geen melding waard, wel een regel in het logboek.
-        do { try store.markLast(item: nil, section: section, inspection: inspection) } catch { Diagnostics.record(error, tr("Remember the open chapter")) }
+        do { try store.markLast(item: nil, section: section, inspection: inspection) } catch { Diagnostics.record(error, "Remember the open chapter") }
         if let index = inspections.firstIndex(where: { $0.id == inspection }) { inspections[index].lastSectionId = section }
     }
 

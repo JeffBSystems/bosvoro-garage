@@ -30,6 +30,13 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.10", headline: "No photo or document gets lost.", items: [
+            fixed("photo.on.rectangle", "Photos and documents", "Save waits until a photo, scan or PDF is ready. Before, it could get lost without a message if you saved a new record too soon."),
+            fixed("rectangle.grid.2x2", "Dashboard", "Active inspections always opens the active inspections, also if you used another filter before."),
+            fixed("doc.richtext", "PDF files", "A safety text or warning that is longer than a page is complete."),
+            fixed("globe", "Languages", "Two texts that were always in English follow your language, and a project task no longer shows its title and warning twice."),
+            improved("line.3.horizontal.decrease.circle", "Inspections", "The filter button shows when a filter is on."),
+        ]),
         ReleaseNote(version: "V1.5.9.2", headline: "More reliable PDF files, mileage and fuel use.", items: [
             fixed("lock.doc", "Private notes", "A tool report without private details no longer has the notes of maintenance, inspections, calibrations and loans."),
             fixed("doc.richtext", "PDF files", "A result stays visible next to a very long name, a missing or damaged photo is named, and two reports never replace each other."),
