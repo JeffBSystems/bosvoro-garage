@@ -189,8 +189,9 @@ struct DocumentSection: View {
     private func store(_ scan: VNDocumentCameraScan) async {
         isWorking = true
         defer { isWorking = false }
+        let finished = FinishedScan(scan: scan)
         do {
-            let data = try await Task.detached(priority: .userInitiated) { try StoredPDF.data(pageCount: scan.pageCount) { scan.imageOfPage(at: $0) } }.value
+            let data = try await Task.detached(priority: .userInitiated) { try StoredPDF.data(pageCount: finished.scan.pageCount) { finished.scan.imageOfPage(at: $0) } }.value
             try add(data, title: tr("Receipt \(Format.date(Date()))"))
         } catch { message = failure(error, "Use a document") }
     }
@@ -209,6 +210,9 @@ struct DocumentSection: View {
         Haptics.success()
     }
 }
+
+/// Een voltooide scan. Mag naar de achtergrond: de camera is dan klaar en alleen de code die de pdf maakt, leest hem nog.
+private struct FinishedScan: @unchecked Sendable { let scan: VNDocumentCameraScan }
 
 /// De scanner van iOS: zoekt de randen van het papier en zet het recht. `nil` betekent geannuleerd.
 private struct DocumentScanner: UIViewControllerRepresentable {

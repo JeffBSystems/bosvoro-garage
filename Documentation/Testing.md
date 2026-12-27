@@ -4,14 +4,14 @@
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 829 of 832 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.7; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 829 of 832 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.7; the export of texts to translate; and real files with exchange rates) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. On December 27, 2026 the first answer of the bank took 10 to 29 seconds from a server, and the same question again about half a second. In the app on an iPhone the rate was there "almost at once", as reported by the owner |
 | OBD2 with a real adapter and car | **Not done**, planned for December 28 or 29, 2026; so far only with a simulated adapter and a stand-in for CoreBluetooth |
 | Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 and V1.4.7 on December 26, 2026, and again on December 27 (that build finished with one warning, solved in V1.5.2), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Build and install of V1.5.6 (build 37) | Done by the owner on December 27, 2026, with their own xtool: built without warnings and installed on an iPhone. This says nothing yet about how the app works |
-| Build and use of V1.5.7 in the Swift 6 language mode | **Not done** with the iOS SDK or on an iPhone. The core and its tests run in that mode on Linux; the interface, widgets and Live Activity are type checked in it against the stand-ins |
+| Build and use of V1.5.7 in the Swift 6 language mode | **Not done** on an iPhone. The first build of the owner with Xtool (build 38, December 27, 2026) stopped with three errors in `LiveActivityDisplay.swift`: a Live Activity may not go to another thread. Build 39 only passes its number, and has not been built with Xtool yet. The core and its tests run in that mode on Linux; the interface, widgets and Live Activity are type checked in it against the stand-ins |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
 | Fixes of V1.5.4 on an iPhone | Done by the owner on December 27, 2026: exchange rate, **Add session**, haptic feedback, the button that follows Bluetooth, and turning off the scanner. What is left is in the checklist |
