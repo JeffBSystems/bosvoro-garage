@@ -163,7 +163,7 @@ final class OBDHardwareTest {
         let mine = round
         current = steps.first
         car.isUnderTest = true
-        let task = Task {
+        let task = Task { [self] in
             var scanned = false
             for step in steps {
                 guard !Task.isCancelled else { break }

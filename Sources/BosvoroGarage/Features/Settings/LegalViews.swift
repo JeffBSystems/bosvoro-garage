@@ -12,11 +12,10 @@ private struct LegalCards: View {
     @State private var closed: Set<String> = []
 
     var body: some View {
-        AboutHero(title: kind == .terms ? tr("Before you start") : tr("Your data"),
-                  text: kind == .terms ? tr("Please read this before you use the app. It explains what you can expect, what your own responsibility is and that you use the app at your own risk.") : tr("What stays on your iPhone, and when the app uses the internet.")) {
+        AboutHero(title: title, text: summary) {
             Text(tr("Version of \(Legal.date)")).font(.footnote.weight(.semibold)).foregroundStyle(Color.white).padding(.horizontal, 12).padding(.vertical, 7).background(Color(uiColor: Brand.printBlue), in: Capsule())
         }
-        ForEach(kind == .terms ? Legal.terms : Legal.privacy) { part in
+        ForEach(parts) { part in
             let isOpen = !closed.contains(part.id)
             VStack(alignment: .leading, spacing: 12) {
                 Button { withAnimation(Motion.expand) { if closed.remove(part.id) == nil { closed.insert(part.id) } } } label: {
@@ -38,12 +37,43 @@ private struct LegalCards: View {
     }
 }
 
-/// Eén pagina met de voorwaarden of het privacybeleid, ook te openen vóór het accepteren.
-struct LegalPage: View {
-    enum Kind { case terms, privacy }
-    let kind: Kind
+extension LegalCards {
+    private var parts: [Legal.Part] {
+        switch kind {
+        case .terms: Legal.terms
+        case .scanner: Legal.scannerTerms
+        case .privacy: Legal.privacy
+        }
+    }
+    private var title: String {
+        switch kind {
+        case .terms: tr("Before you start")
+        case .scanner: tr("Before you plug in")
+        case .privacy: tr("Your data")
+        }
+    }
+    private var summary: String {
+        switch kind {
+        case .terms: tr("Please read this before you use the app. It explains what you can expect, what your own responsibility is and that you use the app at your own risk.")
+        case .scanner: tr("Please read this before you use an adapter. It explains how to use the scanner safely, what can go wrong and what your own responsibility is.")
+        case .privacy: tr("What stays on your iPhone, and when the app uses the internet.")
+        }
+    }
+}
 
-    var body: some View { AboutPage(title: kind == .terms ? tr("Terms of use") : tr("Privacy policy")) { LegalCards(kind: kind) } }
+/// Eén pagina met de voorwaarden, die van de scanner of het privacybeleid, ook te openen vóór het accepteren.
+struct LegalPage: View {
+    enum Kind { case terms, scanner, privacy }
+    let kind: Kind
+    private var title: String {
+        switch kind {
+        case .terms: tr("Terms of use")
+        case .scanner: tr("OBD2 scanner terms")
+        case .privacy: tr("Privacy policy")
+        }
+    }
+
+    var body: some View { AboutPage(title: title) { LegalCards(kind: kind) } }
 }
 
 /// Eerste start, en opnieuw als de voorwaarden echt veranderen: zonder akkoord gaat de app niet verder.
@@ -86,6 +116,7 @@ struct ScannerConsentView: View {
                     Button(tr("Turn off the scanner"), role: .destructive) { turnOff() }.disabled(model.obd.isClearing)
                 }
             } footer: { Text(consent.isScannerOn ? tr("You accepted the conditions below. Turning the scanner off also disconnects the adapter; saved scans stay.") : tr("The scanner is off until you accept every condition below. The rest of the app works without it.")) }
+            Section { NavigationLink { LegalPage(kind: .scanner) } label: { Label(tr("OBD2 scanner terms"), systemImage: "exclamationmark.shield") } } footer: { Text(tr("Read these first. They apply during the beta and after it.")) }
             Section(tr("Conditions")) {
                 ForEach(Array(Legal.scanner.enumerated()), id: \.offset) { index, condition in
                     if consent.isScannerOn { Label(tr(condition), systemImage: "checkmark.circle.fill").font(.subheadline) } else {

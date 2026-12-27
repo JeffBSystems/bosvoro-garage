@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.2", headline: "Own terms for the OBD2 scanner.", items: [
+            new("exclamationmark.shield", "OBD2 scanner terms", "The scanner now has its own page with warnings, safe use, your adapter, clearing fault codes and liability. The scanner is off until you accept it once more. Your saved scans stay."),
+        ], highlights: ["OBD2 scanner terms"]),
         ReleaseNote(version: "V1.5.1", headline: "Finds the exchange rate for you.", items: [
             new("arrow.left.arrow.right", "Exchange rates", "Choose another currency and the app looks up the rate, with its date and source. Your amounts and currencies are not sent, and you can still enter a rate yourself."),
             improved("doc.plaintext", "Terms and privacy", "The terms of use, privacy policy and license were checked and are clearer and more complete. The app asks you to accept the terms again."),

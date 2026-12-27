@@ -2,6 +2,12 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.2
+
+- **OBD2 scanner terms:** the scanner has its own terms, with the warnings, safe use, the adapter, what results mean, clearing fault codes, live data and liability ([text](OBD2-TERMS.md)). They replace the extra conditions in the terms of use, and apply during the beta and after it
+- You find them under **Settings > OBD2 scanner** and next to the terms of use
+- The scanner is off after this update until you accept the new terms. Saved scans, reports and known adapters stay
+
 ## V1.5.1
 
 ### Exchange rates

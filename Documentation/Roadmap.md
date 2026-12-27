@@ -36,7 +36,7 @@ Choices that hold for everything that follows:
 
 Meant for the version after the first test with a real adapter; what that test shows goes first. No date.
 
-- **Live data graphs** – a line for each value you choose, live and afterwards, over 30 seconds, one minute, five minutes or the whole session. A gap stays a gap and is not filled in. Drawing asks nothing extra from the car, and keeps a fixed number of points so that a drive of hours stays light. The history needs a source that stays: the log files of now are the last ten and iOS may remove them, so that choice comes first
+- **Live data graphs** – a line for each value you choose, live and afterwards, over 30 seconds, one minute, five minutes or the whole session. A gap stays a gap and is not filled in. Drawing asks nothing extra from the car, and keeps a fixed number of points so that a drive of hours stays light. Where the history is kept has been decided, and the calculations are ready; there is no screen yet. See [Preparing V1.6](V1.6.md)
 - **Comparing sessions** – the same value of the same car from two sessions next to each other, with the number of measurements, the dates and the gaps. Only the same unit and the same module are compared, and the app gives no verdict about the health of the car. It builds on the reports of V1.5
 
 #### Without a version

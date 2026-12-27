@@ -20,7 +20,7 @@ Working on a car can be dangerous. You decide what you do, and you are responsib
 
 ## 5. Reading a car with OBD2
 
-Using an adapter is your own choice and at your own risk. An adapter or a command can cause warnings, drain the battery, or disturb or damage the electronics of a car, and can affect its warranty, lease or insurance. Clearing fault codes repairs nothing, erases information and can affect an official inspection. Never operate the app while driving. This applies to every version of the scanner, in beta or not.
+The OBD2 scanner has its own terms, which you accept before you can use it. They come on top of these terms, during the beta and after it. In short: using an adapter is your own choice and at your own risk, an adapter or a command can disturb or damage the electronics of a car, clearing fault codes repairs nothing, and you never operate the app while driving.
 
 ## 6. Your data
 
@@ -54,18 +54,4 @@ If these terms change in a way that matters, the app asks you to accept them aga
 
 Report a problem or ask a question through the GitHub page of the app. Issues there are public, so leave out personal data, license plates and vehicle identification numbers.
 
-## Extra conditions for the OBD2 scanner
-
-The scanner is off by default. To turn it on under **Settings > OBD2 scanner**, you accept each of these conditions:
-
-1. The scanner is a beta. It has not been proven with a real adapter and car, and results can be wrong or incomplete.
-2. I never operate the app while driving. While the car moves, only a passenger uses it.
-3. I use it only on a car that is mine, or with permission of the owner.
-4. I know that an adapter or the scanner can cause warnings, drain the battery, or disturb or damage the electronics of the car.
-5. I know that clearing fault codes repairs nothing, erases information and can affect an official inspection.
-6. I do not decide on safety or repairs with this scanner alone, and ask a professional when in doubt.
-7. I use the scanner at my own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed are not liable for damage to my car, adapter or iPhone, or for other damage or costs.
-
-When the scanner leaves beta and no longer has to be turned on, the terms above, including "Reading a car with OBD2" and "Liability", still apply to it.
-
-See also the [privacy policy](PRIVACY.md), the [license](LICENSE) and the [copyright and attribution rules](NOTICE.md).
+See also the [OBD2 scanner terms](OBD2-TERMS.md), the [privacy policy](PRIVACY.md), the [license](LICENSE) and the [copyright and attribution rules](NOTICE.md).

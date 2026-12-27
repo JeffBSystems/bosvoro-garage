@@ -110,7 +110,7 @@ final class AttributionTests: XCTestCase {
         let files = FileManager.default, copy = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? files.removeItem(at: copy) }
         try files.createDirectory(at: copy, withIntermediateDirectories: true)
-        for item in [".github", "AGENTS.md", "AppInfo.plist", "Branding", "Documentation", "LiveInfo.plist", "NOTICE.md", "Package.swift", "Plugins", "README.md", "Scripts", "Sources", "Tests", "xtool.yml"] {
+        for item in [".github", "AGENTS.md", "AppInfo.plist", "Branding", "Documentation", "LiveInfo.plist", "NOTICE.md", "OBD2-TERMS.md", "Package.swift", "Plugins", "README.md", "Scripts", "Sources", "Tests", "xtool.yml"] {
             try files.copyItem(at: Self.root.appendingPathComponent(item), to: copy.appendingPathComponent(item))
         }
         func check() throws -> Int32 {

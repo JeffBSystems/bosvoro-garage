@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>V1.5.1</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.5.2</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -143,7 +143,7 @@ Do not delete the app first, because that deletes your data, and keep using the 
 
 ## OBD2 adapter
 
-The scanner is a beta and is off by default. Turn it on under **Settings > OBD2 scanner** and read the [conditions](#terms-and-liability) first.
+The scanner is a beta and is off by default. Turn it on under **Settings > OBD2 scanner** and read the [OBD2 scanner terms](OBD2-TERMS.md) first.
 
 You only need an adapter for reading a car over Bluetooth. Choose an ELM327 type with **Bluetooth Low Energy (BLE)**; Bluetooth Classic, Wi-Fi and USB do not work.
 
@@ -165,16 +165,16 @@ Read the full [privacy policy](PRIVACY.md), and more about [backup and restore](
 
 By using the app you accept the [terms of use](TERMS.md). The app shows them when you open it for the first time, and you can only continue after accepting them. The most important ones:
 
-- **Reading a car with OBD2:** Using an adapter is your own choice and at your own risk. An adapter or a command can cause warnings, drain the battery, or disturb or damage the electronics of a car, and can affect its warranty, lease or insurance. Clearing fault codes repairs nothing, erases information and can affect an official inspection. Never operate the app while driving. This applies to every version of the scanner, in beta or not.
+- **Reading a car with OBD2:** The OBD2 scanner has its own terms, which you accept before you can use it. They come on top of these terms, during the beta and after it. In short: using an adapter is your own choice and at your own risk, an adapter or a command can disturb or damage the electronics of a car, clearing fault codes repairs nothing, and you never operate the app while driving.
 - **No warranty:** The app comes as it is, without any warranty, as far as the law allows. Nobody promises that it works without errors, suits your car or stays available.
 - **Liability:** You use the app at your own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed to the app are not liable for damage from using the app or from not being able to use it. That includes damage to a car, adapter, iPhone or other property, lost data, repair costs, fines, a failed inspection, a wrong purchase and a wrong exchange rate.
 - **Your legal rights:** Nothing in these terms excludes or limits liability where the law does not allow that, such as for intent, deliberate recklessness or gross negligence, or for death or injury. You keep all your legal rights as a consumer.
 
-### Extra conditions for the OBD2 scanner
+### OBD2 scanner terms
 
-The scanner only works after you turn it on and accept each of these conditions:
+The scanner has its own [OBD2 scanner terms](OBD2-TERMS.md), with the warnings and how to use it safely. It only works after you turn it on and confirm each of these points:
 
-1. The scanner is a beta. It has not been proven with a real adapter and car, and results can be wrong or incomplete.
+1. I have read the OBD2 scanner terms and accept them. I know that a scanner with the word Beta has not been proven yet.
 2. I never operate the app while driving. While the car moves, only a passenger uses it.
 3. I use it only on a car that is mine, or with permission of the owner.
 4. I know that an adapter or the scanner can cause warnings, drain the battery, or disturb or damage the electronics of the car.
@@ -182,7 +182,7 @@ The scanner only works after you turn it on and accept each of these conditions:
 6. I do not decide on safety or repairs with this scanner alone, and ask a professional when in doubt.
 7. I use the scanner at my own risk. As far as the law allows, Jeffrey Boszhard, Bosvoro Automotive and everyone who contributed are not liable for damage to my car, adapter or iPhone, or for other damage or costs.
 
-When the scanner leaves beta and is available without turning it on, the terms of use still apply to it.
+The same terms apply during the beta and after it.
 
 ## Good to know
 
@@ -203,7 +203,7 @@ When the scanner leaves beta and is available without turning it on, the terms o
 | [Install on Windows](Documentation/Xtool-Build.md) | [Architecture](Documentation/Architecture.md) |
 | [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md) | [Database](Documentation/Database.md) |
 | [Backup and restore](Documentation/Backup-Restore.md) | [Testing](Documentation/Testing.md) |
-| [Terms of use](TERMS.md) and [privacy policy](PRIVACY.md) | |
+| [Terms of use](TERMS.md), [OBD2 scanner terms](OBD2-TERMS.md) and [privacy policy](PRIVACY.md) | |
 | [Changelog](CHANGELOG.md) | [Error handling](Documentation/Error-Handling.md) |
 | [Roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) and [notes](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |
 | | [Audits](Documentation/Audits/README.md) and [brand](Documentation/Branding.md) |

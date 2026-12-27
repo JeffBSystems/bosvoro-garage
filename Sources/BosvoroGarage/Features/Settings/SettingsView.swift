@@ -66,6 +66,7 @@ struct SettingsView: View {
                 Link(destination: URL(string: Brand.repository)!) { Label(tr("GitHub repository"), systemImage: "link") }
                 NavigationLink { ChangelogView() } label: { Label(tr("Changelog"), systemImage: "list.bullet.rectangle") }
                 NavigationLink { LegalPage(kind: .terms) } label: { Label(tr("Terms of use"), systemImage: "doc.plaintext") }
+                NavigationLink { LegalPage(kind: .scanner) } label: { Label(tr("OBD2 scanner terms"), systemImage: "exclamationmark.shield") }
                 NavigationLink { LegalPage(kind: .privacy) } label: { Label(tr("Privacy policy"), systemImage: "hand.raised") }
                 NavigationLink { LicensesView() } label: { Label(tr("Licenses"), systemImage: "doc.text") }
                 NavigationLink { ExampleCreditsView() } label: { Label(tr("Example photos"), systemImage: "photo.on.rectangle") }
