@@ -7,11 +7,12 @@
 | Core tests on Linux (Swift 6.2.4) | 814 of 817 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.4; the export of texts to translate; and real files with exchange rates) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
-| Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. On December 27, 2026 the first answer of the bank took 10 to 29 seconds from a server, and the same question again about half a second. The time inside the app on an iPhone is **not measured** yet |
+| Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. On December 27, 2026 the first answer of the bank took 10 to 29 seconds from a server, and the same question again about half a second. In the app on an iPhone the rate was there "almost at once", as reported by the owner |
 | OBD2 with a real adapter and car | **Not done**, planned for December 28 or 29, 2026; so far only with a simulated adapter and a stand-in for CoreBluetooth |
 | Compile with the iOS SDK, sign and install | Done by the owner, Jeffrey Boszhard, for V1.2 and V1.4.7 on December 26, 2026, and again on December 27 (that build finished with one warning, solved in V1.5.2), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Start on an iPhone | The previous Bosvoro Garage build starts |
 | Restore an old backup on an iPhone | Done by the owner with the previous build: a full backup made under an earlier name of the app was restored in Bosvoro Garage and "everything seems to work". No separate list of what was checked |
+| Fixes of V1.5.4 on an iPhone | Done by the owner on December 27, 2026: exchange rate, **Add session**, haptic feedback, the button that follows Bluetooth, and turning off the scanner. What is left is in the checklist |
 | All other functions on an iPhone | **Not confirmed one by one**, see the checklist |
 | Live Activity on the Lock Screen and in CarPlay | **Not done**. Tested on Linux with a stand-in: which values, how often, the background and the end |
 | Widgets on the Home Screen, the Lock Screen and in CarPlay | **Not done**. Tested on Linux: what is shown on which day, privacy, languages, the shared file and the links. Not how it looks |
@@ -171,13 +172,15 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 
 **V1.5.4**
 
-- [ ] Settings > Currency > dollar: note how long the first search takes, on Wi-Fi and on mobile data. Cancel and open it again: the rate is there at once, with its date (#69)
-- [ ] The same in airplane mode after a first search: the saved rate is there. Without a saved rate: a message soon, and your own rate can be entered (#69)
-- [ ] OBD2 diagnostics of a vehicle without sessions: a wide blue button **Add session** with a plus, also in dark mode and with large text. It opens a new session. The buttons under Tires and Specifications look the same (#70)
-- [ ] Settings > OBD2 scanner > Turn off the scanner: **Cancel** changes nothing, **Turn off** turns it off and disconnects. After turning it on again, saved scans, reports and known adapters are still there (#71)
-- [ ] Haptic feedback off: no vibration with switches, checkboxes, an inspection result or a scan. The switches look and work normally, also in dark mode, in Arabic and with VoiceOver. Menus still show a check mark. Turn it on again: the vibrations are back (#72)
-- [ ] OBD2 scanner with Bluetooth off in Settings: the search button is grey, with the reason. Turn Bluetooth on: it works without reopening the screen. The simulated adapter works both times
-- [ ] Airplane mode with Bluetooth off, and airplane mode with Bluetooth turned on again: grey, then available
+- [x] Settings > Currency: the rate is there almost at once (#69) *(V1.5.4, December 27, 2026, reported by the owner)*
+- [ ] The same on mobile data and in airplane mode. Without a saved rate and without internet: a message soon, and your own rate can be entered
+- [x] OBD2 diagnostics of a vehicle without sessions: a wide blue button **Add session** with a plus, which opens a new session (#70) *(V1.5.4, December 27, 2026, reported by the owner)*
+- [ ] The same button with large text and in light mode, and the buttons under Tires and Specifications
+- [x] Settings > OBD2 scanner > Turn off the scanner: **Cancel** changes nothing, **Turn off** turns it off. After turning it on again, saved scans and reports are still there (#71) *(V1.5.4, December 27, 2026, reported by the owner)*
+- [ ] The same while a real adapter is connected: it disconnects, and the known adapter is still there afterwards
+- [x] Haptic feedback off: no vibration with switches, checkboxes and buttons. On again: the vibrations are back (#72) *(V1.5.4, December 27, 2026, reported by the owner)*
+- [ ] The switches with haptic feedback off: in light mode, in Arabic and with VoiceOver
+- [x] OBD2 scanner with Bluetooth off, also in airplane mode: the search button is grey, with the reason, and comes back by itself when Bluetooth is on. The simulated adapter keeps working *(V1.5.4, December 27, 2026, reported by the owner)*
 - [ ] Refuse Bluetooth for the app in the iPhone settings: grey, with where to allow it
 - [ ] Turn Bluetooth off during a connection with a real adapter: a clear message, and connecting works after turning it on
 
