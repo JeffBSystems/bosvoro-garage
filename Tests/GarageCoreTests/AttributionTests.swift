@@ -141,7 +141,7 @@ final class AttributionTests: XCTestCase {
     /// Elke link naar een bestand in de documentatie bestaat.
     func testLinksBetweenDocuments() throws {
         let folder = Self.root.appendingPathComponent("Documentation")
-        let documents = ["README.md", "NOTICE.md", "AGENTS.md", "CHANGELOG.md", ".github/copilot-instructions.md"] + (FileManager.default.enumerator(atPath: folder.path)?.compactMap { $0 as? String } ?? []).filter { $0.hasSuffix(".md") }.map { "Documentation/" + $0 }
+        let documents = ["README.md", "CONTRIBUTING.md", "NOTICE.md", "AGENTS.md", "CHANGELOG.md", ".github/copilot-instructions.md"] + (FileManager.default.enumerator(atPath: folder.path)?.compactMap { $0 as? String } ?? []).filter { $0.hasSuffix(".md") }.map { "Documentation/" + $0 }
         XCTAssertGreaterThan(documents.count, 15)
         for path in documents {
             let base = Self.root.appendingPathComponent(path).deletingLastPathComponent()

@@ -2,6 +2,8 @@
   <img src="Branding/png/bosvoro-garage-banner.png" alt="Bosvoro Garage – Your vehicle. Under control. – A Bosvoro Automotive product – Made by Jeffrey Boszhard. Three screens of the app: an inspection, live data from a simulated adapter, and maintenance" width="100%">
 </p>
 
+<h1 align="center">Bosvoro Garage – open-source car maintenance and OBD2 app for iPhone</h1>
+
 <p align="center">
   The iPhone app for your cars: maintenance, costs, parts, inspections and OBD2 diagnostics.<br>
   Offline, without an account, ads or tracking.
@@ -208,7 +210,7 @@ The same terms apply during the beta and after it.
 - **Found a bug?** Check the [open issues](https://github.com/JeffreyBoszhard/bosvoro-garage/issues) first, then open a new one with the version, the steps, what you expected and what happened. Leave out license plates, VINs and other personal data
 - **Curious what is coming?** Planned and finished features, and a short overview of open and patched bugs, are on the [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap). The details of a bug are in its GitHub issue. Have an idea? Open an issue for that too
 
-Pull requests are welcome. Read [AGENTS.md](AGENTS.md) first, add a test and leave the attribution as it is. New source files start with the same notice as the others, and your contribution falls under the same license and additional terms. Run the tests on Linux or WSL2 with `Scripts/test.sh --parallel`.
+Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the short version. Read [AGENTS.md](AGENTS.md) first, add a test and leave the attribution as it is. New source files start with the same notice as the others, and your contribution falls under the same license and additional terms. Run the tests on Linux or WSL2 with `Scripts/test.sh --parallel`.
 
 ## Made with help of AI
 
