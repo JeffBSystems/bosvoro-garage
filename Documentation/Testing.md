@@ -173,7 +173,7 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 - [ ] One minute in the background: the result shows the number of measurements and the longest gap
 - [ ] Tap **Stop** during *Disconnect and connect again*: the adapter stays disconnected and the step says not tested
 - [ ] *Fault codes* says it if the car does not support permanent codes; *Available values* fits what the report says about lists that were not read
-- [ ] Settings > Currency: the button to convert is off while the rate is being looked up, and the question shows the rate that is used. Choose Cancel, or make a full backup first
+- [x] Settings > Currency: the button to convert is off while the rate is being looked up, and the question shows the rate that is used. Choose Cancel, or make a full backup first (#65) *(V1.5.3, reported by the owner)*
 
 **V1.5.2**
 
