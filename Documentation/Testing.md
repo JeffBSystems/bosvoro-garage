@@ -184,7 +184,7 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 **V1.5.9.1**
 
 - [ ] Build with Xtool: no errors and no warnings, and it installs over the version before
-- [x] Make each of these and look at the top of every page: inspection report (three kinds), maintenance report, sales dossier, and a report of costs, mileage, parts and tools. The logo is the one of the app, sharp and not stretched, and nothing overlaps (#89) *(build 43, December 27, 2026, reported by the owner)*. Not said: which kinds of report
+- [ ] Make each of these and look at the top of every page: inspection report (three kinds), maintenance report, sales dossier, and a report of costs, mileage, parts and tools. The logo is the one of the app, sharp and not stretched, and nothing overlaps (#89). Partly done: the new logo is on every page of the reports that were made *(build 43, December 27, 2026, reported by the owner)*
 - [ ] The same in Arabic, and for a report of more pages with photos and an added PDF
 - [ ] The properties of these files still show no author and no maker
 
@@ -205,7 +205,7 @@ Make a full backup first.
 - [ ] Make a report, and import a PDF invoice and a document (#85, #87)
 - [ ] Import a full backup, and an SQL file
 - [ ] Look up an exchange rate, then **Erase all data**: the first screen says that it worked (#86)
-- [x] Simulated adapter: go to the Home Screen and watch the widget for three minutes, then disconnect: it no longer says live (#82) *(build 43, December 27, 2026, reported by the owner)*. Disconnecting was not reported
+- [ ] Simulated adapter: go to the Home Screen and watch the widget for three minutes, then disconnect: it no longer says live (#82). Partly done: the three minutes were good, disconnecting is still open *(build 43, December 27, 2026, reported by the owner)*
 
 **V1.5.7, Swift 6**
 
