@@ -25,7 +25,8 @@ final class OBDLiveLog {
     nonisolated static func append(_ handle: FileHandle, _ data: Data) throws { try handle.write(contentsOf: data) }
     private let append: Append
 
-    static let header = "seconds,time,type,name,value,unit,module,response_ms"
+    /// Vaste tekst; ook buiten de hoofdthread te lezen, net als `samples(in:)`.
+    nonisolated static let header = "seconds,time,type,name,value,unit,module,response_ms"
 
     /// Hoeveel metingen er in een afgerond logboek staan. `nil` als er iets ontbreekt: de kop, een heel veld, het einde van een regel of de laatste regel `stop`.
     /// Een getal dat halverwege is afgebroken is nog steeds een getal; alleen het einde van de regel laat zien dat het er helemaal staat.

@@ -4,7 +4,7 @@
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 828 of 831 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.6; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4) | 829 of 832 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.6; the export of texts to translate; and real files with exchange rates) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. On December 27, 2026 the first answer of the bank took 10 to 29 seconds from a server, and the same question again about half a second. In the app on an iPhone the rate was there "almost at once", as reported by the owner |
@@ -44,7 +44,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 
 `PhoneFeedbackTests.swift` covers what the owner found on an iPhone with V1.5.3 (#69 to #72) and the button that follows Bluetooth: slow and silent sources, saved rates that are too old, broken or from a wrong clock, a refresh while the question is open, turning off the scanner twice or while connecting, and each state of Bluetooth. Layout and vibrations cannot be tested on Linux, so for those it searches the source code for the pattern that went wrong.
 
-`SafeFailureTests.swift` has a regression test for the issues #73 to #77 and for what was left of #59; #62 is in `HardwareEvidenceTests.swift`. All of those failed on V1.5.4. It also has the follow-up of #59 for V1.5.6: a new connection, stopping, disconnecting and a time limit while the car is being checked; the first failed on V1.5.5. They cover full storage during a cleanup, another car or no number after connecting again, evidence of deleted tests, Bluetooth that restarts or never gets ready, late discoveries, a connection that drops while a good rate is there, and rates of different days.
+`SafeFailureTests.swift` has a regression test for the issues #73 to #77 and for what was left of #59; #62 is in `HardwareEvidenceTests.swift`. All of those failed on V1.5.4. It also has the follow-up of #59 for V1.5.6: a new connection, stopping, disconnecting and a time limit while the car is being checked; the first failed on V1.5.5. For #79 it reads a log off the main thread; the compiler warning itself only shows in a clean build. They cover full storage during a cleanup, another car or no number after connecting again, evidence of deleted tests, Bluetooth that restarts or never gets ready, late discoveries, a connection that drops while a good rate is there, and rates of different days.
 
 `HardwareEvidenceTests.swift` has a regression test for each of the issues #59 to #68; all of them failed on V1.5.2. They cover two cars with one adapter, answers without values, stopping at each moment, log files that are missing or cut off, deleting while the history cannot be read, rates from the future, the confirmed rate, gaps in graphs, and lists and fault codes that could not be read. Everything runs with a simulated adapter.
 
@@ -175,6 +175,7 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 
 **V1.5.6**
 
+- [ ] Build with Xtool: no warning about `OBDLiveLog.swift` (#79)
 - [ ] With the adapter in the car: start **Disconnect and connect again** and tap **Stop** while it connects. The step is not passed, and connecting and testing again works (#59)
 
 **V1.5.5**

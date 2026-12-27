@@ -5,6 +5,7 @@ Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.
 ## V1.5.6
 
 - **Hardware test (Beta), connect again:** a check of the car that was overtaken by a newer connection no longer changes anything for that newer connection. A new connection counts as another car until the app has read exactly the same identification number, also if you stop or disconnect during that check, or if it takes too long ([#59](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/59))
+- **Building the app:** no more warning about the header of a live data log, which would be an error in the Swift 6 language mode. The log files stay exactly the same ([#79](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/79))
 
 ## V1.5.5
 
