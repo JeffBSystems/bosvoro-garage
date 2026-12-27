@@ -30,6 +30,12 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.3", headline: "More reliable tests and data.", items: [
+            fixed("checkmark.seal", "Hardware test", "Each connection gets its own test, so results of two cars never mix. Steps only pass with real values from the car, complete log files and all kinds of fault codes. Stop always wins, also while connecting again."),
+            fixed("arrow.left.arrow.right", "Exchange rates", "The app converts with exactly the rate you confirmed, and never uses a rate with a date that is still to come."),
+            fixed("clock.arrow.circlepath", "Connection history", "What you delete stays deleted, also if the history could not be read at that moment."),
+            fixed("checklist", "Available values", "If a list from the car could not be read, the app now says that these values are not known, instead of not supported."),
+        ], highlights: ["Hardware test", "Exchange rates"]),
         ReleaseNote(version: "V1.5.2", headline: "Own terms for the OBD2 scanner.", items: [
             new("exclamationmark.shield", "OBD2 scanner terms", "The scanner now has its own page with warnings, safe use, your adapter, clearing fault codes and liability. The scanner is off until you accept it once more. Your saved scans stay."),
         ], highlights: ["OBD2 scanner terms"]),

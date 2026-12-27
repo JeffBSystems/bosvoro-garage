@@ -123,6 +123,12 @@ final class OBDController {
     @ObservationIgnored private var round = 0
     @ObservationIgnored private var attempt = 0
     @ObservationIgnored private var connections = 0
+    /// Telt op zodra niet meer vaststaat dat het dezelfde auto is: bij elke verbinding die de gebruiker maakt, en als dat na opnieuw verbinden niet te bevestigen is.
+    /// Alleen een teller in het geheugen, zonder nummer van de auto of het apparaat.
+    private(set) var testContext = 0
+    /// Bij welke auto de uitlezing en de laatste meting horen.
+    @ObservationIgnored private var scanContext = 0
+    @ObservationIgnored private var liveContext = 0
     /// Voor het verslag: auto 1, auto 2, zonder naam of kenteken.
     @ObservationIgnored private var vehicleNumbers: [UUID: Int] = [:]
     @ObservationIgnored private var lastLog: [OBDLine.Entry] = []
@@ -190,6 +196,7 @@ final class OBDController {
     // MARK: Verbinden
 
     func connect(_ transport: OBDTransport, vehicle: UUID? = nil, isSimulated: Bool = false, again: (@MainActor () -> OBDTransport?)? = nil) async {
+        testContext += 1
         stopReconnecting()
         await open(transport, vehicle: vehicle, isSimulated: isSimulated, again: again)
     }
@@ -198,8 +205,8 @@ final class OBDController {
         attempt += 1
         let mine = attempt
         await shut()
-        // Een nog nieuwere poging ging intussen voor.
-        guard attempt == mine else { transport.close(); return }
+        // Een nog nieuwere poging ging intussen voor, of er is gestopt.
+        guard attempt == mine, !Task.isCancelled else { transport.close(); return }
         guard isAllowed() else { transport.close(); state = .failed(GarageError("The OBD2 scanner is turned off.", .obdOff, dataState: .unchanged)); return }
         round += 1
         let current = round, session = OBDSession(transport, timing: timing)
@@ -226,6 +233,8 @@ final class OBDController {
                 try Task.checkCancellation()
                 try await session.start()
                 guard round == current else { return }
+                // Gestopt op het moment dat het net lukte: stoppen gaat voor.
+                try Task.checkCancellation()
                 (info, state) = (session.info, .connected)
                 recorder.connected(session.info, channel: transport.summary.components(separatedBy: "\n")[0], isReconnect: isAgain)
                 pass(.adapter); pass(.car)
@@ -244,7 +253,7 @@ final class OBDController {
             (isWorking, step) = (false, "")
         }
         work = task
-        await task.value
+        await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
     }
 
     /// Stopt het lopende werk eerst en sluit daarna. Een uitgelezen scan blijft staan om te bewaren.
@@ -330,6 +339,7 @@ final class OBDController {
                 // Alleen hetzelfde nummer bewijst dezelfde auto: twee auto's van hetzelfde model hebben dezelfde regelapparaten.
                 // Geen enkel nummer gemeen is een andere auto, ook als de regelapparaten onderling verschillen. Een deel gemeen bewijst niets.
                 let isSameCar = !found.isEmpty && found == liveCar
+                if !isSameCar { testContext += 1 }
                 guard isSameCar || found.isEmpty || liveCar.isEmpty || !found.isDisjoint(with: liveCar) else {
                     finishReconnecting()
                     trail.add("stopped, another car")
@@ -451,7 +461,7 @@ final class OBDController {
     private func run(_ operation: String, _ body: @escaping (OBDSession) async throws -> Void) async {
         guard session != nil, isConnected, !isWorking, !isReconnecting else { return }
         await stopLive()
-        guard let session, isConnected, !isWorking else { return }
+        guard !Task.isCancelled, let session, isConnected, !isWorking else { return }
         let mine = round
         (isWorking, problem, clearResult) = (true, nil, nil)
         let task = Task {
@@ -474,6 +484,7 @@ final class OBDController {
             let result = try await session.scan()
             guard round == mine else { return }
             (scan, isScanStale, savedSession, confirmedScan, info) = (result, false, nil, nil, session.info)
+            scanContext = testContext
             if result.hasReadCodes { pass(.codes) }
             if !result.values.isEmpty { pass(.values) }
         }
@@ -503,14 +514,19 @@ final class OBDController {
         return answered && isConnected
     }
 
+    /// Telt vanaf nu de echte metingen, los van hoe vaak de adapter antwoordt.
+    func beginWindow() { recorder.beginWindow() }
+    func endWindow() -> OBDLiveWindow? { recorder.endWindow() }
+
     /// Verbreekt en verbindt opnieuw met dezelfde adapter. `false` als dat niet kan of niet lukt.
+    /// Wordt er intussen gestopt of komt er een andere opdracht, dan blijft de verbinding verbroken.
     func connectAgain() async -> Bool {
-        guard !isReconnecting, !isClearing, let again else { return false }
-        let (vehicle, isSimulated) = (vehicle, isSimulated)
+        guard !Task.isCancelled, !isReconnecting, !isClearing, let again else { return false }
+        let (vehicle, isSimulated, mine) = (vehicle, isSimulated, attempt + 1)
         await disconnect()
-        guard let transport = again() else { return false }
-        await connect(transport, vehicle: vehicle, isSimulated: isSimulated, again: again)
-        return isConnected
+        guard !Task.isCancelled, attempt == mine, let transport = again() else { return false }
+        await open(transport, vehicle: vehicle, isSimulated: isSimulated, again: again)
+        return isConnected && attempt == mine + 1 && !Task.isCancelled
     }
 
     /// Wissen is te stoppen zolang er alleen wordt gecontroleerd; de opdracht zelf is niet terug te halen.
@@ -693,7 +709,7 @@ final class OBDController {
             wasInBackground = isInBackground
             board = board.map { OBDLiveBoard($0.ids) }
         } else { startDisplay(tiles.filter(session.info.supported.contains), wanted: !tiles.isEmpty) }
-        if !isResumed { recorder.startLive(isSimulated: isSimulated, vehicle: vehicle, adapter: adapterName) }
+        if !isResumed { recorder.startLive(isSimulated: isSimulated, vehicle: vehicle, adapter: adapterName); liveContext = testContext }
         recorder.measure(parameters, session.info, isResumed: isResumed, isSameCar: isSameCar, log: liveLog?.url.lastPathComponent)
         if logFolder != nil, liveLog == nil { recorder.logFailed() }
         widget?.begin(widgetIds.filter(session.info.supported.contains), isSimulated: isSimulated)
@@ -900,6 +916,7 @@ final class OBDController {
             lines += info.supportedBy.sorted { $0.key < $1.key }.map { "Supported by \($0.key): \($0.value.sorted().map { String(format: "%02X", $0) }.joined(separator: " "))" }
         }
         if let scan {
+            if scanContext != testContext { lines.append("The scan below is from an earlier connection, maybe with another car") }
             lines.append("Scan: \(scan.completeness)\(isScanStale ? ", from before the last attempt" : "")")
             lines += OBDPart.allCases.compactMap { part in scan.parts[part].map { "  \(part.rawValue): \($0.problem.map { "NOT COMPLETE (\($0))" } ?? "\($0)")" } }
             if !scan.vanished.isEmpty { lines.append("  seen once, not in the second reading: \(scan.vanished.map { fault in "\(fault.code) \(fault.ecu) (\(fault.kinds.map(\.rawValue).sorted().joined(separator: ", ")))" }.joined(separator: ", "))") }
@@ -909,7 +926,7 @@ final class OBDController {
         if let problem { lines.append("Last problem: \(problem.code.rawValue) \(problem.detail)") }
         if health.attempts > 0 { lines += [""] + health.report(at: .now) }
         if let availability { lines += [""] + availability.report }
-        if let session = lastSession { lines += [""] + session.report }
+        if let session = lastSession { lines += [""] + (liveContext == testContext ? [] : ["The live data below is from an earlier connection, maybe with another car"]) + session.report }
         if !trail.lines.isEmpty { lines += ["", "Live data events"] + trail.lines }
         lines += ["", "Last commands"] + log.map { "\(String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), $0.second)) s: \($0.command) → \($0.reply) (\($0.milliseconds) ms)" }
         if records.count > 1 { lines += ["", "Earlier connections, each judged on its own"] + records.dropLast().reversed().flatMap { [""] + Self.text($0) } }

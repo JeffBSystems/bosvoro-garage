@@ -103,6 +103,9 @@ final class OBDHistory {
     @ObservationIgnored private let write: Write
     @ObservationIgnored private var isUnreadable = false
     @ObservationIgnored private var isDirty = false
+    /// Gewist terwijl het bestand niet te lezen was. Geldt ook voor wat er later alsnog in blijkt te staan.
+    private struct Deleted { var connections = false, items: Set<UUID> = [], devices: Set<String> = [] }
+    @ObservationIgnored private var deleted: Deleted?
 
     init(file: URL? = nil, write: @escaping Write = OBDHistory.write) {
         (self.file, self.write) = (file, write)
@@ -126,16 +129,40 @@ final class OBDHistory {
         guard let file, FileManager.default.fileExists(atPath: file.path) else { return }
         do {
             let stored = try JSONDecoder().decode(Content.self, from: Data(contentsOf: file))
-            // Wat er intussen in het geheugen bijkwam, blijft.
-            func merge<T: Identifiable>(_ new: [T], _ old: [T]) -> [T] { new + old.filter { item in !new.contains { $0.id == item.id } } }
-            content = Content(connections: merge(content.connections, stored.connections), sessions: merge(content.sessions, stored.sessions), adapters: merge(content.adapters, stored.adapters), tests: merge(content.tests, stored.tests))
-            (isUnreadable, problem) = (false, nil)
+            merge(stored)
+            (isUnreadable, deleted, problem) = (false, nil, nil)
         } catch {
             isUnreadable = true
-            let cause = GarageError.from(error)
-            problem = GarageError("The connection history could not be read. The file was left as it is.", .fileRead, detail: cause.detail, dataState: .unchanged).during("Read the OBD2 history")
+            unreadable(GarageError.from(error).detail)
             if let problem { Diagnostics.record(problem) }
         }
+    }
+
+    private func unreadable(_ detail: String) {
+        let cause = deleted == nil
+            ? GarageError("The connection history could not be read. The file was left as it is.", .fileRead, detail: detail, dataState: .unchanged)
+            : GarageError("The connection history could not be read, so what you deleted is still in the file. The app removes it as soon as the file can be read. If the app closes first, delete it again.", .fileRead, detail: detail, dataState: .unchanged)
+        problem = cause.during("Read the OBD2 history")
+    }
+
+    /// Wat er intussen in het geheugen bijkwam, is nieuwer en blijft. Wat intussen is gewist, komt niet terug, en de lijsten blijven binnen hun grens.
+    private func merge(_ stored: Content) {
+        let gone = deleted ?? Deleted()
+        func merged<T: Identifiable>(_ new: [T], _ old: [T], _ limit: Int) -> [T] where T.ID == UUID {
+            let known = Set(new.map(\.id)).union(gone.items)
+            return Array((new + old.filter { !known.contains($0.id) }).prefix(limit))
+        }
+        let old = stored.adapters.filter { !gone.devices.contains($0.device) }
+        // Dezelfde adapter kreeg intussen een nieuw profiel: samen is het er één, met de eigen naam.
+        let adapters = content.adapters.map { profile in
+            guard let known = old.first(where: { $0.device == profile.device && $0.id != profile.id }) else { return profile }
+            var both = profile
+            (both.name, both.first, both.average) = (profile.name.isEmpty ? known.name : profile.name, min(known.first, profile.first), profile.average ?? known.average)
+            (both.protocols, both.connections) = (known.protocols + profile.protocols.filter { !known.protocols.contains($0) }, known.connections + profile.connections)
+            return both
+        }
+        content = Content(connections: merged(content.connections, gone.connections ? [] : stored.connections, Self.maxConnections), sessions: merged(content.sessions, stored.sessions, Self.maxSessions),
+                          adapters: merged(adapters, old.filter { known in !adapters.contains { $0.device == known.device } }, Self.maxAdapters), tests: merged(content.tests, stored.tests, Self.maxTests))
     }
 
     private func save() {
@@ -166,7 +193,7 @@ final class OBDHistory {
             // Intussen gewist: dan komt hij niet terug.
             guard isNew else { return }
             content[keyPath: list].insert(item, at: 0)
-            if content[keyPath: list].count > limit { content[keyPath: list].removeLast() }
+            content[keyPath: list] = Array(content[keyPath: list].prefix(limit))
         }
         save()
     }
@@ -208,10 +235,23 @@ final class OBDHistory {
         profile.name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
         put(profile, in: \.adapters, limit: Self.maxAdapters, isNew: false)
     }
-    func forget(adapter id: UUID) { content.adapters.removeAll { $0.id == id }; save() }
-    func delete(session id: UUID) { content.sessions.removeAll { $0.id == id }; save() }
-    func delete(test id: UUID) { content.tests.removeAll { $0.id == id }; save() }
-    func deleteConnections() { content.connections = []; save() }
+    func forget(adapter id: UUID) {
+        if let device = content.adapters.first(where: { $0.id == id })?.device { note { $0.devices.insert(device) } }
+        content.adapters.removeAll { $0.id == id }
+        save()
+    }
+    func delete(session id: UUID) { note { $0.items.insert(id) }; content.sessions.removeAll { $0.id == id }; save() }
+    func delete(test id: UUID) { note { $0.items.insert(id) }; content.tests.removeAll { $0.id == id }; save() }
+    func deleteConnections() { note { $0.connections = true }; content.connections = []; save() }
+
+    /// Alleen nodig zolang het bestand niet te lezen is; anders staat het er na `save()` niet meer in.
+    private func note(_ change: (inout Deleted) -> Void) {
+        guard isUnreadable else { return }
+        var all = deleted ?? Deleted()
+        change(&all)
+        deleted = all
+        unreadable(problem?.detail ?? "")
+    }
 
     /// Met een datum blijft wat nieuwer is. `nil` als alles weg is.
     @discardableResult
@@ -227,13 +267,13 @@ final class OBDHistory {
             if isUnreadable { return failed("unreadable") }
             content = Content(connections: content.connections.filter { $0.start > date }, sessions: content.sessions.filter { $0.start > date }, adapters: content.adapters.filter { $0.first > date }, tests: content.tests.filter { $0.start > date })
         } else { content = Content() }
-        guard let file, FileManager.default.fileExists(atPath: file.path) else { (isUnreadable, isDirty, problem) = (false, false, nil); return nil }
+        guard let file, FileManager.default.fileExists(atPath: file.path) else { (isUnreadable, isDirty, deleted, problem) = (false, false, nil, nil); return nil }
         if date != nil, !content.isEmpty {
             save()
             return isDirty ? failed("not written") : nil
         }
         do { try remove(file) } catch { return failed(GarageError.from(error).detail) }
-        (isUnreadable, isDirty, problem) = (false, false, nil)
+        (isUnreadable, isDirty, deleted, problem) = (false, false, nil, nil)
         return nil
     }
 

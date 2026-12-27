@@ -103,7 +103,7 @@ struct OBDAvailabilityView: View {
                 }
             } footer: { Text(tr("Asks the car once for every value it says it supports. It only reads. Stop live data first.")) }
             if let result = obd.availability {
-                if !result.isComplete, !obd.isWorking { Section { WarningCard(text: tr("Not complete: the check was stopped early.")) } }
+                if !result.isAsked, !obd.isWorking { Section { WarningCard(text: tr("Not complete: the check was stopped early.")) } }
                 ForEach(OBDAvailability.State.allCases.filter { result.count($0) > 0 }, id: \.self) { state in
                     Section(tr("\(tr(known: state.rawValue)) (\(result.count(state)))")) {
                         ForEach(result.rows.filter { $0.state == state }) { row in
@@ -118,7 +118,12 @@ struct OBDAvailabilityView: View {
                 Section {
                     ForEach(result.unsupported, id: \.self) { Text(tr(known: OBDParameter.byId[$0]?.name ?? "")).foregroundStyle(.secondary) }
                 } header: { Text(tr("Not supported by this car (\(result.unsupported.count))")) } footer: {
-                    Text(result.unreadLists.isEmpty ? tr("According to the car itself. The app does not ask for these.") : tr("A list from the car could not be read, so there may be more values than shown here."))
+                    Text(tr("According to the car itself. The app does not ask for these."))
+                }
+                if !result.unreadLists.isEmpty {
+                    Section {
+                        ForEach(result.undetermined, id: \.self) { Text(tr(known: OBDParameter.byId[$0]?.name ?? "")).foregroundStyle(.secondary) }
+                    } header: { Text(tr("Not known (\(result.undetermined.count))")) } footer: { Text(tr("A list from the car could not be read, so there may be more values than shown here.")) }
                 }
                 Section { ShareLink(item: ([Brand.name + " " + testedVersion, "\(Brand.product). \(Brand.credit)", ""] + result.report).joined(separator: "\n")) { Label(tr("Share report"), systemImage: "square.and.arrow.up") }.disabled(obd.isWorking) }
             }
@@ -309,7 +314,8 @@ struct OBDTestView: View {
     @State private var confirmReplace = false
 
     var body: some View {
-        let test = model.hardwareTest, obd = model.obd, run = test.run
+        // Na een nieuwe verbinding staat de vorige uitslag bij de eerdere tests: het kan een andere auto zijn.
+        let test = model.hardwareTest, obd = model.obd, run = test.isCurrent ? test.run : nil
         let canStart = obd.isConnected && !test.isRunning && !obd.isWorking && !obd.isReconnecting && !obd.isLive
         List {
             Section {
@@ -345,7 +351,7 @@ struct OBDTestView: View {
                 Section {
                     LabeledContent(tr("Passed"), value: "\(run.count(.passed))")
                     LabeledContent(tr("Failed"), value: "\(run.count(.failed))")
-                    ShareLink(item: (run.report + ["", obd.report(appVersion: testedVersion, system: run.system)]).joined(separator: "\n")) { Label(tr("Share test report"), systemImage: "square.and.arrow.up") }.disabled(test.isRunning)
+                    ShareLink(item: test.shared(run)) { Label(tr("Share test report"), systemImage: "square.and.arrow.up") }.disabled(test.isRunning)
                     Button(tr("Start a new test"), systemImage: "arrow.counterclockwise") { test.startOver() }.disabled(test.isRunning)
                 } header: { Text(tr("Result")) } footer: { Text(tr("Contains the adapter, the last commands and the answers. No licence plate, car name, vehicle identification number or mileage. Nothing is sent automatically.")) }
             }
@@ -353,7 +359,7 @@ struct OBDTestView: View {
             if !older.isEmpty {
                 Section(tr("Earlier tests")) {
                     ForEach(older) { old in
-                        ShareLink(item: old.report.joined(separator: "\n")) {
+                        ShareLink(item: test.shared(old)) {
                             Label { VStack(alignment: .leading) { Text("\(Format.dateTime(old.start)) · \(old.appVersion)"); Text((old.isSimulated ? tr("Simulated") + " · " : "") + tr("\(old.count(.passed)) passed, \(old.count(.failed)) failed")).font(.caption).foregroundStyle(.secondary) } } icon: { Image(systemName: "square.and.arrow.up") }
                         }
                         .swipeActions { Button(tr("Delete"), role: .destructive) { obd.history.delete(test: old.id) } }

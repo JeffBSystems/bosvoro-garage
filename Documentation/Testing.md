@@ -1,10 +1,10 @@
 # Testing
 
-## Status of V1.5.2
+## Status of V1.5.3
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 775 of 778 pass; the other three run only on request, and pass then too (five minutes of live data in real time, last run for V1.5; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4) | 792 of 795 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.3; the export of texts to translate; and real files with exchange rates) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. Downloading them inside the app on an iPhone is **not done** |
@@ -39,6 +39,8 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `EraseTests.swift` holds the regression tests for V1.1.2 (issues #16, #26 and #28 to #36), with more in `OBDEvidenceTests.swift` (#12, #37) and `ReminderTests.swift` (#30). The faults of #12, #26, #28, #29, #31, #33, #34 and #36 were reproduced on an unchanged copy of V1.1.1 first; the others follow from the code of that version.
 
 `AuditTests.swift` holds the regression tests from the source audit, and `ErrorHandlingTests.swift` covers failures such as full storage and unreadable data.
+
+`HardwareEvidenceTests.swift` has a regression test for each of the issues #59 to #68; all of them failed on V1.5.2. They cover two cars with one adapter, answers without values, stopping at each moment, log files that are missing or cut off, deleting while the history cannot be read, rates from the future, the confirmed rate, gaps in graphs, and lists and fault codes that could not be read. Everything runs with a simulated adapter.
 
 `ListingImportTests.swift` covers reading an AutoScout24 page, with an invented car in the structure of real pages. `DownloadTests.swift` uses a small local web server for redirects, size limits, parallel downloads and cancelling. `RDWTests.swift` covers plates, RDW answers and filling in the form, with invented cars. `MaintenanceReportTests.swift` checks what is and is not in the maintenance PDF. `DocumentTests.swift` covers receipts, their backup and the APK reminder. `LanguageTests.swift` covers the two languages, the conversion of older inspections and the order of safety backups. `CarRecordTests.swift` covers specifications, tires, own services, the timeline and what is and is not in the sales dossier. `ReminderTests.swift` uses a stand-in for the iOS notification centre. `ExamplePhotoTests.swift` checks that every example photo exists, has a maker and licence, and belongs to an existing check.
 
@@ -145,7 +147,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5.2; the changelog shows V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.3; the changelog shows V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -164,6 +166,14 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 - [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
+
+**V1.5.3**
+
+- [ ] Hardware test, then disconnect and connect again: the first results are under **Earlier tests**, and a new test starts empty. With a second car, if one is there: the same
+- [ ] One minute in the background: the result shows the number of measurements and the longest gap
+- [ ] Tap **Stop** during *Disconnect and connect again*: the adapter stays disconnected and the step says not tested
+- [ ] *Fault codes* says it if the car does not support permanent codes; *Available values* fits what the report says about lists that were not read
+- [ ] Settings > Currency: the button to convert is off while the rate is being looked up, and the question shows the rate that is used. Choose Cancel, or make a full backup first
 
 **V1.5.2**
 

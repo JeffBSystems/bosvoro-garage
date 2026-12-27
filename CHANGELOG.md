@@ -2,6 +2,24 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.3
+
+### Hardware test
+
+- **One car, one test:** each time you connect, a new test starts. Connecting again as part of the test stays in the same one, and so does an automatic new connection if the app can confirm that it is the same car. A shared report keeps the evidence of its own connection ([#59](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/59))
+- **Background:** only passes with real values from the car, without a long gap. An adapter that answers without values is no longer enough ([#60](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/60))
+- **Stop always wins:** a test that you stop no longer opens the connection again, never becomes *Passed* afterwards, and does not stop work that started later ([#61](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/61))
+- **Log file:** checks the measurement of this test, with every file it has and the exact number of measurements ([#62](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/62))
+- **Fault codes:** stored, pending and permanent codes each count. A car without permanent codes still passes, and the report says so ([#68](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/68))
+- **Available values:** if the car does not give a complete list of what it supports, the step is no longer passed, and the values that are missing are listed as not known instead of not supported ([#67](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/67))
+
+### Other fixes
+
+- **Exchange rates:** the app converts with exactly the rate that you confirmed. You can only confirm when looking up a rate has finished ([#65](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/65))
+- A rate with a date that is still to come, or a date that does not exist, is refused and never replaces a good one ([#64](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/64))
+- **Connection history:** what you delete stays deleted if the history could not be read at that moment, and the lists keep their maximum length ([#63](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/63))
+- Preparation for V1.6: the line of a graph never joins what was measured before and after a gap ([#66](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/66))
+
 ## V1.5.2
 
 - **OBD2 scanner terms:** the scanner has its own terms, with the warnings, safe use, the adapter, what results mean, clearing fault codes, live data and liability ([text](OBD2-TERMS.md)). They replace the extra conditions in the terms of use, and apply during the beta and after it

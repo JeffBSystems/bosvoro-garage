@@ -48,8 +48,8 @@ struct OBDTestRun: Codable, Equatable, Identifiable {
     static let notConnected = "The adapter is not connected.", stopped = "Stopped before the end.", noValue = "The car did not give a usable answer.", notSupported = "The car does not support this."
     static let noCodes = "There is no fault code with a freeze frame.", tooSlow = "It took too long.", lost = "The connection was lost.", noLive = "Do the step Live data first.", needsReal = "Only possible with a real adapter."
     static let noLockScreen = "The values did not appear on the Lock Screen.", tooShort = "The app was in the background for less than 45 seconds. Try again.", stoppedLive = "Live data stopped.", otherEnd = "Live data stopped for another reason, so this check says nothing."
-    static let tooFast = "Reading was finished before it could be stopped. Try again.", wrongCar = "The modules report different numbers.", partly = "Not everything could be read."
-    static let notes = [notConnected, stopped, noValue, notSupported, noCodes, tooSlow, lost, noLive, needsReal, noLockScreen, tooShort, stoppedLive, otherEnd, tooFast, wrongCar, partly]
+    static let tooFast = "Reading was finished before it could be stopped. Try again.", wrongCar = "The modules report different numbers.", partly = "Not everything could be read.", unsureCar = "The app could not confirm that it is still the same car."
+    static let notes = [notConnected, stopped, noValue, notSupported, noCodes, tooSlow, lost, noLive, needsReal, noLockScreen, tooShort, stoppedLive, otherEnd, tooFast, wrongCar, partly, unsureCar]
 
     var report: [String] {
         let words: [Outcome: String] = [.notTested: "NOT TESTED", .running: "NOT TESTED", .passed: isSimulated ? "PASS, SIMULATED" : "PASS", .failed: isSimulated ? "FAIL, SIMULATED" : "FAIL", .skipped: "SKIPPED"]
@@ -85,6 +85,8 @@ protocol OBDTestCar: AnyObject {
     var lastSession: OBDLiveSession? { get }
     var liveLogs: [URL] { get }
     var isUnderTest: Bool { get set }
+    /// Verandert zodra het een andere auto kan zijn.
+    var testContext: Int { get }
     var onBackground: @MainActor (Bool) -> Void { get set }
     func readAll() async
     func cancelWork()
@@ -94,6 +96,9 @@ protocol OBDTestCar: AnyObject {
     func disconnect() async
     func startLive(_ ids: [UInt8], tiles: [UInt8], widget: [UInt8]) async
     func stopLive() async
+    func beginWindow()
+    func endWindow() -> OBDLiveWindow?
+    func report(appVersion: String, system: String) -> String
 }
 extension OBDController: OBDTestCar {}
 
@@ -102,7 +107,8 @@ extension OBDController: OBDTestCar {}
 final class OBDHardwareTest {
     typealias Step = OBDTestRun.Step
     struct Limits { var scan = Duration.seconds(180), live = Duration.seconds(75), cancel = Duration.seconds(15), connect = Duration.seconds(60), background = Duration.seconds(600), unplug = Duration.seconds(360), engineOff = Duration.seconds(960)
-        var minimum = Duration.seconds(45), poll = Duration.milliseconds(250), beforeCancel = Duration.milliseconds(400) }
+        /// Zo lang mag er op de achtergrond geen enkele waarde komen.
+        var gap = OBDPauseWatch.limit, minimum = Duration.seconds(45), poll = Duration.milliseconds(250), beforeCancel = Duration.milliseconds(400) }
 
     private(set) var run: OBDTestRun?
     private(set) var current: Step?
@@ -122,9 +128,14 @@ final class OBDHardwareTest {
     @ObservationIgnored private var answer: Bool?
     @ObservationIgnored private var startedLive = false
     /// Eén keer in de achtergrond: hoelang, en wat er intussen binnenkwam.
-    private struct Away { let start: ContinuousClock.Instant, answers: Int, losses: Int, pauses: Int }
+    private struct Away { let start: ContinuousClock.Instant, session: UUID?, losses: Int, pauses: Int }
     @ObservationIgnored private var away: Away?
-    @ObservationIgnored private var visit: (time: Duration, answers: Int, losses: Int, pauses: Int)?
+    @ObservationIgnored private var visit: (time: Duration, samples: Int, gap: Duration, losses: Int, pauses: Int)?
+    /// Bij welke verbinding `run` hoort, en welke live meting deze test zelf deed.
+    @ObservationIgnored private var context = 0
+    @ObservationIgnored private var measured: UUID?
+    /// Het verslag van de verbinding, van direct na de laatste stap van elke test. Alleen in het geheugen, want er staan ruwe antwoorden in.
+    private var evidence: [UUID: String] = [:]
 
     init(car: any OBDTestCar, history: OBDHistory, appVersion: String, system: String) {
         (self.car, self.history, self.appVersion, self.system) = (car, history, appVersion, system)
@@ -134,9 +145,15 @@ final class OBDHardwareTest {
 
     // MARK: Bediening
 
+    /// Hoort de uitslag bij de verbinding van nu? Na opnieuw verbinden door de gebruiker kan het een andere auto zijn; dan begint de volgende stap een nieuwe uitslag.
+    var isCurrent: Bool { !car.isConnected || run == nil || context == car.testContext }
+
     /// Een nieuwe uitslag, los van de vorige.
     func startOver() { if !isRunning { run = nil } }
-    func forget() { stop(); run = nil }
+    func forget() { stop(); (run, evidence) = (nil, [:]) }
+
+    /// De uitslag om te delen, met het verslag van toen: nooit met iets van een latere verbinding of een andere auto. Na een herstart van de app is alleen de uitslag er nog.
+    func shared(_ run: OBDTestRun) -> String { ([run.report.joined(separator: "\n")] + (evidence[run.id].map { ["", $0] } ?? [])).joined(separator: "\n") }
 
     /// Alle stappen die de app zelf kan, achter elkaar.
     func runAutomatic() async { await perform(Step.allCases.filter(\.isAutomatic)) }
@@ -166,7 +183,7 @@ final class OBDHardwareTest {
         let task = Task { [self] in
             var scanned = false
             for step in steps {
-                guard !Task.isCancelled else { break }
+                guard !Task.isCancelled, car.testContext == context else { break }
                 current = step
                 // Op de achtergrond vraagt de app niets meer, behalve live waarden die op het toegangsscherm staan.
                 car.onBackground = { [weak self] in if $0, step.isAutomatic { self?.stop() } }
@@ -198,23 +215,27 @@ final class OBDHardwareTest {
         guard round == mine else { return }
         car.isUnderTest = false
         car.onBackground = { _ in }
+        if let run, car.testContext == context { evidence[run.id] = car.report(appVersion: appVersion, system: system) }
         (current, isAsking, answer, work, away, visit) = (nil, false, nil, nil, nil, nil)
     }
 
-    /// Een andere adapter, of echt in plaats van nagebootst, begint een nieuwe uitslag.
+    /// Een andere verbinding, een andere adapter, of echt in plaats van nagebootst, begint een nieuwe uitslag. De adapter alleen zegt niet welke auto het is.
     private func prepare() -> Bool {
         guard car.isConnected else { return false }
         let adapter = car.isSimulated ? "Simulated adapter" : OBDChannels.publicName(car.adapterName), firmware = car.info?.adapter ?? ""
-        if let run, run.isSimulated == car.isSimulated, run.adapter == adapter, run.firmware == firmware { return true }
+        if let run, context == car.testContext, run.isSimulated == car.isSimulated, run.adapter == adapter, run.firmware == firmware { return true }
         var new = OBDTestRun(isSimulated: car.isSimulated, appVersion: appVersion, system: system)
         (new.adapter, new.firmware, new.proto) = (adapter, firmware, car.info?.proto?.label ?? "")
-        run = new
+        (run, context, measured) = (new, car.testContext, nil)
         history.add(new)
         return true
     }
 
     private func set(_ step: Step, _ outcome: OBDTestRun.Outcome, _ note: String = "", _ detail: String = "", byUser: Bool = false) {
         guard var run else { return }
+        // Gestopt gaat altijd voor, en wat bij een andere auto kan horen telt niet als geslaagd.
+        var (outcome, note) = (outcome, note)
+        if outcome == .passed, Task.isCancelled { (outcome, note) = (.notTested, OBDTestRun.stopped) } else if outcome == .passed, car.testContext != context { (outcome, note) = (.notTested, OBDTestRun.unsureCar) }
         run[step] = OBDTestRun.Result(outcome: outcome, note: note, detail: detail, isByUser: byUser, date: outcome == .running ? nil : Date())
         self.run = run
         // Een lopende stap staat in het bestand als niet getest.
@@ -242,6 +263,8 @@ final class OBDHardwareTest {
         }
         await body()
         watch.cancel()
+        // Was het afbreken al begonnen, dan is dat pas klaar als ook de volgende stap er geen last meer van heeft.
+        await watch.value
         return !isLate
     }
 
@@ -284,16 +307,29 @@ final class OBDHardwareTest {
         }
         switch step {
         case .vin: if scan.hasConflictingVIN { set(step, .failed, OBDTestRun.wrongCar) } else { part(.vin) }
-        case .codes: if scan.hasReadStored, !scan.hasReadCodes { part(.pending) } else { part(.stored, "\(scan.faults.count) code(s)") }
+        case .codes: judgeCodes(scan)
         default: part(.freezeFrame)
         }
     }
 
+    /// Elke soort telt apart. Permanente codes bestaan niet in elke auto; dat is geen fout, maar staat er wel bij.
+    private func judgeCodes(_ scan: OBDScan) {
+        let kinds = [OBDPart.stored, .pending, .permanent], states = kinds.map { ($0, scan.parts[$0]) }
+        guard !states.contains(where: { $0.1 == nil }) else { return set(.codes, .notTested, OBDTestRun.stopped) }
+        let problems = states.compactMap { part, state in state?.problem.map { "\(part.rawValue): \($0)" } }
+        let isNothing = states.allSatisfy { if case .failed? = $0.1 { true } else { false } }
+        guard problems.isEmpty else { return set(.codes, .failed, isNothing ? OBDTestRun.noValue : OBDTestRun.partly, problems.joined(separator: "; ")) }
+        guard scan.hasReadCodes else { return set(.codes, .skipped, OBDTestRun.notSupported) }
+        let missing = states.filter { $0.1 == .unsupported }.map { ", \($0.0.rawValue) not supported by this car" }.joined()
+        set(.codes, .passed, "", "\(scan.faults.count) code(s)\(missing)")
+    }
+
     private func checkValues() async {
         let inTime = await within(limits.scan, stop: { [car] in car.cancelWork() }) { await car.checkAvailability() }
-        guard inTime, let result = car.availability, result.isComplete else { return failed(.values, isLate: !inTime || car.isConnected && car.problem == nil && !Task.isCancelled) }
+        guard inTime, let result = car.availability, result.isAsked else { return failed(.values, isLate: !inTime || car.isConnected && car.problem == nil && !Task.isCancelled) }
         let detail = OBDAvailability.State.allCases.map { "\($0.rawValue.lowercased()) \(result.count($0))" }.joined(separator: ", ")
         guard result.count(.works) > 0 else { return set(.values, .failed, OBDTestRun.noValue, detail) }
+        guard result.isComplete else { return set(.values, .failed, OBDTestRun.partly, "\(detail), not read: \(result.unreadLists.joined(separator: ", "))") }
         set(.values, .passed, "", detail)
     }
 
@@ -313,7 +349,9 @@ final class OBDHardwareTest {
 
     private func checkLive() async {
         let losses = car.health.lossCount
+        measured = nil
         guard await startLive() else { return failed(.live, isLate: false) }
+        measured = car.liveSession?.id
         let isProven = await wait(limits.live) { car.isLiveProven || !car.isLive && !car.isReconnecting || car.health.lossCount > losses }
         // Eerst de toestand, dan stoppen: daarna is er niets meer te zien.
         let isLost = car.health.lossCount > losses, isLiveProven = car.isLiveProven, isStopped = Task.isCancelled
@@ -326,13 +364,18 @@ final class OBDHardwareTest {
         set(.live, .passed, "", samples)
     }
 
-    /// Het bestand van de meting van net moet er staan en echte metingen bevatten.
+    /// Alleen de meting van de stap hiervoor telt. Al haar bestanden moeten er staan, met samen precies de metingen die de app heeft geteld.
     private func checkLog() {
-        guard let session = car.lastSession, let name = session.logs.last else { return set(.log, .notTested, OBDTestRun.noLive) }
-        guard !session.isLogIncomplete, let url = car.liveLogs.first(where: { $0.lastPathComponent == name }), let text = try? String(contentsOf: url, encoding: .utf8) else { return set(.log, .failed, OBDTestRun.partly) }
-        let lines = text.split(separator: "\n").count(where: { $0.contains(",sample,") })
-        guard lines > 0, lines == session.samples || session.logs.count > 1 else { return set(.log, .failed, OBDTestRun.partly, "\(lines) of \(session.samples) samples") }
-        set(.log, .passed, "", "\(lines) samples")
+        guard let measured, let session = ([car.lastSession].compactMap { $0 } + history.content.sessions).first(where: { $0.id == measured }) else { return set(.log, .notTested, OBDTestRun.noLive) }
+        let texts = session.logs.compactMap { name in car.liveLogs.first { $0.lastPathComponent == name }.flatMap { try? String(contentsOf: $0, encoding: .utf8) } }
+        // Een afgebroken laatste regel telt niet mee. De soort staat in de derde kolom.
+        let lines = texts.flatMap { $0.split(separator: "\n") }.count(where: { line in
+            let fields = line.split(separator: ",", omittingEmptySubsequences: false)
+            return fields.count >= 8 && fields[2] == "sample" && Int(fields[fields.count - 1]) != nil
+        })
+        let detail = "\(lines) of \(session.samples) samples, \(texts.count) of \(session.logs.count) file(s)"
+        guard !session.isLogIncomplete, !texts.isEmpty, texts.count == session.logs.count, lines > 0, lines == session.samples else { return set(.log, .failed, OBDTestRun.partly, session.isLogIncomplete ? "\(detail), writing failed" : detail) }
+        set(.log, .passed, "", detail)
     }
 
     /// Stopt een uitlezing halverwege en kijkt of de verbinding daarna nog klopt.
@@ -340,9 +383,14 @@ final class OBDHardwareTest {
         let old = car.scan?.id, delay = limits.beforeCancel
         var hasStopped = false
         let inTime = await within(limits.cancel, stop: { [car] in await car.disconnect() }) {
-            let stopper = Task { try? await Task.sleep(for: delay); if car.isWorking { hasStopped = true; car.cancelWork() } }
+            // Alleen deze uitlezing: is die klaar, dan mag de wekker het werk van een volgende stap niet stoppen.
+            let stopper = Task {
+                try? await Task.sleep(for: delay)
+                if !Task.isCancelled, car.isWorking { hasStopped = true; car.cancelWork() }
+            }
             await car.readAll()
             stopper.cancel()
+            await stopper.value
         }
         guard inTime, !Task.isCancelled, car.isConnected else { return failed(.cancel, isLate: !inTime) }
         guard hasStopped, car.scan?.id == old else { return set(.cancel, .notTested, OBDTestRun.tooFast) }
@@ -353,7 +401,7 @@ final class OBDHardwareTest {
     private func checkAgain() async {
         var isConnected = false
         let inTime = await within(limits.connect, stop: { [car] in await car.disconnect() }) { isConnected = await car.connectAgain() }
-        guard inTime, isConnected else { return set(.again, Task.isCancelled ? .notTested : .failed, Task.isCancelled ? OBDTestRun.stopped : inTime ? OBDTestRun.lost : OBDTestRun.tooSlow) }
+        guard inTime, isConnected, !Task.isCancelled else { return set(.again, Task.isCancelled ? .notTested : .failed, Task.isCancelled ? OBDTestRun.stopped : inTime ? OBDTestRun.lost : OBDTestRun.tooSlow) }
         set(.again, .passed)
     }
 
@@ -378,19 +426,23 @@ final class OBDHardwareTest {
         guard !Task.isCancelled else { return set(.background, .notTested, OBDTestRun.stopped) }
         guard isBack else { return set(.background, .notTested, OBDTestRun.stopped) }
         guard let visit else { return set(.background, .failed, OBDTestRun.stoppedLive, car.lastSession?.code ?? "") }
-        let detail = "\(Int(visit.time / .seconds(1))) s, \(visit.answers) answers, paused by iOS \(visit.pauses) time(s), connection lost \(visit.losses) time(s)"
+        let detail = "\(Int(visit.time / .seconds(1))) s, \(visit.samples) samples, longest gap \(Int(visit.gap / .seconds(1))) s, paused by iOS \(visit.pauses) time(s), connection lost \(visit.losses) time(s)"
         if visit.time < limits.minimum { return set(.background, .notTested, OBDTestRun.tooShort, detail) }
         guard car.isLive || car.isReconnecting else { return set(.background, .failed, OBDTestRun.stoppedLive, detail) }
-        // Alleen doorlopend meten telt: minstens één antwoord per twee seconden, zonder pauze of verlies.
-        let isSteady = visit.pauses == 0 && visit.losses == 0 && Double(visit.answers) >= visit.time / .seconds(2)
+        // Dat de adapter antwoordt, zegt niets over de auto.
+        guard visit.samples > 0 else { return set(.background, .failed, OBDTestRun.noValue, detail) }
+        // Alleen doorlopend meten telt: gemiddeld minstens één echte waarde per twee seconden, zonder lang gat, pauze of verlies.
+        let isSteady = visit.pauses == 0 && visit.losses == 0 && visit.gap <= limits.gap && Double(visit.samples) >= visit.time / .seconds(2)
         set(.background, isSteady ? .passed : .failed, isSteady ? "" : OBDTestRun.stoppedLive, detail)
     }
 
     private func moved(_ isAway: Bool) {
         let session = car.liveSession, health = car.health
-        if isAway { if away == nil { away = Away(start: .now, answers: health.all.answers, losses: health.lossCount, pauses: session?.pauses ?? 0) }; return }
+        if isAway { if away == nil { away = Away(start: .now, session: session?.id, losses: health.lossCount, pauses: session?.pauses ?? 0); car.beginWindow() }; return }
         guard let away else { return }
-        visit = (.now - away.start, health.all.answers - away.answers, health.lossCount - away.losses, (session ?? car.lastSession).map { $0.pauses - away.pauses } ?? 0)
+        // Alleen metingen van dezelfde meting als toen de app naar de achtergrond ging.
+        let time = ContinuousClock.now - away.start, window = car.endWindow().flatMap { $0.session == away.session ? $0 : nil }
+        visit = (time, window?.samples ?? 0, window?.gap ?? time, health.lossCount - away.losses, (session ?? car.lastSession).map { $0.pauses - away.pauses } ?? 0)
         self.away = nil
     }
 

@@ -13,6 +13,8 @@ struct OBDCarInfo: Equatable, Sendable {
     var supportedBy: [String: Set<UInt8>] = [:]
     /// Lijsten met waarden die ontbraken of te kort waren.
     var unreadLists: [String] = []
+    /// Boven deze waarde is niet bekend wat de auto kan: een lijst ontbrak, en daarmee ook de lijsten daarna. `nil` als alles is gelezen.
+    var unknownAbove: UInt8? { unreadLists.map { UInt8($0.suffix(2), radix: 16) ?? 0 }.min() }
     var supported: Set<UInt8> { supportedBy.values.reduce(into: []) { $0.formUnion($1) } }
 
     /// Eén vaste bron per waarde: het laagste adres dat hem geeft. Zo wisselt een meting nooit ongemerkt van regelapparaat.
@@ -213,6 +215,8 @@ final class OBDSession {
         onStep(tr("Connecting to the adapter…"))
         if let lost = line.lost { throw lost }
         try await transport.open()
+        // Intussen gestopt: dan gaat er geen enkele opdracht meer naar de adapter.
+        try Task.checkCancellation()
         onStep(tr("Starting the adapter…"))
         info.adapter = try await identify()
         for command in ["ATE0", "ATL0", "ATS0", "ATH1", "ATAT1", "ATSP0"] {

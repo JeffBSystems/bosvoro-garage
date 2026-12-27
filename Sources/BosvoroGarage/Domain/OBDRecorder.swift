@@ -7,6 +7,16 @@
 
 import Foundation
 
+/// Echte metingen in een stuk tijd, bijvoorbeeld zolang de app op de achtergrond was. Een antwoord zonder waarde telt niet.
+struct OBDLiveWindow: Equatable, Sendable {
+    let session: UUID
+    var samples = 0, last: ContinuousClock.Instant, gap = Duration.zero
+
+    mutating func add(at now: ContinuousClock.Instant) { samples += 1; close(at: now) }
+    /// Ook de tijd na de laatste meting is een gat.
+    mutating func close(at now: ContinuousClock.Instant) { (gap, last) = (max(gap, now - last), now) }
+}
+
 /// Houdt bij wat er met de verbinding en tijdens live meten gebeurt, voor de gezondheid van de verbinding, de geschiedenis en het verslag van een meting.
 /// Kijkt alleen mee: het vraagt zelf nooit iets aan de adapter of de auto.
 @MainActor
@@ -23,6 +33,7 @@ final class OBDRecorder {
     private(set) var lastLive: OBDLiveSession?
     private var liveStart = Instant.now, partStart = Instant.now, savedAt = Instant.now, lostAt: Instant?, part = 0
     private var lastSample: [String: Instant] = [:]
+    private var window: OBDLiveWindow?
 
     init(history: OBDHistory) { self.history = history }
 
@@ -75,7 +86,16 @@ final class OBDRecorder {
     func startLive(isSimulated: Bool, vehicle: UUID?, adapter: String, at now: Instant = .now) {
         let session = OBDLiveSession(isSimulated: isSimulated, vehicle: vehicle, adapter: isSimulated ? "Simulated adapter" : OBDChannels.publicName(adapter))
         (live, liveStart, partStart, savedAt, lostAt, part, lastSample) = (session, now, now, now, nil, 0, [:])
+        window = nil
         history.add(session)
+    }
+
+    func beginWindow(at now: Instant = .now) { window = live.map { OBDLiveWindow(session: $0.id, last: now) } }
+    /// `nil` als er intussen een andere meting begon.
+    func endWindow(at now: Instant = .now) -> OBDLiveWindow? {
+        defer { window = nil }
+        window?.close(at: now)
+        return window
     }
 
     /// Ook na opnieuw verbinden. Zonder zekerheid over de auto beginnen de cijfers in een nieuw deel.
@@ -108,6 +128,7 @@ final class OBDRecorder {
             value.sum += sample.number
             value.gap = max(value.gap, (now - (lastSample[value.id] ?? partStart)) / .seconds(1))
             lastSample[value.id] = now
+            window?.add(at: now)
         }
     }
     func miss(_ parameter: UInt8, ecu: String?) { change(parameter, ecu ?? "") { $0.misses += 1 } }
@@ -150,5 +171,5 @@ final class OBDRecorder {
     }
 
     /// Na het wissen van alle gegevens.
-    func forget() { (health, connection, device, live, lastLive, lostAt, lastSample) = (OBDHealth(), nil, nil, nil, nil, nil, [:]) }
+    func forget() { (health, connection, device, live, lastLive, lostAt, lastSample, window) = (OBDHealth(), nil, nil, nil, nil, nil, [:], nil) }
 }

@@ -14,7 +14,7 @@ import XCTest
 /// wat een echte adapter, een echte auto en iOS doen, is hiermee niet bewezen.
 final class OBDToolsTests: StoreTestCase {
     /// Gedraagt zich als de nagebootste adapter, maar meldt zich als een echt apparaat met een eigen naam en kenmerk.
-    @MainActor private final class Adapter: OBDTransport {
+    @MainActor final class Adapter: OBDTransport {
         static let secret = "3F2504E0-4F89-11D3-9A0C-0305E82C3301"
         let car = OBDSimulator()
         let name = "IOS-Vlink van Jan", summary = "Bluetooth LE, service 18F0, notify 2AF0, write 2AF1\nServices found: 18F0"
@@ -25,13 +25,15 @@ final class OBDToolsTests: StoreTestCase {
         var onData: (Data) -> Void { get { car.onData } set { car.onData = newValue } }
         var onLost: (GarageError) -> Void { get { car.onLost } set { car.onLost = newValue } }
         init() { car.delay = .milliseconds(1) }
-        func open() async throws { try await car.open() }
+        /// Houdt het openen tegen, zoals een trage Bluetooth-verbinding.
+        var gate: (() async -> Void)?
+        func open() async throws { await gate?(); try await car.open() }
         func send(_ request: OBDRequest) throws { try car.send(request) }
         func revoke(_ id: Int) -> Bool { car.revoke(id) }
         func useNextChannel() -> Bool { car.useNextChannel() }
         func close() { car.close() }
     }
-    @MainActor private final class Screen: OBDLiveDisplay {
+    @MainActor final class Screen: OBDLiveDisplay {
         var allows = true, isVisible = true
         func start(_ attributes: LiveDataAttributes, _ state: LiveDataAttributes.ContentState) -> Bool { allows }
         func update(_ state: LiveDataAttributes.ContentState) -> Bool { isVisible }
