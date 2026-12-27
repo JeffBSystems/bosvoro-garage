@@ -47,6 +47,7 @@ struct RootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             lock.sceneChanged(to: phase)
             // Op de achtergrond stopt alles met Bluetooth, behalve live waarden die op het toegangsscherm staan.
+            if phase == .inactive { model.obd.prepareToLeave() }
             if phase == .background { model.bluetooth.stop(); Task { await model.obd.suspend() } }
             // Ook na terugkomst uit Instellingen: daar kunnen meldingen net zijn toegestaan.
             if phase == .active { Diagnostics.log?.expire(); model.obd.resume(); model.refreshIfNeeded(); model.synchronizeReminders() }

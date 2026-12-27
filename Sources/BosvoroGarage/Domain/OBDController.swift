@@ -420,6 +420,12 @@ final class OBDController {
         if let problem { Diagnostics.record(problem) }
     }
 
+    /// De app gaat bijna van het scherm. Nu mag de widget nog vaak worden getekend; op de achtergrond stelt iOS dat soms uit.
+    func prepareToLeave() {
+        guard !isInBackground, isLive, isOnLockScreen, let drive else { return }
+        widget?.foresee(drive, from: Date())
+    }
+
     /// De app gaat naar de achtergrond: niets meer vragen, behalve live waarden die op het toegangsscherm staan. Een wisopdracht die nog niet weg is, vervalt; een verstuurde wacht nog op antwoord.
     func suspend() async {
         if !isInBackground, isLive || isReconnecting { trail.add("app in the background, Live Activity \(isOnLockScreen ? "on" : "off")") }

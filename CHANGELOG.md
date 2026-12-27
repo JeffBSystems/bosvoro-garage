@@ -6,6 +6,7 @@ Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.
 
 - **Swift 6:** the whole app, the widgets, the Live Activity and the tests now use the Swift 6 language mode. The compiler checks much more strictly that parts of the app that work at the same time do not get in each other's way
 - **Bluetooth (Beta):** the compiler now checks that every message of the adapter is handled on the main thread. What is sent to the car stays the same
+- **Live data widget, simulated adapter:** the coming ten minutes are ready before the app leaves the screen, and are no longer replaced by a single value after two minutes. With a real car the widget still follows the pace of iOS; the Lock Screen is the place for live values ([#82](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/82))
 - Nothing else changes in how the app works, and your data stays as it is
 
 ## V1.5.6

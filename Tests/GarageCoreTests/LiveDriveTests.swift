@@ -174,4 +174,55 @@ final class LiveDriveTests: StoreTestCase {
             XCTAssertEqual(GarageWidgetStorage.readLive(in: directory)?.isRunning, false)
         }
     }
+
+    // MARK: #82
+
+    /// De tien minuten die klaarstaan, gaan niet verloren aan één losse waarde als iOS de app nog laat lopen.
+    @MainActor func testTheComingMinutesAreNotOverwrittenInTheBackground() throws {
+        var reloads = 0
+        let widget = OBDLiveWidget(folder: { self.directory }, reload: { reloads += 1 }), start = ContinuousClock.now
+        func frames() -> Int? { GarageWidgetStorage.readLive(in: directory)?.frames?.count }
+        let readings = [OBDReading(id: 0x0C, name: "Engine RPM", unit: "rpm", text: "850", number: 850, date: Date(), low: 850, high: 850)]
+        widget.begin([0x0C], isSimulated: true)
+        widget.foresee(OBDDemoDrive(start: Date()), from: Date()); XCTAssertEqual(frames(), 121)
+        for seconds in [6, 121, 300, 590] { widget.show(readings, at: start + .seconds(seconds), isInBackground: true); XCTAssertEqual(frames(), 121, "na \(seconds) seconden") }
+        XCTAssertEqual(reloads, 1)
+        // Daarna zijn ze op, en telt de meting weer.
+        widget.show(readings, at: start + .seconds(725), isInBackground: true); XCTAssertNil(frames()); XCTAssertEqual(reloads, 2)
+        // Stoppen wint altijd.
+        widget.foresee(OBDDemoDrive(start: Date()), from: Date()); widget.end(readings)
+        XCTAssertNil(frames()); XCTAssertEqual(GarageWidgetStorage.readLive(in: directory)?.isRunning, false)
+    }
+
+    /// De rit staat al klaar voordat de app op de achtergrond is, en iOS hoeft de widget daarna niet nog een keer te tekenen.
+    @MainActor func testTheComingMinutesAreReadyBeforeTheAppLeaves() async throws {
+        for drive in [OBDDemoDrive(start: Date()), nil] {
+            let (obd, _) = controller()
+            var reloads = 0
+            obd.widget = OBDLiveWidget(folder: { self.directory }, reload: { reloads += 1 })
+            func frames() -> Int? { GarageWidgetStorage.readLive(in: directory)?.frames?.count }
+            obd.prepareToLeave(); XCTAssertEqual(reloads, 0, "zonder meting is er niets te melden")
+            await obd.connect(car(drive), isSimulated: true)
+            await obd.startLive([], tiles: OBDTileChoice.standard.ids, widget: OBDTileChoice.standard.ids)
+            await wait { !obd.readings.isEmpty && reloads > 0 }
+            obd.prepareToLeave(); XCTAssertEqual(frames(), drive == nil ? nil : 121, "een echte auto is niet te voorspellen")
+            let before = reloads
+            await obd.suspend(); XCTAssertEqual(frames(), drive == nil ? nil : 121); XCTAssertEqual(reloads, before)
+            // Weer in beeld: van de achtergrond terug is ook even niet actief, en daarna telt de meting.
+            obd.prepareToLeave(); XCTAssertEqual(reloads, before)
+            obd.resume()
+            await wait { reloads > before && frames() == nil }
+            await obd.disconnect(); XCTAssertEqual(GarageWidgetStorage.readLive(in: directory)?.isRunning, false)
+        }
+    }
+
+    /// Zonder Live Activity stopt het meten op de achtergrond; dan belooft de widget ook niets.
+    @MainActor func testNothingIsPromisedWhenMeasuringStops() async {
+        let (obd, _) = controller()
+        obd.display = nil; obd.widget = OBDLiveWidget(folder: { self.directory }, reload: {})
+        await obd.connect(car(OBDDemoDrive(start: Date())), isSimulated: true); await obd.startLive([], widget: [0x0C])
+        await wait { GarageWidgetStorage.readLive(in: directory) != nil }
+        obd.prepareToLeave(); XCTAssertNil(GarageWidgetStorage.readLive(in: directory)?.frames)
+        await obd.suspend(); XCTAssertEqual(GarageWidgetStorage.readLive(in: directory)?.isRunning, false)
+    }
 }

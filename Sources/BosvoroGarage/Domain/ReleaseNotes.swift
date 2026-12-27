@@ -32,6 +32,7 @@ struct ReleaseNote: Identifiable, Sendable {
     static let all: [ReleaseNote] = [
         ReleaseNote(version: "V1.5.7", headline: "Stricter checks under the hood.", items: [
             improved("checkmark.shield", "Swift 6", "The whole app now uses the stricter Swift 6 checks, which help to prevent rare crashes and wrong values. The app works the same, and your data stays as it is."),
+            fixed("gauge.with.needle", "Live data widget", "With the simulated adapter, the widget should now keep moving for ten minutes after you leave the app."),
         ], highlights: ["Swift 6"]),
         ReleaseNote(version: "V1.5.6", headline: "A more reliable reconnect test.", items: [
             fixed("checkmark.seal", "Hardware test", "If you make a new connection while the app still checks the car of the previous one, the old check no longer affects the new test. A new connection only counts as the same car after the check has finished."),

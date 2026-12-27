@@ -4,7 +4,7 @@
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 829 of 832 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.7; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 832 of 835 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.7; the export of texts to translate; and real files with exchange rates) |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. On December 27, 2026 the first answer of the bank took 10 to 29 seconds from a server, and the same question again about half a second. In the app on an iPhone the rate was there "almost at once", as reported by the owner |
@@ -190,7 +190,7 @@ Swift 6 also checks while the app runs: if iOS calls the app on an unexpected th
 - [ ] Make a full backup and check it
 - [x] Widgets on the Home Screen show the right data *(build 39, December 27, 2026, reported by the owner)*. Except live data, see below
 - [x] Search for an adapter, tap **Stop**, and turn Bluetooth off and on during a search *(build 39, December 27, 2026, reported by the owner)*
-- [ ] Simulated adapter: live data, also a minute in the background, and the Live Activity. **Problem found:** live data on the Home Screen stopped updating after leaving the app (#82)
+- [ ] Simulated adapter: live data, also a minute in the background, and the Live Activity. **Problem found:** live data on the Home Screen stopped updating after leaving the app (#82). Build 40 has a fix to check: go to the Home Screen and watch the widget for three minutes
 - [ ] Real adapter: connect, live data, unplug the adapter, connect again
 
 **V1.5.6**
