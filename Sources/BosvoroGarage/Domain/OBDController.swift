@@ -126,6 +126,9 @@ final class OBDController {
     /// Telt op zodra niet meer vaststaat dat het dezelfde auto is: bij elke verbinding die de gebruiker maakt, en als dat na opnieuw verbinden niet te bevestigen is.
     /// Alleen een teller in het geheugen, zonder nummer van de auto of het apparaat.
     private(set) var testContext = 0
+    @ObservationIgnored private var contexts = 0
+    /// Geeft nooit een getal dat al eens is gebruikt.
+    private func newContext() { contexts += 1; testContext = contexts }
     /// Bij welke auto de uitlezing en de laatste meting horen.
     @ObservationIgnored private var scanContext = 0
     @ObservationIgnored private var liveContext = 0
@@ -196,7 +199,7 @@ final class OBDController {
     // MARK: Verbinden
 
     func connect(_ transport: OBDTransport, vehicle: UUID? = nil, isSimulated: Bool = false, again: (@MainActor () -> OBDTransport?)? = nil) async {
-        testContext += 1
+        newContext()
         stopReconnecting()
         await open(transport, vehicle: vehicle, isSimulated: isSimulated, again: again)
     }
@@ -339,7 +342,7 @@ final class OBDController {
                 // Alleen hetzelfde nummer bewijst dezelfde auto: twee auto's van hetzelfde model hebben dezelfde regelapparaten.
                 // Geen enkel nummer gemeen is een andere auto, ook als de regelapparaten onderling verschillen. Een deel gemeen bewijst niets.
                 let isSameCar = !found.isEmpty && found == liveCar
-                if !isSameCar { testContext += 1 }
+                if !isSameCar { newContext() }
                 guard isSameCar || found.isEmpty || liveCar.isEmpty || !found.isDisjoint(with: liveCar) else {
                     finishReconnecting()
                     trail.add("stopped, another car")
@@ -531,9 +534,13 @@ final class OBDController {
         try? await Task.sleep(for: reconnectPause)
         guard !Task.isCancelled, attempt == mine, let transport = again() else { return false }
         await open(transport, vehicle: vehicle, isSimulated: isSimulated, again: again)
-        guard isConnected, attempt == mine + 1, !Task.isCancelled else { return false }
-        let after = await numbersNow()
-        if before.isEmpty || before != after { testContext += 1 }
+        guard isConnected, attempt == mine + 1 else { return false }
+        // Tot het tegendeel is bewezen, telt dit als een andere auto, ook als er tijdens het controleren wordt gestopt of verbroken.
+        let old = testContext
+        newContext()
+        let unchecked = testContext, after = await numbersNow()
+        // Alleen deze poging mag dat terugdraaien; een nieuwere verbinding heeft haar eigen getal.
+        if attempt == mine + 1, testContext == unchecked, !before.isEmpty, before == after { testContext = old }
         return isConnected && attempt == mine + 1 && !Task.isCancelled
     }
 

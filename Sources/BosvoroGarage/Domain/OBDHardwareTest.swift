@@ -147,7 +147,7 @@ final class OBDHardwareTest {
     // MARK: Bediening
 
     /// Hoort de uitslag bij de verbinding van nu? Na opnieuw verbinden door de gebruiker kan het een andere auto zijn; dan begint de volgende stap een nieuwe uitslag.
-    var isCurrent: Bool { !car.isConnected || run == nil || context == car.testContext }
+    var isCurrent: Bool { isRunning || !car.isConnected || run == nil || context == car.testContext }
 
     /// Een nieuwe uitslag, los van de vorige.
     func startOver() {

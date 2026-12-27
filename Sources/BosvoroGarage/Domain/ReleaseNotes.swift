@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.6", headline: "A more reliable reconnect test.", items: [
+            fixed("checkmark.seal", "Hardware test", "If you make a new connection while the app still checks the car of the previous one, the old check no longer affects the new test. A new connection only counts as the same car after the check has finished."),
+        ], highlights: ["Hardware test"]),
         ReleaseNote(version: "V1.5.5", headline: "Safer when something goes wrong.", items: [
             fixed("clock.arrow.circlepath", "Connection history", "If storage was full, cleaning up old history could lose the newest part. It now stays, and the app tries again."),
             fixed("checkmark.seal", "Hardware test", "Connecting again only passes if the car gives the same number before and after. A log file that was cut off no longer counts, and the evidence of a test disappears together with the test."),
