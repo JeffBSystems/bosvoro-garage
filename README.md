@@ -1,11 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="Branding/svg/bosvoro-garage-logo-detailed-on-dark.svg">
-    <img src="Branding/svg/bosvoro-garage-logo-detailed-on-light.svg" alt="Bosvoro Garage – A Bosvoro Automotive product – Made by Jeffrey Boszhard" width="560">
-  </picture>
+  <img src="Branding/png/bosvoro-garage-banner.png" alt="Bosvoro Garage – Your vehicle. Under control. – A Bosvoro Automotive product – Made by Jeffrey Boszhard. Three screens of the app: an inspection, live data from a simulated adapter, and maintenance" width="100%">
 </p>
-
-<h3 align="center">Your vehicle. Under control.</h3>
 
 <p align="center">
   The iPhone app for your cars: maintenance, costs, parts, inspections and OBD2 diagnostics.<br>

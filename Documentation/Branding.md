@@ -22,6 +22,7 @@ There are two styles:
 | --- | --- |
 | `bosvoro-garage-emblem` | App icon, 1024×1024 without transparency or rounded corners. Copies are in `Resources` for Xtool and, at 512 pixels, in `Resources/Brand` of the app |
 | `bosvoro-garage-logo-detailed`, `bosvoro-garage-logo`, `bosvoro-garage-compact`, `bosvoro-garage-icon` | The app |
+| `bosvoro-garage-banner`, `bosvoro-garage-social-preview` (PNG only) | Top of the README, and the social preview on GitHub. Real screens of the app, with live data from the simulated adapter; only the status bar was drawn again |
 | `bosvoro-automotive-emblem`, `-logo-detailed`, `-logo`, `-icon` | Parent brand |
 | `bosvoro-connect-concept-emblem`, `-logo-detailed`, `-logo`, `-icon` | Concepts for later, not used anywhere |
 
