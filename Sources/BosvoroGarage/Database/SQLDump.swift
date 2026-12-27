@@ -25,6 +25,7 @@ enum SQLDump {
     static let maxValue = 32 << 20
     /// Zo groot mag een los SQL-bestand zijn, bij het exporteren én bij het importeren.
     static let maxFile = 200 << 20
+    static var limit: FileCopy.Limit { .init(bytes: maxFile, problem: GarageError("The SQL file is empty or larger than 200 MB.", .restoreInvalid)) }
 
     /// `isImportable`: een los bestand is alleen iets waard als deze app het ook weer inleest, dus daarvoor gelden dezelfde grenzen als bij het importeren.
     /// In een volledige back-up is het SQL-bestand alleen een extra kopie; die back-up wordt uit de database zelf teruggezet.
@@ -99,7 +100,7 @@ enum SQLDump {
     /// Bouwt een nieuwe database op `destination` uit een exportbestand.
     static func importFile(_ source: URL, into destination: URL, maxFile: Int = maxFile) throws {
         let size = (try FileManager.default.attributesOfItem(atPath: source.path)[.size] as? NSNumber)?.intValue ?? 0
-        guard size > 0, size <= maxFile else { throw GarageError("The SQL file is empty or larger than 200 MB.", .restoreInvalid) }
+        guard size > 0, size <= maxFile else { throw limit.problem }
         var parser = try Parser(source)
         defer { parser.close() }
         guard let (version, format) = try parser.headerVersion() else { throw GarageError("This is not a \(Brand.name) SQL export.", .restoreInvalid) }

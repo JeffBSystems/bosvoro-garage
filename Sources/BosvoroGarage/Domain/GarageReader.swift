@@ -170,6 +170,14 @@ enum BackgroundResult<Value: Sendable>: Sendable {
     var value: Value? { if case .finished(let value) = self { return value }; return nil }
 }
 
+/// Werk buiten het scherm om, met de taal, het land en de valuta van het moment waarop het begint. Stopt mee als de aanroeper stopt.
+enum Offscreen {
+    static func run<T: Sendable>(in region: Region = .current, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
+        let task = Task.detached(priority: .userInitiated) { try await region.during(work) }
+        return try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+    }
+}
+
 /// Eén zware opdracht tegelijk. Annuleren kan alleen waar het werk zelf op veilige momenten stopt.
 @MainActor
 final class BackgroundRunner {
@@ -183,7 +191,7 @@ final class BackgroundRunner {
     func run<T: Sendable>(_ name: String, canCancel: Bool, _ work: @escaping @Sendable () async throws -> T) async -> BackgroundResult<T> {
         if let running { return .busy(running.name) }
         running = Running(name: name, canCancel: canCancel)
-        let task = Task.detached(priority: .userInitiated) { try await work() }
+        let region = Region.current, task = Task.detached(priority: .userInitiated) { try await region.during(work) }
         if canCancel { stop = { task.cancel() } }
         defer { (running, stop) = (nil, nil) }
         do {

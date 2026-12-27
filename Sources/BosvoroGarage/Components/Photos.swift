@@ -31,7 +31,11 @@ struct LocalImage: View {
         .task(id: url) {
             guard let url else { return }
             let pixels = maxPixels
-            let loaded = await Task.detached { PhotoProcessor.image(at: url, maxPixels: pixels) }.value
+            let loaded = try? await Offscreen.run {
+                // Al voorbij gescrold: dan hoeft de foto niet meer te worden uitgepakt.
+                try Task.checkCancellation()
+                return PhotoProcessor.image(at: url, maxPixels: pixels)
+            }
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.2)) {
                 image = loaded
@@ -213,7 +217,7 @@ struct PhotoSection: View {
     }
 
     private func store(_ original: Data) async throws {
-        let data = try await Task.detached(priority: .userInitiated) { try PhotoProcessor.jpeg(from: original) }.value
+        let data = try await Offscreen.run { try PhotoProcessor.jpeg(from: original) }
         if let pending {
             guard let image = PhotoProcessor.image(from: data, maxPixels: 400) else { throw GarageError("This photo cannot be read.", .attachmentInvalid) }
             pending.wrappedValue.append(PendingPhoto(data: data, image: image))

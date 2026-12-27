@@ -10,7 +10,7 @@ import Foundation
 /// Wat er na "alles wissen" nog op te ruimen is. Staat in een eigen bestand naast de database, zodat de app het na een herstart nog weet.
 /// Er staan alleen namen in die de app zelf maakt: een id, of een datum en tijd.
 struct EraseLeftovers: Codable, Equatable {
-    enum Part: String, Codable, CaseIterable { case attachments, safetyBackups, setAside, temporary, database, liveLogs, errorLog, notifications, widgets }
+    enum Part: String, Codable, CaseIterable { case attachments, safetyBackups, setAside, temporary, database, liveLogs, errorLog, notifications, widgets, rates }
     /// Wat er daarna is gemaakt, hoort bij de nieuwe gegevens en blijft altijd staan.
     let date: Date
     /// `false`: het wissen was begonnen, maar of de records weg zijn is nog niet vastgelegd.
@@ -221,14 +221,16 @@ struct GarageEraser {
     var widgets: (Date?) -> Bool = { _ in true }
     /// Cookies en andere bestanden van de webwinkel. iOS meldt niet of dit lukt.
     var website: () async -> Void = {}
-    private static let pending: Set<EraseLeftovers.Part> = [.notifications, .widgets]
+    /// Bewaarde wisselkoersen. Met een datum: alleen wat van daarvoor is.
+    var rates: (Date?) throws -> Void = { _ in }
+    private static let pending: Set<EraseLeftovers.Part> = [.notifications, .widgets, .rates]
 
     /// Gooit alleen een fout als er niets is gewist.
     func erase() async throws -> GarageError? {
         // Eerst de database: een plan dat hierna nog wordt gemaakt, is dan al leeg.
         let problem = try store.eraseEverything(temporary: temporary, log: log, pending: Self.pending) { liveLogs(nil) }
         await website()
-        return GarageStore.summary([problem, eraseWidgets(before: nil), await eraseNotifications()].compactMap { $0 })
+        return GarageStore.summary([problem, eraseWidgets(before: nil), eraseRates(before: nil), await eraseNotifications()].compactMap { $0 })
     }
 
     func retry() async -> GarageError? {
@@ -236,14 +238,20 @@ struct GarageEraser {
         guard work.isUnclear != true else { return GarageStore.reminder(work) }
         let problem = store.retryErase(temporary: temporary, log: log, pending: Self.pending, liveLogs: liveLogs)
         let widgetsLeft = work.parts.contains(.widgets) && eraseWidgets(before: work.date) != nil
+        let ratesLeft = work.parts.contains(.rates) && eraseRates(before: work.date) != nil
         let notificationsLeft = work.parts.contains(.notifications) ? await eraseNotifications() != nil : false
-        return widgetsLeft || notificationsLeft ? GarageStore.eraseReminder : problem
+        return widgetsLeft || ratesLeft || notificationsLeft ? GarageStore.eraseReminder : problem
     }
 
     private func eraseWidgets(before date: Date?) -> GarageError? {
         let isDone = widgets(date)
         guard store.settleErase(.widgets, isDone: isDone) else { return GarageStore.journalProblem }
         return isDone ? nil : GarageError("The data on your widgets could not be removed yet.", .cleanUp, dataState: .partiallySaved)
+    }
+
+    private func eraseRates(before date: Date?) -> GarageError? {
+        do { try rates(date) } catch { return GarageError("The saved exchange rates could not be removed yet.", .cleanUp, detail: GarageError.from(error).detail, dataState: .partiallySaved) }
+        return store.settleErase(.rates, isDone: true) ? nil : GarageStore.journalProblem
     }
 
     private func eraseNotifications() async -> GarageError? {

@@ -184,7 +184,7 @@ private struct DataManagementView: View {
     private func prepare(_ url: URL, _ kind: Import) async {
         let store = model.store
         candidate = await model.background(tr("Checking file…"), canCancel: true) {
-            let copy = try await FileImport.localCopy(of: url)
+            let copy = try await FileImport.localCopy(of: url, limit: kind == .archive ? ZipArchive.limit : SQLDump.limit)
             defer { Diagnostics.tidy("Remove import copy") { try FileManager.default.removeItem(at: copy) } }
             return kind == .archive ? try store.prepareRestore(fromArchive: copy) : try store.prepareRestore(fromSQL: copy)
         }
@@ -198,7 +198,6 @@ private struct DataManagementView: View {
         model.hardwareTest.forget()
         model.obd.forget()
         for key in PreferenceKey.all { UserDefaults.standard.removeObject(forKey: key) }
-        RateCache.live.clear()
         consent.reset()
         model.navigation.reset()
         model.dataWasReplaced()
@@ -210,19 +209,20 @@ private struct DataManagementView: View {
 enum FileImport {
     /// Kopieert een gekozen bestand naar de app; haalt het zo nodig eerst op uit iCloud Drive.
     /// Annuleren werkt ook tijdens het ophalen en het kopiëren.
-    static func localCopy(of url: URL) async throws -> URL {
+    static func localCopy(of url: URL, limit: FileCopy.Limit) async throws -> URL {
+        // Apple staat `cancel()` vanaf elke thread toe; verder gebruikt alleen deze taak hem.
         nonisolated(unsafe) let coordinator = NSFileCoordinator()
-        return try await withTaskCancellationHandler { try copy(url, coordinator) } onCancel: { coordinator.cancel() }
+        return try await withTaskCancellationHandler { try copy(url, limit, coordinator) } onCancel: { coordinator.cancel() }
     }
 
-    private static func copy(_ url: URL, _ coordinator: NSFileCoordinator) throws -> URL {
+    private static func copy(_ url: URL, _ limit: FileCopy.Limit, _ coordinator: NSFileCoordinator) throws -> URL {
         try Task.checkCancellation()
         let hasAccess = url.startAccessingSecurityScopedResource()
         defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
         let target = FileManager.default.temporaryDirectory.appendingPathComponent("import-\(UUID().uuidString)")
         var coordinationError: NSError?, copyError: Error?
         coordinator.coordinate(readingItemAt: url, options: [], error: &coordinationError) { source in
-            do { try FileCopy.copy(source, to: target) } catch { copyError = error }
+            do { try FileCopy.copy(source, to: target, limit: limit) } catch { copyError = error }
         }
         if let error = coordinationError ?? copyError {
             try Task.checkCancellation()

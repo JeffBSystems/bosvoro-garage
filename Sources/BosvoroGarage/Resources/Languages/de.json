@@ -3026,6 +3026,7 @@
 "The RDW calls the odometer reading illogical.": "Das RDW nennt den Kilometerstand unlogisch.",
 "The RDW does not know license plate {1}. Check the plate.": "Das RDW kennt das Kennzeichen {1} nicht. Prüfe es.",
 "The RDW gave an unexpected response. Fill in the details yourself.": "Das RDW hat unerwartet geantwortet. Gib die Angaben selbst ein.",
+"The saved exchange rates could not be removed yet.": "Die gespeicherten Wechselkurse konnten noch nicht entfernt werden.",
 "The SQL file contains a value that is too large.": "Die SQL-Datei enthält einen zu großen Wert.",
 "The SQL file contains an unknown table or column ({1}).": "Die SQL-Datei enthält eine unbekannte Tabelle oder Spalte ({1}).",
 "The SQL file is damaged or was changed after it was made. Nothing was changed.": "Die SQL-Datei ist beschädigt oder wurde nach dem Erstellen geändert. Es wurde nichts verändert.",

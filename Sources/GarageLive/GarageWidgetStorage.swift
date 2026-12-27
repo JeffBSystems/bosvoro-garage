@@ -32,13 +32,20 @@ public enum GarageWidgetStorage {
         if let text = profile.flatMap({ String(data: $0, encoding: .isoLatin1) }), let key = text.range(of: "<key>com.apple.security.application-groups</key>"),
            let end = text.range(of: "</array>", range: key.upperBound..<text.endIndex) {
             result = text[key.upperBound..<end.lowerBound].components(separatedBy: "<string>").dropFirst().compactMap { $0.components(separatedBy: "</string>").first }
-                .filter { $0.hasPrefix("group.") && !$0.contains("*") }.sorted()
-            let own = String(group.dropFirst("group.".count))
-            result = result.filter { $0.hasSuffix(own) } + result.filter { !$0.hasSuffix(own) }
+                .sorted()
         }
         if let bundleID { result.append("group." + (isExtension ? bundleID.split(separator: ".").dropLast().joined(separator: ".") : bundleID)) }
         result.append(group)
-        return result.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+        // Een andere groep in hetzelfde profiel is van een andere app. Liever geen widgets dan gegevens in de map van een ander.
+        return result.reduce(into: []) { if isOwn($1), !$0.contains($1) { $0.append($1) } }
+    }
+
+    /// Precies de eigen groep, of die met alleen de code van xtool ervoor.
+    static func isOwn(_ name: String) -> Bool {
+        let start = "group.XTL-", end = "." + group.dropFirst("group.".count)
+        guard name != group else { return true }
+        guard name.hasPrefix(start), name.hasSuffix(end), name.count > start.count + end.count else { return false }
+        return name.dropFirst(start.count).dropLast(end.count).allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
     }
 
     public static func read(in folder: URL?) -> GarageWidgetData? { decode(fileName, in: folder) }

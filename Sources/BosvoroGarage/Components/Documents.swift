@@ -173,15 +173,7 @@ struct DocumentSection: View {
         isWorking = true
         defer { isWorking = false }
         do {
-            let data = try await Task.detached(priority: .userInitiated) {
-                let hasAccess = url.startAccessingSecurityScopedResource()
-                defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
-                // Eerst de grootte: een enorm bestand hoort niet in het geheugen.
-                if let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > DocumentFile.maxBytes {
-                    throw GarageError("This file is too large. A document can be at most 25 MB.", .attachmentTooLarge)
-                }
-                return try Data(contentsOf: url)
-            }.value
+            let data = try await Offscreen.run { try DocumentFile.read(url) }
             try add(data, title: DocumentFile.title(fileName: url.lastPathComponent))
         } catch { message = failure(error, "Use a document") }
     }
@@ -191,7 +183,7 @@ struct DocumentSection: View {
         defer { isWorking = false }
         let finished = FinishedScan(scan: scan)
         do {
-            let data = try await Task.detached(priority: .userInitiated) { try StoredPDF.data(pageCount: finished.scan.pageCount) { finished.scan.imageOfPage(at: $0) } }.value
+            let data = try await Offscreen.run { try StoredPDF.data(pageCount: finished.scan.pageCount) { finished.scan.imageOfPage(at: $0) } }
             try add(data, title: tr("Receipt \(Format.date(Date()))"))
         } catch { message = failure(error, "Use a document") }
     }

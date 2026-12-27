@@ -3026,6 +3026,7 @@
 "The RDW calls the odometer reading illogical.": "يعتبر RDW قراءة العداد غير منطقية.",
 "The RDW does not know license plate {1}. Check the plate.": "لا يعرف RDW اللوحة {1}. تحقق منها.",
 "The RDW gave an unexpected response. Fill in the details yourself.": "أعطى RDW ردًا غير متوقع. أدخل التفاصيل بنفسك.",
+"The saved exchange rates could not be removed yet.": "لم يمكن حذف أسعار الصرف المحفوظة بعد.",
 "The SQL file contains a value that is too large.": "يحتوي ملف SQL على قيمة كبيرة جدًا.",
 "The SQL file contains an unknown table or column ({1}).": "يحتوي ملف SQL على جدول أو عمود غير معروف ({1}).",
 "The SQL file is damaged or was changed after it was made. Nothing was changed.": "ملف SQL تالف أو تم تغييره بعد إنشائه. لم يتغير شيء.",

@@ -38,7 +38,7 @@ struct ReportView: View {
     private func create() async throws -> URL {
         guard let inspection = model.inspection(inspectionId), let vehicle = model.vehicle(inspection.vehicleId) else { throw GarageError("The inspection no longer exists.", .itemGone) }
         let store = model.store, kind = kind, language = language, withPhotos = includePhotos && kind != .purchaseSummary
-        return try await Task.detached(priority: .userInitiated) { try ReportService.create(kind, vehicle: vehicle, inspection: inspection, withPhotos: withPhotos, language: language, store: store) }.value
+        return try await Offscreen.run { try ReportService.create(kind, vehicle: vehicle, inspection: inspection, withPhotos: withPhotos, language: language, store: store) }
     }
 }
 

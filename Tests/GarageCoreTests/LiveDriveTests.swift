@@ -216,6 +216,20 @@ final class LiveDriveTests: StoreTestCase {
         }
     }
 
+    /// Schrijven mislukt net als de app van het scherm gaat. Een paar tellen later, op de achtergrond, staat de rit er alsnog.
+    @MainActor func testAFailedForecastIsMadeAgainInTheBackground() async {
+        struct Broken: Error {}
+        let (obd, _) = controller()
+        var isBroken = false
+        obd.widget = OBDLiveWidget(folder: { self.directory }, reload: {}, save: { if isBroken { throw Broken() } else { try $0.write(to: $1, options: .atomic) } })
+        func frames() -> Int? { GarageWidgetStorage.readLive(in: directory)?.frames?.count }
+        await obd.connect(car(OBDDemoDrive(start: Date())), isSimulated: true); await obd.startLive([], tiles: OBDTileChoice.standard.ids, widget: OBDTileChoice.standard.ids)
+        await wait { GarageWidgetStorage.readLive(in: directory) != nil }
+        isBroken = true; obd.prepareToLeave(); XCTAssertNil(frames())
+        isBroken = false; await obd.suspend(); XCTAssertEqual(frames(), 121)
+        await obd.disconnect(); XCTAssertEqual(GarageWidgetStorage.readLive(in: directory)?.isRunning, false)
+    }
+
     /// Zonder Live Activity stopt het meten op de achtergrond; dan belooft de widget ook niets.
     @MainActor func testNothingIsPromisedWhenMeasuringStops() async {
         let (obd, _) = controller()

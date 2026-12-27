@@ -435,8 +435,10 @@ extension GarageStore {
 
     /// Ruimt exports, PDF's en werkmappen van een vorige keer op; die bevatten persoonlijke gegevens.
     static func removeTemporaryFiles(in directory: URL = FileManager.default.temporaryDirectory) {
-        for file in (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
-        where isTemporary(file) {
+        var files: [URL] = []
+        // Is de map niet te lezen, dan blijven er misschien persoonlijke gegevens staan; dat hoort in het logboek.
+        Diagnostics.tidy("Remove temporary files") { files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) }
+        for file in files where isTemporary(file) {
             Diagnostics.tidy("Remove temporary files") { try FileManager.default.removeItem(at: file) }
         }
     }

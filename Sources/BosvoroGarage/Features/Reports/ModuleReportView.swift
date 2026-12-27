@@ -41,7 +41,7 @@ struct ModuleReportView: View {
 
     private func create() async throws -> URL {
         let store = model.store, options = localized, report = report
-        return try await Task.detached(priority: .userInitiated) { try ReportService.create(report, options: options, store: store) }.value
+        return try await Offscreen.run { try ReportService.create(report, options: options, store: store) }
     }
 }
 

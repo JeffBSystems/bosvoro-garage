@@ -1,10 +1,12 @@
 # Testing
 
-## Status of V1.5.7
+## Status of V1.5.8
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 832 of 835 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.7; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 853 of 856 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.8; the export of texts to translate; and real files with exchange rates) |
+| Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
+| Build and use of V1.5.8 on an iPhone | **Not done yet**: build 41 has not been built with Xtool, and nothing in it has been tried on an iPhone |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. On December 27, 2026 the first answer of the bank took 10 to 29 seconds from a server, and the same question again about half a second. In the app on an iPhone the rate was there "almost at once", as reported by the owner |
@@ -39,6 +41,8 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `OBDToolsTests.swift` covers connection health, the history file, known adapters, live data reports, available values and the hardware test, all with a simulated adapter. It checks that the hardware test never sends the command to clear, that a simulated test never looks like a real one, that every step can be stopped and has a time limit, and that reports have no names, numbers or mileage.
 
 `AuditFollowUpTests.swift` holds the regression tests for issues #52 to #57 and the follow-up of #41, #42, #47 and #50. The faults of #41, #47, #52, #53 and #55 were reproduced on the unchanged code first; #54, #56 and #57 were in code that only runs on iOS, so their logic was moved to where it can be tested.
+
+`ReliabilityTests.swift` holds the regression tests for V1.5.8 (#82, #84 to #87), with one more in `LiveDriveTests.swift`. All five faults were reproduced on the unchanged code of V1.5.7 first. Failures such as full storage are simulated.
 
 `EraseTests.swift` holds the regression tests for V1.1.2 (issues #16, #26 and #28 to #36), with more in `OBDEvidenceTests.swift` (#12, #37) and `ReminderTests.swift` (#30). The faults of #12, #26, #28, #29, #31, #33, #34 and #36 were reproduced on an unchanged copy of V1.1.1 first; the others follow from the code of that version.
 
@@ -155,7 +159,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5.7; the changelog shows V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.8; the changelog shows V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -174,6 +178,18 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 - [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
+
+**V1.5.8**
+
+Make a full backup first. Nothing below has been done yet.
+
+- [ ] Build with Xtool: no errors and no warnings
+- [ ] Installing over V1.5.7 keeps your vehicles and photos, and the Home Screen widgets still show the right data (#84)
+- [ ] Settings > Widgets shows no warning about an App Group
+- [ ] Make a report, and import a PDF invoice and a document (#85, #87)
+- [ ] Import a full backup, and an SQL file
+- [ ] Look up an exchange rate, then **Erase all data**: the first screen says that it worked (#86)
+- [ ] Simulated adapter: go to the Home Screen and watch the widget for three minutes, then disconnect: it no longer says live (#82)
 
 **V1.5.7, Swift 6**
 

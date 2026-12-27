@@ -13,12 +13,7 @@ enum InvoiceText {
     static let maxPages = 30
 
     static func read(_ url: URL) throws -> (text: String, pagesRead: Int, pages: Int) {
-        let hasAccess = url.startAccessingSecurityScopedResource()
-        defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
-        if let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > DocumentFile.maxBytes {
-            throw GarageError("This file is too large. A document can be at most 25 MB.", .attachmentTooLarge)
-        }
-        guard let document = PDFDocument(data: try Data(contentsOf: url)) else { throw GarageError("This file is not a readable PDF.", .attachmentInvalid) }
+        guard let document = PDFDocument(data: try DocumentFile.read(url)) else { throw GarageError("This file is not a readable PDF.", .attachmentInvalid) }
         guard !document.isLocked else { throw GarageError("This PDF is protected with a password.", .attachmentLocked) }
         let count = min(document.pageCount, maxPages), text = (0..<count).compactMap { document.page(at: $0)?.string }.joined(separator: "\n")
         guard text.contains(where: \.isLetter) else { throw GarageError("This PDF has no text, for example because it is a scan. Add the parts yourself or scan their boxes.", .importInvalid) }

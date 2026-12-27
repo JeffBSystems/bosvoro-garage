@@ -146,7 +146,7 @@ struct DiagnosticDetailView: View {
 
     /// Alleen lezen, en los van wat hierboven te bewerken is.
     @ViewBuilder private var original: some View {
-        if let row = try? model.store.original(of: session.id) {
+        if let row = model.cached("original \(session.id)", nil, { try $0.original(of: session.id) }) {
             Section {
                 if let evidence = row.evidence {
                     DisclosureGroup(tr("Original scan")) {

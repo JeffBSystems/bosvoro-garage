@@ -58,6 +58,8 @@ enum ZipArchive {
     static let maxEntryHeader = 1_024
     /// Ruim boven de inhoudsopgave van de grootste back-up die de app kan maken: 65.534 bestanden met de langste namen is 20 MB.
     static let maxDirectory = 32 << 20
+    /// Groter kan een back-up van deze app niet zijn: hooguit 4 GB aan bestanden, met de inhoudsopgave en wat ruimte erbij.
+    static var limit: FileCopy.Limit { .init(bytes: (4 << 30) + 2 * maxDirectory, problem: GarageError("This is not a valid backup archive.", .restoreInvalid)) }
 
     static func write(_ files: [(name: String, url: URL)], to destination: URL) throws {
         guard files.count < 0xFFFF else { throw GarageError("Too many files for one backup.", .backupFailed) }

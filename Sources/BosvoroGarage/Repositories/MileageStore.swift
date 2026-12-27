@@ -127,14 +127,14 @@ extension GarageStore {
 
     /// Houdt de montagehistorie gelijk met de bandenset.
     func recordMount(of set: TireSet, removedAt date: Date = Date(), mileage: Int?) throws {
-        var open = try all(TireMount.self, where: "tire_set_id = ? AND removed_at IS NULL", [.text(set.id.uuidString)]).first
+        let open = try all(TireMount.self, where: "tire_set_id = ? AND removed_at IS NULL", [.text(set.id.uuidString)]).first
         if let mountedAt = set.mountedAt {
             var mount = open ?? TireMount(vehicleId: set.vehicleId, tireSetId: set.id, mountedAt: mountedAt)
             (mount.season, mount.brand, mount.mountedAt, mount.mountedMileage) = (set.season, set.brand, mountedAt, set.mountedMileage)
             try save(mount)
-        } else if open != nil {
-            (open!.removedAt, open!.removedMileage) = (max(date, open!.mountedAt), mileage)
-            try save(open!)
+        } else if var mount = open {
+            (mount.removedAt, mount.removedMileage) = (max(date, mount.mountedAt), mileage)
+            try save(mount)
         }
     }
 }

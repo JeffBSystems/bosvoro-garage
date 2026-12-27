@@ -77,7 +77,7 @@ struct SalesDossierView: View {
 
     private func create() async throws -> URL {
         let store = model.store, options = localized, vehicleId = vehicleId
-        return try await Task.detached(priority: .userInitiated) { try ReportService.createDossier(vehicleId: vehicleId, options: options, store: store) }.value
+        return try await Offscreen.run { try ReportService.createDossier(vehicleId: vehicleId, options: options, store: store) }
     }
 }
 

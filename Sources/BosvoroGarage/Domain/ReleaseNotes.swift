@@ -30,6 +30,13 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.8", headline: "More stable, and stricter with your data.", items: [
+            fixed("square.grid.2x2", "Widgets", "The app and its widgets only use their own shared folder, never the one of another app."),
+            fixed("externaldrive.badge.xmark", "Erase all data", "Says so if saved exchange rates could not be removed, and removes them with Try again. A download that was still busy no longer puts them back."),
+            fixed("globe", "Country and currency", "A report or invoice keeps the language and currency it started with, also if you change them halfway."),
+            fixed("square.and.arrow.down", "Import", "A file that is too large is refused before it fills your storage."),
+            fixed("dot.radiowaves.left.and.right", "Live data widget", "If saving fails once, the app tries again soon. Old values no longer stay there as live after stopping."),
+        ], highlights: ["Erase all data", "Import"]),
         ReleaseNote(version: "V1.5.7", headline: "Stricter checks under the hood.", items: [
             improved("checkmark.shield", "Swift 6", "The whole app now uses the stricter Swift 6 checks, which help to prevent rare crashes and wrong values. The app works the same, and your data stays as it is."),
             fixed("gauge.with.needle", "Live data widget", "With the simulated adapter, the widget should now keep moving for ten minutes after you leave the app."),

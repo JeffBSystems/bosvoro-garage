@@ -11,7 +11,18 @@ import Foundation
 enum DocumentFile {
     static let maxBytes = 25_000_000
 
+    static var limit: FileCopy.Limit { .init(bytes: maxBytes, problem: GarageError("This file is too large. A document can be at most 25 MB.", .attachmentTooLarge)) }
+
     static let maxPages = 200
+
+    /// Leest een bestand dat de gebruiker koos. Een enorm bestand komt nooit in het geheugen, ook niet als de grootte ontbreekt of niet klopt.
+    static func read(_ url: URL) throws -> Data {
+        #if os(iOS)
+        let hasAccess = url.startAccessingSecurityScopedResource()
+        defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
+        #endif
+        return try FileCopy.data(of: url, limit: limit)
+    }
 
     /// `nil` als het bestand niet te openen is; 0 bij een wachtwoord, dan is het aantal onbekend. Bewaren mag; de app waarschuwt dat het niet in een rapport past.
     static func check(pages: Int?) throws {
@@ -21,7 +32,7 @@ enum DocumentFile {
 
     /// Controleert een gekozen bestand. De inhoud telt, niet de naam.
     static func check(_ data: Data) throws {
-        guard data.count <= maxBytes else { throw GarageError("This file is too large. A document can be at most 25 MB.", .attachmentTooLarge) }
+        guard data.count <= maxBytes else { throw limit.problem }
         guard data.prefix(1024).range(of: Data("%PDF-".utf8)) != nil else { throw GarageError("This file is not a PDF.", .attachmentInvalid) }
     }
 

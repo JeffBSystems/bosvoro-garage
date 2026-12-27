@@ -225,7 +225,7 @@ extension GarageStore {
             var usages = try usages(for: .project(id)), free = try stockLevels().mapValues(\.available)
             for index in usages.indices where usages[index].state == .needed && free[usages[index].partId, default: 0] >= usages[index].quantity {
                 usages[index].state = .reserved
-                free[usages[index].partId]! -= usages[index].quantity
+                free[usages[index].partId, default: 0] -= usages[index].quantity
             }
             try setUsages(usages, for: .project(id), reference: project.title)
         }

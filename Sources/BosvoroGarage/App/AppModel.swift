@@ -57,10 +57,10 @@ final class AppModel {
     @ObservationIgnored private let runner = BackgroundRunner()
     @ObservationIgnored private let grace = BackgroundGrace.live()
     @ObservationIgnored private let reminderSync = ReminderSync(center: SystemReminderCenter())
+    /// De map verandert niet zolang de app draait.
+    private static let widgetFolder = GarageWidgetStorage.folder()
     @ObservationIgnored private let widgets: WidgetSync = {
-        // De map verandert niet zolang de app draait.
-        let folder = GarageWidgetStorage.folder()
-        return WidgetSync(folder: { folder }, reload: { WidgetCenter.shared.reloadAllTimelines() })
+        WidgetSync(folder: { AppModel.widgetFolder }, reload: { WidgetCenter.shared.reloadAllTimelines() })
     }()
     @ObservationIgnored private var openInspections: [UUID: InspectionSession] = [:]
 
@@ -82,8 +82,7 @@ final class AppModel {
         obd.keepAlive = { [grace] in grace.hold($0) }
         obd.extendTime = { [grace] in grace.renew() }
         grace.onEvent = { [weak obd] in obd?.noteBackgroundTime($0) }
-        let folder = GarageWidgetStorage.folder()
-        obd.widget = OBDLiveWidget(folder: { folder }, reload: { WidgetCenter.shared.reloadTimelines(ofKind: "LiveData") })
+        obd.widget = OBDLiveWidget(folder: { AppModel.widgetFolder }, reload: { WidgetCenter.shared.reloadTimelines(ofKind: "LiveData") })
         obd.widget?.isAllowed = { AppModel.widgetOptions.isOn }
         runner.onChange = { [weak self] in self?.running = $0 }
         prune()
@@ -112,7 +111,7 @@ final class AppModel {
             // Bij een nieuwe poging hoort een meting die nu loopt bij de nieuwe gegevens.
             if $0 == nil { obd.releaseWidget() }
             return widgets.erase(before: $0)
-        }, website: { await PartShopBrowser.eraseWebsiteData() })
+        }, website: { await PartShopBrowser.eraseWebsiteData() }, rates: { try RateCache.live.clear(before: $0) })
     }
 
     /// Gooit alleen een fout als er niets is gewist.

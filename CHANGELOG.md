@@ -2,6 +2,21 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.8
+
+### Privacy
+
+- **Widgets:** the app and its widgets only share a folder that belongs to Bosvoro Garage. If the signing profile also has the App Group of another app, that one is never used. Without the right group the widgets stay empty ([#84](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/84))
+- **Erase all data:** says so when saved exchange rates could not be removed, remembers it, and removes them with **Try again**. A download that was still busy no longer puts them back ([#86](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/86))
+
+### Stability
+
+- **Country, language and currency:** a report, invoice or other task in the background keeps the choice it started with, also if you change it halfway. Reading and changing them at the same moment could stop the app ([#85](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/85))
+- **Import:** a file that is too large is refused before it is copied, and copying stops at the limit if the size was missing, wrong or grew. Nothing half copied stays behind. SQL files can be 200 MB, documents and invoices 25 MB. Full backups can be larger, as before ([#87](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/87))
+- **Live data widget:** if saving fails once, the app tries again soon instead of waiting up to ten minutes. If the last message cannot be saved when live data stops, old values no longer stay there as live ([#82](https://github.com/JeffreyBoszhard/bosvoro-garage/issues/82))
+- Closing a screen also stops reading an invoice or making a report that it was waiting for
+- Three errors that were passed over now end up in the error log: exchange rates that cannot be saved, a folder with temporary files that cannot be read, and the original of a scan that cannot be read
+
 ## V1.5.7
 
 - **Swift 6:** the whole app, the widgets, the Live Activity and the tests now use the Swift 6 language mode. The compiler checks much more strictly that parts of the app that work at the same time do not get in each other's way

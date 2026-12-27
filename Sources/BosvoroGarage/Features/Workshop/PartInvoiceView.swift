@@ -107,10 +107,10 @@ struct PartInvoiceView: View {
         defer { isReading = false }
         let parts = model.stock.map(\.part)
         do {
-            let found = try await Task.detached(priority: .userInitiated) {
+            let found = try await Offscreen.run {
                 let file = try InvoiceText.read(url)
                 return PartInvoiceReader.read(file.text, parts: parts, pagesRead: file.pagesRead, pages: file.pages)
-            }.value
+            }
             let date = try model.store.previousImport(of: found.fingerprints)
             (invoice, lines, earlier, supplier, validation) = (found, found.lines, date, found.supplier, InputValidation())
         } catch { report(error, "Read an invoice") }

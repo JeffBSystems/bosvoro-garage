@@ -332,6 +332,7 @@
 1|Tests/GarageCoreTests/ProjectTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/RDWTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/RegionTests.swift|Made by Jeffrey Boszhard
+1|Tests/GarageCoreTests/ReliabilityTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/ReminderTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/SQLExportTests.swift|Made by Jeffrey Boszhard
 1|Tests/GarageCoreTests/SafeFailureTests.swift|Made by Jeffrey Boszhard

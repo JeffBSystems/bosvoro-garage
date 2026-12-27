@@ -25,7 +25,7 @@ An unknown error gets `BG-INTERNAL-001` instead of a code that only looks right.
 | `ImportReport` | Result per file, with exactly the files that still have to be added |
 | `ReminderSync` | Keeps the wanted and the applied notifications apart |
 | `ErrorQueue` | Alerts wait for each other; a new one never replaces the one on screen, and serious ones go first. Every window that uses the model has `showsErrors()`; only the top one shows the alert, because iOS does not show one from a window below it |
-| `EraseStore.swift` | Erasing everything. What is left is kept in `erase-incomplete.json` (only names the app makes itself), so the app still knows after a restart. A retry never removes anything newer than the erase |
+| `EraseStore.swift` | Erasing everything. What is left is kept in `erase-incomplete.json` (only names the app makes itself), so the app still knows after a restart. A retry never removes anything newer than the erase. Saved exchange rates are one of the parts since V1.5.8 |
 | `DiagnosticsLog` | The local log |
 
 ## What the user sees

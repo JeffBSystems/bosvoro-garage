@@ -3026,6 +3026,7 @@
 "The RDW calls the odometer reading illogical.": "RDW считает показания одометра нелогичными.",
 "The RDW does not know license plate {1}. Check the plate.": "RDW не знает номер {1}. Проверьте его.",
 "The RDW gave an unexpected response. Fill in the details yourself.": "RDW дал неожиданный ответ. Заполните данные сами.",
+"The saved exchange rates could not be removed yet.": "Сохранённые курсы валют пока не удалось удалить.",
 "The SQL file contains a value that is too large.": "SQL-файл содержит слишком большое значение.",
 "The SQL file contains an unknown table or column ({1}).": "SQL-файл содержит неизвестную таблицу или столбец ({1}).",
 "The SQL file is damaged or was changed after it was made. Nothing was changed.": "SQL-файл повреждён или был изменён после создания. Ничего не изменено.",

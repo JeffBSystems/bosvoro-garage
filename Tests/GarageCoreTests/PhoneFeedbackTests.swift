@@ -110,7 +110,7 @@ final class PhoneFeedbackTests: StoreTestCase {
         let file = cache.folder.appendingPathComponent("bank.json")
         for text in ["", "{}", "kapot"] { try Data(text.utf8).write(to: file); XCTAssertNil(service(server).saved(from: "EUR", to: "USD"), text) }
         _ = try await service(server).rate(from: "EUR", to: "USD"); XCTAssertNotNil(service(server).saved(from: "EUR", to: "USD"), "herstelt zichzelf")
-        cache.clear(); XCTAssertNil(service(server).saved(from: "EUR", to: "USD"))
+        try cache.clear(); XCTAssertNil(service(server).saved(from: "EUR", to: "USD"))
     }
 
     /// Een oude lijst van de bron mag een goede bewaarde lijst niet vervangen.

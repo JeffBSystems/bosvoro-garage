@@ -180,7 +180,7 @@ final class WidgetTests: StoreTestCase {
         }
         let app = GarageWidgetStorage.groups(profile: profile("group.a.other", signed), bundleID: "XTL-ABCD1234.nl.bosvoroautomotive.garage", isExtension: false)
         let live = GarageWidgetStorage.groups(profile: profile(signed, "group.a.other"), bundleID: "XTL-ABCD1234.nl.bosvoroautomotive.garage.BosvoroGarageLive", isExtension: true)
-        XCTAssertEqual(app, [signed, "group.a.other", GarageWidgetStorage.group]); XCTAssertEqual(live, app, "de app en de widgets moeten dezelfde map kiezen")
+        XCTAssertEqual(app, [signed, GarageWidgetStorage.group], "een groep van een andere app hoort er niet bij (#84)"); XCTAssertEqual(live, app, "de app en de widgets moeten dezelfde map kiezen")
         // Zonder leesbaar profiel volgt de naam uit de bundle-ID.
         XCTAssertEqual(GarageWidgetStorage.groups(profile: Data([0xFF, 0x00]), bundleID: "XTL-ABCD1234.nl.bosvoroautomotive.garage", isExtension: false), [signed, GarageWidgetStorage.group])
         XCTAssertEqual(GarageWidgetStorage.groups(profile: nil, bundleID: "nl.bosvoroautomotive.garage.BosvoroGarageLive", isExtension: true), [GarageWidgetStorage.group])

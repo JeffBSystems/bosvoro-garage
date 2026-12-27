@@ -68,9 +68,9 @@ struct MaintenanceReportView: View {
 
     private func create() async throws -> URL {
         let store = model.store, options = localized, vehicleId = vehicleId, selection = selection
-        return try await Task.detached(priority: .userInitiated) {
+        return try await Offscreen.run {
             try ReportService.createMaintenance(vehicleId: vehicleId, selection: selection, options: options, store: store)
-        }.value
+        }
     }
 }
 
