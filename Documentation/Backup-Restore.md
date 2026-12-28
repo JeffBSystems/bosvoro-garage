@@ -36,6 +36,7 @@ Making a backup can be cancelled. A new file only takes the place of an existing
 4. A safety backup of the current data is made.
 5. The checked files are compared again with what was checked. If iOS removed or something changed them, the restore stops.
 6. New photos are added next to the existing ones. A photo with the same name but a different SHA-256 gets a new name; nothing is overwritten.
+   A photo that is missing in the backup stays missing, also if another file on the iPhone has that name.
 7. All data is replaced in one transaction. If that fails, the added photos are removed and the old data stays.
 8. Photos that are no longer used are deleted.
 
@@ -48,6 +49,8 @@ Restore **replaces** all data; it does not merge. Stock, costs and mileage are w
 An SQL file can be at most 200 MB, with at most 32 MB in one value. The export stops with `BG-EXPORT-002` if the app could not import the result, and an earlier file with that name stays. A full backup does not have these limits: it is restored from the database itself, not from the SQL copy in it.
 
 ## SQL import
+
+An SQL file has no photos or documents. The app uses the files with the same names that are on the iPhone, and says how many are missing. If one of them changes or disappears between the check and the restore, nothing is restored.
 
 The app never executes SQL from a file. It recognises its own schema statements and reads the values from plain `INSERT` lines, then writes those to a separate database that goes through the same checks as above. Only exports from this app are accepted. A table, a column or a value that does not fit the schema is refused as soon as it is found, before the rest of the row is read.
 

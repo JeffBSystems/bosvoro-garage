@@ -75,6 +75,8 @@ struct OBDScan: Equatable, Sendable {
     /// Opgeslagen codes zijn van elk regelapparaat echt gelezen; anders zegt een lege lijst niets.
     var hasReadStored: Bool { parts[.stored] == .complete }
     var hasReadCodes: Bool { hasReadStored && parts[.pending] == .complete }
+    /// Ook de permanente codes zijn gelezen, of de auto zegt zelf dat hij ze niet kent. Alleen dan zegt een lege lijst "geen foutcodes".
+    var hasReadAllCodes: Bool { hasReadCodes && parts[.permanent]?.problem == nil }
     var unread: [String] { OBDPart.allCases.filter { parts[$0]?.problem != nil }.map { tr(known: $0.rawValue) } }
     /// Met per onderdeel wat er misging, bijvoorbeeld welk regelapparaat niet antwoordde.
     var unreadDetails: [String] { OBDPart.allCases.compactMap { part in parts[part]?.problem.map { "\(tr(known: part.rawValue)) (\($0))" } } }
@@ -91,7 +93,7 @@ struct OBDScan: Equatable, Sendable {
     /// Klaar om bij een auto te bewaren.
     func draft(vehicle: UUID, phase: ScanPhase, mileage: Int?, scanner: String, inspection: UUID? = nil) -> DiagnosticDraft {
         var notes: [String] = []
-        if !hasReadCodes { notes.append(DiagnosticSession.incompleteMarker) }
+        if !hasReadAllCodes { notes.append(DiagnosticSession.incompleteMarker) }
         if completeness != .complete { notes.append(completeness == .failed ? tr("Failed scan.") : tr("Partial scan.")) }
         if let status { notes.append(status.lampOn ? tr("Engine warning lamp: on.") : tr("Engine warning lamp: off.")) }
         if !unread.isEmpty { notes.append(tr("Not completely read: \(unreadDetails.joined(separator: ", ")).")) }

@@ -3110,6 +3110,7 @@
 "The change failed and could not be undone right away: {1}": "فشل التغيير وتعذر التراجع عنه فورًا: {1}",
 "The check and its photos will be permanently deleted. Defects made from it are kept.": "سيُحذف الفحص وصوره نهائيًا. تبقى العيوب الناتجة عنه.",
 "The checked backup has changed or was removed by iOS before it was restored.": "تغيرت النسخة المفحوصة أو أزالها iOS قبل الاستعادة.",
+"The checked files changed before they were restored.": "تغيّرت الملفات التي تم التحقق منها قبل استعادتها.",
 "The command to clear the fault codes was not sent. Nothing was cleared.": "لم يُرسل أمر مسح الرموز. لم يُمسح شيء.",
 "The comparison uses the latest inspection of each vehicle. A high score does not mean that a vehicle is technically safe; the decision stays yours.": "تستخدم المقارنة آخر فحص لكل مركبة. الدرجة العالية لا تعني أن المركبة آمنة تقنيًا؛ القرار لك.",
 "The completion date cannot be before the start date ({1}). Correct the start date first if that one is wrong.": "لا يمكن أن يسبق تاريخ الإنهاء تاريخ البدء ({1}). صحح تاريخ البدء أولًا إن كان خاطئًا.",

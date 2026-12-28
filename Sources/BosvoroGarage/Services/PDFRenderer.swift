@@ -81,30 +81,24 @@ struct PDFRenderer {
         }
         func reserve(_ height: CGFloat) { if y + height > bottom { newPage() } }
 
-        let wholePage = bottom - PDFBranding.Header.top
+        let pageFlow = PageFlow(top: PDFBranding.Header.top, bottom: bottom), wholePage = pageFlow.bottom - pageFlow.top
 
-        /// Tekent tekst en splitst alinea's die niet meer op de pagina passen.
-        func flow(_ string: NSAttributedString, x: CGFloat, width: CGFloat) {
-            var remaining = string
-            while remaining.length > 0 {
-                let height = size(remaining, width).height
-                if y + height <= bottom {
-                    remaining.draw(with: CGRect(x: x, y: y, width: width, height: height), options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
-                    y += height
-                    return
-                }
-                let fitting = fittingLength(remaining, width: width, height: bottom - y)
-                if fitting == 0 {
-                    if bottom - y >= wholePage - 1 { return } // past zelfs niet op een lege pagina
-                    newPage()
-                    continue
-                }
-                let head = remaining.attributedSubstring(from: NSRange(location: 0, length: fitting))
-                head.draw(with: CGRect(x: x, y: y, width: width, height: bottom - y), options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
-                remaining = remaining.attributedSubstring(from: NSRange(location: fitting, length: remaining.length - fitting))
-                newPage()
+        /// Tekent teksten naast elkaar. Wat niet meer op de pagina past, gaat in dezelfde kolom op de volgende verder.
+        func columns(_ texts: [(string: NSAttributedString, x: CGFloat, width: CGFloat)]) {
+            let pieces = texts.map { text in
+                pageFlow.pieces(text.string.string, from: y) { size(text.string.attributedSubstring(from: $0), text.width).height }
             }
+            for page in 0...(pieces.compactMap(\.last?.page).max() ?? 0) {
+                if page > 0 { newPage() }
+                for (text, pieces) in zip(texts, pieces) {
+                    for piece in pieces where piece.page == page {
+                        text.string.attributedSubstring(from: piece.range).draw(with: CGRect(x: text.x, y: piece.y, width: text.width, height: piece.height), options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+                    }
+                }
+            }
+            y = PageFlow.end(of: pieces) ?? y
         }
+        func flow(_ string: NSAttributedString, x: CGFloat, width: CGFloat) { columns([(string, x, width)]) }
 
         newPage()
         flow(text(title, .systemFont(ofSize: 22, weight: .bold)), x: margin, width: width)
@@ -141,13 +135,10 @@ struct PDFRenderer {
             case .fields(let fields):
                 for field in fields {
                     let value = text(field.value, .systemFont(ofSize: 10))
-                    // Een naam kan in een andere taal twee regels nodig hebben.
-                    let name = text(field.name, .systemFont(ofSize: 10), .darkGray), nameHeight = size(name, 180).height
-                    reserve(max(min(size(value, width - 190).height, 200), nameHeight) + 4)
-                    let start = y, startPage = pages.value
-                    name.draw(with: CGRect(x: isMirrored ? page.width - margin - 180 : margin, y: y, width: 180, height: nameHeight), options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
-                    flow(value, x: isMirrored ? margin : margin + 190, width: width - 190)
-                    if startPage == pages.value { y = max(y, start + nameHeight) }
+                    // Ook de naam kan lang zijn: bij gepland onderhoud is dat de titel die iemand zelf typte.
+                    let name = text(field.name, .systemFont(ofSize: 10), .darkGray)
+                    reserve(min(max(size(value, width - 190).height, size(name, 180).height), 200) + 4)
+                    columns([(name, isMirrored ? page.width - margin - 180 : margin, 180), (value, isMirrored ? margin : margin + 190, width - 190)])
                     y += 4
                 }
             case .result(let status, let label, let name, let details):
@@ -196,8 +187,11 @@ struct PDFRenderer {
                 }
                 for number in 1...document.pageCount {
                     newPage()
-                    flow(text(caption + (document.pageCount > 1 ? " (\(number)/\(document.pageCount))" : ""), .systemFont(ofSize: 10, weight: .semibold)), x: margin, width: width)
+                    let count = document.pageCount > 1 ? "(\(number)/\(document.pageCount))" : "", font = UIFont.systemFont(ofSize: 10, weight: .semibold)
+                    let isShort = number > 1 && pageFlow.isLongCaption(size(text(caption, font), width).height)
+                    flow(text(isShort ? count : [caption, count].filter { !$0.isEmpty }.joined(separator: " "), font), x: margin, width: width)
                     y += 6
+                    if pageFlow.needsNewPage(forDocumentAt: y) { newPage() }
                     if total != nil { document.draw(page: number, in: CGRect(x: margin, y: y, width: width, height: bottom - y)) }
                     y = bottom
                 }
@@ -231,17 +225,5 @@ struct PDFRenderer {
     private func size(_ string: NSAttributedString, _ width: CGFloat) -> CGSize {
         let bounds = string.boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
         return CGSize(width: ceil(bounds.width), height: ceil(bounds.height))
-    }
-
-    /// Langste begin van de tekst (op een woordgrens) dat binnen de hoogte past.
-    private func fittingLength(_ string: NSAttributedString, width: CGFloat, height: CGFloat) -> Int {
-        var low = 0, high = string.length
-        while low < high {
-            let middle = (low + high + 1) / 2
-            if size(string.attributedSubstring(from: NSRange(location: 0, length: middle)), width).height <= height { low = middle } else { high = middle - 1 }
-        }
-        guard low > 0, low < string.length else { return low }
-        let separator = (string.string as NSString).rangeOfCharacter(from: .whitespacesAndNewlines, options: .backwards, range: NSRange(location: 0, length: low))
-        return separator.location == NSNotFound ? (string.string as NSString).rangeOfComposedCharacterSequence(at: low).location : separator.location + separator.length
     }
 }

@@ -3110,6 +3110,7 @@
 "The change failed and could not be undone right away: {1}": "La modification a échoué et n'a pas pu être annulée aussitôt : {1}",
 "The check and its photos will be permanently deleted. Defects made from it are kept.": "Le contrôle et ses photos seront supprimés définitivement. Les défauts créés restent.",
 "The checked backup has changed or was removed by iOS before it was restored.": "La sauvegarde vérifiée a changé ou a été supprimée par iOS avant la restauration.",
+"The checked files changed before they were restored.": "Les fichiers vérifiés ont changé avant d'être restaurés.",
 "The command to clear the fault codes was not sent. Nothing was cleared.": "La commande d'effacement n'a pas été envoyée. Rien n'a été effacé.",
 "The comparison uses the latest inspection of each vehicle. A high score does not mean that a vehicle is technically safe; the decision stays yours.": "La comparaison utilise la dernière inspection de chaque véhicule. Un score élevé ne signifie pas qu'un véhicule est sûr ; la décision vous appartient.",
 "The completion date cannot be before the start date ({1}). Correct the start date first if that one is wrong.": "La date de fin ne peut pas précéder la date de début ({1}). Corrigez d'abord celle-ci si elle est fausse.",

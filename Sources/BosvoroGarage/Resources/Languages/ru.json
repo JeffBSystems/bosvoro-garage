@@ -3110,6 +3110,7 @@
 "The change failed and could not be undone right away: {1}": "Изменение не удалось и не было сразу отменено: {1}",
 "The check and its photos will be permanently deleted. Defects made from it are kept.": "Проверка и её фото будут удалены навсегда. Созданные по ней дефекты останутся.",
 "The checked backup has changed or was removed by iOS before it was restored.": "Проверенная копия изменилась или была удалена iOS до восстановления.",
+"The checked files changed before they were restored.": "Проверенные файлы изменились до восстановления.",
 "The command to clear the fault codes was not sent. Nothing was cleared.": "Команда удаления кодов не отправлена. Ничего не удалено.",
 "The comparison uses the latest inspection of each vehicle. A high score does not mean that a vehicle is technically safe; the decision stays yours.": "Сравнение использует последний осмотр каждого автомобиля. Высокий балл не означает техническую безопасность; решение за вами.",
 "The completion date cannot be before the start date ({1}). Correct the start date first if that one is wrong.": "Дата завершения не может быть раньше даты начала ({1}). Если она неверна, сначала исправьте её.",

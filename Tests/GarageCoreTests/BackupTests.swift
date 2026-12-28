@@ -95,6 +95,71 @@ final class BackupTests: StoreTestCase {
         candidate.discard()
     }
 
+    // MARK: Bijlage die in de back-up ontbreekt (#104)
+
+    private func attachment() throws -> Attachment { try XCTUnwrap(store.find(Attachment.self, photo.id)) }
+    private func localFile(_ name: String) -> URL { store.attachmentsDirectory.appendingPathComponent(name) }
+
+    /// Dezelfde naam zegt niets over de inhoud: een bestand van nu hoort niet bij een record uit de back-up.
+    func testAMissingFileIsNeverReplacedByALocalOne() throws {
+        try FileManager.default.removeItem(at: localFile(photo.fileName))
+        let url = file("backup.zip")
+        try store.createBackup(at: url, appVersion: "0.1.0")
+        let other = Data("document van iets anders".utf8)
+        for isThereBefore in [true, false] {
+            try FileManager.default.createDirectory(at: store.attachmentsDirectory, withIntermediateDirectories: true)
+            if isThereBefore { try other.write(to: localFile(photo.fileName)) }
+            let candidate = try store.prepareRestore(fromArchive: url)
+            XCTAssertEqual(candidate.missingAttachments, [photo.fileName])
+            if !isThereBefore { try other.write(to: localFile(photo.fileName)) }
+            try store.restore(candidate, appVersion: "0.1.0")
+            let restored = try attachment()
+            XCTAssertNil(store.fileURL(restored), "het record laat zien dat het bestand ontbreekt")
+            XCTAssertEqual(restored.caption, "Voorkant")
+            XCTAssertNotEqual(restored.fileName, photo.fileName)
+        }
+    }
+
+    /// Mislukt het terugzetten, dan blijven het oude record en zijn bestand bij elkaar.
+    func testAFailedRestoreKeepsTheLocalFile() throws {
+        let content = try Data(contentsOf: localFile(photo.fileName))
+        let url = try repack { manifest, files in
+            files.removeAll { $0.name.hasPrefix("attachments/") }
+            manifest.files = manifest.files.filter { !$0.key.hasPrefix("attachments/") }
+        }
+        let candidate = try store.prepareRestore(fromArchive: url), before = try dump()
+        XCTAssertEqual(candidate.missingAttachments, [photo.fileName])
+        try store.sync { try $0.execute("CREATE TEMP TRIGGER stop BEFORE DELETE ON main.vehicles BEGIN SELECT RAISE(ABORT, 'test'); END") }
+        XCTAssertThrowsError(try store.restore(candidate, appVersion: "0.1.0"))
+        XCTAssertEqual(try dump(), before)
+        XCTAssertEqual(try Data(contentsOf: localFile(attachment().fileName)), content)
+        try store.sync { try $0.execute("DROP TRIGGER stop") }
+        try store.restore(candidate, appVersion: "0.1.0")
+        XCTAssertNil(store.fileURL(try attachment()))
+    }
+
+    /// SQL heeft nooit bestanden. Daar horen die op deze iPhone er wel bij, maar alleen zoals ze bij het controleren waren.
+    func testSQLOnlyReusesLocalFilesThatStayedTheSame() throws {
+        let url = file("export.sql"), local = localFile(photo.fileName), content = try Data(contentsOf: local)
+        try store.exportSQL(to: url)
+        let before = try dump()
+        for change in [{ try Data("anders".utf8).write(to: local) }, { try FileManager.default.removeItem(at: local) }] {
+            let candidate = try store.prepareRestore(fromSQL: url)
+            XCTAssertEqual(candidate.missingAttachments, [])
+            try change()
+            XCTAssertThrowsError(try store.restore(candidate, appVersion: "0.1.0")) {
+                XCTAssertEqual(($0 as? GarageError)?.code, .restoreChanged)
+                XCTAssertEqual(($0 as? GarageError)?.dataState, .unchanged)
+            }
+            XCTAssertEqual(try dump(), before)
+            candidate.discard()
+            try content.write(to: local)
+        }
+        try store.restore(try store.prepareRestore(fromSQL: url), appVersion: "0.1.0")
+        XCTAssertEqual(try dump(), before)
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(store.fileURL(photo))), content)
+    }
+
     func testInvalidBackupsAreRejected() throws {
         let url = file("backup.zip"), before = try dump()
         try Data("geen zip".utf8).write(to: url)

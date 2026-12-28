@@ -3110,6 +3110,7 @@
 "The change failed and could not be undone right away: {1}": "De wijziging is mislukt en kon niet meteen ongedaan worden gemaakt: {1}",
 "The check and its photos will be permanently deleted. Defects made from it are kept.": "De controle en de foto's worden definitief verwijderd. Gebreken die ermee zijn gemaakt, blijven staan.",
 "The checked backup has changed or was removed by iOS before it was restored.": "De gecontroleerde back-up is gewijzigd of door iOS verwijderd voordat hij werd hersteld.",
+"The checked files changed before they were restored.": "De gecontroleerde bestanden zijn gewijzigd voordat ze werden hersteld.",
 "The command to clear the fault codes was not sent. Nothing was cleared.": "De opdracht om de foutcodes te wissen is niet verstuurd. Er is niets gewist.",
 "The comparison uses the latest inspection of each vehicle. A high score does not mean that a vehicle is technically safe; the decision stays yours.": "De vergelijking gebruikt de laatste inspectie van elk voertuig. Een hoge score betekent niet dat een voertuig technisch veilig is; de beslissing is aan jou.",
 "The completion date cannot be before the start date ({1}). Correct the start date first if that one is wrong.": "De einddatum kan niet voor de begindatum ({1}) liggen. Verbeter eerst de begindatum als die niet klopt.",

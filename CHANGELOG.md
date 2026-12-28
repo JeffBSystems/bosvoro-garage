@@ -2,6 +2,15 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.12
+
+- **Restore a full backup:** a photo or document that is missing in the backup stays missing. Before, another file on the iPhone with the same name could end up with the restored record ([#104](https://github.com/JeffBSystems/bosvoro-garage/issues/104))
+- **Restore an SQL file:** it has no photos or documents, so the ones on the iPhone are used, as before. If one of them changed or disappeared after the check, nothing is restored and the app says so ([#104](https://github.com/JeffBSystems/bosvoro-garage/issues/104))
+- **PDF files:** a very long title of planned maintenance goes on on the next page instead of falling off the page. An attachment always has at least half a page, also below a very long title ([#105](https://github.com/JeffBSystems/bosvoro-garage/issues/105))
+- **OBD2 scan (Beta):** if the permanent fault codes could not be read, the result and the saved scan no longer say that there are no fault codes ([#106](https://github.com/JeffBSystems/bosvoro-garage/issues/106))
+
+Your data stays as it is.
+
 ## V1.5.11
 
 - **New name of the maker:** Bosvoro Garage is now made by **JeffB Systems**, everywhere in the app, its texts and the documentation. It is the same maker; only the name and the address on GitHub are new

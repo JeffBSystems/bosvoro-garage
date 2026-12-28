@@ -34,6 +34,8 @@ struct RestoreCandidate: Identifiable {
     /// SHA-256 van alle records en bestanden die zijn gecontroleerd. Alleen precies die inhoud mag worden teruggezet.
     let databaseChecksum: String
     let attachmentChecksums: [String: String]
+    /// Alleen bij SQL, dat nooit bestanden heeft: de bestanden op deze iPhone die bij de records horen, zoals ze bij het controleren waren.
+    let localChecksums: [String: String]
 
     var databaseURL: URL { workDirectory.appendingPathComponent("database.sqlite") }
     var attachmentsURL: URL { workDirectory.appendingPathComponent("attachments", isDirectory: true) }
@@ -222,9 +224,18 @@ extension GarageStore {
             let staged = FileManager.default.fileExists(atPath: attachments.path) ? try FileManager.default.contentsOfDirectory(at: attachments, includingPropertiesForKeys: nil) : []
             var checksums: [String: String] = [:]
             for file in staged { try Task.checkCancellation(); checksums[file.lastPathComponent] = try Checksum.sha256(of: file) }
-            let missing = names.filter { checksums[$0] == nil && !FileManager.default.fileExists(atPath: attachmentsDirectory.appendingPathComponent($0).path) }
+            // Een volledige back-up zegt zelf welke inhoud bij een record hoort. Een bestand van nu met toevallig dezelfde naam is dat nooit.
+            var local: [String: String] = [:]
+            if manifest == nil {
+                for name in names {
+                    try Task.checkCancellation()
+                    let file = attachmentsDirectory.appendingPathComponent(name)
+                    if FileManager.default.fileExists(atPath: file.path) { local[name] = try Checksum.sha256(of: file) }
+                }
+            }
+            let missing = names.filter { checksums[$0] == nil && local[$0] == nil }
             return RestoreCandidate(workDirectory: work, manifest: manifest, schemaVersion: version, counts: counts, missingAttachments: missing,
-                                    databaseChecksum: checksum, attachmentChecksums: checksums)
+                                    databaseChecksum: checksum, attachmentChecksums: checksums, localChecksums: local)
         } catch {
             Diagnostics.tidy("Remove refused backup") { try FileManager.default.removeItem(at: work) }
             if error is CancellationError { throw error }
@@ -330,7 +341,8 @@ extension GarageStore {
     /// Maakt eerst een veiligheidsback-up en vervangt daarna alle gegevens in één SQLite-transactie.
     ///
     /// Bestaande foto's worden nooit overschreven: heeft een foto uit de back-up dezelfde naam maar een andere
-    /// inhoud (SHA-256), dan krijgt die een nieuwe naam. Bij een fout, of als de app halverwege stopt, zijn de
+    /// inhoud (SHA-256), dan krijgt die een nieuwe naam. Ontbreekt een bestand in de back-up, dan krijgt het record een
+    /// nieuwe naam als er nu iets anders onder die naam staat, zodat het zichtbaar blijft ontbreken. Bij een fout, of als de app halverwege stopt, zijn de
     /// oude database en alle oude foto's daardoor nog volledig intact.
     func restore(_ candidate: RestoreCandidate, appVersion: String) throws {
         do { try createSafetyBackup(appVersion: appVersion) } catch {
@@ -364,6 +376,15 @@ extension GarageStore {
                     // Wat er nu staat telt, niet wat er eerder is gelezen.
                     guard try Checksum.sha256(of: target) == checksum else { throw changed }
                     FileProtection.protect(target, "attachment")
+                }
+                for (name, checksum) in candidate.localChecksums {
+                    let file = attachmentsDirectory.appendingPathComponent(name)
+                    guard files.fileExists(atPath: file.path), try Checksum.sha256(of: file) == checksum else {
+                        throw GarageError("The checked files changed before they were restored.", .restoreChanged, dataState: .unchanged)
+                    }
+                }
+                for name in Set(candidate.missingAttachments) where files.fileExists(atPath: attachmentsDirectory.appendingPathComponent(name).path) {
+                    renamed.append((name, "\(UUID().uuidString).\((name as NSString).pathExtension)"))
                 }
                 // Een koppeling die na een eerdere poging is blijven staan, zou elke volgende poging laten mislukken.
                 if try db.query("PRAGMA database_list").contains(where: { $0["name"]?.string == "staged" }) { try db.execute("DETACH DATABASE staged") }

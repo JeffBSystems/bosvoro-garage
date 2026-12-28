@@ -1,16 +1,17 @@
 # Testing
 
-## Status of V1.5.11
+## Status of V1.5.12
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 879 of 882 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.10; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 887 of 890 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.12; the export of texts to translate; and real files with exchange rates) |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
 | Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). The rest was checked with V1.5.9.1 |
 | Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
 | Build and use of V1.5.9.2 (build 44) on an iPhone | **Not done yet**. PDF files are made by iOS, so for #91 and #95 only the contents and the source code are checked on Linux |
 | Build and use of V1.5.10 (build 45) on an iPhone | **Not done yet**. #98 to #102 are in screens and PDF files, which do not run on Linux: there only the logic behind them and the source code are checked |
 | Build and use of V1.5.11 (build 46) on an iPhone | Installed and used by the owner on December 27, 2026, who reports that it works, with **Settings > About** as the point to check. The other points of the checklist were not reported one by one |
+| Build and use of V1.5.12 (build 47) on an iPhone | **Not done yet**. Restoring (#104) and the saved scan (#106) run completely on Linux. For #105 only the division over pages does; drawing the PDF is done by iOS |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Attribution and brand on GitHub | Checked on every push to `main` and every pull request since V1.5.9; the results are under [Actions](https://github.com/JeffBSystems/bosvoro-garage/actions) |
@@ -67,6 +68,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `Audit4Tests.swift` has a regression test for the findings of the [fourth audit](Audits/4-Modules-Invoices-and-Texts.md) about fuel, invoices, Autodoc, texts and numbers; those about OBD2 are in `OBDSafetyTests.swift`.
 `Audit5Tests.swift` does the same for the [fifth audit](Audits/5-Currencies-and-Numbers.md): invoices, numbers and the notes of a scan. The OBD2 tests are in `OBDSafetyTests.swift`, the one about listings in `ListingImportTests.swift`.
 `Audit6Tests.swift` does the same for the [sixth audit](Audits/6-Costs-Archive-and-Units.md).
+`Audit7Tests.swift` covers #105 and #106: dividing long texts over the pages of a PDF, the space for an attachment, and a scan in which the permanent codes could not be read. The tests of #104 are in `BackupTests.swift`: a missing file with the name of another one, a restore that fails, and files that change after the check. Those of #104 and #106 failed on V1.5.11.
 `ExchangeRateTests.swift` covers both lists of exchange rates, rounding, old rates, the second source, stopping and what is sent, against a local server. With `BG_RATES` set to a folder with real files (`bank.csv`, `project.json`), it also reads those and compares them.
 
 `LegalTests.swift` checks that the terms, privacy policy and conditions in the app equal `TERMS.md`, `OBD2-TERMS.md`, `PRIVACY.md` and the README, that the scanner is off until every condition is accepted, and that no connection is possible while it is off.
@@ -164,7 +166,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5.11; the changelog shows V1.5.11, V1.5.10, V1.5.9.2, V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.12; the changelog shows V1.5.12, V1.5.11, V1.5.10, V1.5.9.2, V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -183,6 +185,15 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 - [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
+
+**V1.5.12**
+
+- [ ] Build with Xtool: no errors and no warnings, and it installs over the version before, with all data
+- [ ] Plan maintenance with a title of several hundred words, and make the maintenance PDF: the whole title is there, over more pages if needed, with the dates next to it. Also in Arabic (#105)
+- [ ] Add a photo and a document with a very long title, and make a PDF with attachments: the title is complete, and each attachment is large enough to read (#105)
+- [ ] Make a full backup and restore it: the photos are with the right records (#104)
+- [ ] Import an SQL export of the same garage: the photos on the iPhone are still there (#104)
+- [ ] Only if it happens with a real car: when the permanent codes could not be read, the result does not say that there are no fault codes (#106)
 
 **V1.5.11**
 

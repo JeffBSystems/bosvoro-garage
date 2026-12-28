@@ -191,7 +191,7 @@ struct OBDView: View {
             case .partial: WarningCard(text: tr("Partial scan: not everything could be read."))
             case .failed: WarningCard(text: tr("Failed scan: the stored fault codes could not be read. This does not show that the car has no faults."))
             }
-            if scan.faults.isEmpty, scan.hasReadCodes { Label(tr("No fault codes found"), systemImage: "checkmark.circle").foregroundStyle(.green) }
+            if scan.faults.isEmpty, scan.hasReadAllCodes { Label(tr("No fault codes found"), systemImage: "checkmark.circle").foregroundStyle(.green) }
             ForEach(scan.faults) { fault in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
