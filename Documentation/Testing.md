@@ -1,10 +1,10 @@
 # Testing
 
-## Status of V1.5.16
+## Status of V1.5.17
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 934 of 937 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.16; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 942 of 945 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.17; the export of texts to translate; and real files with exchange rates) |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
 | Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). The rest was checked with V1.5.9.1 |
 | Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
@@ -16,6 +16,7 @@
 | Build and use of V1.5.14 (build 49) on an iPhone | Installed by the owner on December 29, 2026: the app starts on iOS 27.0.1 and its error log had no entries of this version. Safe mode itself, with its two questions and Face ID, has not been reported yet |
 | Build and use of V1.5.15 (build 50) on an iPhone | Installed and used by the owner on December 29, 2026, on iOS 27.0.1, for the first test with a real adapter. The transmission values are only tested with a simulated car: the real car does not list them |
 | Build and use of V1.5.16 (build 51) on an iPhone | Installed and used by the owner on December 29, 2026, on iOS 27.0.1 with the real adapter and car. Good: asking the silent car once more (#108), reading codes and values, and faster live data with combined questions. The other points of the checklist are not reported; see [the second test](OBD2-Bluetooth.md#second-test-v1516) |
+| Build and use of V1.5.17 (build 52) on an iPhone | **Not done yet**. #110 to #115 were reproduced on the code of V1.5.16 and are tested on Linux with a simulated car only |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Attribution and brand on GitHub | Checked on every push to `main` and every pull request since V1.5.9; the results are under [Actions](https://github.com/JeffBSystems/bosvoro-garage/actions) |
@@ -66,6 +67,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 
 `ListingImportTests.swift` covers reading an AutoScout24 page, with an invented car in the structure of real pages. `DownloadTests.swift` uses a small local web server for redirects, size limits, parallel downloads and cancelling. `RDWTests.swift` covers plates, RDW answers and filling in the form, with invented cars. `MaintenanceReportTests.swift` checks what is and is not in the maintenance PDF. `DocumentTests.swift` covers receipts, their backup and the APK reminder. `LanguageTests.swift` covers the two languages, the conversion of older inspections and the order of safety backups. `CarRecordTests.swift` covers specifications, tires, own services, the timeline and what is and is not in the sales dossier. `ReminderTests.swift` uses a stand-in for the iOS notification centre. `ExamplePhotoTests.swift` checks that every example photo exists, has a maker and licence, and belongs to an existing check.
 
+`FirstDriveTests.swift` holds the regression tests of #110 to #115, found after the first real drive. Each failed on the code of V1.5.16.
 `PollingTests.swift` covers how fast live data asks: the order, that nothing is forgotten, combined questions, damaged answers and several modules, falling back, slowing down, stopping and losing the connection, and that the log keeps every measurement. `BG_SPEED_SECONDS=60 Scripts/test.sh --filter testFasterThanOneByOne` prints the numbers of the speed table; they are simulated.
 `OBDTests.swift` covers the OBD2 adapter: reading and refusing answers, connecting, live data, saving, clearing, and losing the connection at the worst moment, all with a simulated adapter.
 `OBDLiveDisplayTests.swift` covers live data on the Lock Screen and in CarPlay, with a stand-in for iOS.
@@ -171,7 +173,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5.16; the changelog shows V1.5.16, V1.5.15, V1.5.14, V1.5.13, V1.5.12, V1.5.11, V1.5.10, V1.5.9.2, V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.17; the changelog shows V1.5.17, V1.5.16, V1.5.15, V1.5.14, V1.5.13, V1.5.12, V1.5.11, V1.5.10, V1.5.9.2, V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -190,6 +192,13 @@ Connecting and live data were tried on December 29 with V1.5.15; the points belo
 - [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
+
+**V1.5.17**
+
+- [ ] Turn off safe mode and cancel at Face ID: it stays on. Do it completely: it turns off (#110)
+- [ ] Real adapter, engine on: hardware test, step **Live data speed**, about 30 seconds (#111)
+- [ ] Real adapter: read the car. If only the permanent codes are missing, the screen says **No stored or pending fault codes** in green, and the test report does not tick **Fault codes read** (#114)
+- [ ] Real adapter: unplug it during live data, remove the Live Activity and share the test report. It says that the attempt was stopped, and has the last commands from before the connection was lost (#115)
 
 **V1.5.16**
 

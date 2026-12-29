@@ -192,6 +192,8 @@ struct OBDView: View {
             case .failed: WarningCard(text: tr("Failed scan: the stored fault codes could not be read. This does not show that the car has no faults."))
             }
             if scan.faults.isEmpty, scan.hasReadAllCodes { Label(tr("No fault codes found"), systemImage: "checkmark.circle").foregroundStyle(.green) }
+            // Wel gelezen en leeg: dat hoort er ook te staan, anders lijkt een onvolledige lijst op een probleem met de auto.
+            if scan.lacksOnlyPermanentCodes { Label(tr("No stored or pending fault codes"), systemImage: "checkmark.circle").foregroundStyle(.green) }
             ForEach(scan.faults) { fault in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -206,7 +208,7 @@ struct OBDView: View {
             }
             if let status = scan.status { LabeledContent(tr("Engine warning lamp"), value: status.lampOn ? tr("On") : tr("Off")) }
             if !scan.vanished.isEmpty { WarningCard(text: tr("Seen once, but no longer in the second reading: \(scan.vanishedText).")) }
-            if !scan.unread.isEmpty { WarningCard(text: tr("Not completely read: \(scan.unreadDetails.joined(separator: ", ")). Older cars do not support everything.")) }
+            if !scan.unread.isEmpty { WarningCard(text: tr("Not completely read: \(scan.unreadDetails.joined(separator: ", ")). Not every car or module supports everything. That alone does not mean that something is wrong with the car.")) }
         } header: { Text(tr("Fault codes · \(Format.dateTime(scan.date))")) } footer: { Text(tr("Only the emission-related codes of standard OBD2, with the first freeze frame of each module. ABS, airbag and comfort systems usually need a scanner for this make. A fault code is a starting point, not proof that a part is faulty.")) }
 
         if !obd.isSimulated, fixed == nil, obd.savedSession == nil { chooser(scan) }

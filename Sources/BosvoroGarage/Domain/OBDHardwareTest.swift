@@ -394,7 +394,7 @@ final class OBDHardwareTest {
 
     /// Meet dezelfde waarden eerst om de beurt, zoals vóór V1.5.16, en dan zoals nu is ingesteld. Alleen wat echt binnenkwam telt; sneller is geen eis.
     private func checkSpeed() async {
-        let mode = car.pollingMode(), chosen = ids
+        let mode = car.pollingMode(), chosen = ids, context = car.testContext
         var sessions: [OBDLiveSession] = []
         defer { car.testPolling = nil }
         for polling in [OBDPollingMode.sequential, mode] {
@@ -402,15 +402,19 @@ final class OBDHardwareTest {
             car.testPolling = polling
             startedLive = true
             await car.startLive(chosen, tiles: [], widget: [])
-            guard car.isLive else { return failed(.speed, isLate: false) }
+            guard car.isLive, let started = car.liveSession?.id else { return failed(.speed, isLate: false) }
             let end = ContinuousClock.now + limits.speed
             _ = await wait(limits.speed + .seconds(1)) { ContinuousClock.now >= end || !car.isLive || car.health.lossCount > losses }
-            let isLost = car.health.lossCount > losses, isStopped = Task.isCancelled
+            let isLost = car.health.lossCount > losses, isWhole = car.isLive && ContinuousClock.now >= end
             startedLive = false
             await car.stopLive()
-            if isStopped { return set(.speed, .notTested, OBDTestRun.stopped) }
-            if isLost { return set(.speed, .failed, OBDTestRun.lost, car.health.losses.last ?? "") }
-            guard let session = car.lastSession, session.id != old, session.samples > 0 else { return set(.speed, .failed, OBDTestRun.noValue) }
+            if Task.isCancelled { return set(.speed, .notTested, OBDTestRun.stopped) }
+            if isLost || car.testContext != context { return set(.speed, .failed, OBDTestRun.lost, car.health.losses.last ?? "") }
+            // Vanzelf gestopt vóór het einde is geen meting, ook als er al iets binnen was.
+            guard isWhole else { return set(.speed, .failed, OBDTestRun.stoppedLive) }
+            guard let session = car.lastSession, session.id == started, session.id != old, session.samples > 0 else { return set(.speed, .failed, OBDTestRun.noValue) }
+            // De juiste manier van vragen, alle gekozen waarden, en lang genoeg. Een kwart speling, want de teller loopt per halve seconde.
+            guard let speed = session.speed, speed.mode == polling.rawValue, Set(session.values.map(\.parameter)) == Set(chosen), speed.seconds >= limits.speed / .seconds(1) * 0.75 else { return set(.speed, .failed, OBDTestRun.partly) }
             sessions.append(session)
         }
         let detail = OBDSpeedRecord.comparison(sessions[0], sessions[1])

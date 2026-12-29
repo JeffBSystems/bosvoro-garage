@@ -2,6 +2,16 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.17
+
+- **Safe mode (Beta):** if you cancel while the app asks for Face ID, or the scanner is turned off in the meantime, safe mode always stays on
+- **Fault codes (Beta):** if only the permanent codes could not be read, the app now also says that there are no stored or pending codes. The warning is clearer
+- **Hardware test (Beta):** the step Live data speed only passes after two complete measurements. Before, it could also pass if live data stopped early
+- **Live data (Beta):** in the background, no value is asked for more often than intended. With a slow connection, slow values are asked for less often too
+- **Test report (Beta):** clearer after a lost connection, with the last commands from before that moment. It says which fault codes were read, and how many values really went together in one question
+
+Your data stays as it is.
+
 ## V1.5.16
 
 - **Faster live data (Beta):** engine speed, vehicle speed and throttle are now asked for more often than slow values such as temperatures. No value is forgotten, also with a slow adapter

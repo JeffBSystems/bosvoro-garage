@@ -30,6 +30,13 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.17", headline: "Improvements after the first real drive.", items: [
+            fixed("lock.shield", "Safe mode (Beta)", "Always stays on if you cancel while the app asks for Face ID, or if the scanner is turned off in the meantime."),
+            improved("checkmark.circle", "Fault codes (Beta)", "If only the permanent codes could not be read, the app also says that there are no stored or pending codes."),
+            fixed("checklist", "Hardware test (Beta)", "The step Live data speed only passes after two complete measurements."),
+            fixed("gauge.with.needle", "Live data (Beta)", "In the background and with a slow connection, the app asks less often, as intended."),
+            improved("doc.text", "Test report (Beta)", "Clearer after a lost connection, with the last commands from before that moment."),
+        ]),
         ReleaseNote(version: "V1.5.16", headline: "Faster live data, and first fixes from a real car.", items: [
             improved("gauge.with.needle", "Faster live data (Beta)", "Engine speed, vehicle speed and throttle are asked for more often than slow values such as temperatures. If your car and adapter can do it, the app reads up to six values at once."),
             new("speedometer", "Live data speed", "Choose Battery Saver, Balanced or Performance in Settings > OBD2 scanner. In the background, or with a slow or unstable connection, the app asks less often by itself."),

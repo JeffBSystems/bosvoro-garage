@@ -46,18 +46,20 @@ extension OBDParameter {
 
 /// Houdt bij of meer waarden in één vraag betrouwbaar gaan. Bij twijfel worden het er minder, en daarna weer losse vragen.
 struct OBDBatching: Equatable, Sendable {
-    enum State: String, Codable, Sendable { case untried = "not tried", works = "works", off = "turned off, not reliable here", unavailable = "not possible with this protocol" }
+    enum State: String, Codable, Sendable { case untried = "not tried", works = "works", checking = "not confirmed yet", off = "turned off, not reliable here", unavailable = "not possible with this protocol" }
     /// De norm staat er zes toe, alleen op CAN.
     static let most = 6, trusted = 5, forgiven = 20
-    private(set) var state = State.untried, size = most, questions = 0, fallbacks = 0
+    /// `size` is hoeveel er nu samen mogen, `largest` hoeveel er echt samen goed zijn beantwoord.
+    private(set) var state = State.untried, size = most, largest = 0, questions = 0, fallbacks = 0
     private var good = 0, strikes = 0
-    var isOn: Bool { state == .untried || state == .works }
+    var isOn: Bool { [.untried, .checking, .works].contains(state) }
 
     init(isPossible: Bool) { if !isPossible { state = .unavailable } }
 
     mutating func asked() { questions += 1 }
-    mutating func worked() {
+    mutating func worked(_ count: Int = most) {
         state = .works
+        largest = max(largest, count)
         good += 1
         if good % Self.forgiven == 0 { strikes = 0 }
     }
@@ -68,7 +70,8 @@ struct OBDBatching: Equatable, Sendable {
         strikes += 1
         guard good < Self.trusted || strikes >= 2 else { return }
         (size, good, strikes) = (size / 2, 0, 0)
-        if size < 2 { state = .off }
+        // Met minder tegelijk moet het zich eerst weer bewijzen.
+        state = size < 2 ? .off : .checking
     }
 }
 
@@ -146,13 +149,17 @@ struct OBDPollPlan: Sendable {
     func period(_ item: Item) -> Duration {
         if item.isHidden { return hiddenPause }
         var period = Duration.seconds(1 / (item.rate * throttle.factor))
-        if isInBackground { period = max(period, mode == .saver ? Self.behind * 2 : Self.behind) }
+        period = max(period, floor)
         // Een gemis meteen nakijken, en bij twee stille vragen achter elkaar ook de rest: anders blijft een oud cijfer te lang staan.
-        if (1...2).contains(item.misses) { period = min(period, Self.retry) } else if quiet >= 2, item.misses == 0 { return .milliseconds(1) }
+        if (1...2).contains(item.misses) { period = max(floor, min(period, Self.retry)) } else if quiet >= 2, item.misses == 0 { return .milliseconds(1) }
         // Geeft de auto deze waarde niet en andere wel, dan niet steeds op hem wachten.
         if item.misses >= 3, items.contains(where: { !$0.isHidden && $0.misses == 0 && $0.asked != nil }) { period = Self.longest }
-        return min(period, Self.longest)
+        // Ook trage waarden doen mee met rustiger aan, maar nooit langer dan de grens waarna een waarde voorgaat.
+        // Op de achtergrond niet: iOS zet een app stil die te lang niets vraagt.
+        return min(period, isInBackground ? Self.longest : min(Self.limit, Self.longest / throttle.factor))
     }
+    /// Vaker dan dit wordt een waarde op de achtergrond niet gevraagd. Alleen als de hele auto zwijgt, gaat er één ronde langs alle waarden sneller.
+    private var floor: Duration { !isInBackground ? .zero : mode == .saver ? Self.behind * 2 : Self.behind }
 
     /// Hoe lang een meting normaal op zich laat wachten; daarmee is te zien of hij te oud is.
     var intervals: [UInt8: Duration] {
@@ -171,7 +178,8 @@ struct OBDPollPlan: Sendable {
         }
         func fits(_ item: Item) -> Bool { item.canCombine && !item.isAlone && item.source == first.item.source && isKnown(item.id) }
         guard batching.isOn, fits(first.item) else { return .ask([first.item.id]) }
-        return .ask(order.filter { $0.due >= ($0.item.isHidden ? 1 : Self.joins) && fits($0.item) }.prefix(batching.size).map(\.item.id))
+        func mayJoin(_ item: Item) -> Bool { item.id == first.item.id || item.asked.map { now - $0 >= floor } ?? true }
+        return .ask(order.filter { $0.due >= ($0.item.isHidden ? 1 : Self.joins) && mayJoin($0.item) && fits($0.item) }.prefix(batching.size).map(\.item.id))
     }
 
     private mutating func nextInRound(at now: Instant) -> Step {
@@ -196,7 +204,7 @@ struct OBDPollPlan: Sendable {
         let isCombined = ids.count > 1
         if isCombined {
             batching.asked()
-            if found.count == ids.count { batching.worked() }
+            if found.count == ids.count { batching.worked(ids.count) }
             if isBroken { batching.failed() }
         }
         for index in items.indices where ids.contains(items[index].id) {
@@ -222,6 +230,7 @@ struct OBDSpeedRecord: Codable, Equatable, Sendable {
     /// Tijd dat er echt werd gemeten, zonder de tijd zonder verbinding.
     var seconds = 0.0
     var questions = 0, timeouts = 0, failures = 0, average: Int?, median: Int?, p95: Int?, slowest = 0
+    /// `size`: het grootste aantal waarden dat echt samen in één vraag goed is beantwoord.
     var combining = OBDBatching.State.untried.rawValue, size = 1, combined = 0, fallbacks = 0, slowdowns = 0
 
     func perSecond(_ count: Int) -> Double? { seconds >= 1 ? Double(count) / seconds : nil }
@@ -244,7 +253,7 @@ struct OBDSpeedRecord: Codable, Equatable, Sendable {
     func report(samples: Int) -> [String] {
         ["  polling \(mode): \(Self.number(perSecond(questions))) questions/s, \(Self.number(perSecond(samples))) values/s, measured for \(Self.number(seconds, 0)) s",
          "  answer time \(average.map { "\($0) ms on average, \(median ?? $0) ms median, \(p95 ?? $0) ms P95, \(slowest) ms at most" } ?? "not measured"); no answer in time \(Self.number(timeoutShare))%",
-         "  combined questions: \(combining)\(combined > 0 ? ", up to \(size) values" : ""); \(combined) asked, \(fallbacks) fallback(s) to single questions; slowed down \(slowdowns) time(s)"]
+         "  combined questions: \(combining)\(size > 1 ? ", up to \(size) values" : ""); \(combined) asked, \(fallbacks) fallback(s) to single questions; slowed down \(slowdowns) time(s)"]
     }
 }
 

@@ -124,7 +124,7 @@ final class OBDController {
         let number: Int, adapter: String
         var vehicle: String
         let isSimulated: Bool
-        var firmware = "", connection = "", silence = "", failure = "", live = "", pauses = "", timing: [String] = [], passed: Set<Check> = []
+        var firmware = "", connection = "", silence = "", failure = "", codes = "", live = "", pauses = "", timing: [String] = [], passed: Set<Check> = []
     }
     private(set) var records: [TestRecord] = []
     var passed: Set<Check> { records.last?.passed ?? [] }
@@ -150,6 +150,7 @@ final class OBDController {
     /// Voor het verslag: auto 1, auto 2, zonder naam of kenteken.
     @ObservationIgnored private var vehicleNumbers: [UUID: Int] = [:]
     @ObservationIgnored private var lastLog: [OBDLine.Entry] = []
+    @ObservationIgnored private var lostLog: (connection: Int, entries: [OBDLine.Entry])?
     @ObservationIgnored var limits = OBDLiveLimits()
 
     /// Wat de scanner op dit toestel onthoudt.
@@ -312,6 +313,8 @@ final class OBDController {
         if !isTrying { isReconnecting = isLive && request != nil && again != nil && mayGoOn() }
         if isLive { recorder.liveLost(error.code.rawValue) }
         ending = ending ?? (.lost, error.code.rawValue)
+        // Juist de laatste vragen vóór het wegvallen zijn nuttig, ook als er daarna nieuwe pogingen zijn.
+        if let log = old?.line.log, !log.isEmpty { lostLog = (connections, log) }
         finishConnection(old, .failed(error))
         Diagnostics.record(error.during("Use the OBD2 adapter"))
         if request != nil { trail.add("connection lost, \(error.code.rawValue)") }
@@ -417,6 +420,8 @@ final class OBDController {
 
     private func finishConnection(_ old: OBDSession?, _ new: State) {
         lastLog = old?.line.log ?? lastLog
+        // Gestopt terwijl het verbinden nog bezig was. De poging zelf merkt dat pas als ze er niet meer over gaat.
+        if state == .connecting { updateRecord { $0.failure = "stopped before the connection was made" } }
         if case .failed(let error) = new { liveLog?.finish(error.code.rawValue); recorder.end(.lost, code: error.code.rawValue) } else { recorder.end(.closed) }
         stopTicker(quietly: new == .idle)
         if isClearing, let old { interruptedClear(old) }
@@ -510,7 +515,8 @@ final class OBDController {
             guard round == mine else { return }
             (scan, isScanStale, savedSession, confirmedScan, info) = (result, false, nil, nil, session.info)
             scanContext = testContext
-            if result.hasReadCodes { pass(.codes) }
+            if result.hasReadAllCodes { pass(.codes) }
+            updateRecord { $0.codes = result.codesNote }
             if !result.values.isEmpty { pass(.values) }
         }
     }
@@ -588,7 +594,7 @@ final class OBDController {
         (scan, savedSession, confirmedScan, vehicle, info, clearResult, problem) = (nil, nil, nil, nil, nil, nil, nil)
         (request, liveCar, trail, availability) = (nil, [], OBDLiveTrail(), nil)
         recorder.forget()
-        (savedCodes, savedOriginal, readings, records, lastLog, vehicleNumbers) = ([:], nil, [], [], [], [:])
+        (savedCodes, savedOriginal, readings, records, lastLog, lostLog, vehicleNumbers) = ([:], nil, [], [], [], nil, [:])
         (state, isScanStale, isSimulated, adapterName, logNotice, stopNotice, displayNotice) = (.idle, false, false, "", "", "", "")
     }
 
@@ -1013,7 +1019,9 @@ final class OBDController {
         if let availability { lines += [""] + availability.report }
         if let session = lastSession { lines += [""] + (liveContext == testContext ? [] : ["The live data below is from an earlier connection, maybe with another car"]) + session.report }
         if !trail.lines.isEmpty { lines += ["", "Live data events"] + trail.lines + [widget?.summary].compactMap { $0 } }
-        lines += ["", "Last commands"] + log.map { "\(String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), $0.second)) s: \($0.command) → \($0.reply) (\($0.milliseconds) ms)" }
+        func text(_ log: [OBDLine.Entry]) -> [String] { log.map { "\(String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), $0.second)) s: \($0.command) → \($0.reply) (\($0.milliseconds) ms)" } }
+        lines += ["", "Last commands"] + (log.isEmpty ? ["none"] : text(log))
+        if let lostLog, lostLog.connection != connections { lines += ["", "Last commands of connection \(lostLog.connection), before it was lost"] + text(lostLog.entries) }
         if records.count > 1 { lines += ["", "Earlier connections, each judged on its own"] + records.dropLast().reversed().flatMap { [""] + Self.text($0) } }
         return lines.joined(separator: "\n")
     }
@@ -1023,7 +1031,7 @@ final class OBDController {
         if !record.silence.isEmpty { lines.append("The car did not answer at first (\(record.silence)) and was asked once more") }
         if !record.failure.isEmpty { lines.append("Not connected: \(record.failure)") }
         if !record.live.isEmpty { lines += ["Live data: \(record.live)"] + (record.pauses.isEmpty ? [] : [record.pauses]) + record.timing }
-        return lines + Check.allCases.map { "[\(record.passed.contains($0) ? "x" : " ")] \($0.rawValue)" }
+        return lines + Check.allCases.map { "[\(record.passed.contains($0) ? "x" : " ")] \($0.rawValue)\($0 == .codes && !record.codes.isEmpty ? " (\(record.codes))" : "")" }
     }
 }
 

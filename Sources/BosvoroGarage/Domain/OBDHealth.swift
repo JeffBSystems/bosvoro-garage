@@ -99,7 +99,7 @@ struct OBDHealth: Equatable, Sendable {
 
     /// Voor het testverslag; zonder kenmerk van het apparaat.
     func report(at now: Instant) -> [String] {
-        ["Connection health: \(level(at: now).rawValue)",
+        ["Connection health: \(connectedAt == nil ? "not connected now" : level(at: now).rawValue)",
          "  connected \(Int(connectedTime(at: now) / .seconds(1))) s, attempts \(attempts), connected again \(reconnects), lost \(lossCount)\(losses.isEmpty ? "" : " (\(losses.joined(separator: ", ")))")",
          "  requests \(all.requests), answered \(all.answers), no answer in time \(all.timeouts), other problems \(all.failures), checks of the adapter \(all.checks)",
          "  answer time \(all.average.map { "\($0) ms on average, \(all.percentile(0.5) ?? $0) ms median, \(all.percentile(0.95) ?? $0) ms P95, \(all.slowest) ms at most" } ?? "not measured")\(all.timeoutShare.map { ", no answer in time \(OBDSpeedRecord.number($0))%" } ?? "")",

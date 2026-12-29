@@ -133,7 +133,7 @@ final class PollPlanTests: XCTestCase {
     func testOneFailureIsForgivenButNotTwo() {
         var batching = OBDBatching(isPossible: true)
         for _ in 0..<10 { batching.asked(); batching.worked() }
-        batching.failed(); XCTAssertEqual(batching.size, 6); batching.failed(); XCTAssertEqual(batching.size, 3); XCTAssertEqual(batching.state, .works)
+        batching.failed(); XCTAssertEqual(batching.size, 6); batching.failed(); XCTAssertEqual(batching.size, 3); XCTAssertEqual(batching.state, .checking); XCTAssertTrue(batching.isOn)
         batching.failed(); XCTAssertEqual(batching.state, .off); XCTAssertFalse(batching.isOn); batching.failed(); XCTAssertEqual(batching.fallbacks, 3)
         var good = OBDBatching(isPossible: true)
         for _ in 0..<10 { good.worked() }; good.failed(); for _ in 0..<20 { good.worked() }; good.failed(); XCTAssertEqual(good.size, 6, "lang geleden telt niet meer")
@@ -337,7 +337,9 @@ final class CombinedAnswerTests: XCTestCase {
         await obd.connect(sim); await obd.startLive(ids); await wait { combined(sim).count > 5 }
         try await Task.sleep(for: .milliseconds(1100)); await obd.stopLive()
         let report = obd.report(appVersion: "V1", system: "iOS")
-        for text in ["polling Balanced:", "questions/s", "values/s", "ms median", "ms P95", "no answer in time 0.0%", "combined questions: works, up to 6 values", "0 fallback(s)", "per second"] { XCTAssertTrue(report.contains(text), text + "\n" + report) }
+        // Wat er echt samen is gevraagd, niet wat er hooguit zou mogen (#113).
+        let most = combined(sim).map { $0.count / 2 - 1 }.max() ?? 0; XCTAssertGreaterThan(most, 1)
+        for text in ["polling Balanced:", "questions/s", "values/s", "ms median", "ms P95", "no answer in time 0.0%", "combined questions: works, up to \(most) values", "0 fallback(s)", "per second"] { XCTAssertTrue(report.contains(text), text + "\n" + report) }
         // Oude metingen, van vóór deze versie, blijven te lezen.
         var old = try XCTUnwrap(obd.lastSession); old.speed = nil
         XCTAssertEqual(try JSONDecoder().decode(OBDLiveSession.self, from: JSONEncoder().encode(old)), old)

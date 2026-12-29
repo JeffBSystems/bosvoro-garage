@@ -358,6 +358,7 @@
 1|Tests/GarageCoreTests/ToolTests.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/TranslationTests.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/FirstCarTests.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/FirstDriveTests.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/TransmissionTests.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/TripTests.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/VINReaderTests.swift|Made by JeffB Systems

@@ -79,6 +79,14 @@ struct OBDScan: Equatable, Sendable {
     var hasReadCodes: Bool { hasReadStored && parts[.pending] == .complete }
     /// Ook de permanente codes zijn gelezen, of de auto zegt zelf dat hij ze niet kent. Alleen dan zegt een lege lijst "geen foutcodes".
     var hasReadAllCodes: Bool { hasReadCodes && parts[.permanent]?.problem == nil }
+    /// Voor het testverslag: wat er van de codes wel en niet is gelezen. Leeg als alles er is.
+    var codesNote: String {
+        guard hasReadCodes else { return "stored or pending codes not complete" }
+        if let problem = parts[.permanent]?.problem { return "stored and pending codes complete; permanent codes not complete: \(problem)" }
+        return parts[.permanent] == .unsupported ? "the car does not support permanent codes" : ""
+    }
+    /// Alles is gelezen behalve de permanente codes, en er is niets gevonden.
+    var lacksOnlyPermanentCodes: Bool { hasReadCodes && !hasReadAllCodes && faults.isEmpty && vanished.isEmpty }
     var unread: [String] { OBDPart.allCases.filter { parts[$0]?.problem != nil }.map { tr(known: $0.rawValue) } }
     /// Met per onderdeel wat er misging, bijvoorbeeld welk regelapparaat niet antwoordde.
     var unreadDetails: [String] { OBDPart.allCases.compactMap { part in parts[part]?.problem.map { "\(tr(known: part.rawValue)) (\($0))" } } }

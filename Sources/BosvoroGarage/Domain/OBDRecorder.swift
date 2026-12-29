@@ -130,7 +130,10 @@ final class OBDRecorder {
         speed.seconds += measured / .seconds(1)
         (speed.questions, speed.timeouts, speed.failures, speed.slowest) = (liveTraffic.requests, liveTraffic.timeouts, liveTraffic.failures, liveTraffic.slowest)
         (speed.average, speed.median, speed.p95) = (liveTraffic.average, liveTraffic.percentile(0.5), liveTraffic.percentile(0.95))
-        (speed.combining, speed.size) = (plan.batching.state.rawValue, plan.batching.size)
+        speed.size = max(speed.size, plan.batching.largest)
+        // Na opnieuw verbinden is er eerst nog niets samen gevraagd; dat het eerder werkte, zegt dan nog niet dat het nu werkt.
+        let state = plan.batching.state == .untried && before.combined > 0 ? .checking : plan.batching.state
+        speed.combining = state.rawValue
         speed.combined += plan.batching.questions
         speed.fallbacks += plan.batching.fallbacks
         speed.slowdowns += plan.throttle.reductions

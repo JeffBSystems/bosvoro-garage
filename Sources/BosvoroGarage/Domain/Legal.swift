@@ -99,7 +99,9 @@ final class LegalConsent {
 
     /// Standaard aan: de scanner leest dan alleen en kan geen foutcodes wissen.
     var isSafeModeOn: Bool { !isUnsafe }
-    func turnOnSafeMode() { isUnsafe = false; defaults.removeObject(forKey: Self.unsafeKey) }
+    /// Telt op bij elke wijziging. Een bevestiging van daarvóór geldt niet meer.
+    @ObservationIgnored private(set) var revision = 0
+    func turnOnSafeMode() { revision += 1; isUnsafe = false; defaults.removeObject(forKey: Self.unsafeKey) }
     /// Alleen via `SafeModeTurnOff`, dat twee keer vraagt.
     func turnOffSafeMode() { guard isScannerOn else { return }; isUnsafe = true; defaults.set(true, forKey: Self.unsafeKey) }
 
