@@ -14,12 +14,12 @@
 | Build and use of V1.5.12 (build 47) on an iPhone | **Not done yet**. Restoring (#104) and the saved scan (#106) run completely on Linux. For #105 only the division over pages does; drawing the PDF is done by iOS |
 | Build and use of V1.5.13 (build 48) on an iPhone | **Not done yet**. When a PDF still fits the settings is tested on Linux; the buttons themselves only had a type check |
 | Build and use of V1.5.14 (build 49) on an iPhone | Installed by the owner on December 29, 2026: the app starts on iOS 27.0.1 and its error log had no entries of this version. Safe mode itself, with its two questions and Face ID, has not been reported yet |
-| Build and use of V1.5.15 (build 50) on an iPhone | **Not done yet**. Reading the transmission is tested on Linux with a simulated car; no real car has given these values yet |
+| Build and use of V1.5.15 (build 50) on an iPhone | Installed and used by the owner on December 29, 2026, on iOS 27.0.1, for the first test with a real adapter. The transmission values are only tested with a simulated car: the real car does not list them |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Attribution and brand on GitHub | Checked on every push to `main` and every pull request since V1.5.9; the results are under [Actions](https://github.com/JeffBSystems/bosvoro-garage/actions) |
 | Exchange rates | The real files of the European Central Bank and currency-api of December 24 and 26, 2026 were read on Linux: 29 and 151 of the 152 currencies of the app, with less than 3% difference between the two. On December 27, 2026 the first answer of the bank took 10 to 29 seconds from a server, and the same question again about half a second. In the app on an iPhone the rate was there "almost at once", as reported by the owner |
-| OBD2 with a real adapter and car | **Not done**, planned for December 29 or 30, 2026; so far only with a simulated adapter and a stand-in for CoreBluetooth |
+| OBD2 with a real adapter and car | **Started** on December 29, 2026, by the owner with V1.5.15: connecting and 99 seconds of live data work with one adapter and one car. Fault codes, the hardware test, longer use and clearing are **not done**. See [the first result](OBD2-Bluetooth.md#first-result-with-a-real-adapter) |
 | Compile with the iOS SDK, sign and install | Done by the owner, JeffB Systems, for V1.2 and V1.4.7 on December 26, 2026, and again on December 27 (that build finished with one warning, solved in V1.5.2), with their own xtool and a free Apple ID, including the App Group. The first attempt stopped on the App Group, the second worked. This says nothing yet about how the widgets and the rest work on the iPhone; see the checklist |
 | Build and install of V1.5.6 (build 37) | Done by the owner on December 27, 2026, with their own xtool: built without warnings and installed on an iPhone. This says nothing yet about how the app works |
 | Build and use of V1.5.7 in the Swift 6 language mode | Built without errors or warnings and installed on an iPhone by the owner with Xtool (build 39, c885f9b, December 27, 2026). Use on the iPhone: partly done, see the checklist. The document scanner and live data in the background (#82) are still open. The first build of the owner with Xtool (build 38, December 27, 2026) stopped with three errors in `LiveActivityDisplay.swift`: a Live Activity may not go to another thread. Build 39 only passes its number. The core and its tests run in that mode on Linux; the interface, widgets and Live Activity are type checked in it against the stand-ins |
@@ -176,7 +176,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 
 **V1.5, first test with the real adapter (December 29 or 30, 2026)**
 
-Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluetooth.md#first-test-with-the-real-adapter).
+Connecting and live data were tried on December 29 with V1.5.15; the points below still have to be done completely. Follow [the order of the first test](OBD2-Bluetooth.md#first-test-with-the-real-adapter).
 
 - [ ] Simulated adapter, at home: **Hardware test** runs, everything says simulated, and connecting again is skipped
 - [ ] Real adapter: the nine steps of the app, with the result of each in the shared report
@@ -193,7 +193,7 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 
 - [ ] Build with Xtool: no errors and no warnings, and it installs over the version before, with all data
 - [ ] Simulated adapter > Live data: turn on **Transmission position** and **Current gear**. They change while the simulated car drives
-- [ ] Real car, parked: share the test report after connecting. It has a line **Raw answer of …** if the car lists `65` or `A4`
+- [x] Real car, parked: share the test report after connecting. It has a line **Raw answer of …** if the car lists `65` or `A4` *(December 29, 2026: this car lists neither)*
 - [ ] Real automatic that gives the position, standing still on level ground with the brake pressed: P and N show **P / N**, and D and R show **D / R**
 - [ ] A car without these values: they are under **Not supported by this car**, and the scan is not incomplete because of them
 

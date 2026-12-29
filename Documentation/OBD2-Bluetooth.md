@@ -2,13 +2,13 @@
 
 The app talks directly to an ELM327-type adapter with Bluetooth LE. No account, server or internet is involved.
 
-> **Status:** tested on Linux with a simulated adapter and a stand-in for CoreBluetooth only. Not yet tested with a real adapter, car or iPhone.
+> **Status:** first connection with a real adapter and car on December 29, 2026, with V1.5.15: see [the first result](#first-result-with-a-real-adapter). Reading fault codes, the hardware test and longer use have not been done yet, so OBD2 stays beta.
 
 ## Which adapter
 
 | Adapter | Works? |
 | --- | --- |
-| Bluetooth LE (4.0 or later), ELM327 type, such as the Vgate iCar Pro Bluetooth 4.0 | Intended; not yet proven |
+| Bluetooth LE (4.0 or later), ELM327 type, such as the Vgate iCar Pro Bluetooth 4.0 | Connects and gives live data with one iPhone and one car; the rest is not yet proven |
 | Classic Bluetooth (2.0 / 3.0) | No, iOS does not allow it for these adapters |
 | USB, such as ELM327 V1.5 with CH340 | No, an iPhone app cannot use USB serial devices |
 | Wi-Fi | Not built |
@@ -184,15 +184,31 @@ Share the test report before you install a new version or restart the app: the l
 | Values missing or slow | "without value" and "ms on average" in the test report |
 | Connection lost while driving | Last line of the live data log, with the time |
 
+## First result with a real adapter
+
+December 29, 2026, V1.5.15 (build 50), iOS 27.0.1, Vgate iCar Pro Bluetooth 4.0, one car, from the test report of the owner.
+
+| What | Result |
+| --- | --- |
+| Adapter | Found as `IOS-Vlink`, ELM327 V2.3, on `18F0`, `2AF0` and `2AF1` as expected |
+| First attempt | The car did not answer (`BG-OBD-006`), with a message that says what to do. The second attempt worked. The reason was not established |
+| Car | CAN (11 bit), two modules, all lists of supported values read |
+| Live data | 99 seconds, 8 values, 136 to 137 samples each, longest gap 1.0 second |
+| Questions | 1097 asked, 1097 answered, 86 ms on average and 370 ms at most |
+| Background | About three seconds in another app, with the Live Activity on; measuring went on |
+| Transmission | This car lists neither `65` nor `A4`, so it does not give the position through standard OBD2 |
+
+Not done in this test: reading fault codes, comparing the values with the dashboard or another scanner, the hardware test, a longer time in the background or locked, unplugging, and clearing.
+
 ## From beta to final
 
 Do these on the iPhone with the real adapter. The **Hardware test** does many of them. Afterwards use **Share test report**; the first six are ticked there automatically, for each connection separately.
 
-- [ ] Adapter connected and recognised
-- [ ] Car answered
+- [x] Adapter connected and recognised *(V1.5.15, December 29, 2026)*
+- [x] Car answered *(V1.5.15, at the second attempt)*
 - [ ] Fault codes read, and equal to those of another scanner or app
 - [ ] Values read
-- [ ] Live data for 30 seconds
+- [x] Live data for 30 seconds *(V1.5.15, 99 seconds)*
 - [ ] With safe mode on, clearing is not possible
 - [ ] Fault codes cleared and checked (with safe mode off, and only when there is a code that may be cleared)
 - [ ] The list of values is plausible: coolant temperature, RPM equal to the dashboard
@@ -202,7 +218,7 @@ Do these on the iPhone with the real adapter. The **Hardware test** does many of
 - [ ] Disconnect and connect again right away
 - [ ] Put the app in the background and return
 - [ ] The saved session is with the right car
-- [ ] The report says which service, characteristics and kind of writes the adapter uses (expected: `18F0`, `2AF0`, `2AF1`)
+- [x] The report says which service, characteristics and kind of writes the adapter uses (expected: `18F0`, `2AF0`, `2AF1`)
 - [ ] Stop during reading reacts at once, and reading again works
 - [ ] Live data for five minutes, and once until the phone locks or the app goes to the background
 - [ ] Clearing with the engine running is refused
