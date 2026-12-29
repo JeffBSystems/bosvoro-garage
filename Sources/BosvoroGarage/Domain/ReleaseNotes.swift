@@ -30,6 +30,11 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.19", headline: "Plan a route from the app.", items: [
+            new("map", "Navigation", "Search for a place, see the route with the travel time and distance, and start the navigation in Apple Maps."),
+            new("hand.raised", "Your choice", "Navigation is off until you turn it on. The app stores no destinations or locations."),
+            improved("doc.text", "Privacy policy", "Now covers navigation and your location. That is why the app asks you to accept the terms again."),
+        ]),
         ReleaseNote(version: "V1.5.18", headline: "Inspections in Workshop, and a place for Navigation.", items: [
             improved("checklist", "Inspections", "Now in Workshop, at the top of Work. Everything works as before."),
             new("map", "Navigation", "A new page in the bar at the bottom. There is nothing to use yet; it is soon available."),

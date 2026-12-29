@@ -2,6 +2,14 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.19
+
+- **Navigation:** search for a place or address, see the route on the map with the travel time and distance, and start the navigation in Apple Maps
+- **Your choice:** navigation is off until you turn it on. The app first says what Apple receives, and stores no destinations or locations
+- **Privacy policy:** now covers navigation and your location. That is why the app asks you to accept the terms again
+
+Your data stays as it is.
+
 ## V1.5.18
 
 - **Inspections:** now in **Workshop**, at the top of Work, with the number of active inspections. Everything works as before

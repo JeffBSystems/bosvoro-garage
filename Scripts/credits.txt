@@ -369,5 +369,8 @@
 1|xtool.yml|Made by JeffB Systems
 1|Sources/BosvoroGarage/Domain/AppTab.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Features/Navigation/NavigationPageView.swift|Made by JeffB Systems
-1|Sources/BosvoroGarage/Features/Navigation/NavigationPageView.swift|BrandFooter()
+2|Sources/BosvoroGarage/Features/Navigation/NavigationPageView.swift|BrandFooter()
 1|Tests/GarageCoreTests/TabTests.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/RoutePlanner.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Services/AppleMaps.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/RoutePlannerTests.swift|Made by JeffB Systems

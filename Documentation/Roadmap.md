@@ -62,7 +62,7 @@ A release tag follows only after the device checklist is complete.
 
 ## Ideas
 
-- **Navigation, trips and automatic mileage** – navigation in the app, a history of trips, and adding the distance to the mileage of a car. It would need location in the background, a provider for maps and routes, and internet, which the app does not need now. Measured distance is an estimate and never silently replaces the odometer. Not decided
+- **Navigation, trips and automatic mileage** – since V1.5.19 the app plans a route and Apple Maps does the guidance. Still ideas: guidance inside the app, a history of trips, and adding the distance to the mileage of a car. That would need location in the background and another provider for the guidance. Measured distance is an estimate and never silently replaces the odometer. Not decided
 - Choosing the car in the widget itself, so that you can have a widget per car. That needs App Intents data that only Xcode makes, and this app is also built without Xcode
 - Sync between devices, possibly together with the web panel
 
