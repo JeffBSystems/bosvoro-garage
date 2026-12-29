@@ -23,7 +23,7 @@ struct RootView: View {
         TabView(selection: $navigation.state.tab) {
             Tab(tr("Dashboard"), systemImage: "gauge.with.dots.needle.50percent", value: AppTab.dashboard) { stack(.dashboard) { DashboardView() } }
             Tab(tr("Vehicles"), systemImage: "car.2", value: AppTab.vehicles) { stack(.vehicles) { VehicleListView() } }
-            Tab(tr("Inspections"), systemImage: "checklist", value: AppTab.inspections) { stack(.inspections) { InspectionListView() } }
+            Tab(tr("Navigation"), systemImage: "map", value: AppTab.navigation) { stack(.navigation) { NavigationPageView() } }
             Tab(tr("Workshop"), systemImage: "wrench.and.screwdriver", value: AppTab.maintenance) { stack(.maintenance) { WorkshopView() } }
             Tab(tr("Settings"), systemImage: "gearshape", value: AppTab.settings) { stack(.settings) { SettingsView() } }
         }
@@ -70,6 +70,7 @@ struct RouteView: View {
         switch route {
         case .vehicle(let id):
             if let vehicle = model.vehicle(id) { VehicleDetailView(vehicle: vehicle) } else { missing }
+        case .inspections: InspectionListView()
         case .inspection(let id):
             inspection(id) { InspectionDetailView(session: $0) }
         case .section(let id, let section):

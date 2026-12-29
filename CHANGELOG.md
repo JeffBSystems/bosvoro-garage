@@ -2,6 +2,13 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.18
+
+- **Inspections:** now in **Workshop**, at the top of Work, with the number of active inspections. Everything works as before
+- **Navigation:** a new page in the bar at the bottom. There is nothing to use yet; it says **Soon available**
+
+Your data stays as it is.
+
 ## V1.5.17
 
 - **Safe mode (Beta):** if you cancel while the app asks for Face ID, or the scanner is turned off in the meantime, safe mode always stays on

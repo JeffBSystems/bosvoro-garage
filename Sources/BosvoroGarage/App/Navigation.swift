@@ -7,10 +7,6 @@
 
 import SwiftUI
 
-enum AppTab: String, Codable, CaseIterable, Hashable {
-    case dashboard, vehicles, inspections, maintenance, settings
-}
-
 /// Keuze waarvan de losse kosten worden getoond.
 struct CostSelection: Codable, Hashable {
     var vehicle: UUID?, label: String?, category: String?, start: Date?, end: Date?
@@ -21,6 +17,8 @@ struct CostSelection: Codable, Hashable {
 
 enum Route: Codable, Hashable {
     case vehicle(UUID)
+    /// Alle inspecties, geopend vanuit de werkplaats.
+    case inspections
     case inspection(UUID)
     case section(inspection: UUID, section: UUID)
     case findings(UUID)
@@ -86,7 +84,9 @@ final class NavigationModel {
 
     init() {
         let data = UserDefaults.standard.data(forKey: PreferenceKey.navigation)
-        state = data.flatMap { try? JSONDecoder().decode(State.self, from: $0) } ?? State()
+        var saved = data.flatMap { try? JSONDecoder().decode(State.self, from: $0) } ?? State()
+        if let data { saved.paths = AppTab.move(saved.paths, savedAs: data, list: .inspections) }
+        state = saved
     }
 
     private func persist() {

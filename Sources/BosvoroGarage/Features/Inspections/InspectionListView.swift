@@ -55,7 +55,7 @@ struct InspectionListView: View {
         .navigationTitle(tr("Inspections"))
         .searchable(text: $navigation.state.inspectionQuery, prompt: tr("Vehicle or license plate"))
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu(tr("Filter"), systemImage: navigation.state.inspectionStatus == nil ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill") {
                     Picker(tr("Status"), selection: $navigation.state.inspectionStatus) {
                         Text(tr("All inspections")).tag(InspectionStatus?.none)
@@ -179,7 +179,7 @@ struct StartInspectionView: View {
             isStarted = true
             model.reload()
             dismiss()
-            navigation.open(.inspections, [.inspection(inspection.id)])
+            navigation.open(.maintenance, [.inspections, .inspection(inspection.id)])
         } catch { message = failure(error, "Start an inspection") }
     }
 }

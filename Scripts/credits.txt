@@ -367,3 +367,7 @@
 1|Tests/GarageCoreTests/WorkflowTests.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/WorldwideTests.swift|Made by JeffB Systems
 1|xtool.yml|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/AppTab.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Navigation/NavigationPageView.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Navigation/NavigationPageView.swift|BrandFooter()
+1|Tests/GarageCoreTests/TabTests.swift|Made by JeffB Systems

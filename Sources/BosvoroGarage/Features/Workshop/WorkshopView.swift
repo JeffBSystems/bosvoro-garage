@@ -15,12 +15,14 @@ struct WorkshopView: View {
     private var low: Int { model.stock.filter(\.isLow).count }
 
     private var activeProjects: Int { model.projects.filter { $0.status.isActive && !model.isArchived($0.vehicleId) }.count }
+    private var activeInspections: Int { model.inspections.filter { $0.status == .active && !model.isArchived($0.vehicleId) }.count }
     private var toolNotices: Int { model.tools.filter { !$0.notices().isEmpty }.count }
 
     var body: some View {
         List {
             Section(tr("Diagnostics")) { link(.scanner, tr("OBD2 scanner (Beta)"), "antenna.radiowaves.left.and.right", !consent.isScannerOn ? tr("Off") : model.obd.isConnected ? tr("Connected") : "") }
             Section(tr("Work")) {
+                link(.inspections, tr("Inspections"), "checklist", activeInspections == 0 ? "" : tr("\(activeInspections) active"))
                 link(.maintenance, tr("Maintenance"), "wrench.and.screwdriver", due == 0 ? "" : tr("\(due) due"))
                 link(.finance(vehicle: nil), tr("Costs of all vehicles"), "eurosign.circle", "")
                 link(.projects(vehicle: nil), tr("Projects"), "hammer", activeProjects == 0 ? "" : tr("\(activeProjects) active"))

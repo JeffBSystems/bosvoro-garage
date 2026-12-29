@@ -92,7 +92,7 @@ struct DashboardView: View {
     private func openActiveInspections() {
         navigation.state.inspectionQuery = ""
         navigation.state.inspectionStatus = .active
-        navigation.open(.inspections, [])
+        navigation.open(.maintenance, [.inspections])
     }
 
     private func openVehicles(_ status: VehicleStatus?) {

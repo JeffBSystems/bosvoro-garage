@@ -30,6 +30,10 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.18", headline: "Inspections in Workshop, and a place for Navigation.", items: [
+            improved("checklist", "Inspections", "Now in Workshop, at the top of Work. Everything works as before."),
+            new("map", "Navigation", "A new page in the bar at the bottom. There is nothing to use yet; it is soon available."),
+        ]),
         ReleaseNote(version: "V1.5.17", headline: "Improvements after the first real drive.", items: [
             fixed("lock.shield", "Safe mode (Beta)", "Always stays on if you cancel while the app asks for Face ID, or if the scanner is turned off in the meantime."),
             improved("checkmark.circle", "Fault codes (Beta)", "If only the permanent codes could not be read, the app also says that there are no stored or pending codes."),

@@ -400,7 +400,7 @@ final class AppModel {
         case .expenses(let id): vehicle(id) != nil
         case .expense(let id): all(Expense.self, order: "date DESC, created_at DESC").contains { $0.id == id }
         case .reports(let id): vehicle(id) != nil
-        case .comparison, .tripTemplates, .procedures, .tools, .maintenance, .services, .parts: true
+        case .comparison, .inspections, .tripTemplates, .procedures, .tools, .maintenance, .services, .parts: true
         }
     }
 

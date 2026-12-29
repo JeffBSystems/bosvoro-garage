@@ -77,7 +77,7 @@ final class ScreenAuditTests: XCTestCase {
         let text = try source("DashboardView.swift")
         let tile = try XCTUnwrap(text.components(separatedBy: "\n").first { $0.contains("tile(tr(\"Active inspections\")") })
         XCTAssertTrue(tile.contains("openActiveInspections()"), tile)
-        let action = try part(of: text, from: "func openActiveInspections()", to: "navigation.open(.inspections, [])")
+        let action = try part(of: text, from: "func openActiveInspections()", to: "navigation.open(.maintenance, [.inspections])")
         XCTAssertTrue(action.contains("inspectionQuery = \"\""))
         XCTAssertTrue(action.contains("inspectionStatus = .active"))
     }
