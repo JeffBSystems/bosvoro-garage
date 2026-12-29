@@ -2,6 +2,16 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.15
+
+- **Transmission position (Beta):** live data and scans show **P / N** or **D / R** of an automatic, if the car gives it. Standard OBD2 does not tell P from N, or D from R
+- **Current gear (Beta):** the gear that the car reports. 0 means no gear, which can also be when standing still in D
+- **Only when it is really there:** a car can list these values without giving the position. The app checks that once when it connects, and then shows them as not supported
+- **Test report:** contains the raw answers about the transmission
+- The simulated adapter shows both during its drive
+
+This only reads. Your data stays as it is.
+
 ## V1.5.14
 
 - **Safe mode for the OBD2 scanner (Beta):** the scanner only reads, and fault codes cannot be cleared. It is **on by default**, also after this update

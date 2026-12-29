@@ -92,7 +92,7 @@ struct OBDComparison: Equatable {
         guard car == other else { return .failure(.otherCar) }
         // Na opnieuw verbinden stond soms niet vast dat het dezelfde auto was; alleen het eerste deel hoort zeker bij het voertuig. De kilometerstand is geen meetwaarde om te vergelijken.
         func usable(_ session: OBDLiveSession) -> [String: OBDLiveSession.Value] {
-            Dictionary(session.values.filter { $0.part == 0 && $0.samples > 0 && $0.parameter != OBDParameter.odometer.id }.map { ($0.id, $0) }) { first, _ in first }
+            Dictionary(session.values.filter { $0.part == 0 && $0.samples > 0 && $0.parameter != OBDParameter.odometer.id && OBDParameter.byId[$0.parameter]?.states.isEmpty != false }.map { ($0.id, $0) }) { first, _ in first }
         }
         let (x, y) = (usable(a), usable(b))
         let rows = x.values.compactMap { value in y[value.id].map { Row(first: value, second: $0) } }.sorted { ($0.first.parameter, $0.first.ecu) < ($1.first.parameter, $1.first.ecu) }

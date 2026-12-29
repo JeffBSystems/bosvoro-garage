@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>V1.5.14</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.5.15</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -81,6 +81,7 @@
 | :--- | :--- |
 | **Fault codes** | Type them in, or read stored, pending and permanent codes with a Bluetooth adapter *(beta)* |
 | **Live data** | Follow values while they change, with the lowest and highest *(beta)* |
+| **Transmission** | P / N or D / R of an automatic, and the current gear, if your car gives them *(beta, not yet tried with a real car)* |
 | **Hardware test** | See step by step what works with your adapter and car; it only reads *(beta, not yet tried with a real adapter)* |
 | **Connection and reports** | Connection health, which values your car really gives, a report after live data, the connection history and known adapters *(beta)* |
 | **Lock Screen and CarPlay** | Up to four live values of your choice as a Live Activity, also while the app is in the background, only to look at *(beta, not yet proven in a car)* |

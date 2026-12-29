@@ -285,17 +285,24 @@ struct OBDStatus: Equatable, Sendable {
 /// Een waarde die de auto live kan geven. Bereik en formule komen uit SAE J1979.
 struct OBDParameter: Identifiable, Sendable {
     let id: UInt8, name: String, unit: String, bytes: Int, decimals: Int
+    /// Welk bit van de eerste byte zegt dat deze waarde er echt in zit. Nul: de waarde zit er altijd in.
+    let support: UInt8
+    /// Een stand in plaats van een getal, met de tekst van 0, 1 enzovoort. Daar bestaat geen gemiddelde van.
+    let states: [String]
     let value: @Sendable ([Double]) -> Double
 
-    private init(_ id: UInt8, _ name: String, _ unit: String, _ bytes: Int, _ decimals: Int = 0, _ value: @escaping @Sendable ([Double]) -> Double) {
-        (self.id, self.name, self.unit, self.bytes, self.decimals, self.value) = (id, name, unit, bytes, decimals, value)
+    private init(_ id: UInt8, _ name: String, _ unit: String, _ bytes: Int, _ decimals: Int = 0, support: UInt8 = 0, states: [String] = [], _ value: @escaping @Sendable ([Double]) -> Double) {
+        (self.id, self.name, self.unit, self.bytes, self.decimals, self.support, self.states, self.value) = (id, name, unit, bytes, decimals, support, states, value)
     }
 
     /// De lengte moet precies kloppen. Bij brandstofcorrectie mag een tweede byte volgen (bank 3 of 4).
     func read(_ data: [UInt8]) -> Double? {
-        data.count == bytes || (0x06...0x09).contains(id) && data.count == 2 ? value(data.map(Double.init)) : nil
+        guard !isLeftOut(data) else { return nil }
+        return data.count == bytes || (0x06...0x09).contains(id) && data.count == 2 ? value(data.map(Double.init)) : nil
     }
-    func text(_ number: Double) -> String { String(format: "%.\(decimals)f", locale: Locale(identifier: "en_US_POSIX"), number) }
+    /// Een geldig antwoord waarin de auto zelf zegt dat deze waarde er niet bij zit.
+    func isLeftOut(_ data: [UInt8]) -> Bool { support != 0 && data.count == bytes && data[0] & support == 0 }
+    func text(_ number: Double) -> String { Int(exactly: number).flatMap { states.indices.contains($0) ? states[$0] : nil } ?? String(format: "%.\(decimals)f", locale: Locale(identifier: "en_US_POSIX"), number) }
 
     private static func word(_ bytes: [Double], _ at: Int = 0) -> Double { bytes[at] * 256 + bytes[at + 1] }
     private static func percent(_ bytes: [Double]) -> Double { bytes[0] * 100 / 255 }
@@ -334,6 +341,10 @@ struct OBDParameter: Identifiable, Sendable {
         .init(0x21, "Distance with warning lamp on", "km", 2) { word($0) },
         .init(0x31, "Distance since codes cleared", "km", 2) { word($0) },
         .init(0x30, "Warm-ups since codes cleared", "", 1) { $0[0] },
+        // 65: bit 1 is 0 in P of N, en 1 in een versnelling vooruit of achteruit. P en N zijn hiermee niet uit elkaar te houden, D en R ook niet.
+        .init(0x65, "Transmission position", "", 2, support: 0x02, states: ["P / N", "D / R"]) { (Int($0[1]) & 0x02) == 0 ? 0 : 1 },
+        // A4: de versnelling staat in de bovenste vier bits. 0 is geen versnelling; dat kan ook bij stilstand in D.
+        .init(0xA4, "Current gear", "", 4, support: 0x01) { ($0[1] / 16).rounded(.down) },
         .init(0xA6, "Odometer", "km", 4, 1) { (word($0) * 65536 + word($0, 2)) / 10 },
     ]
     static let byId = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })

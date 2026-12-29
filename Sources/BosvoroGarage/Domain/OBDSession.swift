@@ -13,6 +13,8 @@ struct OBDCarInfo: Equatable, Sendable {
     var supportedBy: [String: Set<UInt8>] = [:]
     /// Lijsten met waarden die ontbraken of te kort waren.
     var unreadLists: [String] = []
+    /// Het ruwe antwoord op waarden die er niet altijd in zitten, voor het testverslag.
+    var optionalAnswers: [String] = []
     /// Boven deze waarde is niet bekend wat de auto kan: een lijst ontbrak, en daarmee ook de lijsten daarna. `nil` als alles is gelezen.
     var unknownAbove: UInt8? { unreadLists.map { UInt8($0.suffix(2), radix: 16) ?? 0 }.min() }
     var supported: Set<UInt8> { supportedBy.values.reduce(into: []) { $0.formUnion($1) } }
@@ -251,6 +253,20 @@ final class OBDSession {
             switch try await soft({ try await self.query([1, base]) }) {
             case .success(let more): try addSupported(more, base: base, expected: expected)
             case .failure: info.unreadLists += expected.map { "\($0) list \(String(format: "%02X", base))" }
+            }
+        }
+        try await dropLeftOut()
+    }
+
+    /// De lijst van de auto zegt alleen dat hij 65 of A4 kent. Of de stand van de versnellingsbak erin zit, staat pas in het antwoord. Zo niet, dan geeft dit regelapparaat hem niet.
+    private func dropLeftOut() async throws {
+        for parameter in OBDParameter.all where parameter.support != 0 && info.supported.contains(parameter.id) {
+            guard case .success(let answers) = try await soft({ try await self.query([1, parameter.id]) }) else { continue }
+            for (ecu, answer) in answers.sorted(by: { $0.key < $1.key }) {
+                guard case .data(let messages) = answer, messages.count == 1, info.supportedBy[ecu]?.contains(parameter.id) == true else { continue }
+                let isLeftOut = parameter.isLeftOut(messages[0])
+                info.optionalAnswers.append("\(ecu) \(String(format: "%02X", parameter.id)): \(messages[0].map { String(format: "%02X", $0) }.joined(separator: " "))\(isLeftOut ? " (\(parameter.name.lowercased()) not included)" : "")")
+                if isLeftOut { info.supportedBy[ecu]?.remove(parameter.id) }
             }
         }
     }

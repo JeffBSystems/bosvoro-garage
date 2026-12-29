@@ -1,10 +1,10 @@
 # Testing
 
-## Status of V1.5.14
+## Status of V1.5.15
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 895 of 898 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.14; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 901 of 904 pass; the other three run only on request, and pass then too (five minutes of live data in real time, also run for V1.5.15; the export of texts to translate; and real files with exchange rates) |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
 | Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). The rest was checked with V1.5.9.1 |
 | Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
@@ -13,7 +13,8 @@
 | Build and use of V1.5.11 (build 46) on an iPhone | Installed and used by the owner on December 27, 2026, who reports that it works, with **Settings > About** as the point to check. The other points of the checklist were not reported one by one |
 | Build and use of V1.5.12 (build 47) on an iPhone | **Not done yet**. Restoring (#104) and the saved scan (#106) run completely on Linux. For #105 only the division over pages does; drawing the PDF is done by iOS |
 | Build and use of V1.5.13 (build 48) on an iPhone | **Not done yet**. When a PDF still fits the settings is tested on Linux; the buttons themselves only had a type check |
-| Build and use of V1.5.14 (build 49) on an iPhone | **Not done yet**. That safe mode blocks clearing, and turning it off, are tested on Linux with a simulated car; the two questions and Face ID only had a type check |
+| Build and use of V1.5.14 (build 49) on an iPhone | Installed by the owner on December 29, 2026: the app starts on iOS 27.0.1 and its error log had no entries of this version. Safe mode itself, with its two questions and Face ID, has not been reported yet |
+| Build and use of V1.5.15 (build 50) on an iPhone | **Not done yet**. Reading the transmission is tested on Linux with a simulated car; no real car has given these values yet |
 | Package manifest in iOS mode | Resolves to two library products: the app and the extension for widgets and the Live Activity |
 | Type check of the interface on Linux | Passes, but against hand-written stand-ins for SwiftUI, UIKit, CoreBluetooth, ActivityKit and WidgetKit |
 | Attribution and brand on GitHub | Checked on every push to `main` and every pull request since V1.5.9; the results are under [Actions](https://github.com/JeffBSystems/bosvoro-garage/actions) |
@@ -168,7 +169,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5.14; the changelog shows V1.5.14, V1.5.13, V1.5.12, V1.5.11, V1.5.10, V1.5.9.2, V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.15; the changelog shows V1.5.15, V1.5.14, V1.5.13, V1.5.12, V1.5.11, V1.5.10, V1.5.9.2, V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -187,6 +188,14 @@ Nothing below has been done yet. Follow [the order of the first test](OBD2-Bluet
 - [ ] Connection history: a pulled adapter is there as lost, a normal end as disconnected
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
+
+**V1.5.15**
+
+- [ ] Build with Xtool: no errors and no warnings, and it installs over the version before, with all data
+- [ ] Simulated adapter > Live data: turn on **Transmission position** and **Current gear**. They change while the simulated car drives
+- [ ] Real car, parked: share the test report after connecting. It has a line **Raw answer of …** if the car lists `65` or `A4`
+- [ ] Real automatic that gives the position, standing still on level ground with the brake pressed: P and N show **P / N**, and D and R show **D / R**
+- [ ] A car without these values: they are under **Not supported by this car**, and the scan is not incomplete because of them
 
 **V1.5.14**
 

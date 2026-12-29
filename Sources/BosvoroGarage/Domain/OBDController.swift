@@ -946,6 +946,7 @@ final class OBDController {
         if let info, !info.ecus.isEmpty {
             lines += ["Protocol: \(info.proto?.label ?? "unknown")", "Modules: \(info.ecus.joined(separator: ", "))"]
             lines += info.supportedBy.sorted { $0.key < $1.key }.map { "Supported by \($0.key): \($0.value.sorted().map { String(format: "%02X", $0) }.joined(separator: " "))" }
+            lines += info.optionalAnswers.map { "Raw answer of \($0)" }
         }
         if let scan {
             if scanContext != testContext { lines.append("The scan below is from an earlier connection, maybe with another car") }

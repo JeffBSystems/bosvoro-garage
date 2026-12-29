@@ -39,6 +39,7 @@ struct OBDDemoDrive: Equatable, Sendable {
             0x05: 90 - 45 * exp(-time / 70) + sin(time / 40), 0x5C: 96 - 55 * exp(-time / 130) + sin(time / 50),
             0x04: load, 0x11: min(max(load * 0.75, 12), 90), 0x0B: 32 + load * 0.9, 0x0E: isStill ? 8 : 18 + 6 * sin(time / 4), 0x0F: 22 + 4 * sin(time / 60),
             0x1F: time, 0x2F: max(62 - time / 180, 5), 0x31: 412 + time * 0.012, 0x42: 14.1 + 0.15 * sin(time / 9), 0x06: 2 * sin(time / 5),
+            0x65: isStill ? 0 : 1, 0xA4: isStill ? 0 : Double((Self.gears.firstIndex { speed < $0.top } ?? 5) + 1),
         ]
     }
 }

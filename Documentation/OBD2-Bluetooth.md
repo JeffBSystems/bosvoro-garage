@@ -32,6 +32,21 @@ On by default since V1.5.14: the scanner only reads, also with the simulated ada
 
 Turn it off in **Settings > OBD2 scanner**. The app asks twice. If the app lock is on, iOS also asks for Face ID, Touch ID or the passcode; any other outcome than a clear yes leaves safe mode on. It stays off until you turn it on, turn off the scanner or erase all data. It cannot be changed while fault codes are being cleared. The choice belongs to the iPhone and is not in a backup.
 
+## Transmission
+
+Since V1.5.15 the app knows two standard values of service 01. Both only read, and both depend on the car.
+
+| Value | Shown as | Decoding |
+| --- | --- | --- |
+| `65` | Transmission position: **P / N** or **D / R** | Two bytes. Bit 1 of the first says that the position is included; bit 1 of the second is 0 in park or neutral, and 1 in a forward or reverse gear |
+| `A4` | Current gear | Four bytes. Bit 0 of the first says that the gear is included; the upper four bits of the second are the gear |
+
+- P and N cannot be told apart, and D and R neither. Never use this to decide whether a car is safely parked
+- A gear of 0 means that the car reports no gear. That can also be when it stands still in D. Which number a car gives in reverse is not known, so the app shows the number as it is
+- `65` also holds other values, such as a recommended gear. A car can list `65` without the position. Therefore the app asks both once when it connects, and treats the value as not supported by a module that says it is not included
+- The raw answers are in the test report as **Raw answer of …**, including the gear ratio in the last two bytes of `A4`
+- The decoding comes from public descriptions of SAE J1979 and measurements by others, not from the official standard. It has not been checked with a real car by this project
+
 ## What it does and does not do
 
 - Reads the emission-related data of standard OBD2 (SAE J1979): services 01, 02, 03, 07, 09 and 0A. Clears with service 04

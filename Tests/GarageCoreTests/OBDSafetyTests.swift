@@ -77,7 +77,7 @@ final class OBDStrictParsingTests: XCTestCase {
         for parameter in OBDParameter.all {
             for count in 0...8 {
                 let valid = count == parameter.bytes || (6...9).contains(parameter.id) && count == 2
-                XCTAssertEqual(parameter.read(Array(repeating: 1, count: count)) != nil, valid, "\(parameter.name) \(count)")
+                XCTAssertEqual(parameter.read(Array(repeating: 3, count: count)) != nil, valid, "\(parameter.name) \(count)")
             }
         }
     }

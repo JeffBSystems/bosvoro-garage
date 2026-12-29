@@ -66,7 +66,7 @@ struct OBDLiveSession: Codable, Equatable, Identifiable {
         for value in values {
             guard let parameter = OBDParameter.byId[value.parameter] else { continue }
             let isPrivate = value.parameter == OBDParameter.odometer.id
-            let numbers = value.average.map { isPrivate ? "(private)" : "low \(parameter.text(value.low)), high \(parameter.text(value.high)), average \(parameter.text($0)) \(parameter.unit)" } ?? "no value"
+            let numbers = value.average.map { isPrivate ? "(private)" : "low \(parameter.text(value.low)), high \(parameter.text(value.high)), \(parameter.states.isEmpty ? "average \(parameter.text($0)) \(parameter.unit)" : "no average")" } ?? "no value"
             lines.append("  \(parts > 1 ? "part \(value.part + 1), " : "")\(value.ecu) \(parameter.name): \(numbers), \(value.samples) samples, \(value.misses) without value, longest gap \(number(value.gap)) s")
         }
         return lines

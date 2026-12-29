@@ -202,7 +202,7 @@ struct OBDSessionView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(tr(known: parameter.name))
                 if let average = value.average {
-                    Text(tr("Average \(units.measured(parameter.text(average), parameter.unit))")).font(.subheadline.monospacedDigit())
+                    if parameter.states.isEmpty { Text(tr("Average \(units.measured(parameter.text(average), parameter.unit))")).font(.subheadline.monospacedDigit()) }
                     Text("\(units.measured(parameter.text(value.low), parameter.unit)) – \(units.measured(parameter.text(value.high), parameter.unit))").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                 } else { Text(tr("No value")).font(.subheadline).foregroundStyle(.secondary) }
                 Text(tr("Module \(value.ecu)") + " · " + tr("\(value.samples) measured, \(value.misses) missed, longest gap \(Format.decimal(value.gap, 1)) s")).font(.caption).foregroundStyle(.secondary)

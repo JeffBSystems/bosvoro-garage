@@ -149,7 +149,8 @@ final class OBDSimulator: OBDTransport {
 private extension OBDDemoDrive {
     /// Dezelfde vorm als een echte auto: elke waarde omgerekend naar de bytes van de norm.
     func reply(to command: String) -> String? {
-        if command == "0140" { return "7E806414040000010" }
+        // De lijsten van 41 tot en met C0: 42, 5C, 65 en A4.
+        if let list = ["0140": "40000011", "0160": "08000001", "0180": "00000001", "01A0": "10000000"][command] { return "7E80641" + command.dropFirst(2) + list }
         guard command.count == 4, command.hasPrefix("01"), let id = UInt8(command.dropFirst(2), radix: 16), let value = values(at: Date())[id] else { return nil }
         func one(_ number: Double) -> String { String(format: "%02X", UInt8(max(0, min(255, number.rounded())))) }
         func two(_ number: Double) -> String { String(format: "%04X", UInt16(max(0, min(65535, number.rounded())))) }
@@ -161,6 +162,8 @@ private extension OBDDemoDrive {
         case 0x04, 0x11, 0x2F: one(value * 2.55)
         case 0x06: one(value * 1.28 + 128)
         case 0x0E: one((value + 64) * 2)
+        case 0x65: "02" + one(value * 2)
+        case 0xA4: "01" + one(value * 16) + "0000"
         default: one(value)
         }
         return "7E8" + String(format: "%02X", 2 + data.count / 2) + "41" + command.dropFirst(2) + data
