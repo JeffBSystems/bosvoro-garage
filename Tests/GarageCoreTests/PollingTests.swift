@@ -202,6 +202,16 @@ final class CombinedAnswerTests: XCTestCase {
         XCTAssertThrowsError(try read("7E8 06 41 06 84 80 0D 10", [0x06, 0x0D]))
     }
 
+    /// Echte antwoorden uit het testverslag van V1.5.16: twee regelapparaten door elkaar, met opvulling, en waarden die er maar één heeft.
+    func testAnswersOfARealCar() throws {
+        let first = try read("7E8100E410C130D0D00\r7E9100A410C13100D00\r7E921054A043ACCCCCC\r7E821054A5C3D043A06\r7E82279000000000000", [0x0C, 0x0D, 0x05, 0x5C, 0x04, 0x06])
+        XCTAssertEqual(first, ["7E8": [0x0C: [0x13, 0x0D], 0x0D: [0], 0x05: [0x4A], 0x5C: [0x3D], 0x04: [0x3A], 0x06: [0x79]], "7E9": [0x0C: [0x13, 0x10], 0x0D: [0], 0x05: [0x4A], 0x04: [0x3A]]])
+        let second = try read("7E90641041F0C0E00\r7E8101141041F447BEC\r7E82115FFFF5E000E07\r7E8227D0C0E02000000", [0x04, 0x44, 0x15, 0x5E, 0x07, 0x0C])
+        XCTAssertEqual(second, ["7E8": [0x04: [0x1F], 0x44: [0x7B, 0xEC], 0x15: [0xFF, 0xFF], 0x5E: [0, 0x0E], 0x07: [0x7D], 0x0C: [0x0E, 0x02]], "7E9": [0x04: [0x1F], 0x0C: [0x0E, 0]]])
+        let third = try read("7E8100E4106810C0E06\r7E9100C410C0E080D00\r7E8210D001120492946\r7E82231000000000000\r7E921110049004632CC", [0x06, 0x0C, 0x0D, 0x11, 0x49, 0x46])
+        XCTAssertEqual(third["7E8"], [0x06: [0x81], 0x0C: [0x0E, 0x06], 0x0D: [0], 0x11: [0x20], 0x49: [0x29], 0x46: [0x31]]); XCTAssertEqual(third["7E9"], [0x0C: [0x0E, 0x08], 0x0D: [0], 0x11: [0], 0x49: [0], 0x46: [0x32]])
+    }
+
     func testAnythingWrongMakesAllOfItInvalid() {
         for reply in ["7E805410C13660D", "7E804410C1366" + "\r7E804410C1366", "7E807410C13660D0005", "7E806410C13660C13", "7E806410C1366110A", "7E806420C13660D00", "7E80141", "7E8037F0112\r7E803410D00", "7E8100841 0C13660D00",
                       "7E8100841 0C13660D00\r7E82205430000000000", "7E806410C13660D00\rCAN ERROR", "BUFFER FULL", "?", "7E806410C13660", "HELLO", "12306410C13660D00"] {

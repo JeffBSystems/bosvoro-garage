@@ -128,7 +128,7 @@ These are aims, not promises: the car and the adapter decide what is reached. If
 | Balanced | 7.0 | 22.8 | 6.9 | 1.0 |
 | Performance | 10.0 | 30.8 | 9.9 | 1.4 |
 
-The 86 ms is the average of the first real car, but the rest is simulated on Linux: every answer takes the same time there, also a combined one. A real adapter can need longer for a combined answer, and a real car can refuse it. **What V1.5.16 reaches in a real car has not been measured yet.** The real result to compare with is that of V1.5.15 below: 1.4 times per second for each of eight values.
+The 86 ms is the average of the first real car, but the rest is simulated on Linux: every answer takes the same time there, also a combined one. A real adapter can need longer for a combined answer, and a real car can refuse it. What a real car reached is under [Second test](#second-test-v1516).
 
 ## On the Lock Screen and in CarPlay
 
@@ -232,6 +232,29 @@ December 29, 2026, V1.5.15 (build 50), iOS 27.0.1, Vgate iCar Pro Bluetooth 4.0,
 
 Not done in this test: reading fault codes, comparing the values with the dashboard or another scanner, the hardware test, a longer time in the background or locked, unplugging, and clearing.
 
+### Second test, V1.5.16
+
+The same day, adapter, iPhone and car, with V1.5.16 (build 51) in the mode *Performance*, from the test report of the owner. The engine was idling, with some throttle, and the car stood still.
+
+| What | V1.5.15, one by one | V1.5.16, Performance |
+| --- | --- | --- |
+| Values chosen | 8 | 26 |
+| Measured | 99 seconds | 37 seconds, 2000 samples |
+| Questions per second | About 11 | 9.3 |
+| Values per second | About 11 | 53.3 |
+| Engine speed per second | 1.4 | 7.7 |
+| Coolant temperature per second | 1.4 | 1.0 |
+| Answer time, average and most | 86 and 370 ms | 101 and 140 ms; P95 120 ms |
+| No answer in time | 0 | 0 |
+| Longest time without a value | 1.0 second | 1.4 seconds for engine speed, 2.6 seconds for the slowest value |
+
+- **Combined questions work** with this adapter and car: 331 asked, up to six values, never back to single questions. Both modules answer, mixed together. Some of these real answers are now a test
+- **Connecting:** the car did not answer the first question again (`UNABLE TO CONNECT` after 4.7 seconds). The app asked once more by itself, and the car answered in 0.3 seconds
+- **Fault codes:** no stored or pending codes. Module `7E9` did not answer the question for permanent codes, so the scan is partial, as it should be
+- **Not explained yet:** once, all values waited for more than a second at the same time, while no answer took longer than 140 ms. iOS did not report a pause
+
+The two tests had a different number of values and different moments, so this is not an exact comparison. The hardware test step **Live data speed**, which compares both ways one after the other, is not done yet. Also not done: comparing the values and codes with the dashboard or another scanner, the other modes, a long time locked, unplugging, and clearing.
+
 ## From beta to final
 
 Do these on the iPhone with the real adapter. The **Hardware test** does many of them. Afterwards use **Share test report**; the first six are ticked there automatically, for each connection separately.
@@ -239,7 +262,7 @@ Do these on the iPhone with the real adapter. The **Hardware test** does many of
 - [x] Adapter connected and recognised *(V1.5.15, December 29, 2026)*
 - [x] Car answered *(V1.5.15, at the second attempt)*
 - [ ] Fault codes read, and equal to those of another scanner or app
-- [ ] Values read
+- [x] Values read *(V1.5.16, December 29, 2026; not yet compared with the dashboard)*
 - [x] Live data for 30 seconds *(V1.5.15, 99 seconds)*
 - [ ] Live data speed: one by one and the chosen mode compared, and whether combined questions work *(V1.5.16 or later)*
 - [ ] With safe mode on, clearing is not possible
