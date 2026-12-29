@@ -374,3 +374,13 @@
 1|Sources/BosvoroGarage/Domain/RoutePlanner.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Services/AppleMaps.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/RoutePlannerTests.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/DriveMeter.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/SpeedLimits.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/DriveBook.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/DriveCenter.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Network/SpeedLimitService.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Services/DriveSensors.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Navigation/SpeedPanel.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Navigation/DriveListView.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/DriveTests.swift|Made by JeffB Systems
+3|Sources/BosvoroGarage/Features/Navigation/DriveListView.swift|BrandFooter()

@@ -52,6 +52,9 @@ final class AppModel {
     let obd = OBDController(logFolder: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("LiveLogs", isDirectory: true),
                             historyFile: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("OBD2", isDirectory: true).appendingPathComponent("history.json"))
     let hardwareTest: OBDHardwareTest
+    /// Doet niets tot de gebruiker de navigatie aanzet.
+    let driving = DriveCenter(book: DriveBook(file: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("Navigation", isDirectory: true).appendingPathComponent("drives.json")),
+                              provider: AppleMaps.provider, services: DriveSensors().services)
     let bluetooth = BluetoothScanner()
 
     @ObservationIgnored private let runner = BackgroundRunner()
@@ -79,6 +82,7 @@ final class AppModel {
             self?.report(GarageError("\(count) notification(s) could not be scheduled.", .notificationSchedule).during("Schedule notifications"))
         }
         obd.display = LiveActivityDisplay()
+        driving.vehicle = { [weak self] in self?.startingVehicle(nil) }
         obd.keepAlive = { [grace] in grace.hold($0) }
         obd.extendTime = { [grace] in grace.renew() }
         grace.onEvent = { [weak obd] in obd?.noteBackgroundTime($0) }
@@ -107,7 +111,7 @@ final class AppModel {
     private(set) var eraseProblem: GarageError?
     private(set) var isErasing = false
     private var eraser: GarageEraser {
-        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd] in obd.eraseFiles(before: $0) }, notifications: { [reminderSync] in await reminderSync.eraseAll() }, widgets: { [widgets, obd] in
+        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd, driving] in GarageStore.summary([obd.eraseFiles(before: $0), driving.erase(before: $0)].compactMap { $0 }) }, notifications: { [reminderSync] in await reminderSync.eraseAll() }, widgets: { [widgets, obd] in
             // Bij een nieuwe poging hoort een meting die nu loopt bij de nieuwe gegevens.
             if $0 == nil { obd.releaseWidget() }
             return widgets.erase(before: $0)

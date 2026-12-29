@@ -7,7 +7,11 @@ Exchange rates are looked up when someone changes their currency. They are not p
 - **European Central Bank**, euro foreign exchange reference rates. Source: ECB statistics. The bank allows free reuse if the source is named and the statistics are not changed. The app calculates the rate between two currencies from them; that result is not a statistic of the bank
 - **currency-api** (https://github.com/fawazahmed0/exchange-api), CC0 1.0, downloaded through jsDelivr
 
-The names of AutoScout24, the RDW, Autodoc, the European Central Bank, Apple, GitHub, car brands and other companies belong to their owners. They are only used to say what the app works with. None of them made, checked or approved Bosvoro Garage.
+Speed limits are looked up while someone drives with navigation on. They are not part of this repository:
+
+- **OpenStreetMap**, © OpenStreetMap contributors, Open Database License (https://www.openstreetmap.org/copyright), through the Overpass server of **Private.coffee** (https://overpass.private.coffee)
+
+The names of AutoScout24, the RDW, Autodoc, the European Central Bank, Apple, GitHub, OpenStreetMap, Private.coffee, car brands and other companies belong to their owners. They are only used to say what the app works with. None of them made, checked or approved Bosvoro Garage.
 
 Xtool, Swift, Apple SDKs and libimobiledevice components are separate dependencies subject to their own terms; the project license does not grant rights to them.
 

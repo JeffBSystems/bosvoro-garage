@@ -22,35 +22,39 @@ Working on a car can be dangerous. You decide what you do, and you are responsib
 
 The OBD2 scanner has its own terms, which you accept before you can use it. They come on top of these terms, during the beta and after it. In short: using an adapter is your own choice and at your own risk, an adapter or a command can disturb or damage the electronics of a car, clearing fault codes repairs nothing, and you never operate the app while driving.
 
-## 6. Your data
+## 6. Navigation and driving
+
+Navigation is only an aid. You drive the car, and you alone are responsible for how, where and how fast you drive and for following the law. Traffic rules, road signs, instructions of the police and what you see on the road always come before the app. A route, travel time, distance, your speed, a speed limit and a spoken message can be wrong, old, late or missing. No warning does not mean that you drive at a legal speed; read your speed from the dashboard. Choose your destination before you leave, never operate the app while driving, and follow the rules for phones in the country where you are. The highest speed and other records are only information, never a reason to drive fast. The routes do not take the size or weight of your vehicle or a trailer into account. You pay your own fines, and you answer yourself for breaking the rules and for an accident or damage that you cause.
+
+## 7. Your data
 
 Your data is only on your iPhone, in the backups you make and where you share it. Make backups often and keep them outside your iPhone. You are responsible for what you enter, also about other people, and for whom you share it with. If you use the app for a business, you also have to follow the privacy law that applies to you.
 
-## 7. Services of others
+## 8. Services of others
 
-AutoScout24, the RDW, the European Central Bank, currency-api, jsDelivr, Autodoc, GitHub, Apple and other services have their own terms. They and the car brands in the app have nothing to do with making it, and their names belong to their owners. The maker of this app does not run these services and is not responsible for them, or for what you buy there. Text and photos from a listing belong to whoever made them, so keep them for your own use.
+AutoScout24, the RDW, the European Central Bank, currency-api, jsDelivr, Autodoc, GitHub, Apple and other services have their own terms. They and the car brands in the app have nothing to do with making it, and their names belong to their owners. The maker of this app does not run these services and is not responsible for them, or for what you buy there. Text and photos from a listing belong to whoever made them, so keep them for your own use. The speed limits come from OpenStreetMap and its contributors, through a server of Private.coffee, and the same goes for them.
 
-## 8. No warranty
+## 9. No warranty
 
 The app comes as it is, without any warranty, as far as the law allows. Nobody promises that it works without errors, suits your car or stays available.
 
-## 9. Liability
+## 10. Liability
 
-You use the app at your own risk. As far as the law allows, JeffB Systems, Bosvoro Automotive and everyone who contributed to the app are not liable for damage from using the app or from not being able to use it. That includes damage to a car, adapter, iPhone or other property, lost data, repair costs, fines, a failed inspection, a wrong purchase and a wrong exchange rate.
+You use the app at your own risk. As far as the law allows, JeffB Systems, Bosvoro Automotive and everyone who contributed to the app are not liable for damage from using the app or from not being able to use it. That includes damage to a car, adapter, iPhone or other property, lost data, repair costs, fines, a failed inspection, a wrong purchase and a wrong exchange rate. It also includes, as far as the law allows, an accident, a fine, penalty points, a driving ban, a wrong or missing route, speed, speed limit or spoken message, and every other result of how you drive.
 
-## 10. Your legal rights
+## 11. Your legal rights
 
 Nothing in these terms excludes or limits liability where the law does not allow that, such as for intent, deliberate recklessness or gross negligence, or for death or injury. You keep all your legal rights as a consumer.
 
-## 11. Owner and license
+## 12. Owner and license
 
 Copyright © 2026 JeffB Systems. The code is free software under the GNU General Public License, version 3, with additional terms. Nothing here limits the rights that license gives you, and for the code that license comes first. These terms are about the app as JeffB Systems shares it; someone who shares a changed version is responsible for that version. The Bosvoro names, logos and app icon are not part of the license, and the example photos have their own licenses.
 
-## 12. Changes and applicable law
+## 13. Changes and applicable law
 
 If these terms change in a way that matters, the app asks you to accept them again. Dutch law applies, and you keep the protection that the law of your own country gives you as a consumer. A dispute can go to the competent court in the Netherlands or, if you are a consumer, to the court of the place where you live. If one part is not valid, the rest still applies. The English text is the original.
 
-## 13. Questions and problems
+## 14. Questions and problems
 
 Report a problem or ask a question through the GitHub page of the app. Issues there are public, so leave out personal data, license plates and vehicle identification numbers.
 

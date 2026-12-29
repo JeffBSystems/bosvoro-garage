@@ -27,7 +27,7 @@ final class LegalTests: XCTestCase {
         for (index, condition) in Legal.scanner.enumerated() {
             for text in [scanner, readme] { XCTAssertTrue(text.contains("\n\(index + 1). \(condition.key)\n"), condition.key) }
         }
-        for title in ["Reading a car with OBD2", "No warranty", "Liability", "Your legal rights"] {
+        for title in ["Reading a car with OBD2", "Navigation and driving", "No warranty", "Liability", "Your legal rights"] {
             let part = try XCTUnwrap(Legal.terms.first { $0.title.key == title })
             XCTAssertTrue(readme.contains(part.text.key), title)
         }

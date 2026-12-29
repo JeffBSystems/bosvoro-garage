@@ -150,7 +150,7 @@ final class OBDLiveDisplayTests: XCTestCase {
             let line = try XCTUnwrap(app.split(separator: "\n").first { $0.contains("<key>\(key)</key>") })
             XCTAssertTrue(live.contains(line), key)
         }
-        XCTAssertTrue(app.contains("<key>NSSupportsLiveActivities</key><true/>")); XCTAssertTrue(app.contains("<array><string>bluetooth-central</string></array>"))
+        XCTAssertTrue(app.contains("<key>NSSupportsLiveActivities</key><true/>")); XCTAssertTrue(app.contains("<array><string>bluetooth-central</string><string>location</string></array>"))
         XCTAssertTrue(live.contains("com.apple.widgetkit-extension"))
         XCTAssertTrue(xtool.contains("  - product: BosvoroGarageLive\n    infoPath: LiveInfo.plist\n")); XCTAssertTrue(package.contains(".library(name: \"BosvoroGarageLive\""))
     }

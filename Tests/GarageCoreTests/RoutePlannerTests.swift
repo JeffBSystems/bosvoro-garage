@@ -101,8 +101,8 @@ import XCTest
     func testTheAppExplainsTheLocation() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let info = try String(contentsOf: root.appendingPathComponent("AppInfo.plist"), encoding: .utf8)
-        XCTAssertTrue(info.contains("NSLocationWhenInUseUsageDescription")); XCTAssertFalse(info.contains("NSLocationAlways")); XCTAssertFalse(info.contains("<string>location</string>"))
+        XCTAssertTrue(info.contains("NSLocationWhenInUseUsageDescription")); XCTAssertFalse(info.contains("NSLocationAlways")); XCTAssertTrue(info.contains("<string>location</string>"), "een rit gaat door als Apple Kaarten open is")
         let app = try String(contentsOf: root.appendingPathComponent("Sources/BosvoroGarage/App/BosvoroGarageApp.swift"), encoding: .utf8)
-        XCTAssertTrue(app.contains("widgetCar, routes]"), "alles wissen zet de navigatie ook weer uit")
+        XCTAssertTrue(app.contains("widgetCar, routes]") && app.contains("automaticDrives, speedLimits, spokenWords,"), "alles wissen zet de navigatie ook weer uit")
     }
 }

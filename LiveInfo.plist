@@ -10,7 +10,7 @@
 -->
 <plist version="1.0"><dict>
 <key>CFBundleDisplayName</key><string>Bosvoro Garage</string>
-<key>CFBundleShortVersionString</key><string>1.5.19</string>
-<key>CFBundleVersion</key><string>54</string>
+<key>CFBundleShortVersionString</key><string>1.5.20</string>
+<key>CFBundleVersion</key><string>55</string>
 <key>NSExtension</key><dict><key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string></dict>
 </dict></plist>

@@ -2,6 +2,17 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.20
+
+- **Speed and speed limit:** See how fast you drive and, where it is known, the speed limit. Limits come from OpenStreetMap and can be wrong or missing; the signs count
+- **Drives:** Drives are recorded by themselves once you drive with the app open, also when you then switch to another app. The app does not keep the road you took
+- **Records:** Your highest speed with GPS and with the OBD2 scanner, the distance of today, this week and in total, your longest drive and more
+- **Places:** Save home, work and favorites. Recent destinations are there too
+- **Voice:** The app can say the route, the speed limit when you drive too fast, and the end of a drive. Apple Maps gives the directions
+- **Terms and privacy:** Navigation is an aid and the driver is responsible. The app asks you to accept the terms again, and to turn navigation on again
+
+Your data stays as it is.
+
 ## V1.5.19
 
 - **Navigation:** search for a place or address, see the route on the map with the travel time and distance, and start the navigation in Apple Maps

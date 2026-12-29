@@ -12,15 +12,15 @@ JeffB Systems in the Netherlands makes the app, but does not receive, see or kee
 
 ## 3. What is stored
 
-What you enter, photos, documents, scans of a car and your settings are stored on your iPhone, protected by iOS and not encrypted separately. The location inside a photo is removed. The app also keeps an error log of at most 90 days and, when you use the scanner, live data logs, reports, your last connections and the adapters you used. Nothing of this is sent by itself.
+What you enter, photos, documents, scans of a car and your settings are stored on your iPhone, protected by iOS and not encrypted separately. The location inside a photo is removed. The app also keeps an error log of at most 90 days and, when you use the scanner, live data logs, reports, your last connections and the adapters you used. Nothing of this is sent by itself. If you turn on navigation, it also keeps your home, work, favorites and last ten destinations, your highest speed, and a list of drives with the date, times, distance, speeds, highest point, destination and car, but not the road you took. That list is on your iPhone only and not in any backup.
 
 ## 4. When the app uses the internet
 
-Only for something that you do. An AutoScout24 link: the page and its photos. A Dutch license plate that you look up or that is in such a link: only the plate goes to the RDW. Another currency: a general list of rates from the European Central Bank and, if needed, from the currency-api project through jsDelivr; your amounts and currencies are not sent. Autodoc: the part you search for, and Autodoc keeps cookies in the app. Navigation, after you turn it on: Apple Maps receives the part of the map you look at, what you search for, your location and your destination. GitHub or another website: only when you open it. Each of these services sees your IP address and has its own privacy policy.
+Only for something that you do. An AutoScout24 link: the page and its photos. A Dutch license plate that you look up or that is in such a link: only the plate goes to the RDW. Another currency: a general list of rates from the European Central Bank and, if needed, from the currency-api project through jsDelivr; your amounts and currencies are not sent. Autodoc: the part you search for, and Autodoc keeps cookies in the app. Navigation, after you turn it on: Apple Maps receives the part of the map you look at, what you search for, your location and your destination. GitHub or another website: only when you open it. Each of these services sees your IP address and has its own privacy policy. Speed limits, which you can turn off on the Navigation page: while you drive with the app open, the server of Private.coffee with OpenStreetMap data receives your location, rounded to about a hundred meters.
 
 ## 5. Access on your iPhone
 
-Camera, photos, Bluetooth, notifications and Face ID are only used for the functions you choose. Text and barcodes are read on your iPhone. Face ID is handled by iOS; the app only hears whether it succeeded. Your location is only asked for when you plan a route and only used while you use the app; the app does not store it. The app does not ask for your contacts or microphone.
+Camera, photos, Bluetooth, notifications and Face ID are only used for the functions you choose. Text and barcodes are read on your iPhone. Face ID is handled by iOS; the app only hears whether it succeeded. Your location is only used after you turn on navigation: for the map, the route, your speed, the speed limit and recording a drive. A drive that is being recorded goes on while another app is open or your iPhone is locked, until you stop it or the car stands still for ten minutes; iOS shows that the app uses your location. Spoken messages are made on your iPhone. The app does not ask for your contacts or microphone.
 
 ## 6. What widgets show
 
@@ -32,7 +32,7 @@ Backups, exports and PDFs are not encrypted, and can contain license plates, veh
 
 ## 8. Delete your data
 
-Erase everything under Settings > Backup, restore, import and export > Erase all data. That also removes the cookies of Autodoc. You can delete the app as well. Backups, and files that you saved or shared somewhere else, stay there until you delete them.
+Erase everything under Settings > Backup, restore, import and export > Erase all data. That also removes the cookies of Autodoc. You can delete the app as well. Backups, and files that you saved or shared somewhere else, stay there until you delete them. You can also delete drives and places on the Navigation page.
 
 ## 9. Your privacy rights
 
