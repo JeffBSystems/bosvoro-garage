@@ -198,7 +198,7 @@ final class OBDLine {
         do {
             let reply = try await exchange(command, timeout, sendWithin: command == "04" ? .seconds(2) : nil) { _ in true }
             // Van herhaalde metingen alleen de eerste, en daarna elk nieuw soort antwoord zonder de verwachte waarde.
-            let isExpected = OBDReply.lines(reply).contains { $0.contains("41" + command.dropFirst(2)) }
+            let isExpected = OBDReply.lines(reply).contains { $0.contains("41" + command.dropFirst(2).prefix(2)) }
             if !isLive || loggedLive.count < 60 && loggedLive.insert(command + (isExpected ? "" : reply)).inserted { note(command, reply, start) }
             traffic(.answered(Int((ContinuousClock.now - start) / .milliseconds(1))))
             return reply

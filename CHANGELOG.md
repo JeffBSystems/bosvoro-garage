@@ -2,6 +2,20 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.16
+
+- **Faster live data (Beta):** engine speed, vehicle speed and throttle are now asked for more often than slow values such as temperatures. No value is forgotten, also with a slow adapter
+- **Several values in one question (Beta):** if your car and adapter can do it, the app reads up to six values at once. If the answers are not reliable, it goes back to single questions by itself. How much faster it gets depends on the car and the adapter
+- **Live data speed:** choose Battery Saver, Balanced or Performance in **Settings > OBD2 scanner**. In the background, or with a slow or unstable connection, the app asks less often by itself
+- **Gauges:** move faster and more evenly. An empty gauge says why: waiting, not live, no value or not supported. You can turn off the smooth movement; numbers and log files always show what was measured
+- **Connection health and reports:** questions and values per second, median and P95 answer time, answers that came too late, and the longest time without a value. The hardware test has a new step that compares the speed with the old way
+- **Scanner warning:** now says that the first tests with a real adapter and car went well, but that not everything has been tested yet
+- **Connecting to the car (Beta):** if the car does not answer the first time, the app asks once more by itself. Before, you had to connect again
+- **Hardware test (Beta):** the screen says why the test cannot start. If live data is still running, you can stop it right there. Before, the buttons were only gray
+- **Test report:** keeps the reason why an earlier attempt to connect failed. It also says how often iOS was asked to draw the Live data widget. iOS decides whether and when it does; the Live Activity is the one that follows every second
+
+Your data stays as it is.
+
 ## V1.5.15
 
 - **Transmission position (Beta):** live data and scans show **P / N** or **D / R** of an automatic, if the car gives it. Standard OBD2 does not tell P from N, or D from R

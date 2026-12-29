@@ -124,7 +124,7 @@ struct ScannerConsentView: View {
                         } message: { Text(tr("The adapter is disconnected and live data stops. Saved scans, reports and known adapters stay. To turn the scanner on again, you have to accept the conditions again.")) }
                 }
             } footer: { Text(consent.isScannerOn ? tr("You accepted the conditions below. Turning the scanner off also disconnects the adapter; saved scans stay.") : tr("The scanner is off until you accept every condition below. The rest of the app works without it.")) }
-            if consent.isScannerOn { safeMode }
+            if consent.isScannerOn { safeMode; LiveSpeedSection() }
             Section { NavigationLink { LegalPage(kind: .scanner) } label: { Label(tr("OBD2 scanner terms"), systemImage: "exclamationmark.shield") } } footer: { Text(tr("Read these first. They apply during the beta and after it.")) }
             Section(tr("Conditions")) {
                 ForEach(Array(Legal.scanner.enumerated()), id: \.offset) { index, condition in
@@ -172,6 +172,22 @@ struct ScannerConsentView: View {
         switch await LockController.authenticate(reason: tr("Confirm to turn off safe mode")) {
         case .success: nil
         case .failure(let error): error.text
+        }
+    }
+}
+
+/// Hoe vaak live data iets vraagt, en of de meters vloeiend bewegen. Geen van beide verandert wat er wordt gemeten.
+struct LiveSpeedSection: View {
+    @AppStorage(PreferenceKey.polling) private var mode = OBDPollingMode.balanced
+    @AppStorage(PreferenceKey.liveSmooth) private var isSmooth = true
+
+    var body: some View {
+        Section {
+            Picker(tr("Live data speed"), selection: $mode) { ForEach(OBDPollingMode.choices) { Text(tr(known: $0.rawValue)).tag($0) } }
+            Toggle(tr("Smooth gauges"), isOn: $isSmooth)
+        } footer: {
+            Text(tr("Battery Saver asks least often, Performance most often. Engine speed and vehicle speed come first, and temperatures less often. The car and the adapter decide what is really reached. In the background and with a slow or unstable connection, the app asks less often by itself. A change counts from the next Start.")
+                + "\n\n" + tr("Smooth gauges only move more gently between two measurements. The numbers, reports and log files always show what was measured."))
         }
     }
 }

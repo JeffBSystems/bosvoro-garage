@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>V1.5.15</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.5.16</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -80,11 +80,11 @@
 | Diagnostics | |
 | :--- | :--- |
 | **Fault codes** | Type them in, or read stored, pending and permanent codes with a Bluetooth adapter *(beta)* |
-| **Live data** | Follow values while they change, with the lowest and highest *(beta)* |
-| **Transmission** | P / N or D / R of an automatic, and the current gear, if your car gives them *(beta, not yet tried with a real car)* |
+| **Live data** | Follow values while they change, with the lowest and highest. Fast values come first, in three speeds to choose from *(beta)* |
+| **Transmission** | P / N or D / R of an automatic, and the current gear, if your car gives them *(beta; the first real car did not)* |
 | **Hardware test** | See step by step what works with your adapter and car; it only reads *(beta, not yet tried with a real adapter)* |
 | **Connection and reports** | Connection health, which values your car really gives, a report after live data, the connection history and known adapters *(beta)* |
-| **Lock Screen and CarPlay** | Up to four live values of your choice as a Live Activity, also while the app is in the background, only to look at *(beta, not yet proven in a car)* |
+| **Lock Screen and CarPlay** | Up to four live values of your choice as a Live Activity, also while the app is in the background, only to look at *(beta, not yet tested during a whole drive)* |
 | **Safe mode** | On by default: the scanner only reads, and fault codes cannot be cleared. Turning it off asks twice, and for Face ID if the app lock is on *(beta)* |
 | **Clearing** | Only with safe mode off, after saving and a confirmation, with the engine off and the car standing still *(beta)* |
 
@@ -151,7 +151,7 @@ The scanner is a beta and is off by default. Turn it on under **Settings > OBD2 
 
 You only need an adapter for reading a car over Bluetooth. Choose an ELM327 type with **Bluetooth Low Energy (BLE)**; Bluetooth Classic, Wi-Fi and USB do not work.
 
-The app is being developed for the **Vgate iCar Pro BLE 4.0** ([Amazon.nl](https://www.amazon.nl/dp/B071D8SYXN)). It has not been confirmed with a real one yet. Others may work too. You can try every screen with the simulated adapter in the app, which drives an invented car.
+The app is being developed for the **Vgate iCar Pro BLE 4.0** ([Amazon.nl](https://www.amazon.nl/dp/B071D8SYXN)). Connecting and live data worked with a real one and one car; the rest still has to be tested ([first result](Documentation/OBD2-Bluetooth.md#first-result-with-a-real-adapter)). Others may work too. You can try every screen with the simulated adapter in the app, which drives an invented car.
 
 Setup, safety and limits: [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md).
 

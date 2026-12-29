@@ -30,6 +30,15 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.16", headline: "Faster live data, and first fixes from a real car.", items: [
+            improved("gauge.with.needle", "Faster live data (Beta)", "Engine speed, vehicle speed and throttle are asked for more often than slow values such as temperatures. If your car and adapter can do it, the app reads up to six values at once."),
+            new("speedometer", "Live data speed", "Choose Battery Saver, Balanced or Performance in Settings > OBD2 scanner. In the background, or with a slow or unstable connection, the app asks less often by itself."),
+            improved("dial.medium", "Gauges", "Move faster and more evenly. An empty gauge says why: waiting, not live, no value or not supported."),
+            improved("waveform.path.ecg", "Connection health", "Shows questions and values per second, median and P95 answer time. The hardware test compares the speed with the old way."),
+            fixed("cable.connector", "Connecting to the car (Beta)", "If the car does not answer the first time, the app asks once more by itself."),
+            fixed("checklist", "Hardware test (Beta)", "Says why it cannot start. If live data is still running, you can stop it right there."),
+            improved("doc.text", "Test report", "Keeps the reason why an earlier attempt to connect failed, and says how often iOS was asked to draw the Live data widget."),
+        ]),
         ReleaseNote(version: "V1.5.15", headline: "The transmission in live data.", items: [
             new("gearshift.layout.sixspeed", "Transmission position (Beta)", "Shows P / N or D / R of an automatic, if your car gives it. Standard OBD2 does not tell P from N, or D from R."),
             new("gearshape.2", "Current gear (Beta)", "The gear that the car reports. 0 means no gear, which can also be when standing still in D."),

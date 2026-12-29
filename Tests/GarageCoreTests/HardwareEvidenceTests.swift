@@ -109,6 +109,7 @@ final class HardwareEvidenceTests: StoreTestCase {
         var displayNotice = "", adapterName = "OBDII", info: OBDCarInfo?, scan: OBDScan?, availability: OBDAvailability?, readings: [OBDReading] = [], problem: GarageError?
         var health = OBDHealth(), liveSession: OBDLiveSession?, lastSession: OBDLiveSession?, liveLogs: [URL] = [], isUnderTest = false, onBackground: @MainActor (Bool) -> Void = { _ in }
         var testContext = 1, window: OBDLiveWindow?
+        var pollingMode: @MainActor () -> OBDPollingMode = { .balanced }, testPolling: OBDPollingMode?
         var cancels = 0, isWaiting = false, again = Duration.milliseconds(60)
         func readAll() async { isWorking = true; try? await Task.sleep(for: .milliseconds(1)); isWorking = false }
         func cancelWork() { cancels += 1 }

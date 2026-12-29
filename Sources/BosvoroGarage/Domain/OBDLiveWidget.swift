@@ -22,6 +22,8 @@ final class OBDLiveWidget {
     private var ids: [UInt8] = [], title = "", last: Instant?, hasFailed = false
     /// Wanneer de demo vooruit is klaargezet. Zolang die nog loopt, schrijft geen losse waarde eroverheen.
     private var foreseen: Instant?
+    /// Voor het testverslag: hoe vaak iOS is gevraagd om te tekenen. Of iOS dat ook deed, weet de app niet.
+    private var asked = 0, askedBehind = 0, isBehind = false, isMissing = false
     /// Schrijven lukte niet: hoe vaak achter elkaar, en vanaf wanneer het weer mag.
     private var failures = 0, retryAt: Instant?
 
@@ -31,7 +33,17 @@ final class OBDLiveWidget {
 
     func begin(_ ids: [UInt8], isSimulated: Bool) { (self.ids, title, last, foreseen, hasFailed, failures, retryAt) = (ids, isSimulated ? tr("Simulated adapter") : tr("Live data"), nil, nil, false, 0, nil) }
 
+    /// Bij een nieuwe meting, niet na opnieuw verbinden.
+    func startCount() { (asked, askedBehind, isBehind, isMissing) = (0, 0, false, false) }
+
+    /// `nil`: er was niets te tonen, of de widgets staan uit.
+    var summary: String? {
+        if isMissing { return "Widget: no shared folder, so it cannot show anything" }
+        return asked == 0 ? hasFailed ? "Widget: the values could not be written" : nil : "Widget: iOS was asked to draw it \(asked) time(s), \(askedBehind) in the background; iOS decides whether it does\(hasFailed ? "; the last values could not be written" : "")"
+    }
+
     func show(_ readings: [OBDReading], at now: Instant, isInBackground: Bool) {
+        isBehind = isInBackground
         // Zonder verse waarde valt er niets te melden; de widget verloopt dan vanzelf.
         guard readings.contains(where: { ids.contains($0.id) && $0.isFresh }) else { return }
         if let foreseen, now - foreseen < .seconds(OBDDemoDrive.ahead) { return }
@@ -43,7 +55,7 @@ final class OBDLiveWidget {
     }
 
     /// Terug in de app: niet wachten op de langzame maat van de achtergrond.
-    func hurry() { (foreseen, retryAt) = (nil, nil); last = last.map { $0 - Self.inBackground } }
+    func hurry() { isBehind = false; (foreseen, retryAt) = (nil, nil); last = last.map { $0 - Self.inBackground } }
 
     /// Alleen voor de demo: de komende minuten van de verzonnen rit, zodat de widget blijft lopen als iOS de app stillegt. Een echte auto is niet te voorspellen.
     func foresee(_ drive: OBDDemoDrive, from now: Date) {
@@ -79,11 +91,14 @@ final class OBDLiveWidget {
     private enum Outcome { case saved, skipped, failed }
 
     private func write(_ readings: [OBDReading], isRunning: Bool, frames: [GarageLiveData.Frame]? = nil, at now: Instant) -> Outcome {
+        if isAllowed(), folder() == nil { isMissing = true }
         guard isAllowed(), let file = folder()?.appendingPathComponent(GarageWidgetStorage.liveFileName), let data = data(readings, isRunning: isRunning, frames: frames) else { return .skipped }
         do {
             try save(try JSONEncoder().encode(data), file)
             (failures, retryAt, hasFailed) = (0, nil, false)
             reload()
+            asked += 1
+            if isBehind { askedBehind += 1 }
             return .saved
         } catch {
             if !hasFailed { Diagnostics.record(error, "Update the widgets") }

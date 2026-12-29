@@ -51,6 +51,8 @@ struct OBDLiveSession: Codable, Equatable, Identifiable {
     var seconds = 0, values: [Value] = [], end = End.unfinished, code = ""
     var losses: [String] = [], reconnects = 0, secondsLost = 0, pauses = 0, longestPause = 0
     var logs: [String] = [], isLogIncomplete = false
+    /// Sinds V1.5.16; oudere metingen hebben dit niet.
+    var speed: OBDSpeedRecord?
     var parts: Int { (values.map(\.part).max() ?? 0) + 1 }
     var samples: Int { values.reduce(0) { $0 + $1.samples } }
 
@@ -63,11 +65,12 @@ struct OBDLiveSession: Codable, Equatable, Identifiable {
                      "  \(seconds) s, \(samples) samples, ended: \(end.rawValue.lowercased())\(code.isEmpty ? "" : " (\(code))")",
                      "  connection lost \(losses.count) time(s)\(losses.isEmpty ? "" : " (\(losses.joined(separator: ", ")))"), connected again \(reconnects), \(secondsLost) s without connection",
                      "  paused by iOS \(pauses) time(s)\(pauses > 0 ? ", longest \(longestPause) s" : "")", "  log files \(logs.count)\(isLogIncomplete ? ", NOT COMPLETE" : "")"]
+        lines += speed?.report(samples: samples) ?? []
         for value in values {
             guard let parameter = OBDParameter.byId[value.parameter] else { continue }
             let isPrivate = value.parameter == OBDParameter.odometer.id
             let numbers = value.average.map { isPrivate ? "(private)" : "low \(parameter.text(value.low)), high \(parameter.text(value.high)), \(parameter.states.isEmpty ? "average \(parameter.text($0)) \(parameter.unit)" : "no average")" } ?? "no value"
-            lines.append("  \(parts > 1 ? "part \(value.part + 1), " : "")\(value.ecu) \(parameter.name): \(numbers), \(value.samples) samples, \(value.misses) without value, longest gap \(number(value.gap)) s")
+            lines.append("  \(parts > 1 ? "part \(value.part + 1), " : "")\(value.ecu) \(parameter.name): \(numbers), \(value.samples) samples, \(value.misses) without value, longest gap \(number(value.gap)) s\(parts == 1 ? speed?.perSecond(value.samples).map { ", \(number($0)) per second" } ?? "" : "")")
         }
         return lines
     }

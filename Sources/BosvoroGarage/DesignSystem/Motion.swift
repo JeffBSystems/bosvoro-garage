@@ -18,6 +18,8 @@ enum Motion {
     static var tap: Animation { isReduced ? .easeInOut(duration: 0.15) : .snappy(duration: 0.25) }
     /// Voortgang en tellers.
     static var progress: Animation { isReduced ? .easeInOut(duration: 0.2) : .smooth(duration: 0.6) }
+    /// Een meter tussen twee metingen. Korter dan de tijd ertussen, zodat hij niet achterloopt.
+    static var gauge: Animation? { isReduced ? nil : .easeOut(duration: 0.2) }
 
     static var appear: AnyTransition { isReduced ? .opacity : .opacity.combined(with: .scale(scale: 0.9)) }
 }

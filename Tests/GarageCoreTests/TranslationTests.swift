@@ -137,6 +137,7 @@ enum AppTexts {
         RDWVehicle.english.values.forEach { add($0) }
         OBDParameter.all.forEach { add($0.name) }; OBDPart.allCases.forEach { add($0.rawValue) }
         OBDHealth.Level.allCases.forEach { add($0.rawValue) }; OBDAvailability.State.allCases.forEach { add($0.rawValue) }; OBDConnectionRecord.Result.allCases.forEach { add($0.rawValue) }; OBDLiveSession.End.allCases.forEach { add($0.rawValue) }
+        OBDPollingMode.allCases.forEach { add($0.rawValue) }; OBDValueState.allCases.forEach { add($0.rawValue) }; [OBDBatching.State.untried, .works, .off, .unavailable].forEach { add($0.rawValue) }
         OBDTestRun.Step.allCases.forEach { add($0.rawValue) }; OBDTestRun.Outcome.allCases.forEach { add($0.rawValue) }; OBDTestRun.notes.forEach { add($0) }
         nouns("Adapter supply voltage", "Opening stock", "From invoice", "EAN", "article number", "OEM number", "name", "Beta")
         OBDReference.parameters.forEach { add($0.name) }; OBDReference.engineConditions.forEach { add($0) }

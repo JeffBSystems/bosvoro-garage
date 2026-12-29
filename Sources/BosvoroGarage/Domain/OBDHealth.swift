@@ -19,18 +19,29 @@ struct OBDTraffic: Equatable, Sendable {
     static let window = 50
     private(set) var answers = 0, timeouts = 0, failures = 0, checks = 0, slowest = 0
     private var total = 0
+    /// Hoe vaak elke antwoordtijd voorkwam. Boven een seconde in stappen van 50 ms, zodat dit klein blijft.
+    private var times: [Int: Int] = [:]
     /// De laatste uitwisselingen; `nil` is geen bruikbaar antwoord.
     private var recent: [Int?] = []
 
     var requests: Int { answers + timeouts + failures }
     var average: Int? { answers > 0 ? total / answers : nil }
+    /// De tijd waar dit deel van de antwoorden binnen bleef; 0.5 is de mediaan.
+    func percentile(_ share: Double) -> Int? {
+        let needed = Int((Double(answers) * share).rounded(.up))
+        var seen = 0
+        for (time, count) in times.sorted(by: { $0.key < $1.key }) { seen += count; if seen >= needed { return time } }
+        return nil
+    }
+    /// Percentage van alle vragen.
+    var timeoutShare: Double? { requests > 0 ? Double(timeouts) * 100 / Double(requests) : nil }
     var recentAverage: Int? { let times = recent.compactMap { $0 }; return times.isEmpty ? nil : times.reduce(0, +) / times.count }
     /// Deel van de laatste vragen zonder bruikbaar antwoord, 0 tot 1.
     var recentLoss: Double? { recent.isEmpty ? nil : Double(recent.count(where: { $0 == nil })) / Double(recent.count) }
 
     mutating func add(_ event: Event) {
         switch event {
-        case .answered(let time): answers += 1; total += time; slowest = max(slowest, time); recent.append(time)
+        case .answered(let time): answers += 1; total += time; times[time < 1000 ? time : time / 50 * 50, default: 0] += 1; slowest = max(slowest, time); recent.append(time)
         case .timedOut: timeouts += 1; recent.append(nil)
         case .failed: failures += 1; recent.append(nil)
         case .checked: checks += 1
@@ -91,7 +102,7 @@ struct OBDHealth: Equatable, Sendable {
         ["Connection health: \(level(at: now).rawValue)",
          "  connected \(Int(connectedTime(at: now) / .seconds(1))) s, attempts \(attempts), connected again \(reconnects), lost \(lossCount)\(losses.isEmpty ? "" : " (\(losses.joined(separator: ", ")))")",
          "  requests \(all.requests), answered \(all.answers), no answer in time \(all.timeouts), other problems \(all.failures), checks of the adapter \(all.checks)",
-         "  answer time \(all.average.map { "\($0) ms on average, \(all.slowest) ms at most" } ?? "not measured")",
+         "  answer time \(all.average.map { "\($0) ms on average, \(all.percentile(0.5) ?? $0) ms median, \(all.percentile(0.95) ?? $0) ms P95, \(all.slowest) ms at most" } ?? "not measured")\(all.timeoutShare.map { ", no answer in time \(OBDSpeedRecord.number($0))%" } ?? "")",
          "  signal \(signal(at: now).map { "\($0) dBm" } ?? "not known")"]
     }
 }

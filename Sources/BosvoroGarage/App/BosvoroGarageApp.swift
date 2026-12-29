@@ -62,6 +62,8 @@ enum PreferenceKey {
     static let pdfLanguage = "pdf.language"
     static let liveActivity = "obd.live.activity"
     static let liveTiles = "obd.live.tiles"
+    static let liveSmooth = "obd.live.smooth"
+    static let polling = OBDPollingMode.key
     static let widgets = "widgets.on"
     static let widgetPayments = "widgets.payments"
     static let widgetCar = "widgets.car"
@@ -70,7 +72,7 @@ enum PreferenceKey {
     static let units = "region.units"
     /// Eigen sleutel van iOS voor de taal van een app.
     static let systemLanguages = "AppleLanguages"
-    static let all = [country, language, units, systemLanguages, reminderTopics, pdfLanguage, appearance, haptics, lockEnabled, lockDelay, defaultFuel, defaultCategory, defaultTemplate, navigation, apkReminderDays, liveActivity, liveTiles, widgets, widgetPayments, widgetCar]
+    static let all = [country, language, units, systemLanguages, reminderTopics, pdfLanguage, appearance, haptics, lockEnabled, lockDelay, defaultFuel, defaultCategory, defaultTemplate, navigation, apkReminderDays, liveActivity, liveTiles, liveSmooth, polling, widgets, widgetPayments, widgetCar]
 }
 
 enum Appearance: String, CaseIterable, Identifiable {
@@ -149,6 +151,7 @@ final class Startup {
             let model = try AppModel(store: store, template: InspectionTemplate.bundled()) { try regions.use(currencyOf: store) }
             model.obd.isAllowed = { consent.isScannerOn }
             model.obd.isInSafeMode = { consent.isSafeModeOn }
+            model.obd.pollingMode = { OBDPollingMode.stored() }
             return .ready(model)
         } catch {
             let problem = GarageError.from(error, "Start the app")

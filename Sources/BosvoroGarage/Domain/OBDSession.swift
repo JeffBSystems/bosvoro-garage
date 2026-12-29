@@ -190,6 +190,8 @@ final class OBDSession {
         var request = Duration.seconds(5), clear = Duration.seconds(8)
         /// Zoeken naar het juiste protocol duurt bij oude auto's tot ruim tien seconden.
         var search = Duration.seconds(20)
+        /// Rust voor de auto voordat een zwijgende auto nog één keer wordt gevraagd.
+        var again = Duration.seconds(1)
     }
     enum ClearPhase { case none, checking, sending, confirmed }
     /// Zolang er alleen wordt gecontroleerd, mag de gebruiker nog stoppen.
@@ -200,6 +202,11 @@ final class OBDSession {
     private let timing: Timing
     private var timeouts = 0
     private(set) var info = OBDCarInfo()
+    /// Wat er kwam toen de auto de eerste keer zweeg; leeg als hij meteen antwoordde.
+    private(set) var firstSilence = ""
+    /// De laatste live vraag kreeg geen bruikbaar antwoord. Iets anders dan een auto die een waarde niet geeft.
+    private(set) var hasFailed = false
+    private var lengths: [String: [UInt8: Int]] = [:]
     private(set) var clearPhase = ClearPhase.none { didSet { onClearPhase(clearPhase) } }
     var onStep: (String) -> Void = { _ in }
 
@@ -232,11 +239,14 @@ final class OBDSession {
         }
         info.voltage = try await voltage()
         onStep(tr("Looking for the car…"))
-        let first = try await line.ask("0100", timeout: timing.search)
-        try line.checkForReset(first)
-        let lines = OBDReply.lines(first)
-        if let problem = OBDReply.adapterProblem(in: lines) { throw problem }
-        guard !lines.contains("NODATA"), !lines.isEmpty else { throw GarageError("The adapter works, but the car does not answer.", .obdCarSilent, detail: "NO DATA") }
+        let first: String
+        do { first = try await findCar() } catch let error as GarageError where error.code == .obdCarSilent {
+            // Een echte auto zweeg bij de eerste vraag en antwoordde bij de volgende verbinding. De vraag leest alleen, dus nog één keer mag.
+            firstSilence = error.detail
+            onStep(tr("The car does not answer. Trying again…"))
+            try await Task.sleep(for: timing.again)
+            first = try await findCar()
+        }
         let name = try await line.ask("ATDPN")
         guard let proto = OBDReply.lines(name).lazy.compactMap({ OBDProtocol($0) }).first else {
             throw GarageError("This car uses a type of communication that the app does not know.", .obdUnsupported, detail: "protocol \(String(OBDReply.lines(name).joined().prefix(4)))")
@@ -297,12 +307,28 @@ final class OBDSession {
         return OBDReply.lines(reply).lazy.compactMap { $0.hasSuffix("V") ? Double($0.dropLast()) : nil }.first { (1...40).contains($0) }
     }
 
+    private func findCar() async throws -> String {
+        let reply = try await line.ask("0100", timeout: timing.search)
+        try line.checkForReset(reply)
+        let lines = OBDReply.lines(reply)
+        if let problem = OBDReply.adapterProblem(in: lines) { throw problem }
+        guard !lines.contains("NODATA"), !lines.isEmpty else { throw GarageError("The adapter works, but the car does not answer.", .obdCarSilent, detail: "NO DATA") }
+        return reply
+    }
+
     // MARK: Vragen
 
     /// Wat elk regelapparaat antwoordde. Leeg als niemand dat deed.
     func query(_ bytes: [UInt8], isLive: Bool = false) async throws -> [String: OBDOutcome] {
+        try await exchange(bytes, isLive: isLive) { try OBDReply.outcomes($0, to: bytes, $1) }
+    }
+
+    /// Er loopt nooit meer dan één vraag; `OBDLine` weigert een tweede.
+    private func exchange<T>(_ bytes: [UInt8], isLive: Bool, _ read: ([OBDMessage], OBDProtocol) throws -> [String: T]) async throws -> [String: T] {
         do {
-            let result = try parse(try await line.ask(Self.text(bytes), timeout: timing.request, isLive: isLive), bytes)
+            let reply = try await line.ask(Self.text(bytes), timeout: timing.request, isLive: isLive)
+            guard let proto = info.proto else { throw OBDReply.invalid("no protocol") }
+            let result = try read(try messages(reply, bytes, proto), proto)
             timeouts = 0
             noticeNew(result)
             return result
@@ -318,10 +344,17 @@ final class OBDSession {
 
     private func parse(_ reply: String, _ bytes: [UInt8]) throws -> [String: OBDOutcome] {
         guard let proto = info.proto else { throw OBDReply.invalid("no protocol") }
+        return try OBDReply.outcomes(messages(reply, bytes, proto), to: bytes, proto)
+    }
+
+    /// Een regelapparaat dat zich pas later meldt, telt vanaf dan mee, bij welke vraag het ook voor het eerst antwoordt.
+    private func noticeNew<T>(_ answers: [String: T]) { info.ecus = Set(info.ecus).union(answers.keys).sorted() }
+
+    private func messages(_ reply: String, _ bytes: [UInt8], _ proto: OBDProtocol) throws -> [OBDMessage] {
         try line.checkForReset(reply)
         var lines = OBDReply.lines(reply)
         if lines.first == Self.text(bytes) { lines.removeFirst() } // echo
-        return try OBDReply.outcomes(OBDReply.messages(lines.joined(separator: "\r"), proto), to: bytes, proto)
+        return try OBDReply.messages(lines.joined(separator: "\r"), proto)
     }
 
     /// Een fout die alleen deze ene vraag raakt. Annuleren en een verbroken verbinding stoppen altijd alles.
@@ -336,9 +369,40 @@ final class OBDSession {
 
     /// `nil` als de vaste bron nu geen geldige waarde geeft; een ander regelapparaat neemt het nooit ongemerkt over.
     func read(_ parameter: OBDParameter, isLive: Bool = false) async throws -> OBDSample? {
-        guard let source = info.source(of: parameter.id), case .success(let answers) = try await soft({ try await self.query([1, parameter.id], isLive: isLive) }),
-              case .data(let messages)? = answers[source], messages.count == 1, let number = parameter.read(messages[0]) else { return nil }
+        hasFailed = false
+        guard let source = info.source(of: parameter.id) else { return nil }
+        guard case .success(let answers) = try await soft({ try await self.query([1, parameter.id], isLive: isLive) }) else { hasFailed = true; return nil }
+        // Hoe lang het antwoord van elk regelapparaat is, is nodig om later een gecombineerd antwoord zeker te kunnen lezen.
+        for case (let ecu, .data(let messages)) in answers where messages.count == 1 && parameter.read(messages[0]) != nil { lengths[ecu, default: [:]][parameter.id] = messages[0].count }
+        guard case .data(let messages)? = answers[source], messages.count == 1, let number = parameter.read(messages[0]) else { return nil }
         return OBDSample(number: number, ecu: source)
+    }
+
+    /// Los gelezen van zijn vaste bron, dus de vorm van het antwoord staat vast.
+    func isKnown(_ id: UInt8) -> Bool { info.source(of: id).map { lengths[$0]?[id] != nil } ?? false }
+
+    /// Meer waarden in één leesvraag, alleen op CAN. `isBroken`: er was iets mis met het antwoord zelf, en er is niets van gebruikt.
+    /// Een waarde die ontbreekt, is nog geen gemis: de app vraagt hem daarna los.
+    func readCombined(_ parameters: [OBDParameter]) async throws -> (found: [UInt8: OBDSample], isBroken: Bool) {
+        hasFailed = false
+        let ids = parameters.map(\.id), known = lengths
+        let result = try await soft {
+            try await self.exchange([1] + ids, isLive: true) { messages, _ in
+                try OBDReply.combined(messages, ids: ids) { ecu, id in known[ecu]?[id] ?? OBDParameter.byId[id]?.bytes }
+            }
+        }
+        guard case .success(let answers) = result else {
+            hasFailed = true
+            // Alleen een onleesbaar of onbekend antwoord zegt iets over het combineren. Stilte of een storing op de lijn kan ook ergens anders aan liggen.
+            if case .failure(let cause) = result { return ([:], [.obdInvalidReply, .obdAdapterUnknown].contains(cause.code)) }
+            return ([:], true)
+        }
+        var found: [UInt8: OBDSample] = [:]
+        for parameter in parameters {
+            guard let source = info.source(of: parameter.id), let bytes = answers[source]?[parameter.id], let number = parameter.read(bytes) else { continue }
+            found[parameter.id] = OBDSample(number: number, ecu: source)
+        }
+        return (found, false)
     }
 
     /// Eén vraag, en per regelapparaat dat deze waarde zegt te geven wat er terugkwam. Alleen lezen, nooit herhaald.
@@ -457,9 +521,6 @@ final class OBDSession {
         let text = problems.joined(separator: ", ")
         return (codes, codes.isEmpty ? .failed(text) : .partial(text))
     }
-
-    /// Een regelapparaat dat zich pas later meldt, telt vanaf dan mee, bij welke vraag het ook voor het eerst antwoordt.
-    private func noticeNew(_ answers: [String: OBDOutcome]) { info.ecus = Set(info.ecus).union(answers.keys).sorted() }
 
     private func readMonitors(_ scan: inout OBDScan) async throws -> [String: OBDStatus] {
         var result: [String: OBDStatus] = [:], problems: [String] = []

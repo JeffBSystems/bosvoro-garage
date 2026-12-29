@@ -12,7 +12,7 @@ import Observation
 struct OBDTestRun: Codable, Equatable, Identifiable {
     enum Step: String, Codable, CaseIterable, Identifiable {
         case adapter = "Adapter and protocol", vin = "Vehicle identification number", codes = "Fault codes", freezeFrame = "Freeze frame", values = "Available values"
-        case live = "Live data for 30 seconds", log = "Log file", cancel = "Stopping while reading", again = "Disconnect and connect again"
+        case live = "Live data for 30 seconds", log = "Log file", speed = "Live data speed", cancel = "Stopping while reading", again = "Disconnect and connect again"
         case lockScreen = "Lock Screen", background = "Live data in the background", unplug = "Adapter unplugged and back", engineOff = "Stops when the engine is off"
         var id: Self { self }
         /// Doet de app zelf; bij de andere doet de gebruiker iets.
@@ -85,6 +85,9 @@ protocol OBDTestCar: AnyObject {
     var lastSession: OBDLiveSession? { get }
     var liveLogs: [URL] { get }
     var isUnderTest: Bool { get set }
+    /// Hoe er wordt gevraagd: zoals ingesteld, of zoals een stap van de test dat wil.
+    var pollingMode: @MainActor () -> OBDPollingMode { get }
+    var testPolling: OBDPollingMode? { get set }
     /// Verandert zodra het een andere auto kan zijn.
     var testContext: Int { get }
     var onBackground: @MainActor (Bool) -> Void { get set }
@@ -108,6 +111,7 @@ final class OBDHardwareTest {
     typealias Step = OBDTestRun.Step
     struct Limits { var scan = Duration.seconds(180), live = Duration.seconds(75), cancel = Duration.seconds(15), connect = Duration.seconds(60), background = Duration.seconds(600), unplug = Duration.seconds(360), engineOff = Duration.seconds(960)
         /// Zo lang mag er op de achtergrond geen enkele waarde komen.
+        var speed = Duration.seconds(15)
         var gap = OBDPauseWatch.limit, minimum = Duration.seconds(45), poll = Duration.milliseconds(250), beforeCancel = Duration.milliseconds(400) }
 
     private(set) var run: OBDTestRun?
@@ -211,6 +215,7 @@ final class OBDHardwareTest {
                 case .values: await checkValues()
                 case .live: await checkLive()
                 case .log: checkLog()
+                case .speed: await checkSpeed()
                 case .cancel: await checkCancel()
                 case .again: await checkAgain()
                 case .lockScreen: await checkLockScreen()
@@ -387,6 +392,32 @@ final class OBDHardwareTest {
         set(.log, .passed, "", detail)
     }
 
+    /// Meet dezelfde waarden eerst om de beurt, zoals vóór V1.5.16, en dan zoals nu is ingesteld. Alleen wat echt binnenkwam telt; sneller is geen eis.
+    private func checkSpeed() async {
+        let mode = car.pollingMode(), chosen = ids
+        var sessions: [OBDLiveSession] = []
+        defer { car.testPolling = nil }
+        for polling in [OBDPollingMode.sequential, mode] {
+            let losses = car.health.lossCount, old = car.lastSession?.id
+            car.testPolling = polling
+            startedLive = true
+            await car.startLive(chosen, tiles: [], widget: [])
+            guard car.isLive else { return failed(.speed, isLate: false) }
+            let end = ContinuousClock.now + limits.speed
+            _ = await wait(limits.speed + .seconds(1)) { ContinuousClock.now >= end || !car.isLive || car.health.lossCount > losses }
+            let isLost = car.health.lossCount > losses, isStopped = Task.isCancelled
+            startedLive = false
+            await car.stopLive()
+            if isStopped { return set(.speed, .notTested, OBDTestRun.stopped) }
+            if isLost { return set(.speed, .failed, OBDTestRun.lost, car.health.losses.last ?? "") }
+            guard let session = car.lastSession, session.id != old, session.samples > 0 else { return set(.speed, .failed, OBDTestRun.noValue) }
+            sessions.append(session)
+        }
+        let detail = OBDSpeedRecord.comparison(sessions[0], sessions[1])
+        guard sessions.allSatisfy({ session in session.values.allSatisfy { $0.samples > 0 } }) else { return set(.speed, .failed, OBDTestRun.partly, detail) }
+        set(.speed, .passed, "", detail)
+    }
+
     /// Stopt een uitlezing halverwege en kijkt of de verbinding daarna nog klopt.
     private func checkCancel() async {
         let old = car.scan?.id, delay = limits.beforeCancel
@@ -477,4 +508,22 @@ final class OBDHardwareTest {
         guard let session = car.lastSession, session.end == .engineOff else { return set(.engineOff, .notTested, OBDTestRun.otherEnd, car.lastSession?.end.rawValue ?? "") }
         set(.engineOff, .passed, "", "after \(session.seconds) s of live data")
     }
+}
+
+/// Waarom de hardwaretest nu niet kan beginnen. Het scherm zegt dit; een grijze knop zonder uitleg zegt niets.
+enum OBDTestObstacle: Equatable {
+    case notConnected, live, busy
+
+    var text: String {
+        switch self {
+        case .notConnected: tr("Connect the adapter first, on the previous screen.")
+        case .live: tr("Live data is still running. Stop it to start these checks.")
+        case .busy: tr("The app is still busy with the adapter. Wait until that is done.")
+        }
+    }
+}
+
+extension OBDController {
+    /// `nil`: de test kan beginnen.
+    var testObstacle: OBDTestObstacle? { isReconnecting ? .busy : !isConnected ? .notConnected : isLive ? .live : isWorking ? .busy : nil }
 }

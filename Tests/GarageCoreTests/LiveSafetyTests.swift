@@ -120,7 +120,7 @@ final class LiveSafetyTests: StoreTestCase {
 
     @MainActor func testACarThatStaysSilentDoesEndLiveData() async {
         let (obd, _) = controller(), sim = car()
-        obd.limits.silence = .milliseconds(1500)
+        (obd.limits.silence, obd.limits.rate) = (.milliseconds(1500), 10)
         await obd.connect(sim, isSimulated: true); await obd.startLive([5])
         await wait { !obd.readings.isEmpty }
         sim.replies["0105"] = "NO DATA"

@@ -93,13 +93,15 @@ final class AuditFollowUpTests: StoreTestCase {
     /// Een lopende motor houdt het in stand, en het scherm, het toegangsscherm en het logboek krijgen er niets extra's van.
     @MainActor func testTheWatchDoesNotShowWhatItReads() async {
         let obd = OBDController(timing: .init(request: .milliseconds(500), clear: .milliseconds(500), search: .seconds(1)), logFolder: directory), sim = car()
-        obd.limits.engineOff = .milliseconds(100); obd.limits.guardPause = .milliseconds(200)
+        obd.limits.engineOff = .milliseconds(100); obd.limits.guardPause = .milliseconds(200); obd.limits.rate = 30
         await obd.connect(sim, isSimulated: true); await obd.startLive([5])
         try? await Task.sleep(for: .milliseconds(900)); XCTAssertTrue(obd.isLive)
         await obd.stopLive()
         XCTAssertEqual(obd.liveIds, []); XCTAssertEqual(obd.readings.map(\.id), [5])
-        let asked = sim.sent.filter { $0 == "010C" }.count
-        XCTAssertTrue((2...6).contains(asked), "\(asked)"); XCTAssertGreaterThan(sim.sent.filter { $0 == "0105" }.count, asked)
+        // Ook samen met andere waarden in één vraag telt als gevraagd.
+        func count(_ id: String) -> Int { sim.sent.count { command in command.hasPrefix("01") && stride(from: 2, to: command.count, by: 2).contains { command.dropFirst($0).hasPrefix(id) } } }
+        let asked = count("0C")
+        XCTAssertTrue((2...6).contains(asked), "\(asked)"); XCTAssertGreaterThan(count("05"), asked)
         let log = (try? obd.liveLogs.first.map { try String(contentsOf: $0, encoding: .utf8) }) ?? ""
         XCTAssertTrue(log.contains("Coolant")); XCTAssertFalse(log.contains("Engine speed")); XCTAssertFalse(log.contains("Speed"))
         await obd.disconnect()

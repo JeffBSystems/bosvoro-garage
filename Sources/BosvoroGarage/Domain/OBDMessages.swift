@@ -15,6 +15,10 @@ enum OBDCommand {
         guard command.allSatisfy({ $0.isASCII && $0.isHexDigit && !$0.isLowercase }) else { return false }
         switch (command.prefix(2), command.count) {
         case ("01", 4), ("09", 4), ("02", 6): return true
+        // Hooguit zes verschillende, bekende live waarden in één leesvraag. De kilometerstand hoort daar niet bij: die is privé.
+        case ("01", 6...14):
+            guard let ids = OBDReply.hex(command.dropFirst(2)) else { return false }
+            return Set(ids).count == ids.count && ids.allSatisfy { OBDParameter.byId[$0]?.canCombine == true }
         default: return false
         }
     }
@@ -202,6 +206,28 @@ extension OBDReply {
                 result[message.ecu] = message.bytes[2] == 0x78 ? .pending : .refused(message.bytes[2])
             } else { throw invalid("unexpected answer") }
         }
+        return result
+    }
+}
+
+extension OBDReply {
+    /// Antwoord op meer waarden in één vraag: per regelapparaat 41 en dan steeds de waarde met zijn bytes, in elke volgorde.
+    /// Klopt er één byte niet, dan is alles ongeldig: anders kan een meting bij de verkeerde waarde terechtkomen.
+    static func combined(_ messages: [OBDMessage], ids: [UInt8], length: (String, UInt8) -> Int?) throws -> [String: [UInt8: [UInt8]]] {
+        var result: [String: [UInt8: [UInt8]]] = [:], refused: Set<String> = []
+        for message in messages {
+            if message.bytes.count == 3, message.bytes[0] == 0x7F, message.bytes[1] == 1 { refused.insert(message.ecu); continue }
+            guard message.bytes.first == 0x41, message.bytes.count > 1 else { throw invalid("unexpected answer") }
+            guard result[message.ecu] == nil else { throw invalid("duplicate answer") }
+            var values: [UInt8: [UInt8]] = [:], rest = message.bytes.dropFirst()
+            while let id = rest.first {
+                guard ids.contains(id), values[id] == nil, let size = length(message.ecu, id), rest.count > size else { throw invalid("combined answer") }
+                values[id] = Array(rest.dropFirst().prefix(size))
+                rest = rest.dropFirst(1 + size)
+            }
+            result[message.ecu] = values
+        }
+        guard refused.isDisjoint(with: result.keys) else { throw invalid("conflicting answers") }
         return result
     }
 }

@@ -97,9 +97,38 @@ After a time-out, a stop or unexpected data, nothing is sent until the adapter a
 
 ## How fast live data updates
 
-ELM327 adapters answer one request at a time, so the app asks for the chosen values one after another. The app goes round all of them at most ten times per second. The real speed depends on the car and the adapter and has not been measured yet. The screen shows it for each value.
+ELM327 adapters answer one question at a time, so the app never sends a second question before the first is answered. Since V1.5.16 values that change fast are asked for more often than values that change slowly (`Domain/OBDPolling.swift`).
 
-As an expectation: with 50 to 150 ms for each answer, one value updates about 6 to 10 times per second, and the seven standard values each about 1 to 3 times per second. Choose fewer values for a faster update. A value that stops is marked "Not live" after two missed answers, or when it is older than 5 to 15 seconds.
+| Value | Aim, times per second |
+| --- | --- |
+| Engine speed, vehicle speed | 4 to 10 |
+| Throttle | 3 to 5 |
+| Engine load and other fast values | 2 to 3 |
+| Fuel trims | 1 to 2 |
+| Temperatures, battery voltage | 0.5 to 1 |
+| Fuel level | 0.2 to 0.5 |
+
+These are aims, not promises: the car and the adapter decide what is reached. If there is not enough time for everything, each value waits longer in proportion. A value that has waited for eight seconds goes before all others, so nothing is forgotten.
+
+**Modes.** Under **Settings > OBD2 scanner > Live data speed**: *Battery Saver* asks least often (half of the lowest aim), *Balanced* is the default (the middle) and *Performance* aims for the highest. A change counts from the next **Start**.
+
+**Several values in one question.** On a car with CAN, one question of service 01 may ask for up to six values. The app only does this for values of the same module, after each of them was read on its own, so that the length of every answer is known. An answer that is incomplete, damaged or does not fit exactly is thrown away completely. The app then asks the same values one by one. If they do come that way, combining was the problem: the app goes from six to three values, and then to single questions for the rest of the connection. Older protocols and the mileage always use single questions.
+
+**Slowing down.** After two missed answers in a row, many missed answers, or answers that become much slower than usual, the app asks half or a quarter as often. After 15 good seconds it goes back one step. In the background it asks for each value at most twice per second, and once per second with Battery Saver.
+
+**On the screen.** The screen changes at most ten times per second, whatever arrives; reports and log files keep every measurement with its own time and value. *Smooth gauges* only moves the arc more gently between two measurements, never the number. A gauge without a live value says why: *Waiting…*, *Not live* (measured before, but too old), *No value* or *Not supported*. A value becomes "Not live" after two missed answers, or when it is older than 5 to 15 seconds.
+
+**Measured.** Connection health, the live data report and the test report show questions and values per second, the average, median, P95 and highest answer time, answers that did not come in time, the mode, whether combining works, how often the app went back to single questions, and the longest time without a value. The hardware test step **Live data speed** measures the chosen values for 15 seconds one by one, as before V1.5.16, and then 15 seconds in the chosen mode, and puts both in the report.
+
+| Seven values, 60 seconds, **simulated** with 86 ms for each answer | Questions/s | Values/s | Engine speed/s | Coolant/s |
+| --- | --- | --- | --- | --- |
+| One by one, as before V1.5.16 | 11.4 | 11.4 | 1.6 | 1.6 |
+| Battery Saver | 2.1 | 7.0 | 2.0 | 0.3 |
+| Balanced, the car does not accept combined questions | 11.4 | 11.3 | 3.7 | 0.5 |
+| Balanced | 7.0 | 22.8 | 6.9 | 1.0 |
+| Performance | 10.0 | 30.8 | 9.9 | 1.4 |
+
+The 86 ms is the average of the first real car, but the rest is simulated on Linux: every answer takes the same time there, also a combined one. A real adapter can need longer for a combined answer, and a real car can refuse it. **What V1.5.16 reaches in a real car has not been measured yet.** The real result to compare with is that of V1.5.15 below: 1.4 times per second for each of eight values.
 
 ## On the Lock Screen and in CarPlay
 
@@ -114,7 +143,7 @@ Under **Live data > Lock Screen and CarPlay** you choose up to four values. Afte
 - **It still stops** after eight hours, when the engine has been off for ten minutes, and after one hour without a single measured engine speed, also if the car says it supports it, or with the engine off and the speed unknown. A new connection does not start these limits again. Asking for values keeps the control units awake and could drain the car battery
 - **Privacy.** Anyone who sees the screen can read the values. It never shows a licence plate, vehicle identification number or the name of the car
 
-**Not yet proven:** this was only tested with a stand-in for iOS. Whether iOS keeps the connection going for a whole drive with the screen off, and how it looks in CarPlay, has to be checked on an iPhone and in a car.
+**Not yet proven:** in a real car this was only tried for about three seconds in another app. Whether iOS keeps the connection going for a whole drive with the screen off, and how it looks in CarPlay, has to be checked on an iPhone and in a car.
 
 ### Sparing the car battery
 
@@ -122,7 +151,7 @@ Live data stops after eight hours, after ten minutes with the engine off, and af
 
 ### What keeps it going in the background
 
-iOS wakes the app for every answer over Bluetooth and then gives it about ten seconds. So the app never waits longer than a few seconds without asking something, asks for extra time every five seconds, and leaves one Bluetooth attempt open after a lost connection: that attempt wakes the app when the adapter is back. If the adapter answers but the car does not, the app keeps trying for five minutes. In the background it asks for values at most twice per second. iOS decides how long an app may go on: it can refuse extra time or pause the app at any moment. The test report then says how often and how long, and lists what happened during live data.
+iOS wakes the app for every answer over Bluetooth and then gives it about ten seconds. So the app never waits longer than a few seconds without asking something, asks for extra time every five seconds, and leaves one Bluetooth attempt open after a lost connection: that attempt wakes the app when the adapter is back. If the adapter answers but the car does not, the app keeps trying for five minutes. In the background it asks for each value at most twice per second. iOS decides how long an app may go on: it can refuse extra time or pause the app at any moment. The test report then says how often and how long, and lists what happened during live data.
 
 ## Checking the connection and the car
 
@@ -132,7 +161,7 @@ These are on the adapter screen, under **Check** and **Looking back**.
 | --- | --- | --- |
 | Connection health | Answer time, questions without an answer, checks of the adapter, lost connections, connected time and signal strength | Nothing to the car. The signal comes from iOS, once per six seconds while the screen is open |
 | Available values | One question for each value that a module says it supports. Works, no value, refused, no answer in time and unreadable are kept apart | Service 01, once for each value, at most 90 seconds |
-| Hardware test | Thirteen steps, see below | Only what reading and live data already send |
+| Hardware test | Fourteen steps, see below | Only what reading and live data already send |
 | Live data reports | Made from what live data measured anyway | Nothing |
 | Connection history, known adapters | How each connection ended, and which adapters worked before | Nothing |
 
@@ -181,7 +210,7 @@ Share the test report before you install a new version or restart the app: the l
 | `BG-OBD-014` or "no usable channel" | "Services found" in the test report |
 | `BG-OBD-004`, `BG-OBD-012` | The last commands and their times in the test report |
 | `BG-OBD-006`, `BG-OBD-007` | Ignition, protocol, and the answer to `0100` |
-| Values missing or slow | "without value" and "ms on average" in the test report |
+| Values missing or slow | "without value", "polling" and "combined questions" in the test report |
 | Connection lost while driving | Last line of the live data log, with the time |
 
 ## First result with a real adapter
@@ -191,10 +220,13 @@ December 29, 2026, V1.5.15 (build 50), iOS 27.0.1, Vgate iCar Pro Bluetooth 4.0,
 | What | Result |
 | --- | --- |
 | Adapter | Found as `IOS-Vlink`, ELM327 V2.3, on `18F0`, `2AF0` and `2AF1` as expected |
-| First attempt | The car did not answer (`BG-OBD-006`), with a message that says what to do. The second attempt worked. The reason was not established |
+| First attempt | The car did not answer (`BG-OBD-006`), with a message that says what to do. The engine was already running. The second attempt worked. Why the car was silent is not known. Since V1.5.16 the app asks once more by itself |
+| Hardware test | Could not be started, because live data was still running. The screen did not say so; since V1.5.16 it does |
+| Live data widget | The owner reports that it does not update, also not in CarPlay. iOS limits how often a widget is drawn; the app asks at most once per two minutes in the background |
 | Car | CAN (11 bit), two modules, all lists of supported values read |
 | Live data | 99 seconds, 8 values, 136 to 137 samples each, longest gap 1.0 second |
 | Questions | 1097 asked, 1097 answered, 86 ms on average and 370 ms at most |
+| Speed | About 11 questions and 11 values per second, each value 1.4 times per second. This is the old way, one by one; V1.5.16 is not in this result |
 | Background | About three seconds in another app, with the Live Activity on; measuring went on |
 | Transmission | This car lists neither `65` nor `A4`, so it does not give the position through standard OBD2 |
 
@@ -209,6 +241,7 @@ Do these on the iPhone with the real adapter. The **Hardware test** does many of
 - [ ] Fault codes read, and equal to those of another scanner or app
 - [ ] Values read
 - [x] Live data for 30 seconds *(V1.5.15, 99 seconds)*
+- [ ] Live data speed: one by one and the chosen mode compared, and whether combined questions work *(V1.5.16 or later)*
 - [ ] With safe mode on, clearing is not possible
 - [ ] Fault codes cleared and checked (with safe mode off, and only when there is a code that may be cleared)
 - [ ] The list of values is plausible: coolant temperature, RPM equal to the dashboard

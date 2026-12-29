@@ -16,6 +16,8 @@ final class OBDSimulator: OBDTransport {
     /// Vaste antwoorden gaan vóór het standaardgedrag. `nil` betekent: geen antwoord.
     var replies: [String: String?] = [:]
     var channels = 1
+    /// Kan de auto meer waarden in één vraag aan? Zo niet, dan zwijgt hij op zo'n vraag.
+    var combines = true
     var delay = Duration.milliseconds(25)
     var openError: GarageError?
     /// Een volle zendbuffer: opdrachten blijven wachten tot `isStalled` weer uit gaat.
@@ -73,8 +75,39 @@ final class OBDSimulator: OBDTransport {
     private func transmit(_ command: String) {
         sent.append(command)
         if let text = greeting { greeting = nil; deliver(text) }
-        guard !command.isEmpty, let reply = replies[command] ?? answer(command) else { return }
+        guard !command.isEmpty, let reply = replies[command] ?? combined(command) ?? answer(command) else { return }
         deliver(reply + "\r\r>")
+    }
+
+    /// Zoals een echte auto op CAN: per regelapparaat één bericht met alleen de waarden die het heeft, zo nodig in genummerde delen.
+    private func combined(_ command: String) -> String?? {
+        guard command.hasPrefix("01"), command.count > 4 else { return nil }
+        guard combines else { return "NO DATA" }
+        var parts: [String: String] = [:], order: [String] = []
+        for id in stride(from: 2, to: command.count, by: 2).map({ String(command.dropFirst($0).prefix(2)) }) {
+            // Een vast antwoord op de losse vraag geldt ook hier; `nil` is zwijgen.
+            guard let single = replies["01" + String(id)] ?? answer("01" + String(id)) else { return .some(nil) }
+            for line in OBDReply.lines(single) where line != "NODATA" {
+                guard line.count > 9, line.dropFirst(5).hasPrefix("41" + id), let size = Int(line.dropFirst(3).prefix(2), radix: 16) else { return single }
+                let ecu = String(line.prefix(3))
+                if parts[ecu] == nil { order.append(ecu) }
+                parts[ecu, default: ""] += line.dropFirst(7).prefix(size * 2 - 2)
+            }
+        }
+        guard !order.isEmpty else { return "NO DATA" }
+        return order.map { ecu in Self.frames(ecu, "41" + (parts[ecu] ?? "")).joined(separator: "\r") }.joined(separator: "\r")
+    }
+
+    static func frames(_ ecu: String, _ data: String) -> [String] {
+        let count = data.count / 2
+        guard count > 7 else { return [ecu + String(format: "%02X", count) + data] }
+        var rest = String(data.dropFirst(12)), lines = [ecu + String(format: "1%03X", count) + String(data.prefix(12))], number = 1
+        while !rest.isEmpty {
+            let part = String(rest.prefix(14))
+            lines.append(ecu + "2" + String(format: "%X", number & 15) + part + String(repeating: "0", count: 14 - part.count))
+            (rest, number) = (String(rest.dropFirst(14)), number + 1)
+        }
+        return lines
     }
 
     private func deliver(_ text: String) {

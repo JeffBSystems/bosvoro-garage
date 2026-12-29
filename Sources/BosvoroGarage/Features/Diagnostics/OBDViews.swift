@@ -37,7 +37,7 @@ struct OBDView: View {
         @Bindable var obd = model.obd
         List {
             Section {
-                Label(tr("Beta: not yet proven with a real adapter and car. Check important results with another scanner."), systemImage: "testtube.2").font(.footnote)
+                Label(tr("Beta: first tests with a real adapter and car went well, but not everything has been tested yet. Check important results with another scanner."), systemImage: "testtube.2").font(.footnote)
             }
             if obd.isReconnecting { OBDReconnectingView() } else { switch obd.state {
             case .idle: search
@@ -361,7 +361,7 @@ struct OBDLiveView: View {
         List {
             if obd.isReconnecting { OBDReconnectingView() } else if case .failed(let error) = obd.state { Section { ProblemLabel(error: error) } }
             if let problem = obd.problem { Section { ProblemLabel(error: problem) } }
-            if obd.isLive, !tiles.ids.isEmpty { Section { OBDGauges(readings: obd.readings, ids: tiles.ids) } }
+            if obd.isLive, !tiles.ids.isEmpty { Section { OBDGauges(readings: obd.readings, ids: tiles.ids, state: obd.valueState) } }
             Section {
                 if obd.isSimulated { 
                     WarningCard(text: tr("Simulated adapter. These values do not come from a car."))
@@ -401,7 +401,7 @@ struct OBDLiveView: View {
                 NavigationLink { OBDTilesView(tiles: $tiles, available: available) } label: {
                     LabeledContent(tr("Values"), value: tiles.ids.compactMap { OBDParameter.byId[$0].map { tr(known: $0.name) } }.joined(separator: ", "))
                 }
-            } footer: { Text(tr("Shows up to four values as a Live Activity on the Lock Screen and, with iOS 26, on the CarPlay Dashboard. Live data then goes on while the iPhone is locked. Anyone who sees the screen can read the values. Not yet proven in a real car.") + "\n\n" + tr("The widget Live data shows the same values. iOS decides how often a widget updates, so it always says when they were read. For every second, use the Live Activity.")) }
+            } footer: { Text(tr("Shows up to four values as a Live Activity on the Lock Screen and, with iOS 26, on the CarPlay Dashboard. Live data then goes on while the iPhone is locked. Anyone who sees the screen can read the values. Not yet tested during a whole drive.") + "\n\n" + tr("The widget Live data shows the same values. iOS decides how often a widget updates, so it always says when they were read. For every second, use the Live Activity.")) }
             .disabled(obd.isLive)
             Section(tr("Show")) {
                 if available.isEmpty { Text(tr("This car does not report which values it supports.")).foregroundStyle(.secondary) }
@@ -433,6 +433,9 @@ struct OBDReconnectingView: View {
 /// De gekozen waarden groot, als meters. Een waarde die niet live is, heeft geen cijfer.
 struct OBDGauges: View {
     let readings: [OBDReading], ids: [UInt8]
+    /// Waarom een meter leeg is.
+    var state: (UInt8) -> OBDValueState = { _ in .live }
+    @AppStorage(PreferenceKey.liveSmooth) private var isSmooth = true
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 12)], spacing: 16) {
@@ -442,12 +445,13 @@ struct OBDGauges: View {
                     ZStack {
                         // Alleen een beeld bij het cijfer; er is bewust geen rood gebied.
                         Circle().trim(from: 0, to: 0.75).stroke(Color.secondary.opacity(0.2), style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                        if let level { Circle().trim(from: 0, to: 0.75 * level).stroke(Brand.tint, style: StrokeStyle(lineWidth: 9, lineCap: .round)).animation(Motion.progress, value: level) }
+                        if let level { Circle().trim(from: 0, to: 0.75 * level).stroke(Brand.tint, style: StrokeStyle(lineWidth: 9, lineCap: .round)).animation(isSmooth ? Motion.gauge : nil, value: level) }
                     }
                     .rotationEffect(.degrees(135))
                     .overlay { Text(reading.map { Region.current.units.measured($0.text, $0.unit) } ?? "–").font(.title3.bold().monospacedDigit()).minimumScaleFactor(0.5).multilineTextAlignment(.center).lineLimit(2).padding(16) }
                     .frame(width: 112, height: 112)
                     Text(tr(known: parameter.name)).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+                    if reading == nil { Text(tr(known: state(parameter.id).rawValue)).font(.caption2).foregroundStyle(.orange).lineLimit(1).minimumScaleFactor(0.7) }
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)

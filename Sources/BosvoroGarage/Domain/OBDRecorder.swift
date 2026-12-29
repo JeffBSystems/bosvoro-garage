@@ -34,6 +34,8 @@ final class OBDRecorder {
     private var liveStart = Instant.now, partStart = Instant.now, savedAt = Instant.now, lostAt: Instant?, part = 0
     private var lastSample: [String: Instant] = [:]
     private var window: OBDLiveWindow?
+    /// Alleen van live data, over opnieuw verbinden heen.
+    private var liveTraffic = OBDTraffic(), before = OBDSpeedRecord()
 
     init(history: OBDHistory) { self.history = history }
 
@@ -58,7 +60,10 @@ final class OBDRecorder {
         if let device { history.remember(device: device, adapter: record.adapter, firmware: record.firmware, proto: record.proto, channel: channel) }
     }
 
-    func traffic(_ event: OBDTraffic.Event) { health.add(event) }
+    func traffic(_ event: OBDTraffic.Event) {
+        health.add(event)
+        if live != nil, lostAt == nil { liveTraffic.add(event) }
+    }
     func signal(_ value: Int) { health.signal(value, at: .now) }
 
     /// Alleen het eerste einde telt.
@@ -86,7 +91,7 @@ final class OBDRecorder {
     func startLive(isSimulated: Bool, vehicle: UUID?, adapter: String, at now: Instant = .now) {
         let session = OBDLiveSession(isSimulated: isSimulated, vehicle: vehicle, adapter: isSimulated ? "Simulated adapter" : OBDChannels.publicName(adapter))
         (live, liveStart, partStart, savedAt, lostAt, part, lastSample) = (session, now, now, now, nil, 0, [:])
-        window = nil
+        (window, liveTraffic, before) = (nil, OBDTraffic(), OBDSpeedRecord())
         history.add(session)
     }
 
@@ -114,6 +119,22 @@ final class OBDRecorder {
         }
         if let log { session.logs.append(log) }
         live = session
+        before = session.speed ?? OBDSpeedRecord()
+    }
+
+    /// Wat er in deze meting echt is gehaald. `measured`: sinds dit deel begon, na het verbinden.
+    func speed(_ plan: OBDPollPlan, measured: Duration) {
+        guard live != nil else { return }
+        var speed = before
+        speed.mode = plan.mode.rawValue
+        speed.seconds += measured / .seconds(1)
+        (speed.questions, speed.timeouts, speed.failures, speed.slowest) = (liveTraffic.requests, liveTraffic.timeouts, liveTraffic.failures, liveTraffic.slowest)
+        (speed.average, speed.median, speed.p95) = (liveTraffic.average, liveTraffic.percentile(0.5), liveTraffic.percentile(0.95))
+        (speed.combining, speed.size) = (plan.batching.state.rawValue, plan.batching.size)
+        speed.combined += plan.batching.questions
+        speed.fallbacks += plan.batching.fallbacks
+        speed.slowdowns += plan.throttle.reductions
+        live?.speed = speed
     }
 
     private func change(_ parameter: UInt8, _ ecu: String, _ body: (inout OBDLiveSession.Value) -> Void) {

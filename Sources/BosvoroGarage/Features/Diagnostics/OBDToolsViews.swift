@@ -35,6 +35,27 @@ struct OBDToolsSection: View {
     }
 }
 
+/// Hoe snel live data echt ging: alleen gemeten aantallen.
+struct OBDSpeedSection: View {
+    let session: OBDLiveSession
+
+    var body: some View {
+        if let speed = session.speed {
+            Section {
+                LabeledContent(tr("Mode"), value: tr(known: speed.mode))
+                LabeledContent(tr("Questions per second"), value: rate(speed.questions, speed))
+                LabeledContent(tr("Values per second"), value: rate(session.samples, speed))
+                LabeledContent(tr("Longest time without a value"), value: "\(Format.decimal(session.values.map(\.gap).max() ?? 0, 1)) s")
+                LabeledContent(tr("Combined questions"), value: tr(known: speed.combining))
+                LabeledContent(tr("Back to single questions"), value: "\(speed.fallbacks)")
+                LabeledContent(tr("Slowed down by itself"), value: "\(speed.slowdowns)")
+            } header: { Text(tr("Live data speed")) } footer: { Text(tr("Measured with this car and adapter. A combined question asks for several values at once; the app only uses it if the answers are reliable.")) }
+        }
+    }
+
+    private func rate(_ count: Int, _ speed: OBDSpeedRecord) -> String { speed.perSecond(count).map { Format.decimal($0, 1) } ?? "–" }
+}
+
 private func time(_ seconds: Int) -> String { Duration.seconds(seconds).formatted(.time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond)) }
 private func milliseconds(_ value: Int?) -> String { value.map { "\($0) ms" } ?? "–" }
 @MainActor private var testedVersion: String { "V\(AppModel.appVersion) (OBD2 beta)" }
@@ -57,11 +78,13 @@ struct OBDHealthView: View {
                 Section(tr("Answers")) {
                     LabeledContent(tr("Answer time now"), value: milliseconds(health.current.recentAverage))
                     LabeledContent(tr("Average and slowest"), value: "\(milliseconds(health.all.average)) / \(milliseconds(health.all.average == nil ? nil : health.all.slowest))")
+                    LabeledContent(tr("Median and P95"), value: "\(milliseconds(health.all.percentile(0.5))) / \(milliseconds(health.all.percentile(0.95)))")
                     LabeledContent(tr("Questions"), value: "\(health.all.requests)")
-                    LabeledContent(tr("No answer in time"), value: "\(health.all.timeouts)")
+                    LabeledContent(tr("No answer in time"), value: "\(health.all.timeouts)" + (health.all.timeoutShare.map { " (\(Format.decimal($0, 1))%)" } ?? ""))
                     LabeledContent(tr("Other problems"), value: "\(health.all.failures)")
                     LabeledContent(tr("Checks of the adapter"), value: "\(health.all.checks)")
                 }
+                if let session = obd.liveSession ?? obd.lastSession { OBDSpeedSection(session: session) }
                 Section {
                     LabeledContent(tr("Connection lost"), value: "\(health.lossCount)")
                     LabeledContent(tr("Connected again"), value: "\(health.reconnects)")
@@ -181,8 +204,9 @@ struct OBDSessionView: View {
                     if session.isLogIncomplete { WarningCard(text: tr("The log file of this measurement is not complete.")) }
                     if session.parts > 1 { WarningCard(text: tr("After a lost connection the app could not confirm that it was the same car. The values from before and after are kept apart.")) }
                 }
+                OBDSpeedSection(session: session)
                 ForEach(0..<session.parts, id: \.self) { part in
-                    Section(session.parts > 1 ? tr("Part \(part + 1)") : tr("Values")) { ForEach(session.values.filter { $0.part == part }) { row($0) } }
+                    Section(session.parts > 1 ? tr("Part \(part + 1)") : tr("Values")) { ForEach(session.values.filter { $0.part == part }) { row($0, session) } }
                 }
                 Section {
                     ShareLink(item: ([Brand.name + " " + testedVersion, "\(Brand.product). \(Brand.credit)", ""] + session.report).joined(separator: "\n")) { Label(tr("Share report"), systemImage: "square.and.arrow.up") }
@@ -196,7 +220,7 @@ struct OBDSessionView: View {
         .confirmationDialog(tr("Delete this report?"), isPresented: $confirmDelete, titleVisibility: .visible) { Button(tr("Delete"), role: .destructive) { history.delete(session: id); dismiss() } }
     }
 
-    @ViewBuilder private func row(_ value: OBDLiveSession.Value) -> some View {
+    @ViewBuilder private func row(_ value: OBDLiveSession.Value, _ session: OBDLiveSession) -> some View {
         if let parameter = OBDParameter.byId[value.parameter] {
             let units = Region.current.units
             VStack(alignment: .leading, spacing: 4) {
@@ -205,7 +229,7 @@ struct OBDSessionView: View {
                     if parameter.states.isEmpty { Text(tr("Average \(units.measured(parameter.text(average), parameter.unit))")).font(.subheadline.monospacedDigit()) }
                     Text("\(units.measured(parameter.text(value.low), parameter.unit)) – \(units.measured(parameter.text(value.high), parameter.unit))").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                 } else { Text(tr("No value")).font(.subheadline).foregroundStyle(.secondary) }
-                Text(tr("Module \(value.ecu)") + " · " + tr("\(value.samples) measured, \(value.misses) missed, longest gap \(Format.decimal(value.gap, 1)) s")).font(.caption).foregroundStyle(.secondary)
+                Text(tr("Module \(value.ecu)") + " · " + tr("\(value.samples) measured, \(value.misses) missed, longest gap \(Format.decimal(value.gap, 1)) s") + (session.parts == 1 ? session.speed?.perSecond(value.samples).map { " · " + tr("\(Format.decimal($0, 1)) per second") } ?? "" : "")).font(.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -316,12 +340,13 @@ struct OBDTestView: View {
     var body: some View {
         // Na een nieuwe verbinding staat de vorige uitslag bij de eerdere tests: het kan een andere auto zijn.
         let test = model.hardwareTest, obd = model.obd, run = test.isCurrent ? test.run : nil
-        let canStart = obd.isConnected && !test.isRunning && !obd.isWorking && !obd.isReconnecting && !obd.isLive
+        let obstacle = test.isRunning ? nil : obd.testObstacle, canStart = !test.isRunning && obstacle == nil
         List {
             Section {
                 if obd.isSimulated || run?.isSimulated == true { WarningCard(text: tr("Simulated. This is not a hardware test and proves nothing about a real adapter or car.")) }
                 Text(tr("Park the car, put on the parking brake and stay with it. The test only reads. It never clears fault codes and changes nothing in the car."))
-                if !obd.isConnected, !test.isRunning { Label(tr("Connect the adapter first, on the previous screen."), systemImage: "cable.connector") }
+                if let obstacle { Label(obstacle.text, systemImage: obstacle == .notConnected ? "cable.connector" : "info.circle") }
+                if obstacle == .live { Button(tr("Stop live data"), systemImage: "stop.circle") { Task { await obd.stopLive() } } }
             }
             Section {
                 ForEach(OBDTestRun.Step.allCases.filter(\.isAutomatic)) { row($0, run) }

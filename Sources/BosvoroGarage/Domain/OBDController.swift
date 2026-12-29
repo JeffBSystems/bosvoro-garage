@@ -57,7 +57,20 @@ final class OBDController {
     @ObservationIgnored private var savedOriginal: ScanOriginal?
     /// De gebruiker bevestigde bij deze uitlezing dat het de juiste auto is.
     private(set) var confirmedScan: UUID?
+    /// Wat de schermen zien. Hooguit tien keer per seconde bijgewerkt, zodat tekenen het meten nooit ophoudt.
     private(set) var readings: [OBDReading] = []
+    /// Elke meting, meteen. Het logboek en de telling krijgen ze ook meteen; alleen het scherm wacht even.
+    @ObservationIgnored private var latest: [OBDReading] = []
+    @ObservationIgnored private var publishedAt: ContinuousClock.Instant?
+    @ObservationIgnored private var refreshedAt: ContinuousClock.Instant?
+    /// Gevraagd, maar de auto geeft er nu geen waarde voor.
+    private(set) var withoutValue: Set<UInt8> = []
+    /// Uit de instellingen; geldt vanaf de volgende keer Start.
+    @ObservationIgnored var pollingMode: @MainActor () -> OBDPollingMode = { .balanced }
+    /// Alleen de hardwaretest zet dit, om twee manieren van vragen te vergelijken.
+    @ObservationIgnored var testPolling: OBDPollingMode?
+    @ObservationIgnored private var plan: OBDPollPlan?
+    @ObservationIgnored private var measuredAt = ContinuousClock.now
     private(set) var clearResult: OBDClearResult?
     /// Over live meten, om te tonen: eerst of het logboek nog klopt, dan waarom het meten stopte.
     var liveNotice: String { [logNotice, carNotice, stopNotice].filter { !$0.isEmpty }.joined(separator: " ") }
@@ -75,7 +88,7 @@ final class OBDController {
     private(set) var isReconnecting = false
     /// Welke waarden live zijn gevraagd, ook die de auto niet geeft.
     var liveIds: Set<UInt8> { isLive ? Set((request?.ids ?? []) + (request?.tiles ?? []) + (request?.widget ?? [])) : [] }
-    private struct LiveRequest { let ids: [UInt8], tiles: [UInt8], start: ContinuousClock.Instant; var widget: [UInt8] }
+    private struct LiveRequest { let ids: [UInt8], tiles: [UInt8], start: ContinuousClock.Instant, mode: OBDPollingMode; var widget: [UInt8] }
     @ObservationIgnored private var request: LiveRequest?
     /// Let op de accu van de auto. Hoort bij het hele verzoek, dus een nieuwe verbinding begint niet opnieuw te tellen.
     @ObservationIgnored private var engine = OBDEngineWatch()
@@ -111,7 +124,7 @@ final class OBDController {
         let number: Int, adapter: String
         var vehicle: String
         let isSimulated: Bool
-        var firmware = "", connection = "", live = "", pauses = "", timing: [String] = [], passed: Set<Check> = []
+        var firmware = "", connection = "", silence = "", failure = "", live = "", pauses = "", timing: [String] = [], passed: Set<Check> = []
     }
     private(set) var records: [TestRecord] = []
     var passed: Set<Check> { records.last?.passed ?? [] }
@@ -220,7 +233,7 @@ final class OBDController {
         self.session = session
         (state, adapterName, self.isSimulated, isWorking, self.vehicle) = (.connecting, transport.name, isSimulated, true, vehicle)
         (info, clearResult, problem, isScanStale, logNotice, stopNotice, carNotice) = (nil, nil, nil, scan != nil, "", "", "")
-        if !isReconnecting { readings = [] }
+        if !isReconnecting { (readings, latest) = ([], []) }
         (self.again, drive) = (again, (transport as? OBDSimulator)?.drive)
         startRecord(transport.name)
         let isAgain = isReconnecting
@@ -251,9 +264,10 @@ final class OBDController {
                 info = session.info
                 Diagnostics.record(cause)
                 state = cause.isCancelled ? .idle : .failed(cause)
+                if !cause.isCancelled { updateRecord { $0.failure = "\(cause.code.rawValue) \(cause.detail)" } }
                 recorder.end(cause.isCancelled ? .cancelled : .failed, code: cause.isCancelled ? "" : cause.code.rawValue)
             }
-            updateRecord { $0.firmware = session.info.adapter; $0.connection = transport.summary }
+            updateRecord { $0.firmware = session.info.adapter; $0.connection = transport.summary; $0.silence = session.firstSilence }
             if state != .connected { session.close() }
             (isWorking, step) = (false, "")
         }
@@ -708,7 +722,8 @@ final class OBDController {
         isInBackground = false
         await stopLive()
         (engine, liveCar, pauses, trail, ending) = (OBDEngineWatch(limits: limits), [], OBDPauseWatch(), OBDLiveTrail(), nil)
-        measure(LiveRequest(ids: ids, tiles: tiles, start: .now, widget: widgetIds), isResumed: false)
+        widget?.startCount()
+        measure(LiveRequest(ids: ids, tiles: tiles, start: .now, mode: testPolling ?? pollingMode(), widget: widgetIds), isResumed: false)
         if isLive { trail.add("started, Live Activity \(isOnLockScreen ? "on" : "off")") }
     }
 
@@ -727,11 +742,14 @@ final class OBDController {
         guard !parameters.isEmpty else { return }
         // Toerental en snelheid zijn nodig om de accu te sparen, ook als niemand ze koos. Dan af en toe, en zonder ze te tonen of te bewaren.
         let guards = OBDParameter.all.filter { OBDEngineWatch.needed.contains($0.id) && session.info.supported.contains($0.id) && !parameters.map(\.id).contains($0.id) }
-        let mine = round, start = request.start
+        let mine = round, start = request.start, shown = Set(parameters.map(\.id))
         self.request = request
         ending = nil
         (isLive, problem, logNotice, stopNotice, carNotice) = (true, nil, "", "", "")
         if !isSameCar { readings = [] }
+        (latest, withoutValue, publishedAt, refreshedAt) = (readings, [], nil, nil)
+        plan = OBDPollPlan(parameters, hidden: guards, info: session.info, mode: request.mode, hiddenPause: limits.guardPause, scale: limits.rate)
+        measuredAt = .now
         monitor = OBDLiveMonitor(parameters.map(\.id), start: .now)
         monitor?.proof = limits.proof
         pauses.begin()
@@ -747,10 +765,10 @@ final class OBDController {
         widget?.begin(widgetIds.filter(session.info.supported.contains), isSimulated: isSimulated)
         ticker = Task { [weak self] in
             // Ook als de adapter niets meer zegt, moet een oude waarde zelf verouderen.
-            while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(500)); self?.refresh() }
+            while !Task.isCancelled { try? await Task.sleep(for: self?.isInBackground == true ? .milliseconds(500) : Self.screenPace); self?.show() }
         }
         work = Task {
-            var silent = 0, answeredAt = ContinuousClock.now, guardedAt: ContinuousClock.Instant?
+            var missed = 0, answeredAt = ContinuousClock.now
             do {
                 // Alleen nodig om na een weggevallen verbinding te weten of het nog dezelfde auto is.
                 if !isResumed, again != nil {
@@ -759,42 +777,51 @@ final class OBDController {
                     liveCar = found
                 }
                 while ContinuousClock.now - start < limits.total {
-                    let began = ContinuousClock.now
-                    var answered = false, rpm: Double?, speed: Double?
-                    let isGuarding = !guards.isEmpty && guardedAt.map { began - $0 >= limits.guardPause } ?? true
-                    if isGuarding { guardedAt = began }
-                    for (parameter, isAsked) in (isGuarding ? guards.map { ($0, false) } : []) + parameters.map({ ($0, true) }) {
-                        if !mayGoOn() { ending = ending ?? (.background, ""); work?.cancel() }
-                        try Task.checkCancellation()
-                        let asked = ContinuousClock.now, sample = try await session.read(parameter, isLive: true)
-                        guard round == mine, isLive else { return }
-                        let time = Int((ContinuousClock.now - asked) / .milliseconds(1))
-                        if parameter.id == 0x0C { rpm = sample?.number }
-                        if parameter.id == 0x0D { speed = sample?.number }
-                        guard isAsked else { continue }
-                        if let sample {
-                            answered = true
-                            update(parameter, sample)
-                            recorder.sample(parameter.id, sample)
-                            liveLog?.sample(parameter, sample, milliseconds: time)
-                        } else {
-                            monitor?.miss(parameter.id, at: .now)
-                            recorder.miss(parameter.id, ecu: session.info.source(of: parameter.id))
-                            liveLog?.miss(parameter, milliseconds: time)
-                        }
-                        refresh()
-                    }
-                    monitor?.cycle = ContinuousClock.now - began
-                    // Bij het starten van de motor, start-stop of een drukke auto komt er even niets. Pas na lange tijd is dat het einde.
-                    if answered { (silent, answeredAt) = (0, .now) } else { silent += 1 }
-                    if isCarSilent != (silent >= 3) { isCarSilent = silent >= 3; trail.add(isCarSilent ? "car does not answer" : "car answers again") }
+                    if !mayGoOn() { ending = ending ?? (.background, ""); work?.cancel() }
+                    try Task.checkCancellation()
                     extend()
-                    if silent >= 3, ContinuousClock.now - answeredAt >= limits.silence { throw GarageError("The adapter works, but the car does not answer.", .obdCarSilent, detail: "live data") }
-                    if engine.isOffTooLong(rpm: rpm, speed: speed, at: .now) { stopNotice = tr("Stopped because the engine has been off for ten minutes, to spare the car battery."); trail.add("stopped, engine off"); ending = (.engineOff, ""); break }
                     if engine.isBlindTooLong(at: .now) { stopNotice = blindNotice; trail.add("stopped, not known whether the car is in use"); ending = (.unknownUse, ""); break }
-                    // Vaker dan tien rondes per seconde kost alleen stroom. Op de achtergrond is twee genoeg: het toegangsscherm ververst hooguit eens per seconde, en iOS stopt apps die daar te hard werken.
-                    let pace = Duration.milliseconds(isInBackground ? 500 : 100)
-                    try await Task.sleep(for: answered ? max(.zero, pace - (ContinuousClock.now - began)) : silent < 3 ? .milliseconds(300) : silent < 15 ? .seconds(1) : .seconds(3))
+                    plan?.isInBackground = isInBackground
+                    let asked = ContinuousClock.now
+                    guard let step = plan?.next(at: asked, isKnown: session.isKnown) else { return }
+                    // Nog niets aan de beurt. Kort, zodat stoppen en naar de achtergrond gaan meteen worden gemerkt.
+                    guard case .ask(let ids) = step else { if case .wait(let pause) = step { try await Task.sleep(for: pause) }; continue }
+
+                    // Precies één vraag tegelijk. Het volgende verzoek gaat pas weg als dit antwoord er is.
+                    let chosen = ids.compactMap { OBDParameter.byId[$0] }
+                    var found: [UInt8: OBDSample] = [:], isBroken = false
+                    if chosen.count == 1 { found[ids[0]] = try await session.read(chosen[0], isLive: true) } else { (found, isBroken) = try await session.readCombined(chosen) }
+                    guard round == mine, isLive else { return }
+                    let now = ContinuousClock.now, time = Int((now - asked) / .milliseconds(1))
+                    let slowdowns = plan?.throttle.reductions ?? 0, wasOn = plan?.batching.isOn == true
+                    plan?.finish(ids, found: Set(found.keys), isBroken: isBroken, milliseconds: session.hasFailed ? nil : time, asked: asked, at: now)
+                    if plan?.throttle.reductions ?? 0 > slowdowns { trail.add("asking less often, the connection is slow or unstable") }
+                    if wasOn, plan?.batching.isOn == false { trail.add("combined questions turned off, not reliable here") }
+                    monitor?.intervals = plan?.intervals ?? [:]
+
+                    let before = missed / parameters.count
+                    for parameter in chosen where shown.contains(parameter.id) {
+                        if let sample = found[parameter.id] {
+                            (missed, answeredAt) = (0, now)
+                            update(parameter, sample, at: now)
+                            recorder.sample(parameter.id, sample, at: now)
+                            liveLog?.sample(parameter, sample, milliseconds: time, at: now)
+                        } else if chosen.count == 1 {
+                            // Uit een combinatie weggebleven is nog geen gemis; die waarde wordt meteen los gevraagd.
+                            missed += 1
+                            monitor?.miss(parameter.id, at: now)
+                            recorder.miss(parameter.id, ecu: session.info.source(of: parameter.id))
+                            liveLog?.miss(parameter, milliseconds: time, at: now)
+                        }
+                    }
+                    show()
+                    if ids.contains(where: OBDEngineWatch.needed.contains), engine.isOffTooLong(rpm: found[0x0C]?.number, speed: found[0x0D]?.number, at: now) { stopNotice = tr("Stopped because the engine has been off for ten minutes, to spare the car battery."); trail.add("stopped, engine off"); ending = (.engineOff, ""); break }
+                    // Bij het starten van de motor, start-stop of een drukke auto komt er even niets. Pas na lange tijd is dat het einde.
+                    // Zoveel keer achter elkaar gaf geen enkele gekozen waarde iets.
+                    let silent = missed / parameters.count
+                    if isCarSilent != (silent >= 3) { isCarSilent = silent >= 3; trail.add(isCarSilent ? "car does not answer" : "car answers again") }
+                    if silent >= 3, now - answeredAt >= limits.silence { throw GarageError("The adapter works, but the car does not answer.", .obdCarSilent, detail: "live data") }
+                    if silent > before { try await Task.sleep(for: silent < 3 ? .milliseconds(300) : silent < 15 ? .seconds(1) : .seconds(3)) }
                 }
                 if round == mine, ContinuousClock.now - start >= limits.total { stopNotice = Self.totalNotice; trail.add("stopped, eight hours"); ending = (.timeLimit, "") }
             } catch {
@@ -855,6 +882,7 @@ final class OBDController {
         // iOS kan de app onderweg hebben stilgezet: eerst controleren vóór de volgende vraag.
         if wasInBackground { session?.line.markUncertain(); wasInBackground = false }
         for index in readings.indices { readings[index].isFresh = false }
+        (latest, plan, withoutValue) = (readings, nil, [])
         monitor = nil
         // Blijft staan tijdens opnieuw verbinden, maar zonder cijfers.
         if isReconnecting, isOnLockScreen, let board, display?.update(board.state(readings)) != true { displayGone() }
@@ -868,13 +896,38 @@ final class OBDController {
         liveLogs = logFolder.map(OBDLiveLog.files) ?? []
     }
 
-    private func update(_ parameter: OBDParameter, _ sample: OBDSample) {
-        monitor?.record(parameter.id, at: .now)
+    private func update(_ parameter: OBDParameter, _ sample: OBDSample, at now: ContinuousClock.Instant) {
+        monitor?.record(parameter.id, at: now)
         // Laagste en hoogste alleen van hetzelfde regelapparaat.
-        let old = readings.first { $0.id == parameter.id && $0.ecu == sample.ecu }
+        let old = latest.first { $0.id == parameter.id && $0.ecu == sample.ecu }
         let reading = OBDReading(id: parameter.id, name: parameter.name, unit: parameter.unit, text: parameter.text(sample.number), number: sample.number, date: Date(),
                                  low: min(old?.low ?? sample.number, sample.number), high: max(old?.high ?? sample.number, sample.number), ecu: sample.ecu, perSecond: monitor?.perSecond(parameter.id))
-        if let index = readings.firstIndex(where: { $0.id == parameter.id }) { readings[index] = reading } else { readings.append(reading) }
+        if let index = latest.firstIndex(where: { $0.id == parameter.id }) { latest[index] = reading } else { latest.append(reading) }
+    }
+
+    /// Zo vaak mag het scherm veranderen, hoe snel er ook wordt gemeten.
+    private static let screenPace = Duration.milliseconds(100)
+
+    /// Na elke meting en van de klok: geeft door wat er nieuw is, maar niet vaker dan nodig.
+    private func show() {
+        let now = ContinuousClock.now
+        if refreshedAt.map({ now - $0 >= .milliseconds(500) }) ?? true { refresh() } else if publishedAt.map({ now - $0 >= Self.screenPace }) ?? true { publish(now) }
+    }
+
+    private func publish(_ now: ContinuousClock.Instant) {
+        guard let monitor else { return }
+        for index in latest.indices { latest[index].isFresh = monitor.isFresh(latest[index].id, at: now) }
+        publishedAt = now
+        if readings != latest { readings = latest }
+        let missing = Set(monitor.tracks.filter { $0.value.misses >= 2 }.keys)
+        if withoutValue != missing { withoutValue = missing }
+    }
+
+    /// Waarom een waarde er wel of niet staat, voor de meters.
+    func valueState(_ id: UInt8) -> OBDValueState {
+        if info?.supported.contains(id) == false { return .unsupported }
+        if let reading = readings.first(where: { $0.id == id }) { return isLive && reading.isFresh ? .live : .stale }
+        return withoutValue.contains(id) ? .noValue : .waiting
     }
 
     /// Meteen, niet pas bij het stoppen: wie doorrijdt, moet weten dat er niets meer wordt vastgelegd. Meten gaat gewoon door.
@@ -886,14 +939,13 @@ final class OBDController {
         noticeLogFailure()
         guard monitor != nil else { return }
         let now = ContinuousClock.now
+        refreshedAt = now
         if pauses.beat(now) { updateRecord { $0.pauses = pauses.summary }; trail.add("paused by iOS"); recorder.paused(pauses) }
         recorder.tick(at: now)
         monitor?.update(now)
+        if let plan { recorder.speed(plan, measured: now - measuredAt) }
         guard let monitor else { return }
-        for index in readings.indices {
-            let fresh = monitor.isFresh(readings[index].id, at: now)
-            if readings[index].isFresh != fresh { readings[index].isFresh = fresh }
-        }
+        publish(now)
         showOnLockScreen()
         widget?.show(readings, at: now, isInBackground: isInBackground)
         if monitor.isProven(at: now) { pass(.live) }
@@ -960,15 +1012,18 @@ final class OBDController {
         if health.attempts > 0 { lines += [""] + health.report(at: .now) }
         if let availability { lines += [""] + availability.report }
         if let session = lastSession { lines += [""] + (liveContext == testContext ? [] : ["The live data below is from an earlier connection, maybe with another car"]) + session.report }
-        if !trail.lines.isEmpty { lines += ["", "Live data events"] + trail.lines }
+        if !trail.lines.isEmpty { lines += ["", "Live data events"] + trail.lines + [widget?.summary].compactMap { $0 } }
         lines += ["", "Last commands"] + log.map { "\(String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), $0.second)) s: \($0.command) → \($0.reply) (\($0.milliseconds) ms)" }
         if records.count > 1 { lines += ["", "Earlier connections, each judged on its own"] + records.dropLast().reversed().flatMap { [""] + Self.text($0) } }
         return lines.joined(separator: "\n")
     }
 
     private static func text(_ record: TestRecord) -> [String] {
-        ["Connection \(record.number), \(record.vehicle)", "Adapter: \(record.adapter)", "Firmware: \(record.firmware.isEmpty ? "unknown" : record.firmware)", "Connection type: \(record.connection)"]
-            + (record.live.isEmpty ? [] : ["Live data: \(record.live)"] + (record.pauses.isEmpty ? [] : [record.pauses]) + record.timing) + Check.allCases.map { "[\(record.passed.contains($0) ? "x" : " ")] \($0.rawValue)" }
+        var lines = ["Connection \(record.number), \(record.vehicle)", "Adapter: \(record.adapter)", "Firmware: \(record.firmware.isEmpty ? "unknown" : record.firmware)", "Connection type: \(record.connection)"]
+        if !record.silence.isEmpty { lines.append("The car did not answer at first (\(record.silence)) and was asked once more") }
+        if !record.failure.isEmpty { lines.append("Not connected: \(record.failure)") }
+        if !record.live.isEmpty { lines += ["Live data: \(record.live)"] + (record.pauses.isEmpty ? [] : [record.pauses]) + record.timing }
+        return lines + Check.allCases.map { "[\(record.passed.contains($0) ? "x" : " ")] \($0.rawValue)" }
     }
 }
 
@@ -987,6 +1042,8 @@ struct OBDLiveLimits: Equatable, Sendable {
     var check = Duration.seconds(1)
     /// Zo vaak wordt naar toerental en snelheid gevraagd als die niet zijn gekozen.
     var guardPause = Duration.seconds(5)
+    /// Keer het gewenste tempo; alleen in tests anders dan één.
+    var rate = 1.0
     /// Zolang moet elke waarde onafgebroken binnenkomen voordat live meten als bewezen geldt.
     var proof = OBDLiveMonitor.requiredTime
 }

@@ -26,7 +26,10 @@ struct OBDLiveMonitor {
     private(set) var steadySince: Instant?
     /// Eén ronde langs alle waarden. Bij veel waarden of een trage auto mag een meting iets ouder zijn, maar nooit ouder dan vijftien seconden.
     var cycle = Duration.zero
-    var maxAge: Duration { min(.seconds(15), max(.seconds(5), cycle * 2.5)) }
+    var maxAge: Duration { Self.age(cycle) }
+    /// Niet elke waarde komt even vaak; wat zelden wordt gevraagd, mag iets ouder zijn. Ook dan nooit ouder dan vijftien seconden.
+    var intervals: [UInt8: Duration] = [:]
+    private static func age(_ interval: Duration) -> Duration { min(.seconds(15), max(.seconds(5), interval * 2.5)) }
 
     init(_ ids: [UInt8], start: Instant) {
         self.start = start
@@ -64,7 +67,7 @@ struct OBDLiveMonitor {
     /// Eén gemist antwoord kan toeval zijn; twee achter elkaar, of een te oude meting, is niet meer live.
     func isFresh(_ id: UInt8, at now: Instant) -> Bool {
         guard let track = tracks[id], let last = track.last else { return false }
-        return track.misses < 2 && now - last <= maxAge
+        return track.misses < 2 && now - last <= (intervals[id].map(Self.age) ?? maxAge)
     }
 
     func perSecond(_ id: UInt8) -> Double? {
