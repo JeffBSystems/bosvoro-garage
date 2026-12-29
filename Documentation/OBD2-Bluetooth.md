@@ -267,10 +267,11 @@ The same day, adapter, iPhone and car, with 26 values in the mode *Performance*,
 | Combined questions | 5790 asked, never back to single questions, never slowed down |
 | Background | Three times, of 83, 40 and 292 seconds, with the Live Activity on. Measuring went on, and iOS did not report a pause |
 | Longest time without a value | 5.1 seconds while connected |
-| End | The Bluetooth connection was lost (`BG-OBD-003`) while the app was in the background. The app tried again, and stopped after ten seconds because the Live Activity was gone, as intended. Why the connection was lost is not in the report |
-| Widget | iOS was asked 79 times to draw it, of which 3 in the background |
+| End | The Bluetooth connection was lost (`BG-OBD-003`) while the app was in the background. The app tried again, and stopped after ten seconds because the Live Activity was gone, as intended. The owner confirms that the car was parked at that moment |
+| Widget | iOS was asked 79 times to draw it, of which 3 in the background. The owner reports that the widgets in CarPlay are slow |
+| Live Activity | Works well, as reported by the owner |
 
-An earlier session of 473 seconds, on the same connection list, also worked; its end is not in this report. Not checked: whether the values on the Lock Screen and in CarPlay kept changing for the driver, and whether they were equal to the dashboard. Only a passenger should do that while driving.
+An earlier session of 473 seconds, on the same connection list, also worked; its end is not in this report. Not checked: whether the values were equal to the dashboard. Only a passenger should do that while driving.
 
 ## From beta to final
 
