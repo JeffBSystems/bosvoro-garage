@@ -148,6 +148,7 @@ final class Startup {
             try regions.use(currencyOf: store)
             let model = try AppModel(store: store, template: InspectionTemplate.bundled()) { try regions.use(currencyOf: store) }
             model.obd.isAllowed = { consent.isScannerOn }
+            model.obd.isInSafeMode = { consent.isSafeModeOn }
             return .ready(model)
         } catch {
             let problem = GarageError.from(error, "Start the app")

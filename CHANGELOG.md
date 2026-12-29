@@ -2,6 +2,15 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.14
+
+- **Safe mode for the OBD2 scanner (Beta):** the scanner only reads, and fault codes cannot be cleared. It is **on by default**, also after this update
+- **Turning it off:** in **Settings > OBD2 scanner**. The app asks twice, and also for Face ID, Touch ID or your passcode if the app lock is on. If you cancel or are not recognized, safe mode stays on
+- **Turning it on** works right away. It also turns on again when you turn off the scanner or erase all data
+- With safe mode off, all the earlier checks before clearing stay
+
+Your data stays as it is.
+
 ## V1.5.13
 
 - **Regenerate PDF:** after you create a PDF, the same list has a **Regenerate PDF** button. Change the settings, such as the language, photos or private details, and make it again without closing the screen. This works for every report: inspections, maintenance, the sales dossier, costs, mileage, parts, tools and the others

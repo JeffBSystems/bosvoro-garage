@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.14", headline: "Safe mode for the OBD2 scanner.", items: [
+            new("lock.shield", "Safe mode (Beta)", "The scanner only reads, and fault codes cannot be cleared. Safe mode is on by default, also after this update. Turn it off in Settings > OBD2 scanner: the app asks twice, and for Face ID if the app lock is on."),
+        ]),
         ReleaseNote(version: "V1.5.13", headline: "Make a PDF again with other settings.", items: [
             improved("arrow.clockwise", "Regenerate a PDF", "After you create a PDF, change the settings in the same list and tap Regenerate PDF. It works for every report. A PDF with the old settings can no longer be shared by mistake from that list."),
         ]),

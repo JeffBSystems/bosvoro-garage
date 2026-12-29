@@ -23,8 +23,14 @@ The scanner is off by default. First open **Settings > OBD2 scanner (Beta)**, re
 2. Open **Workshop > OBD2 scanner (Beta)**, which needs no vehicle, or a vehicle and then **Read car with OBD2 adapter (Beta)**. Search. While Bluetooth is off, restarting or not allowed, the search button is grey and the reason is next to it. This follows Bluetooth itself and not airplane mode, because Bluetooth can be on then. Opening the screen never asks for permission; the first search does. If Bluetooth is not ready within ten seconds, the search ends with a message; the time that iOS asks for permission does not count. A restart of Bluetooth empties the list
 3. Choose the adapter, then **Read the car**.
 4. Check the car. If the vehicle identification number differs from the stored one, saving and clearing are blocked until you open the right vehicle or correct the number. If the car gives no number, you confirm it yourself.
-5. Save the result with the car. Only then can fault codes be cleared, with the engine off and the ignition on.
+5. Save the result with the car. Only then, and only with [safe mode](#safe-mode) off, can fault codes be cleared, with the engine off and the ignition on.
 6. Just before clearing, the app reads the stored and pending codes once more. If they are not exactly the saved ones, nothing is cleared: the new scan is shown, and has to be saved and confirmed again. You can stop until the command itself is sent.
+
+## Safe mode
+
+On by default since V1.5.14: the scanner only reads, also with the simulated adapter. `OBDController.clearCodes` refuses before anything else happens, with `BG-OBD-021`, so this does not depend on the button.
+
+Turn it off in **Settings > OBD2 scanner**. The app asks twice. If the app lock is on, iOS also asks for Face ID, Touch ID or the passcode; any other outcome than a clear yes leaves safe mode on. It stays off until you turn it on, turn off the scanner or erase all data. It cannot be changed while fault codes are being cleared. The choice belongs to the iPhone and is not in a backup.
 
 ## What it does and does not do
 
@@ -144,7 +150,7 @@ Parked:
 4. Open **Hardware test** and tap **Run these checks**. It takes a few minutes and only reads. Share the test report, also if steps failed
 5. Do the four steps of **Together with you**, one at a time. Leave *Stops when the engine is off* for last: it takes ten minutes and uses a little of the car battery
 6. Look at **Connection health** during live data, and note the updates per second with only RPM and with the standard values
-7. Do not clear anything during this first test
+7. Leave safe mode on, and do not clear anything during this first test
 
 Driving:
 
@@ -172,7 +178,8 @@ Do these on the iPhone with the real adapter. The **Hardware test** does many of
 - [ ] Fault codes read, and equal to those of another scanner or app
 - [ ] Values read
 - [ ] Live data for 30 seconds
-- [ ] Fault codes cleared and checked (only when there is a code that may be cleared)
+- [ ] With safe mode on, clearing is not possible
+- [ ] Fault codes cleared and checked (with safe mode off, and only when there is a code that may be cleared)
 - [ ] The list of values is plausible: coolant temperature, RPM equal to the dashboard
 - [ ] Pull out the adapter during live data: a clear message, no frozen values
 - [ ] Switch Bluetooth off during a connection: a clear message, and connecting works again afterwards

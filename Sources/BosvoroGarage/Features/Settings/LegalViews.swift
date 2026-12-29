@@ -108,6 +108,8 @@ struct ScannerConsentView: View {
     @Environment(LegalConsent.self) private var consent
     @State private var accepted: Set<Int> = []
     @State private var switchOff = ScannerTurnOff()
+    @State private var safeOff = SafeModeTurnOff()
+    @AppStorage(PreferenceKey.lockEnabled) private var lockEnabled = false
 
     var body: some View {
         List {
@@ -122,6 +124,7 @@ struct ScannerConsentView: View {
                         } message: { Text(tr("The adapter is disconnected and live data stops. Saved scans, reports and known adapters stay. To turn the scanner on again, you have to accept the conditions again.")) }
                 }
             } footer: { Text(consent.isScannerOn ? tr("You accepted the conditions below. Turning the scanner off also disconnects the adapter; saved scans stay.") : tr("The scanner is off until you accept every condition below. The rest of the app works without it.")) }
+            if consent.isScannerOn { safeMode }
             Section { NavigationLink { LegalPage(kind: .scanner) } label: { Label(tr("OBD2 scanner terms"), systemImage: "exclamationmark.shield") } } footer: { Text(tr("Read these first. They apply during the beta and after it.")) }
             Section(tr("Conditions")) {
                 ForEach(Array(Legal.scanner.enumerated()), id: \.offset) { index, condition in
@@ -141,6 +144,35 @@ struct ScannerConsentView: View {
         }
         .navigationTitle(tr("OBD2 scanner"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Aanzetten kan altijd meteen; uitzetten vraagt twee keer en, met appvergrendeling, ook Face ID.
+    private var safeMode: some View {
+        Section {
+            Toggle(isOn: Binding(get: { consent.isSafeModeOn }, set: { if $0 { consent.turnOnSafeMode() } else { safeOff.ask(consent, model.obd) } })) {
+                Label(tr("Safe mode"), systemImage: consent.isSafeModeOn ? "lock.shield" : "shield.slash")
+            }
+            .disabled(model.obd.isClearing || safeOff.isChecking)
+            .alert(tr("Turn off safe mode?"), isPresented: $safeOff.isAskingFirst) {
+                Button(tr("Cancel"), role: .cancel) { safeOff.cancel() }
+                Button(tr("Continue"), role: .destructive) { Task { await safeOff.confirmFirst() } }
+            } message: { Text(tr("The app can then clear fault codes in your car. Clearing repairs nothing and erases information that a garage may need.")) }
+            if let message = safeOff.message { Text(message).font(.footnote).foregroundStyle(.orange) }
+        } footer: {
+            Text(consent.isSafeModeOn ? tr("The scanner only reads. Clearing fault codes is not possible.") : tr("Safe mode is off. Fault codes can be cleared after saving the scan and confirming."))
+                // Aan een ander onderdeel dan de eerste vraag: twee vensters op één plek toont iOS niet altijd.
+                .alert(tr("Are you sure?"), isPresented: $safeOff.isAskingSecond) {
+                    Button(tr("Cancel"), role: .cancel) { safeOff.cancel() }
+                    Button(tr("Turn off safe mode"), role: .destructive) { Task { await safeOff.confirmSecond(consent, model.obd, authenticate: lockEnabled ? owner : nil) } }
+                } message: { Text(tr("Clearing cannot be undone. Safe mode stays off until you turn it on again.")) }
+        }
+    }
+
+    private func owner() async -> String? {
+        switch await LockController.authenticate(reason: tr("Confirm to turn off safe mode")) {
+        case .success: nil
+        case .failure(let error): error.text
+        }
     }
 }
 

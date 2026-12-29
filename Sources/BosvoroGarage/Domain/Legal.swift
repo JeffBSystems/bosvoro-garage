@@ -81,19 +81,27 @@ enum Legal {
 /// Wat op dit toestel is geaccepteerd. Hoort bij het toestel en de gebruiker, en zit daarom niet in een back-up.
 @MainActor @Observable
 final class LegalConsent {
-    static let termsKey = "legal.terms", scannerKey = "legal.scanner"
+    static let termsKey = "legal.terms", scannerKey = "legal.scanner", unsafeKey = "obd.safe.mode.off"
     @ObservationIgnored private let defaults: UserDefaults
     private var terms: Int
     private var scanner: Int
+    /// Bewaard als "uit", zodat veilige modus zonder instelling altijd aan staat.
+    private var isUnsafe: Bool
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        (terms, scanner) = (defaults.integer(forKey: Self.termsKey), defaults.integer(forKey: Self.scannerKey))
+        (terms, scanner, isUnsafe) = (defaults.integer(forKey: Self.termsKey), defaults.integer(forKey: Self.scannerKey), defaults.bool(forKey: Self.unsafeKey))
     }
 
     var hasAcceptedTerms: Bool { terms == Legal.termsVersion }
     /// Standaard uit. Bij nieuwe voorwaarden gaat de scanner weer uit tot die zijn geaccepteerd.
     var isScannerOn: Bool { hasAcceptedTerms && scanner == Legal.scannerVersion }
+
+    /// Standaard aan: de scanner leest dan alleen en kan geen foutcodes wissen.
+    var isSafeModeOn: Bool { !isUnsafe }
+    func turnOnSafeMode() { isUnsafe = false; defaults.removeObject(forKey: Self.unsafeKey) }
+    /// Alleen via `SafeModeTurnOff`, dat twee keer vraagt.
+    func turnOffSafeMode() { guard isScannerOn else { return }; isUnsafe = true; defaults.set(true, forKey: Self.unsafeKey) }
 
     func acceptTerms() { terms = Legal.termsVersion; defaults.set(terms, forKey: Self.termsKey) }
 
@@ -107,7 +115,8 @@ final class LegalConsent {
         return true
     }
 
-    func turnOffScanner() { scanner = 0; defaults.removeObject(forKey: Self.scannerKey) }
+    /// Wie de scanner later weer aanzet, begint in veilige modus.
+    func turnOffScanner() { scanner = 0; defaults.removeObject(forKey: Self.scannerKey); turnOnSafeMode() }
 
     /// Na het wissen van alle gegevens begint de app als nieuw.
     func reset() { turnOffScanner(); terms = 0; defaults.removeObject(forKey: Self.termsKey) }

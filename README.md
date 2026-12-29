@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>V1.5.13</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.5.14</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -84,7 +84,8 @@
 | **Hardware test** | See step by step what works with your adapter and car; it only reads *(beta, not yet tried with a real adapter)* |
 | **Connection and reports** | Connection health, which values your car really gives, a report after live data, the connection history and known adapters *(beta)* |
 | **Lock Screen and CarPlay** | Up to four live values of your choice as a Live Activity, also while the app is in the background, only to look at *(beta, not yet proven in a car)* |
-| **Clearing** | Only after saving and a confirmation, with the engine off and the car standing still *(beta)* |
+| **Safe mode** | On by default: the scanner only reads, and fault codes cannot be cleared. Turning it off asks twice, and for Face ID if the app lock is on *(beta)* |
+| **Clearing** | Only with safe mode off, after saving and a confirmation, with the engine off and the car standing still *(beta)* |
 
 The OBD2 scanner is **off by default**. You turn it on under **Settings > OBD2 scanner**, after accepting its [conditions](#terms-and-liability).
 

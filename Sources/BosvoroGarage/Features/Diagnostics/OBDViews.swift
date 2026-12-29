@@ -230,7 +230,8 @@ struct OBDView: View {
         if obd.isConnected, !scan.faults.isEmpty {
             Section {
                 Button(tr("Clear fault codes…"), systemImage: "eraser", role: .destructive) { confirmClear = true }.disabled(!obd.canClear)
-            } footer: { Text(!scan.hasReadCodes ? OBDSession.incomplete(scan).message : obd.isScanStale ? tr("Read the car again and save the new scan first.") : scan.hasConflictingVIN ? tr("Not possible: the modules of this car report different vehicle identification numbers.") : obd.isSimulated || obd.savedSession != nil ? tr("Switch the engine off and leave the ignition on first. The app checks this, and that it is still the same car, before it sends anything.") : vehicle == nil ? tr("Choose the vehicle and save the result first.") : tr("Save the result first. After clearing, the codes can no longer be read from the car.")) }
+                if obd.isInSafeMode() { NavigationLink { ScannerConsentView() } label: { Label(tr("Safe mode"), systemImage: "lock.shield") } }
+            } footer: { Text(obd.isInSafeMode() ? tr("Safe mode is on, so the app only reads. You can turn it off in Settings > OBD2 scanner.") : !scan.hasReadCodes ? OBDSession.incomplete(scan).message : obd.isScanStale ? tr("Read the car again and save the new scan first.") : scan.hasConflictingVIN ? tr("Not possible: the modules of this car report different vehicle identification numbers.") : obd.isSimulated || obd.savedSession != nil ? tr("Switch the engine off and leave the ignition on first. The app checks this, and that it is still the same car, before it sends anything.") : vehicle == nil ? tr("Choose the vehicle and save the result first.") : tr("Save the result first. After clearing, the codes can no longer be read from the car.")) }
         }
     }
 

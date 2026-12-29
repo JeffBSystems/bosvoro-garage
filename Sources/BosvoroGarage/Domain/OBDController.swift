@@ -42,6 +42,8 @@ final class OBDController {
     private(set) var isSimulated = false
     /// Staat de scanner aan en zijn de voorwaarden geaccepteerd? De app vult dit in; zonder akkoord komt er nooit een verbinding, ook niet via een andere weg dan het scherm.
     @ObservationIgnored var isAllowed: @MainActor () -> Bool = { true }
+    /// In veilige modus leest de scanner alleen. De app koppelt dit aan de instelling.
+    @ObservationIgnored var isInSafeMode: @MainActor () -> Bool = { false }
     /// De auto in de app waarvoor deze verbinding is gemaakt. Bewaren en wissen kan alleen daarvoor, welk scherm er ook open is.
     private(set) var vehicle: UUID?
     private(set) var scan: OBDScan?
@@ -194,7 +196,7 @@ final class OBDController {
     var isConnected: Bool { state == .connected }
     var hasUnsavedScan: Bool { scan != nil && savedSession == nil && !isSimulated }
     /// Eerst bewaren, dan pas wissen: na het wissen zijn de codes in de auto weg. `clearCodes` controleert alles nog eens, ook in de database.
-    var canClear: Bool { isConnected && !isUnderTest && !isWorking && !isLive && !isScanStale && scan?.hasReadCodes == true && scan?.faults.isEmpty == false && scan?.hasConflictingVIN == false && (savedSession != nil || isSimulated) }
+    var canClear: Bool { !isInSafeMode() && isConnected && !isUnderTest && !isWorking && !isLive && !isScanStale && scan?.hasReadCodes == true && scan?.faults.isEmpty == false && scan?.hasConflictingVIN == false && (savedSession != nil || isSimulated) }
 
     // MARK: Verbinden
 
@@ -659,6 +661,8 @@ final class OBDController {
 
     /// Zonder database alleen voor de nagebootste adapter.
     func clearCodes(in store: GarageStore? = nil) async {
+        // Vóór al het andere, ook als een scherm de knop toch zou tonen.
+        if isInSafeMode() { return problem = GarageError("Safe mode is on. Nothing was cleared.", .obdSafeMode, dataState: .unchanged) }
         if scan?.hasConflictingVIN == true, isConnected { return problem = OBDSession.conflictingVIN }
         // Ook zonder knop: wat niet is gelezen, mag niet ongemerkt verdwijnen.
         if let scan, isConnected, !isWorking, !scan.hasReadCodes { return problem = OBDSession.incomplete(scan) }
