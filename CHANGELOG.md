@@ -2,6 +2,14 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.13
+
+- **Regenerate PDF:** after you create a PDF, the same list has a **Regenerate PDF** button. Change the settings, such as the language, photos or private details, and make it again without closing the screen. This works for every report: inspections, maintenance, the sales dossier, costs, mileage, parts, tools and the others
+- After a change, **View PDF** and **Share or save PDF** come back when the new PDF is ready, so you do not share one with the old settings by mistake
+- If making it again fails and the settings are the same, the PDF you had stays
+
+Your data stays as it is.
+
 ## V1.5.12
 
 - **Restore a full backup:** a photo or document that is missing in the backup stays missing. Before, another file on the iPhone with the same name could end up with the restored record ([#104](https://github.com/JeffBSystems/bosvoro-garage/issues/104))

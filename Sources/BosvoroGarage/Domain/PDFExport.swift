@@ -22,3 +22,16 @@ enum PDFExport {
         guard rename(made.path, target.path) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
     }
 }
+
+/// De PDF van één rapportvenster. Na een eerste PDF blijft het venster open om hem met andere instellingen opnieuw te maken.
+struct MadePDF: Equatable {
+    /// Alleen een PDF die bij de gekozen instellingen hoort; een oudere kan privégegevens bevatten die nu uit staan.
+    private(set) var file: URL?
+    private(set) var wasMade = false
+
+    /// Er was al een PDF, maar de instellingen zijn daarna veranderd.
+    var isOutdated: Bool { wasMade && file == nil }
+
+    mutating func finished(_ url: URL) { file = url; wasMade = true }
+    mutating func settingsChanged() { file = nil }
+}

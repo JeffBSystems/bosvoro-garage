@@ -200,4 +200,29 @@ final class ReportAndMileageRegressionTests: StoreTestCase {
         for view in views { XCTAssertFalse(try source(view).contains("temporaryDirectory"), "\(view): de naam alleen is niet uniek") }
         XCTAssertFalse(try source("Services/PDFRenderer.swift").contains("removeItem(at: url)"), "het oude bestand gaat pas weg als het nieuwe er staat")
     }
+
+    // MARK: Opnieuw maken met andere instellingen
+
+    func testAPDFIsOnlyOfferedWithTheSettingsItWasMadeWith() {
+        let first = file("een.pdf"), second = file("twee.pdf")
+        var pdf = MadePDF()
+        XCTAssertNil(pdf.file); XCTAssertFalse(pdf.wasMade); XCTAssertFalse(pdf.isOutdated)
+        pdf.settingsChanged(); XCTAssertFalse(pdf.isOutdated, "er was nog geen PDF")
+        pdf.finished(first)
+        XCTAssertEqual(pdf.file, first); XCTAssertTrue(pdf.wasMade); XCTAssertFalse(pdf.isOutdated)
+        pdf.settingsChanged()
+        XCTAssertNil(pdf.file, "de oude kan privégegevens bevatten die nu uit staan"); XCTAssertTrue(pdf.wasMade); XCTAssertTrue(pdf.isOutdated)
+        pdf.finished(second)
+        XCTAssertEqual(pdf.file, second); XCTAssertFalse(pdf.isOutdated)
+    }
+
+    /// Elk rapport gebruikt hetzelfde onderdeel, dus overal staat de knop om opnieuw te maken.
+    func testEveryReportCanBeMadeAgain() throws {
+        for view in ["Features/Inspections/ReportView.swift", "Features/Reports/ModuleReportView.swift", "Features/Vehicles/SalesDossierView.swift", "Features/Maintenance/MaintenanceReportView.swift"] {
+            XCTAssertTrue(try source(view).contains("PDFSection(options: "), view)
+        }
+        let section = try source("Components/PDFSection.swift")
+        XCTAssertTrue(section.contains("if pdf.wasMade {\n                    Button(tr(\"Regenerate PDF\")"))
+        XCTAssertTrue(section.contains(".onChange(of: options) { pdf.settingsChanged()"))
+    }
 }

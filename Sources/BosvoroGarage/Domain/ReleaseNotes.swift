@@ -30,6 +30,9 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.13", headline: "Make a PDF again with other settings.", items: [
+            improved("arrow.clockwise", "Regenerate a PDF", "After you create a PDF, change the settings in the same list and tap Regenerate PDF. It works for every report. A PDF with the old settings can no longer be shared by mistake from that list."),
+        ]),
         ReleaseNote(version: "V1.5.12", headline: "Safer backups and complete PDF files.", items: [
             fixed("externaldrive.badge.checkmark", "Restore a backup", "A photo or document that is missing in a backup stays missing. The app never puts another file with the same name in its place."),
             fixed("doc.richtext", "PDF files", "A very long title of planned maintenance is complete, and an attachment always has enough room below its title."),
