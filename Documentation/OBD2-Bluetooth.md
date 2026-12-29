@@ -255,6 +255,23 @@ The same day, adapter, iPhone and car, with V1.5.16 (build 51) in the mode *Perf
 
 The two tests had a different number of values and different moments, so this is not an exact comparison. The hardware test step **Live data speed**, which compares both ways one after the other, is not done yet. Also not done: comparing the values and codes with the dashboard or another scanner, the other modes, a long time locked, unplugging, and clearing.
 
+### First drive, V1.5.16
+
+The same day, adapter, iPhone and car, with 26 values in the mode *Performance*, from the test report of the owner.
+
+| What | Result |
+| --- | --- |
+| Live data | 808 seconds measured while driving, 34,949 samples |
+| Questions | 6207 asked, 6207 answered, 102 ms on average, 127 ms P95. The slowest answer took 3.0 seconds |
+| Speed | 43.2 values per second over the whole drive, with engine speed 4.8 times per second. That includes about seven minutes in the background, where the app asks less often on purpose |
+| Combined questions | 5790 asked, never back to single questions, never slowed down |
+| Background | Three times, of 83, 40 and 292 seconds, with the Live Activity on. Measuring went on, and iOS did not report a pause |
+| Longest time without a value | 5.1 seconds while connected |
+| End | The Bluetooth connection was lost (`BG-OBD-003`) while the app was in the background. The app tried again, and stopped after ten seconds because the Live Activity was gone, as intended. Why the connection was lost is not in the report |
+| Widget | iOS was asked 79 times to draw it, of which 3 in the background |
+
+An earlier session of 473 seconds, on the same connection list, also worked; its end is not in this report. Not checked: whether the values on the Lock Screen and in CarPlay kept changing for the driver, and whether they were equal to the dashboard. Only a passenger should do that while driving.
+
 ## From beta to final
 
 Do these on the iPhone with the real adapter. The **Hardware test** does many of them. Afterwards use **Share test report**; the first six are ticked there automatically, for each connection separately.
