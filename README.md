@@ -128,7 +128,25 @@ git pull --ff-only origin main
 xtool-custom dev run --usb
 ```
 
-Do not delete the app first, because that deletes your data, and keep using the same Apple ID.
+Do not delete the app first, because that deletes your data, and keep using the same Apple ID and bundle identifier.
+
+### Weekly manual re-signing (free Apple Developer account)
+
+Apple's free development provisioning profile expires after **7 days**, even when there is no new app release. Bosvoro Garage must therefore be manually re-signed and pushed to the iPhone every week (preferably before expiry) with the existing custom Xtool setup. This is an Apple signing limitation, not an app bug.
+
+Connect and unlock the iPhone, open Apple Devices on Windows, then run in WSL2:
+
+```bash
+cd ~/Development/Bosvoro-Garage
+git pull --ff-only origin main
+xtool-custom dev run --usb
+```
+
+Keep the existing signing identity and bundle identifier (`nl.bosvoroautomotive.garage`). Install over the existing app: its local database, vehicles, maintenance records and settings should be retained. Do not uninstall the app first. Export a full backup outside the app before updating or re-signing. If iOS refuses an in-place installation, do not delete the app without a verified backup.
+
+After installation, open the app and check that your existing data is still present. No new release or version bump is required just to renew signing.
+
+[Apple's free account provisioning limits](https://developer.apple.com/help/account/basics/about-your-developer-account/) · [Complete Xtool guide](Documentation/Xtool-Build.md).
 
 <details>
 <summary><b>Something goes wrong</b></summary>
