@@ -39,6 +39,7 @@ struct PlaceListView: View {
                 }
             }
             if let problem = book.problem { ProblemLabel(error: problem) }
+            if book.isDamaged { ShowOlderButton(action: book.showOlder) }
             BrandFooter()
         }
         .navigationTitle(tr("Places"))
@@ -95,6 +96,7 @@ struct DriveListView: View {
                 }
             }
             if let problem = driving.book.problem { ProblemLabel(error: problem) }
+            if driving.book.isDamaged { ShowOlderButton(action: driving.book.showOlder) }
             Section {
                 NavigationLink { PlaceListView(driving: driving) } label: { Label(tr("Places"), systemImage: "star") }
                 Button(tr("Delete all drives and records"), systemImage: "trash", role: .destructive) { confirmsDelete = true }

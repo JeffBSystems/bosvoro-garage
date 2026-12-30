@@ -404,3 +404,5 @@
 1|Tests/GarageCoreTests/RouteGuideTests.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Domain/NavigationTerms.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Services/InternetMonitor.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/InternetWatch.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/ThirdAuditTests.swift|Made by JeffB Systems

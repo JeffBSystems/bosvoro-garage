@@ -62,6 +62,9 @@ final class DriveBook {
     private(set) var content = Content()
     /// Een bestand dat niet te lezen is, wordt nooit overschreven.
     private(set) var problem: GarageError?
+    /// Wijzigingen van eerder zijn beschadigd. Tot de gebruiker kiest, blijft het oude weg: er kan iets in staan wat is gewist.
+    var isDamaged: Bool { !damaged.isEmpty }
+    private var damaged: Set<UUID> = []
     @ObservationIgnored private let file: URL?
     @ObservationIgnored private let write: Write
     @ObservationIgnored private var isUnreadable = false
@@ -94,16 +97,20 @@ final class DriveBook {
     private func load() {
         guard let file, let pending else { return }
         do {
-            let entries = try pending.read(except: used.union([pending.id]))
+            damaged = []
+            let (entries, broken) = try pending.read(except: used.union([pending.id]))
             let stored = Result { FileManager.default.fileExists(atPath: file.path) ? try JSONDecoder().decode(Content.self, from: Data(contentsOf: file)) : nil }
             let applied = Set(((try? stored.get())?.applied ?? []) + entries.flatMap { $0.value.content.applied ?? [] })
+            // Zit een beschadigde bijlage al in het bestand of in een latere bijlage, dan mist er niets.
+            damaged = broken.subtracting(applied)
+            if isDamaged { throw GarageError(text: "damaged pending changes", .fileRead, detail: "damaged pending changes") }
             // Van nieuw naar oud: wat later is gewist of gekozen, gaat voor.
             for entry in entries.reversed() where !applied.contains(entry.id) {
                 erased = [erased, entry.value.erased].compactMap { $0 }.max()
                 merge(entry.value.content)
                 if let gone = entry.value.deleted { deleted = deleted?.and(gone) ?? gone }
             }
-            used.formUnion(entries.map(\.id))
+            used.formUnion(broken.union(entries.map(\.id)))
             if let old = try stored.get() { merge(old) }
             content.applied = nil
             (isUnreadable, deleted, problem) = (false, nil, nil)
@@ -118,6 +125,7 @@ final class DriveBook {
     /// `isKept`: wat er intussen verandert, staat veilig naast het bestand.
     private func unreadable(_ detail: String, isKept: Bool) {
         let cause = switch (isKept, deleted == nil) {
+        case (true, _) where isDamaged: GarageError("Changes that you made earlier are damaged, so the app does not show your older places and drives: something you deleted could come back. The files were left as they are.", .fileRead, detail: detail, dataState: .unchanged)
         case (true, true): GarageError("Your places and drives could not be read. The file was left as it is.", .fileRead, detail: detail, dataState: .unchanged)
         case (true, false): GarageError("Your places and drives could not be read, so what you deleted is still in the file. The app remembers this and removes it as soon as the file can be read.", .fileRead, detail: detail, dataState: .unchanged)
         case (false, true): GarageError("Your places and drives could not be saved. They stay available until the app closes.", .fileWrite, detail: detail)
@@ -194,6 +202,13 @@ final class DriveBook {
         } catch { unreadable(detail, isKept: false) }
     }
 
+    /// Na een vraag aan de gebruiker: verder zonder de beschadigde wijzigingen. Wat daarin was gewist, kan dan weer te zien zijn.
+    func showOlder() {
+        guard isDamaged, let pending else { return }
+        do { try pending.setAside(damaged) } catch { Diagnostics.record(GarageError.from(error, "Set damaged changes aside")) }
+        retry()
+    }
+
     /// De app is weer in beeld en de iPhone dus ontgrendeld.
     func retry() {
         if isUnreadable { load() }
@@ -249,15 +264,16 @@ final class DriveBook {
     /// Bij alles wissen. `date`: wat daarna is gemaakt, blijft.
     func erase(before date: Date? = nil) -> GarageError? {
         erased = max(erased ?? .distantPast, date ?? Date())
-        if date != nil {
+        if let date {
+            let isTidy = pending?.removeDamaged(before: date) ?? true
             if isUnreadable { load() }
             // Wat van vóór het wissen is, gaat alsnog weg.
             if content != Content() { content = remaining(content) }
             // Ook met een onleesbaar bestand: na een herstart weet de app dan nog dat het oude weg moet.
             if isDirty || isUnreadable { save() }
-            return isDirty || isUnreadable || !used.isEmpty ? problem ?? Self.notDeleted("leftover") : nil
+            return isDirty || isUnreadable || !used.isEmpty || !isTidy ? problem ?? Self.notDeleted("leftover") : nil
         }
-        (content, deleted, added) = (Content(), nil, [])
+        (content, deleted, added, damaged) = (Content(), nil, [], [])
         do {
             if let file, FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
             (isUnreadable, isDirty, problem) = (false, false, nil)

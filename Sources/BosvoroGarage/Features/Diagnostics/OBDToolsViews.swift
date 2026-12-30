@@ -19,7 +19,7 @@ struct OBDToolsSection: View {
             if obd.isConnected { NavigationLink { OBDAvailabilityView() } label: { Label(tr("Available values"), systemImage: "checklist") } }
             NavigationLink { OBDTestView() } label: { Label(tr("Hardware test"), systemImage: "checkmark.seal") }
         } header: { Text(tr("Check")) }
-        if let problem = obd.history.problem { Section { ProblemLabel(error: problem) } }
+        if let problem = obd.history.problem { Section { ProblemLabel(error: problem); if obd.history.isDamaged { ShowOlderButton(action: obd.history.showOlder) } } }
         if !content.isEmpty || !obd.liveLogs.isEmpty {
             Section {
                 if !content.sessions.isEmpty { row(tr("Live data reports"), "chart.bar.doc.horizontal", content.sessions.count) { OBDSessionsView() } }

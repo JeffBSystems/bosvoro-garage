@@ -8,14 +8,19 @@
 import Foundation
 import Network
 
-/// Of de iPhone een verbinding heeft. Vraagt dat alleen aan iOS en verstuurt zelf niets.
-/// Een wifi-netwerk zonder internet telt hier als verbonden: iOS weet dat niet altijd.
+/// Vraagt alleen aan iOS of er een verbinding is en verstuurt zelf niets. Wat dat betekent, staat in `InternetWatch`.
 enum InternetMonitor {
     /// Geeft meteen de stand van nu en daarna elke wijziging. Stopt vanzelf als niemand meer luistert.
-    static func changes() -> AsyncStream<Bool> {
+    static func changes() -> AsyncStream<InternetWatch.Path> {
         AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
             let monitor = NWPathMonitor()
-            monitor.pathUpdateHandler = { continuation.yield($0.status != .unsatisfied) }
+            monitor.pathUpdateHandler = { path in
+                switch path.status {
+                case .satisfied: continuation.yield(.satisfied)
+                case .requiresConnection: continuation.yield(.requiresConnection)
+                default: continuation.yield(.unsatisfied)
+                }
+            }
             continuation.onTermination = { _ in monitor.cancel() }
             monitor.start(queue: DispatchQueue(label: "internet"))
         }

@@ -50,7 +50,7 @@ Two tests from before were changed, because their data only passed through the m
 - Places, drives and records of the navigation are not in a backup; the app, the [privacy policy](../../PRIVACY.md) and [Backup and restore](../Backup-Restore.md) say so
 - Ten minutes without GPS still ends a drive that is running: when a car stands still, iOS often sends nothing either. After a very long tunnel a second drive follows
 - The choice after **Stop** is not remembered if the app is closed completely
-- If a file next to an unreadable one is damaged itself, it is left alone and does not count. **Erase all data** removes it
+- If a file next to an unreadable one is damaged itself, it is left alone and does not count. **Erase all data** removes it. *This turned out to be a mistake: deleted data could come back. Solved in [audit 9](9-Follow-up-Audit-of-V1.5.21.md) (#133)*
 
 ## Not verified
 

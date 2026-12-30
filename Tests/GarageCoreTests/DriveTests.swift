@@ -88,7 +88,7 @@ import XCTest
     }
 
     func testTheServerGetsARoundedPlace() async throws {
-        let body = #"{"elements":[{"type":"way","id":1,"tags":{"highway":"primary","maxspeed":"80"},"geometry":[{"lat":51.99,"lon":5.0},null,{"lat":52.01,"lon":5.0}]}]}"#
+        let body = #"{"elements":[{"type":"way","id":1,"tags":{"highway":"primary","maxspeed":"80"},"geometry":[{"lat":51.99,"lon":5.0},{"lat":52.002,"lon":5.0},null,{"lat":52.01,"lon":5.0}]}]}"#
         let server = TestServer { path, write in
             let text = path.contains("late") ? #"{"elements":[],"remark":"runtime error: Query timed out"}"# : body
             _ = write(Data("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: \(text.utf8.count)\r\nConnection: close\r\n\r\n\(text)".utf8))
@@ -97,6 +97,7 @@ import XCTest
         let port = server.port, place = RoutePoint(latitude: 52.000412, longitude: 5.000391)
         let area = try await SpeedLimitService(base: server.url("/api")) { $0.port == port }.roads(around: place, kmh: 50)
         XCTAssertEqual(area.limit(for: fix(0, meters: 0, kmh: 50))?.value, 80); XCTAssertEqual(area.radius, 800)
+        XCTAssertNil(area.limit(for: fix(0, meters: 500, kmh: 50)), "in het gat ligt geen weg (#134)")
         let asked = try XCTUnwrap(server.paths.first?.removingPercentEncoding)
         XCTAssertTrue(asked.contains("around:800,52.000,5.000"), asked); XCTAssertFalse(asked.contains("0004")); XCTAssertTrue(asked.contains("residential"))
         XCTAssertFalse(RoadArea.question(around: place, radius: 3_000).text.contains("residential"))

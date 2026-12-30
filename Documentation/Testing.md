@@ -4,7 +4,7 @@
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,029 of 1,032 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.21; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,038 of 1,041 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.21; the export of texts to translate; and real files with exchange rates) |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
 | Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). The rest was checked with V1.5.9.1 |
 | Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
@@ -19,6 +19,7 @@
 | Search bar and microphone of V1.5.21 (build 56) | **Not done on an iPhone yet**. Tested on Linux with simulated words, and the order of turning the sound on and off with a simulated microphone. The real microphone, Bluetooth headsets, calls and the speech recognition of iOS cannot be tested there |
 | Navigation in the app of V1.5.21 (build 56) | **Not done on an iPhone yet**. Tested on Linux with a simulated car and made-up routes: turns, timing of the voice, leaving the route, tunnels, arrival and the red speed. Real routes of Apple, the moving map, the voice in the background and driving cannot be tested there |
 | App Signing of V1.5.21 (build 56) | **Not done on an iPhone yet**. Reading the date, the status, the time left and the notifications are tested on Linux with made-up profiles. No profile of Xtool or Apple was used, and the screens only had a type check |
+| Follow-up audit of V1.5.21 (#126, #132, #133, #134) | Each problem was repeated on the old code first, see [the report](Audits/9-Follow-up-Audit-of-V1.5.21.md). All simulated: no real iPhone, GPS, internet connection, adapter or car |
 | Second audit of V1.5.21 (#116, #119, #121, #123 to #131) | Regression tests that fail on the old code or without the fix, see [the report](Audits/8-Second-Audit-of-V1.5.21.md). All simulated: no real notification, GPS, microphone, adapter or car |
 | Audit of V1.5.21 (#114, #116 to #122) | 14 new tests failed on the code before the audit and pass now, see [the report](Audits/7-Navigation-and-Microphone.md). All simulated: no real GPS, iPhone, adapter or car |
 | Speed, limits, drives and voice of V1.5.20 (build 55) | **Not done on an iPhone yet**. Tested on Linux with simulated GPS and a simulated server. The real GPS, the voice, recording in the background and the real server for speed limits have not been tried |
@@ -95,6 +96,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `ToolTests.swift` covers lending, calibration, warnings and what is private in the PDF.
 `ProcedureTests.swift` covers steps, revisions, copies and links of procedures.
 `SpokenSearchTests.swift` covers saying a destination, silence, stopping, errors and the language, with simulated words.
+`ThirdAuditTests.swift` has the regression tests of the [follow-up audit of V1.5.21](Audits/9-Follow-up-Audit-of-V1.5.21.md): damaged pending changes, an unconfirmed connection, missing pieces of a road and turning speed limits on again.
 `SecondAuditTests.swift` has the regression tests of the [second audit of V1.5.21](Audits/8-Second-Audit-of-V1.5.21.md): signing notifications, damaged and split profiles, clock changes, deletions after a restart, gaps in the GPS, late speed limits and the test report.
 `DriveTests.swift` covers recording drives, speed limits, records, places, storage, erasing and the voice, with simulated GPS and a local server.
 `RouteGuideTests.swift` covers the directions: turns in every language, what is said and when, leaving the route, tunnels, crossings, arrival, the background and the red speed, with a simulated car.
@@ -210,7 +212,7 @@ Connecting and live data were tried on December 29 with V1.5.15; the points belo
 
 - [ ] The app asks to accept the terms again
 - [ ] Navigation is off after the update and shows its own terms. The button stays gray until every point is on; turn one off again and it is gray again
-- [ ] Airplane mode: the button is gray and the app says that there is no internet. Back online it works again without leaving the page, and the points are still on
+- [ ] Airplane mode: the button is gray and the app says that there is no internet. Back online it works again without leaving the page, and the points are still on. Do the same with airplane mode on before opening the page, with Wi-Fi only, and with mobile data only (#132)
 - [ ] **Settings > Navigation** shows the same page and says **On** or **Off**. Turning it off there also removes the map from the Navigation page
 - [ ] Only a passenger does the checks while driving. Compare with the signs and another navigation app, and start with a short route that you know
 - [ ] Choose a place and tap **Start navigation**: the map follows the car, and the next turn is at the top with the right arrow, street and distance
@@ -243,7 +245,7 @@ Connecting and live data were tried on December 29 with V1.5.15; the points belo
 - [ ] Turn a switch on and off about ten times quickly: the last state stays, also after closing the app (#123)
 - [ ] Notifications about maintenance are still there after signing again and after changing these switches (#123)
 - [ ] A passenger taps **Stop** just before a long tunnel: no new drive starts after it (#119)
-- [ ] Turn off **Show speed limits** while driving and turn it on again: the limit comes back after some time. On a road with changing signs there is a dash (#126, #127)
+- [ ] Turn off **Show speed limits** while driving and turn it on again: the limit comes back within seconds, without waiting twenty seconds or longer. On a road with changing signs there is a dash (#126, #127)
 - [ ] Read the car, read it again and take the adapter out during the second read: the report has no tick at *Fault codes read* and *Values read* for that connection (#130)
 - [ ] Listen with Siri, a locked screen and an incoming call; music and the voice of the app sound as before after each (#121)
 - [ ] Make a backup and install again with Xtool over the app: all data is still there, the new date is shown, and old notifications about the signing are gone

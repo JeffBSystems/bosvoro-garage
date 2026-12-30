@@ -93,7 +93,26 @@ struct RoadArea: Sendable {
 
     init(center: RoutePoint, radius: Double, answer: Data) throws {
         guard let found = try? JSONDecoder().decode(Answer.self, from: answer), found.remark == nil else { throw GarageError("The speed limits could not be read.", .unexpectedResponse) }
-        self.init(center: center, radius: radius, roads: found.elements.map { RoadLimits(points: ($0.geometry ?? []).compactMap { $0.map { RoutePoint(latitude: $0.lat, longitude: $0.lon) } }, tags: $0.tags ?? [:]) })
+        self.init(center: center, radius: radius, roads: found.elements.flatMap { Self.pieces($0) })
+    }
+
+    /// Mist er een stuk van een weg, dan weet de app niet waar die daar loopt. Zo'n gat telt als weg zonder limiet: daar komt dus niets, ook niet van een weg ernaast.
+    private static func pieces(_ way: Answer.Element) -> [RoadLimits] {
+        var pieces: [RoadLimits] = [], piece: [RoutePoint] = [], isBroken = false
+        func close() { if piece.count > 1 { pieces.append(RoadLimits(points: piece, tags: way.tags ?? [:])) } }
+        for point in way.geometry ?? [] {
+            guard let point, abs(point.lat) <= 90, abs(point.lon) <= 180 else { isBroken = true; continue }
+            let next = RoutePoint(latitude: point.lat, longitude: point.lon)
+            if isBroken, let last = piece.last {
+                close()
+                pieces.append(RoadLimits(points: [last, next], tags: [:]))
+                piece = []
+            }
+            isBroken = false
+            piece.append(next)
+        }
+        close()
+        return pieces
     }
 
     /// Er moet nog genoeg gebied over zijn om de weg zeker te kennen.

@@ -137,9 +137,10 @@ import XCTest
         try Data("broken".utf8).write(to: file)
         let book = DriveBook(file: file); book.delete(one.id)
         let pending = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).first { $0.lastPathComponent.contains("pending") }), changes = try Data(contentsOf: pending)
-        // Een kapotte bijlage houdt het gewone bestand niet tegen en wordt niet weggegooid.
+        // Een kapotte bijlage wordt niet weggegooid en niet stil overgeslagen: het gewiste komt niet terug (#133).
         try good.write(to: file); try Data("x".utf8).write(to: pending)
-        XCTAssertEqual(DriveBook(file: file).content.drives, [two, one]); XCTAssertTrue(FileManager.default.fileExists(atPath: pending.path))
+        let held = DriveBook(file: file); XCTAssertEqual(held.content.drives, []); XCTAssertTrue(held.isDamaged); XCTAssertNotNil(held.problem)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: pending.path)); XCTAssertEqual(try Data(contentsOf: file), good)
         // Alles wissen neemt hem wel mee.
         let other = DriveBook(file: file); XCTAssertNil(other.erase()); XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [])
         // De app stopt nadat het bestand is bijgewerkt maar voordat de bijlage weg is: die telt dan geen tweede keer.

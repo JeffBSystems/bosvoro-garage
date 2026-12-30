@@ -136,9 +136,13 @@ final class DriveCenter {
             // Ook een vraag die al onderweg is: het antwoord telt niet meer.
             asking?.cancel()
             (asking, limit, area) = (nil, nil, nil)
+            startAskingAnew()
         }
         update()
     }
+
+    /// Wie het zelf uitzet en weer aanzet, hoeft niet te wachten op de pauze van daarvoor.
+    private func startAskingAnew() { (askAgain, failures) = (.distantPast, 0) }
 
     /// Eén tik luistert, nog een tik stopt. Na een korte stilte zoekt de app vanzelf.
     func listen(in area: MapArea?) {
@@ -250,6 +254,7 @@ final class DriveCenter {
         services.hush()
         spoken.stop()
         defaults.set(false, forKey: RoutePlanner.key)
+        startAskingAnew()
         update()
     }
 
