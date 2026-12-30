@@ -23,6 +23,7 @@ struct NotificationSettingsView: View {
             } header: { Text(tr("Other notifications")) } footer: {
                 Text(tr("You choose maintenance, expense and pre-trip reminders with the task, the expense or the car itself. Notifications are made on your device and arrive around 9:00. iOS keeps at most 64; the first ones to come get priority."))
             }
+            if model.signing.profile != nil { SigningReminderSection() }
             BrandFooter()
         }
         .navigationTitle(tr("Notifications"))

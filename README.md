@@ -71,6 +71,7 @@
 | :--- | :--- |
 | **Widgets** | What is due next for your cars, tire pressure and oil at hand, quick buttons and the last live data, on the Home Screen, the Lock Screen and in CarPlay *(not yet tried on an iPhone)* |
 | **Reminders** | Notifications for APK, maintenance, payments, tires and more, made on your iPhone |
+| **App Signing** | Until when iOS opens the app, with a warning and notifications before the signing expires |
 
 | Costs and reports | |
 | :--- | :--- |
@@ -144,7 +145,9 @@ xtool-custom dev run --usb
 
 Keep the existing signing identity and bundle identifier (`nl.bosvoroautomotive.garage`). Install over the existing app: its local database, vehicles, maintenance records and settings should be retained. Do not uninstall the app first. Export a full backup outside the app before updating or re-signing. If iOS refuses an in-place installation, do not delete the app without a verified backup.
 
-After installation, open the app and check that your existing data is still present. No new release or version bump is required just to renew signing.
+**Settings > App Signing** in the app shows the real expiration date with the days and hours left. It can notify you 3 days, 24 hours and 6 hours before. The app reads the date from its own provisioning profile, so a paid account shows its own, longer period. The App Store and TestFlight add no profile; the app then says **Unknown** and plans nothing.
+
+After installation, open the app and check that your existing data is still present. The app then finds the new date by itself and plans the notifications again. No new release or version bump is required just to renew signing.
 
 [Apple's free account provisioning limits](https://developer.apple.com/help/account/basics/about-your-developer-account/) · [Complete Xtool guide](Documentation/Xtool-Build.md).
 
@@ -156,7 +159,7 @@ After installation, open the app and check that your existing data is still pres
 | iPhone not found | Unlock it, accept **Trust** and open Apple Devices. See the [guide](Documentation/Xtool-Build.md) |
 | Login or anisette error | See [troubleshooting](Documentation/Xtool-Build.md#6-troubleshooting) |
 | SDK or compiler version error | The Swift version must match the installed iPhoneOS SDK |
-| The app no longer opens after about 7 days | Normal with a free Apple ID. Install it again without deleting it |
+| The app no longer opens after about 7 days | Normal with a free Apple ID. Install it again without deleting it. **Settings > App Signing** warns you before it happens |
 | The database is damaged | Start with an empty database and restore a backup. The damaged files are kept |
 | The database was made by a newer version | Install that newer version again. Your data has not changed |
 | No notifications | Allow them in iOS Settings, and check **Settings > Notifications** in the app |

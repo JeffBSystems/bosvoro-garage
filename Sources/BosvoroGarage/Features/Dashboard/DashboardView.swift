@@ -60,6 +60,7 @@ struct DashboardView: View {
                 }
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) { SigningWarningBar() }
         .navigationTitle(tr("Dashboard"))
         .navigationSubtitle(Brand.name)
     }

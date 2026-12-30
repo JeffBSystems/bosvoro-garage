@@ -14,6 +14,8 @@ struct PlannedReminder: Equatable, Sendable {
     static let limit = 60
 
     let id: String, title: String, body: String, fireAt: Date
+    /// Een vast moment, ook in een andere tijdzone. De rest hoort bij een tijd op de klok, zoals 9 uur.
+    var isExact = false
 
     static func plan(_ reminders: [MaintenanceReminder], tasks: [MaintenanceTask], vehicles: [Vehicle], apkLeadDays: Int = 0, now: Date = Date()) -> [PlannedReminder] {
         let open = Dictionary(tasks.filter { $0.completedAt == nil }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -136,6 +138,12 @@ final class ReminderSync {
     }
 
     func finish() async { await running?.value }
+
+    /// Haalt getoonde meldingen weg die niet meer kloppen.
+    func removeDelivered(where isOutdated: (String) -> Bool) async {
+        let old = await center.deliveredIDs().filter { $0.hasPrefix(PlannedReminder.prefix) && isOutdated($0) }
+        if !old.isEmpty { await center.removeDelivered(old) }
+    }
 
     /// Bij alles wissen: ook meldingen die al zijn getoond, want daar staan namen en bedragen in. `false` als er daarna nog iets staat.
     func eraseAll() async -> Bool {

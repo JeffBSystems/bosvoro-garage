@@ -52,6 +52,8 @@ final class AppModel {
     let obd = OBDController(logFolder: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("LiveLogs", isDirectory: true),
                             historyFile: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("OBD2", isDirectory: true).appendingPathComponent("history.json"))
     let hardwareTest: OBDHardwareTest
+    /// Tot wanneer iOS de app opent.
+    let signing = AppSigning.installed()
     /// Doet niets tot de gebruiker de navigatie aanzet.
     let driving = DriveCenter(book: DriveBook(file: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("Navigation", isDirectory: true).appendingPathComponent("drives.json")),
                               provider: AppleMaps.provider, services: DriveSensors().services)
@@ -323,6 +325,7 @@ final class AppModel {
     /// Bij een leesfout blijft staan wat er stond; een lege lijst zou alle meldingen wissen.
     func synchronizeReminders() {
         if let plan = plannedReminders { reminderSync.submit(plan) }
+        Task { [reminderSync, signing] in await reminderSync.removeDelivered(where: signing.isOutdated) }
         updateWidgets()
     }
 
@@ -374,7 +377,8 @@ final class AppModel {
     private var plannedReminders: [PlannedReminder]? {
         let defaults = UserDefaults.standard
         do {
-            return try store.reminderPlan(topics: ReminderTopic.set(from: defaults.string(forKey: PreferenceKey.reminderTopics)), apkLeadDays: defaults.integer(forKey: PreferenceKey.apkReminderDays))
+            return try store.reminderPlan(topics: ReminderTopic.set(from: defaults.string(forKey: PreferenceKey.reminderTopics)), apkLeadDays: defaults.integer(forKey: PreferenceKey.apkReminderDays),
+                                          signing: signing.reminders(AppSigning.leads(from: defaults.string(forKey: PreferenceKey.signingReminders))))
         } catch {
             Diagnostics.record(error, "Plan notifications", area: ErrorCategory.notifications.rawValue)
             return nil

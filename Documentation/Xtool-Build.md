@@ -106,7 +106,7 @@ xtool-custom dev run --usb
 
 This is a third-party authentication service; use it only if you trust it. Prefer your own trusted setup. Never publish authentication data.
 
-Enable Developer Mode if prompted and trust the developer in iOS Settings > General > VPN & Device Management if required. A free Apple ID normally requires periodic re-signing (about seven days).
+Enable Developer Mode if prompted and trust the developer in iOS Settings > General > VPN & Device Management if required. A free Apple ID normally requires periodic re-signing (about seven days). **Settings > App Signing** in the app shows the real date and can notify you before it expires.
 
 The bundle ID in `xtool.yml` is `nl.bosvoroautomotive.garage`. Do not change it: iOS would see another app again, without your data.
 
@@ -148,7 +148,7 @@ Set the trusted anisette URL again if required. You can put the PATH, library pa
 | Signing fails the first time with `An Application Group with Identifier … is not available` (code 35) | The app and the extension both register the group. Run the same command once more; the group exists by then. |
 | Widgets say "Open Bosvoro Garage" | Open the app once. If it stays, look at Settings > Widgets in the app: it says so if the App Group is missing. |
 | Bosvoro Garage is not in the list of widgets | Open the app once after installing, then restart the iPhone. Check that `BosvoroGarageLive.appex` is in the app. |
-| App expired | Re-sign and reinstall without deleting the app. |
+| App expired | Re-sign and reinstall without deleting the app. The date is under **Settings > App Signing**. |
 | Build works but install fails | Collect the failing stage and sanitized error, check device trust and signing. |
 
 ## 7. Tests and support

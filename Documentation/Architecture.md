@@ -68,6 +68,8 @@ The same extension draws the widgets. While live data runs, the app (`Domain/OBD
 
 **Documents.** Receipts and invoices are attachments with the extension `.pdf` in the same table as photos, so no migration was needed and backups include them. `Attachment.isDocument` keeps the two apart.
 
+**App signing.** `AppSigning` reads `ExpirationDate` from `embedded.mobileprovision` in the app, once per start: a new installation always restarts the app. It never assumes a number of days. A profile without a usable date gives **Unknown**, without a countdown or notifications; no profile at all is normal for the App Store and TestFlight. Devices, team and certificates in the profile are not kept, shown or logged. The notifications go through the same plan as all others and always keep a place in it. The expiration date is part of their ID, so after signing again the old ones disappear by themselves, also those already shown.
+
 **APK.** `ApkSchedule` works out the notifications from the APK date; nothing is stored except the chosen number of days. `AppModel` plans them again when a vehicle changes.
 
 **Example photos.** Bundled with the app and linked to checks by template item ID. They are never stored in the database or in backups.

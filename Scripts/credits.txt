@@ -390,3 +390,7 @@
 1|Sources/BosvoroGarage/Domain/MicrophoneTurn.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/DriveAuditTests.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/DriveSafetyTests.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/AppSigning.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Settings/AppSigningView.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Settings/AppSigningView.swift|BrandFooter()
+1|Tests/GarageCoreTests/AppSigningTests.swift|Made by JeffB Systems

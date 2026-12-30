@@ -40,6 +40,13 @@ struct SettingsView: View {
                 NavigationLink { NotificationSettingsView() } label: { Label(tr("Notifications"), systemImage: "bell") }
                 NavigationLink { WidgetSettingsView() } label: { Label(tr("Widgets"), systemImage: "square.grid.2x2") }
             }
+            Section {
+                NavigationLink { AppSigningView() } label: {
+                    LabeledContent {
+                        TimelineView(.periodic(from: .now, by: 60)) { context in Text(model.signing.status(at: context.date).label).foregroundStyle(model.signing.status(at: context.date).color) }
+                    } label: { Label(tr("App Signing"), systemImage: "signature") }
+                }
+            }
             Section(tr("Inspection")) {
                 Toggle(tr("Haptic feedback"), isOn: $haptics)
                 LabeledContent(tr("Template"), value: "\(tr(known: model.template.title)) v\(model.template.version)")
@@ -86,7 +93,7 @@ struct SettingsView: View {
     }
 }
 
-private struct DataManagementView: View {
+struct DataManagementView: View {
     private enum Import { case sql, archive }
 
     @Environment(AppModel.self) private var model

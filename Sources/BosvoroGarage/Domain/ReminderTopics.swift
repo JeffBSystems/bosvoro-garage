@@ -37,7 +37,7 @@ enum ReminderTopic: String, LabeledEnum {
 
 extension GarageStore {
     /// Alle meldingen die nu bij iOS horen te staan. Elke melding volgt uit een record; wijzigt of verdwijnt dat, dan verandert de melding mee.
-    func reminderPlan(topics: Set<ReminderTopic>, apkLeadDays: Int, now: Date = Date(), calendar: Calendar = .garage) throws -> [PlannedReminder] {
+    func reminderPlan(topics: Set<ReminderTopic>, apkLeadDays: Int, signing: [PlannedReminder] = [], now: Date = Date(), calendar: Calendar = .garage) throws -> [PlannedReminder] {
         let vehicles = try all(Vehicle.self), active = vehicles.filter { !$0.archived }, names = Dictionary(uniqueKeysWithValues: active.map { ($0.id, $0.title) })
         var plan = PlannedReminder.plan(topics.contains(.maintenance) ? try all(MaintenanceReminder.self) : [], tasks: try all(MaintenanceTask.self), vehicles: vehicles, apkLeadDays: apkLeadDays, now: now)
         /// Om 9 uur, een aantal dagen vooraf.
@@ -97,6 +97,8 @@ extension GarageStore {
             let last = Dictionary(grouping: try all(StockLog.self), by: \.partId).compactMapValues { $0.map(\.createdAt).max() }
             for item in try stockItems() where item.isLow { add("part.\(item.id.uuidString).stock", tr("Low stock: \(item.part.name)"), tr("\(Units.format(item.level.available, item.part.unit)) available, minimum \(Units.format(item.part.minimum, item.part.unit))."), last[item.id], daysBefore: -1) }
         }
-        return Array(plan.sorted { ($0.fireAt, $0.id) < ($1.fireAt, $1.id) }.prefix(PlannedReminder.limit))
+        // De paar meldingen over de ondertekening houden altijd een plaats: zonder die gaat de app niet meer open, en komt er ook geen nieuw plan.
+        let others = plan.sorted { ($0.fireAt, $0.id) < ($1.fireAt, $1.id) }.prefix(PlannedReminder.limit - signing.count)
+        return (others + signing).sorted { ($0.fireAt, $0.id) < ($1.fireAt, $1.id) }
     }
 }

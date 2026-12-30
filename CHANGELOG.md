@@ -6,6 +6,8 @@ Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.
 
 - **Search on the map:** Tap the map or the small bar above it and type a place or address
 - **Say a destination:** Tap the microphone and say where you want to go. After a short silence the app searches by itself
+- **App Signing:** **Settings > App Signing** shows until when iOS opens the app, with the days and hours left. The date comes from the app itself; if it cannot be read, it says **Unknown**
+- **Notifications before it expires:** 3 days, 24 hours and 6 hours before, each with its own switch. The Dashboard warns in the last three days. After you sign the app again, the new date and notifications follow by themselves
 - **Privacy policy:** Now covers the microphone, which is only on after you tap it. That is why the app asks you to accept the terms again
 - **Microphone:** Stays off if you leave or cancel while iOS asks for permission, stops during a call or when a headset connects or disconnects, and puts the sound back as it was (#121)
 - **Deleting:** Places and drives that you delete stay deleted, also when the app could not read its file at that moment, and new ones are kept (#116)
