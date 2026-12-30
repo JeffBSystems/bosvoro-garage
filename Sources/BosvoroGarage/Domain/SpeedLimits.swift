@@ -24,6 +24,8 @@ struct RoadLimits: Sendable {
             let forward = limit(isForward: true, at: date, timeZone: timeZone)
             return forward == limit(isForward: false, at: date, timeZone: timeZone) ? forward : nil
         }
+        // Borden boven de weg die veranderen: wat er nu op staat, weet de kaart niet.
+        if let changing = tags["maxspeed:variable"], changing != "no" { return nil }
         let way = isForward ? "maxspeed:forward" : "maxspeed:backward"
         var result = (tags[way] ?? tags["maxspeed"]).flatMap(Self.parse)
         // De regels voor deze richting komen als laatste en gaan dus voor.
@@ -65,7 +67,8 @@ struct RoadLimits: Sendable {
             guard parts.count == 2, let hour = Int(parts[0]), let minute = Int(parts[1]), (0...24).contains(hour), (0...59).contains(minute) else { return nil }
             return hour * 60 + minute
         }
-        guard let start = times[0], let end = times[1] else { return nil }
+        // Van en tot hetzelfde tijdstip kan de hele dag zijn of nooit.
+        guard let start = times[0], let end = times[1], start != end, max(start, end) <= 24 * 60 else { return nil }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
         let now = calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)

@@ -100,9 +100,9 @@ struct DriveListView: View {
                 Button(tr("Delete all drives and records"), systemImage: "trash", role: .destructive) { confirmsDelete = true }
                     .disabled(driving.isDriving || all.count == 0 && content.obdTop == nil)
                     .confirmationDialog(tr("Delete all drives and records?"), isPresented: $confirmsDelete, titleVisibility: .visible) {
-                        Button(tr("Delete"), role: .destructive) { driving.book.deleteDrives() }
+                        Button(tr("Delete"), role: .destructive) { driving.deleteDrives() }
                     }
-            } footer: { Text(tr("Distances are measured with GPS and are an estimate. They do not change the mileage of your car.")) }
+            } footer: { Text(tr("Distances are measured with GPS and are an estimate. They do not change the mileage of your car.") + " " + tr("Places, drives and records of the navigation are only on this iPhone. They are not in a backup of the app.")) }
             BrandFooter()
         }
         .navigationTitle(tr("Drives and records"))

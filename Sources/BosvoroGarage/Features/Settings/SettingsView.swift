@@ -121,7 +121,7 @@ struct DataManagementView: View {
                 Button(tr("Import SQL"), systemImage: "square.and.arrow.down") { importKind = .sql; showImporter = true }
                 NavigationLink { SafetyBackupsView() } label: { Label(tr("Safety backups"), systemImage: "clock.arrow.circlepath") }
             } header: { Text(tr("Backup and export")) } footer: {
-                Text(tr("Choose a folder on your iPhone or in iCloud Drive. Only a full backup also contains your photos and documents."))
+                Text(tr("Choose a folder on your iPhone or in iCloud Drive. Only a full backup also contains your photos and documents.") + " " + tr("Places, drives and records of the navigation are only on this iPhone. They are not in a backup of the app."))
             }
 
             if model.eraseProblem != nil { Section { EraseProblemSection() } }

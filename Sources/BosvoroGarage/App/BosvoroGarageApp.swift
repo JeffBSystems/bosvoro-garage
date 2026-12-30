@@ -59,7 +59,7 @@ enum PreferenceKey {
     static let navigation = "navigation"
     static let apkReminderDays = "apk.reminder.days"
     static let reminderTopics = "reminder.topics"
-    static let signingReminders = "signing.reminders"
+    static let signingReminders = AppSigning.key
     static let pdfLanguage = "pdf.language"
     static let liveActivity = "obd.live.activity"
     static let liveTiles = "obd.live.tiles"
@@ -161,8 +161,16 @@ final class Startup {
         } catch {
             let problem = GarageError.from(error, "Start the app")
             Diagnostics.record(problem)
+            planSigning()
             return .failed(problem)
         }
+    }
+
+    /// Ook als de database niet opengaat, moet de app waarschuwen voordat hij verloopt. De andere meldingen blijven staan zoals ze waren.
+    private static func planSigning() {
+        let signing = AppSigning.installed(), sync = ReminderSync(center: SystemReminderCenter())
+        sync.submit(signing.reminders(SigningReminders.stored(.standard)), part: AppSigning.prefix)
+        Task { await sync.removeDelivered(where: signing.isOutdated) }
     }
 }
 

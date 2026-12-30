@@ -27,6 +27,8 @@ final class DriveBook {
         var born: Date?
         /// Wat niet meer in de lijst past, telt nog wel mee.
         var past: Past?
+        /// Bijlagen die hier al in zijn verwerkt maar nog niet konden worden opgeruimd. Zo telt er nooit één twee keer.
+        var applied: [UUID]?
 
         var total: DriveTotals { DriveTotals(drives, past) }
         /// De hoogste snelheid met gps.
@@ -65,7 +67,18 @@ final class DriveBook {
     @ObservationIgnored private var isUnreadable = false
     @ObservationIgnored private var isDirty = false
     /// Gewist terwijl het bestand niet te lezen was. Geldt ook voor wat er later alsnog in blijkt te staan.
-    private struct Deleted { var home = false, work = false, allRecents = false, allDrives = false, favorites: Set<RoutePlace> = [], recents: Set<RoutePlace> = [], drives: Set<UUID> = [] }
+    private struct Deleted: Codable {
+        var home = false, work = false, allRecents = false, allDrives = false, favorites: Set<RoutePlace> = [], recents: Set<RoutePlace> = [], drives: Set<UUID> = []
+        func and(_ other: Deleted) -> Deleted {
+            Deleted(home: home || other.home, work: work || other.work, allRecents: allRecents || other.allRecents, allDrives: allDrives || other.allDrives,
+                    favorites: favorites.union(other.favorites), recents: recents.union(other.recents), drives: drives.union(other.drives))
+        }
+    }
+    private struct Changes: Codable { let content: Content, deleted: Deleted?, erased: Date? }
+    /// Zolang het bestand niet te lezen is, staat alles wat verandert hierin.
+    @ObservationIgnored private let pending: PendingFiles<Changes>?
+    /// Bijlagen die al in `content` zitten.
+    @ObservationIgnored private var used: Set<UUID> = []
     @ObservationIgnored private var deleted: Deleted?
     /// Alles van voor deze tijd is gewist, ook als het nog ergens ligt.
     @ObservationIgnored private var erased: Date?
@@ -74,26 +87,42 @@ final class DriveBook {
     @ObservationIgnored private let opened = Date()
 
     init(file: URL? = nil, write: @escaping Write = OBDHistory.write) {
-        (self.file, self.write) = (file, write)
+        (self.file, self.write, pending) = (file, write, file.map { PendingFiles(beside: $0, write: write) })
         load()
     }
 
     private func load() {
-        guard let file, FileManager.default.fileExists(atPath: file.path) else { (isUnreadable, deleted, problem) = (false, nil, nil); return }
+        guard let file, let pending else { return }
         do {
-            merge(try JSONDecoder().decode(Content.self, from: Data(contentsOf: file)))
+            let entries = try pending.read(except: used.union([pending.id]))
+            let stored = Result { FileManager.default.fileExists(atPath: file.path) ? try JSONDecoder().decode(Content.self, from: Data(contentsOf: file)) : nil }
+            let applied = Set(((try? stored.get())?.applied ?? []) + entries.flatMap { $0.value.content.applied ?? [] })
+            // Van nieuw naar oud: wat later is gewist of gekozen, gaat voor.
+            for entry in entries.reversed() where !applied.contains(entry.id) {
+                erased = [erased, entry.value.erased].compactMap { $0 }.max()
+                merge(entry.value.content)
+                if let gone = entry.value.deleted { deleted = deleted?.and(gone) ?? gone }
+            }
+            used.formUnion(entries.map(\.id))
+            if let old = try stored.get() { merge(old) }
+            content.applied = nil
             (isUnreadable, deleted, problem) = (false, nil, nil)
+            if !used.isEmpty { save() }
         } catch {
             isUnreadable = true
-            unreadable(GarageError.from(error).detail)
+            unreadable(GarageError.from(error).detail, isKept: true)
             if let problem { Diagnostics.record(problem) }
         }
     }
 
-    private func unreadable(_ detail: String) {
-        let cause = deleted == nil
-            ? GarageError("Your places and drives could not be read. The file was left as it is.", .fileRead, detail: detail, dataState: .unchanged)
-            : GarageError("Your places and drives could not be read, so what you deleted is still in the file. The app removes it as soon as the file can be read. If the app closes first, delete it again.", .fileRead, detail: detail, dataState: .unchanged)
+    /// `isKept`: wat er intussen verandert, staat veilig naast het bestand.
+    private func unreadable(_ detail: String, isKept: Bool) {
+        let cause = switch (isKept, deleted == nil) {
+        case (true, true): GarageError("Your places and drives could not be read. The file was left as it is.", .fileRead, detail: detail, dataState: .unchanged)
+        case (true, false): GarageError("Your places and drives could not be read, so what you deleted is still in the file. The app remembers this and removes it as soon as the file can be read.", .fileRead, detail: detail, dataState: .unchanged)
+        case (false, true): GarageError("Your places and drives could not be saved. They stay available until the app closes.", .fileWrite, detail: detail)
+        case (false, false): GarageError("Your places and drives could not be read, so what you deleted is still in the file. The app removes it as soon as the file can be read. If the app closes first, delete it again.", .fileRead, detail: detail, dataState: .unchanged)
+        }
         problem = cause.during("Read the drives")
     }
 
@@ -133,22 +162,36 @@ final class DriveBook {
         var all = deleted ?? Deleted()
         change(&all)
         deleted = all
-        unreadable(problem?.detail ?? "")
     }
 
     private func save() {
         isDirty = true
         if content.born == nil { content.born = Date() }
-        guard let file, !isUnreadable else { return }
+        guard let file, let pending else { return }
+        if isUnreadable { return saveBeside(pending) }
         do {
+            content.applied = used.isEmpty ? nil : used.sorted { $0.uuidString < $1.uuidString }
             try write(JSONEncoder().encode(content), file)
-            (isDirty, problem) = (false, nil)
+            (isDirty, problem, used) = (false, nil, pending.remove(used))
+            if used.isEmpty { content.applied = nil }
         } catch {
             let isNew = problem == nil
             let failure = GarageError("Your places and drives could not be saved. They stay available until the app closes.", .fileWrite, detail: GarageError.from(error).detail).during("Save the drives")
             problem = failure
             if isNew { Diagnostics.record(failure) }
         }
+    }
+
+    private func saveBeside(_ pending: PendingFiles<Changes>) {
+        let detail = problem?.detail ?? "", older = used.subtracting([pending.id])
+        do {
+            content.applied = older.isEmpty ? nil : older.sorted { $0.uuidString < $1.uuidString }
+            try pending.save(Changes(content: content, deleted: deleted, erased: erased))
+            // Eerdere bijlagen zitten nu in deze.
+            used = pending.remove(older).union([pending.id])
+            isDirty = false
+            unreadable(detail, isKept: true)
+        } catch { unreadable(detail, isKept: false) }
     }
 
     /// De app is weer in beeld en de iPhone dus ontgrendeld.
@@ -185,7 +228,12 @@ final class DriveBook {
         content.drives.removeAll { $0.id == id }
         save()
     }
-    func deleteDrives(now: Date = Date()) { note { $0.allDrives = true }; (content.drives, content.past, content.obdTop, content.obdSince) = ([], nil, nil, now); save() }
+    /// `running`: een rit die nu loopt, is geen oude rit en blijft.
+    func deleteDrives(except running: UUID? = nil, now: Date = Date()) {
+        note { $0.allDrives = true }
+        (content.drives, content.past, content.obdTop, content.obdSince) = (content.drives.filter { $0.id == running }, nil, nil, now)
+        save()
+    }
 
     /// De hoogste snelheid die de auto zelf gaf. Metingen met de nagebootste adapter tellen niet.
     func noteScanner(_ sessions: [OBDLiveSession]) {
@@ -203,24 +251,30 @@ final class DriveBook {
         erased = max(erased ?? .distantPast, date ?? Date())
         if date != nil {
             if isUnreadable { load() }
-            guard !isUnreadable else { return problem }
             // Wat van vóór het wissen is, gaat alsnog weg.
             if content != Content() { content = remaining(content) }
-            if isDirty { save() }
-            return isDirty ? problem : nil
+            // Ook met een onleesbaar bestand: na een herstart weet de app dan nog dat het oude weg moet.
+            if isDirty || isUnreadable { save() }
+            return isDirty || isUnreadable || !used.isEmpty ? problem ?? Self.notDeleted("leftover") : nil
         }
         (content, deleted, added) = (Content(), nil, [])
         do {
             if let file, FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
             (isUnreadable, isDirty, problem) = (false, false, nil)
-            return nil
+            guard let left = pending?.removeAll() ?? (pending == nil ? [] : nil) else { return Self.notDeleted("pending changes") }
+            used = left
+            guard !left.isEmpty else { return nil }
+            // Wat er dan nog ligt, wordt nooit meer gebruikt.
+            save()
+            return used.isEmpty ? nil : Self.notDeleted("pending changes")
         } catch {
             // Dan in elk geval de inhoud weg.
-            isUnreadable = false
+            (isUnreadable, used) = (false, pending?.removeAll() ?? used)
             save()
-            return isDirty ? GarageError("Your places and drives could not be deleted.", .cleanUp, detail: GarageError.from(error).detail) : nil
+            return isDirty || !used.isEmpty ? Self.notDeleted(GarageError.from(error).detail) : nil
         }
     }
+    private static func notDeleted(_ detail: String) -> GarageError { GarageError("Your places and drives could not be deleted.", .cleanUp, detail: detail) }
 }
 
 /// De getallen boven de lijst met ritten.

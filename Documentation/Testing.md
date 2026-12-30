@@ -4,7 +4,7 @@
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 996 of 999 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.21; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,015 of 1,018 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.21; the export of texts to translate; and real files with exchange rates) |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
 | Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). The rest was checked with V1.5.9.1 |
 | Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
@@ -18,6 +18,7 @@
 | Build and use of V1.5.16 (build 51) on an iPhone | Installed and used by the owner on December 29, 2026, on iOS 27.0.1 with the real adapter and car. Good: asking the silent car once more (#108), reading codes and values, and faster live data with combined questions. The other points of the checklist are not reported; see [the second test](OBD2-Bluetooth.md#second-test-v1516) |
 | Search bar and microphone of V1.5.21 (build 56) | **Not done on an iPhone yet**. Tested on Linux with simulated words, and the order of turning the sound on and off with a simulated microphone. The real microphone, Bluetooth headsets, calls and the speech recognition of iOS cannot be tested there |
 | App Signing of V1.5.21 (build 56) | **Not done on an iPhone yet**. Reading the date, the status, the time left and the notifications are tested on Linux with made-up profiles. No profile of Xtool or Apple was used, and the screens only had a type check |
+| Second audit of V1.5.21 (#116, #119, #121, #123 to #131) | Regression tests that fail on the old code or without the fix, see [the report](Audits/8-Second-Audit-of-V1.5.21.md). All simulated: no real notification, GPS, microphone, adapter or car |
 | Audit of V1.5.21 (#114, #116 to #122) | 14 new tests failed on the code before the audit and pass now, see [the report](Audits/7-Navigation-and-Microphone.md). All simulated: no real GPS, iPhone, adapter or car |
 | Speed, limits, drives and voice of V1.5.20 (build 55) | **Not done on an iPhone yet**. Tested on Linux with simulated GPS and a simulated server. The real GPS, the voice, recording in the background and the real server for speed limits have not been tried |
 | Navigation of V1.5.19 (build 54) | **Not done on an iPhone yet**. Tested on Linux with a simulated map service. Apple Maps itself, the map on screen and the question for the location cannot be tested there |
@@ -93,6 +94,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `ToolTests.swift` covers lending, calibration, warnings and what is private in the PDF.
 `ProcedureTests.swift` covers steps, revisions, copies and links of procedures.
 `SpokenSearchTests.swift` covers saying a destination, silence, stopping, errors and the language, with simulated words.
+`SecondAuditTests.swift` has the regression tests of the [second audit of V1.5.21](Audits/8-Second-Audit-of-V1.5.21.md): signing notifications, damaged and split profiles, clock changes, deletions after a restart, gaps in the GPS, late speed limits and the test report.
 `DriveTests.swift` covers recording drives, speed limits, records, places, storage, erasing and the voice, with simulated GPS and a local server.
 `RoutePlannerTests.swift` covers searching, choosing, late answers, refused location, errors and units of the navigation, with a simulated map service.
 `ProjectTests.swift` covers reservations, completion, conversion to maintenance without double counting, deletion and privacy of projects.
@@ -222,6 +224,13 @@ Connecting and live data were tried on December 29 with V1.5.15; the points belo
 - [ ] The three switches are there under **App Signing** and **Settings > Notifications**. Turning one on asks for permission if that was not done before
 - [ ] In the last three days, the Dashboard shows an orange warning, and in the last 24 hours a red one. A tap opens **App Signing**
 - [ ] The notifications come 3 days, 24 hours and 6 hours before the date
+- [ ] Under the switches the page says how many notifications iOS has planned. Turn notifications off for the app in the iOS Settings and return: the page says that nothing is planned, with a button to the Settings. Turn them on again and return: they are planned (#123, #131)
+- [ ] Turn a switch on and off about ten times quickly: the last state stays, also after closing the app (#123)
+- [ ] Notifications about maintenance are still there after signing again and after changing these switches (#123)
+- [ ] A passenger taps **Stop** just before a long tunnel: no new drive starts after it (#119)
+- [ ] Turn off **Show speed limits** while driving and turn it on again: the limit comes back after some time. On a road with changing signs there is a dash (#126, #127)
+- [ ] Read the car, read it again and take the adapter out during the second read: the report has no tick at *Fault codes read* and *Values read* for that connection (#130)
+- [ ] Listen with Siri, a locked screen and an incoming call; music and the voice of the app sound as before after each (#121)
 - [ ] Make a backup and install again with Xtool over the app: all data is still there, the new date is shown, and old notifications about the signing are gone
 
 **V1.5.20**

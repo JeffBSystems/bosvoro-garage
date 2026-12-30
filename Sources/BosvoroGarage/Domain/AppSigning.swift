@@ -44,6 +44,8 @@ struct AppSigning: Equatable, Sendable {
 
     static let missing = AppSigning(profile: nil, isUnreadable: false), unreadable = AppSigning(profile: nil, isUnreadable: true)
     static let day = 86_400.0
+    /// Waar de keuze voor de meldingen staat.
+    static let key = "signing.reminders"
 
     // MARK: Lezen
 
@@ -60,11 +62,14 @@ struct AppSigning: Equatable, Sendable {
         return AppSigning(profile: profile, isUnreadable: false)
     }
 
-    /// Het profiel is een ondertekend pakket met een leesbare plist erin.
+    /// Het profiel is een ondertekend pakket (CMS) met een plist erin. Is het pakket zelf niet te volgen, dan telt de leesbare tekst.
     static func parse(_ data: Data) -> Profile? {
-        guard let start = data.range(of: Data("<?xml".utf8)), let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex),
-              let plist = try? PropertyListSerialization.propertyList(from: Data(data[start.lowerBound..<end.upperBound]), options: [], format: nil) as? [String: Any],
-              let expires = plist["ExpirationDate"] as? Date else { return nil }
+        func values(_ plist: Data) -> [String: Any]? { try? PropertyListSerialization.propertyList(from: plist, options: [], format: nil) as? [String: Any] }
+        func text() -> [String: Any]? {
+            guard let start = data.range(of: Data("<?xml".utf8)), let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex) else { return nil }
+            return values(Data(data[start.lowerBound..<end.upperBound]))
+        }
+        guard let plist = SignedContent.read(data).flatMap(values) ?? text(), let expires = plist["ExpirationDate"] as? Date else { return nil }
         let issued = plist["CreationDate"] as? Date
         // Verlopen voordat het is gemaakt: dan klopt een van beide niet.
         if let issued, issued >= expires { return nil }
@@ -100,7 +105,7 @@ struct AppSigning: Equatable, Sendable {
     static func leads(from text: String?) -> Set<Int> { text.map { Set($0.split(separator: ",").compactMap { Int($0) }).intersection(leadHours) } ?? Set(leadHours) }
     static func text(_ leads: Set<Int>) -> String { leads.sorted().map(String.init).joined(separator: ",") }
 
-    private static let prefix = PlannedReminder.prefix + "signing."
+    static let prefix = PlannedReminder.prefix + "signing."
     /// De datum staat in de naam. Na opnieuw ondertekenen horen de oude meldingen er daardoor vanzelf niet meer bij.
     private var suffix: String? { profile.map { ".\(Int($0.expires.timeIntervalSince1970))" } }
 

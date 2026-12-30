@@ -13,6 +13,8 @@ Everything is under **Settings > Backup, restore, import and export**.
 
 App preferences such as theme, lock and the switches for notifications are not part of either.
 
+**Navigation is not part of either.** Home, work, favorites, recent destinations, drives and records are in one file on this iPhone, outside the database. iOS does not put that file in a backup of the iPhone either. Restoring a backup leaves it as it is, and on another iPhone it starts empty. **Erase all data** does remove it.
+
 Neither file is encrypted. They contain VINs, registrations and seller details, so store them somewhere safe and never commit them to Git.
 
 ## Backup file

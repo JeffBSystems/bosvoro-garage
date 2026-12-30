@@ -11,13 +11,17 @@ import SwiftUI
 struct ApkReminderPicker: View {
     @Environment(AppModel.self) private var model
     @AppStorage(PreferenceKey.apkReminderDays) private var days = 0
+    @Environment(\.scenePhase) private var scenePhase
     @State private var problem: GarageError?
+    @State private var choice = 0
 
     var body: some View {
         Picker(tr("APK reminder"), selection: Binding(get: { days }, set: { value in Task { await change(to: value) } })) {
             ForEach(ApkSchedule.choices, id: \.self) { Text(ApkSchedule.choiceLabel($0)).tag($0) }
         }
-        .task(id: days) {
+        // Ook na terugkomst uit Instellingen.
+        .task(id: "\(days) \(scenePhase)") {
+            guard scenePhase == .active else { return }
             let isDenied = days > 0 ? await ReminderService.isDenied() : false
             problem = isDenied ? PermissionResult.denied.problem : nil
         }
@@ -26,7 +30,12 @@ struct ApkReminderPicker: View {
 
     /// Vraagt pas toestemming wanneer de herinnering wordt ingeschakeld.
     private func change(to value: Int) async {
-        problem = value > 0 ? await ReminderService.requestPermission().problem : nil
+        choice += 1
+        let mine = choice
+        let answer = value > 0 ? await ReminderService.requestPermission().problem : nil
+        // De laatste keuze telt, niet het laatste antwoord.
+        guard mine == choice else { return }
+        problem = answer
         guard problem == nil else { return }
         days = value
         model.synchronizeReminders()

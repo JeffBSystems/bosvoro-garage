@@ -145,7 +145,7 @@ xtool-custom dev run --usb
 
 Keep the existing signing identity and bundle identifier (`nl.bosvoroautomotive.garage`). Install over the existing app: its local database, vehicles, maintenance records and settings should be retained. Do not uninstall the app first. Export a full backup outside the app before updating or re-signing. If iOS refuses an in-place installation, do not delete the app without a verified backup.
 
-**Settings > App Signing** in the app shows the real expiration date with the days and hours left. It can notify you 3 days, 24 hours and 6 hours before. The app reads the date from its own provisioning profile, so a paid account shows its own, longer period. The App Store and TestFlight add no profile; the app then says **Unknown** and plans nothing.
+**Settings > App Signing** in the app shows the real expiration date with the days and hours left. It can notify you 3 days, 24 hours and 6 hours before. The app reads the date from its own provisioning profile, so a paid account shows its own, longer period. The page also shows whether iOS has planned these notifications. iOS decides whether and when a notification appears, for example with Focus on or when the iPhone is off, so also look at the date yourself. The App Store and TestFlight add no profile; the app then says **Unknown** and plans nothing.
 
 After installation, open the app and check that your existing data is still present. The app then finds the new date by itself and plans the notifications again. No new release or version bump is required just to renew signing.
 

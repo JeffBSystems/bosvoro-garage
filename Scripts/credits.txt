@@ -140,6 +140,9 @@
 1|Sources/BosvoroGarage/Domain/Region.swift|Made by JeffB Systems
 3|Sources/BosvoroGarage/Domain/ReleaseNotes.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Domain/ReminderPlan.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/SignedContent.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/SigningReminders.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/PendingFiles.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Domain/ReminderTopics.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Domain/ReportBuilder.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Domain/ReportLanguage.swift|Made by JeffB Systems
@@ -394,3 +397,4 @@
 1|Sources/BosvoroGarage/Features/Settings/AppSigningView.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Features/Settings/AppSigningView.swift|BrandFooter()
 1|Tests/GarageCoreTests/AppSigningTests.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/SecondAuditTests.swift|Made by JeffB Systems

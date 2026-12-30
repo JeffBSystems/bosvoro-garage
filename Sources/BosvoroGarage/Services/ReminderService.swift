@@ -59,10 +59,7 @@ struct SystemReminderCenter: ReminderCenter {
         content.title = reminder.title
         content.body = reminder.body
         content.sound = .default
-        // Met seconden: een moment later in dezelfde minuut zou anders al voorbij zijn en nooit afgaan.
-        var components = Calendar.garage.dateComponents([.year, .month, .day, .hour, .minute, .second], from: reminder.fireAt)
-        if reminder.isExact { components.timeZone = Calendar.garage.timeZone }
         try await UNUserNotificationCenter.current().add(UNNotificationRequest(
-            identifier: reminder.id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
+            identifier: reminder.id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: reminder.components, repeats: false)))
     }
 }

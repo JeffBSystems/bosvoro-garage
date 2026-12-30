@@ -322,13 +322,18 @@ struct MaintenanceTaskEditor: View {
 private struct ReminderFields: View {
     @Binding var reminder: Date?
     let dueDate: Date?
+    @Environment(\.scenePhase) private var scenePhase
     @State private var problem: GarageError?
 
     var body: some View {
         Toggle(tr("Send notification"), isOn: Binding(get: { reminder != nil }, set: { isOn in
             if isOn { Task { await enable() } } else { reminder = nil }
         }))
-        .task { if reminder != nil, await ReminderService.isDenied() { problem = PermissionResult.denied.problem } }
+        // Ook na terugkomst uit Instellingen.
+        .task(id: scenePhase) {
+            guard scenePhase == .active, reminder != nil else { return }
+            problem = await ReminderService.isDenied() ? PermissionResult.denied.problem : nil
+        }
         if let current = reminder { DatePicker(tr("When"), selection: Binding(get: { current }, set: { reminder = $0 }), in: Date()...) }
         if let problem { Text(problem.explanation.replacingOccurrences(of: "\n\n", with: " ")).font(.footnote).foregroundStyle(.orange) }
     }

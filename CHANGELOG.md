@@ -8,14 +8,17 @@ Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.
 - **Say a destination:** Tap the microphone and say where you want to go. After a short silence the app searches by itself
 - **App Signing:** **Settings > App Signing** shows until when iOS opens the app, with the days and hours left. The date comes from the app itself; if it cannot be read, it says **Unknown**
 - **Notifications before it expires:** 3 days, 24 hours and 6 hours before, each with its own switch. The Dashboard warns in the last three days. After you sign the app again, the new date and notifications follow by themselves
+- **Planned or not:** The page shows whether iOS has really planned these notifications, and what to do if not. They no longer depend on your data being readable, and the time is exact in the night that the clock changes (#123, #124, #125). iOS decides whether and when a notification appears
 - **Privacy policy:** Now covers the microphone, which is only on after you tap it. That is why the app asks you to accept the terms again
 - **Microphone:** Stays off if you leave or cancel while iOS asks for permission, stops during a call or when a headset connects or disconnects, and puts the sound back as it was (#121)
-- **Deleting:** Places and drives that you delete stay deleted, also when the app could not read its file at that moment, and new ones are kept (#116)
+- **Deleting:** Places, drives and OBD2 reports that you delete stay deleted, and new ones are kept, also when the app could not read its file at that moment and was closed after it (#116, #128). A drive that just started stays when you delete all drives (#129)
 - **Erase all data:** First stops the GPS, the microphone and every pending request, so nothing can come back (#117)
-- **Drives:** After **Stop**, a new drive only starts by itself once the car has stood still for three minutes. Turning off automatic recording also stops a drive that started by itself, and old or impossible GPS measurements no longer count (#119)
-- **Speed limits:** A strange rule in OpenStreetMap no longer stops the app, and limits for one direction at certain times are used (#118)
+- **Drives:** After **Stop**, a new drive only starts by itself once the car has really stood still for three minutes; a tunnel or a changed clock does not count. Turning off automatic recording also stops a drive that started by itself, and old or impossible GPS measurements no longer count (#119)
+- **Speed limits:** A strange rule in OpenStreetMap no longer stops the app, and limits for one direction at certain times are used (#118). Turning limits off also cancels a pending question (#126), and roads with changing signs show no limit (#127)
 - **Records:** Totals and records stay complete after 2,000 drives, and the highest speed of the scanner is only saved while navigation is on (#120, #122)
-- **Test report (Beta):** *Fault codes read* always belongs to the last scan, also if that one was not complete (#114)
+- **Test report (Beta):** *Fault codes read*, *Values read* and *Fault codes cleared* always belong to the last attempt, also if that one failed (#114, #130)
+- **Notification settings:** Two quick changes are both kept, and the page follows your choice in the iOS Settings (#131)
+- **Backup:** The app now says that places, drives and records of the navigation are not in a backup
 
 Your data stays as it is.
 

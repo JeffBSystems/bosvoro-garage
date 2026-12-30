@@ -114,6 +114,7 @@ import XCTest
         for second in 21...400 { _ = meter.add(fix(Double(second), kmh: (100...130).contains(second) ? 0 : 72), isAutomatic: true, vehicle: nil) }
         XCTAssertNil(meter.drive, "een stoplicht is geen nieuwe rit")
         // Na een echte pauze wel weer.
+        for second in [410, 600] { _ = meter.add(DriveFix(date: begin.addingTimeInterval(Double(second)), latitude: fix(900).latitude, longitude: 5, accuracy: 5, kmh: 0), isAutomatic: true, vehicle: nil) }
         for second in 900...903 { _ = meter.add(fix(Double(second)), isAutomatic: true, vehicle: nil) }
         XCTAssertEqual(meter.drive?.start, begin.addingTimeInterval(900))
         _ = meter.end(at: begin.addingTimeInterval(904), isByHand: true)

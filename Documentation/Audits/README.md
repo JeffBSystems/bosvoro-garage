@@ -1,6 +1,6 @@
 # Audits
 
-Checks of the source code, in order: 1 to 6 before V1.0, and 7 for V1.5.21. Everything found since V1.0 is in [GitHub Issues](https://github.com/JeffBSystems/bosvoro-garage/issues). Every finding has its cause, fix and test. They were done on Linux with a simulated car, not on an iPhone, adapter or car.
+Checks of the source code, in order: 1 to 6 before V1.0, and 7 and 8 for V1.5.21. Everything found since V1.0 is in [GitHub Issues](https://github.com/JeffBSystems/bosvoro-garage/issues). Every finding has its cause, fix and test. They were done on Linux with a simulated car, not on an iPhone, adapter or car.
 
 | Audit | About |
 | --- | --- |
@@ -11,3 +11,4 @@ Checks of the source code, in order: 1 to 6 before V1.0, and 7 for V1.5.21. Ever
 | [5. Currencies and numbers](5-Currencies-and-Numbers.md) | Clearing per module, invoices with several currencies, one way to read numbers |
 | [6. Costs, archive and units](6-Costs-Archive-and-Units.md) | Recurring costs, archived vehicles, reminders and units |
 | [7. Navigation and microphone](7-Navigation-and-Microphone.md) | Drives, places, speed limits, the microphone and erasing in V1.5.21: 8 findings |
+| [8. Second audit of V1.5.21](8-Second-Audit-of-V1.5.21.md) | App Signing, gaps in the GPS, deletions after a restart, the test report: 12 findings |

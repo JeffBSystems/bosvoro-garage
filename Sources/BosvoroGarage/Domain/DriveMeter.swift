@@ -28,7 +28,7 @@ extension RoutePoint {
 /// Een rit: tijden en getallen, en de gekozen bestemming. Nooit waar er is gereden.
 struct Drive: Codable, Equatable, Identifiable, Sendable {
     var id = UUID()
-    let start: Date
+    var start: Date
     var end: Date
     var vehicle: UUID?
     var destination = ""
@@ -49,6 +49,8 @@ struct DriveMeter {
     static let startSpeed = 15.0, startCount = 3, pause = 600.0, shortest = 200.0
     /// Zo oud mag een meting zijn, zoveel mag hij voorlopen, en zo lang moet de auto na Stop stilstaan voordat er weer vanzelf een rit begint.
     static let shelfLife = 15.0, ahead = 5.0, rest = 180.0
+    /// Zo ver mag de auto intussen zijn: genoeg voor een zwervende gps en het wegrijden, veel te weinig voor drie minuten rijden.
+    static let restReach = 100.0
     enum Event: Equatable { case started(Drive), ended(Drive, isKept: Bool) }
 
     private(set) var drive: Drive?
@@ -58,8 +60,8 @@ struct DriveMeter {
     /// De rit begon vanzelf, niet na een tik.
     private(set) var isAutomaticDrive = false
     private var fast: [DriveFix] = [], lastMove: Date?
-    /// Zelf gestopt: wanneer de auto daarna voor het laatst reed.
-    private var stopped: Date?
+    /// Zelf gestopt: wanneer en waar de auto daarna voor het laatst reed.
+    private var stopped: Date?, stoppedAt: DriveFix?
     /// Zoveel metingen wachten er tot vaststaat dat er wordt gereden.
     var waiting: Int { fast.count }
 
@@ -69,7 +71,7 @@ struct DriveMeter {
             return nil
         }
         let new = Drive(start: date, end: date, vehicle: vehicle, destination: destination)
-        (drive, lastMove, fast, stopped, isAutomaticDrive) = (new, date, [], nil, false)
+        (drive, lastMove, fast, stopped, stoppedAt, isAutomaticDrive) = (new, date, [], nil, nil, false)
         return .started(new)
     }
 
@@ -83,7 +85,7 @@ struct DriveMeter {
         (last, speed) = (fix, kmh)
         if drive == nil {
             // Staat het uit, dan wordt er ook niets opgespaard: aanzetten geldt vanaf dat moment.
-            guard isAutomatic, !isResting(before, fix, kmh) else { fast = []; return events }
+            guard isAutomatic, !isResting(fix, kmh) else { fast = []; return events }
             fast = (kmh ?? 0) >= Self.startSpeed ? fast + [fix] : []
             guard fast.count >= Self.startCount else { return events }
             let run = fast
@@ -94,14 +96,28 @@ struct DriveMeter {
     }
 
     /// Wie op Stop tikt, wil deze rit niet meer. Een stoplicht of file daarna is nog steeds dezelfde rit.
-    private mutating func isResting(_ before: DriveFix?, _ fix: DriveFix, _ kmh: Double?) -> Bool {
+    /// Een tijd zonder metingen zegt niets: alleen wie na drie minuten nog op dezelfde plek is, stond stil. Bij stilstand stuurt iOS vaak ook niets.
+    private mutating func isResting(_ fix: DriveFix, _ kmh: Double?) -> Bool {
         guard let since = stopped else { return false }
-        if fix.date.timeIntervalSince(since) >= Self.rest { stopped = nil; return false }
-        if before.map({ Self.isMoving($0, fix, kmh) }) ?? true { stopped = max(since, fix.date) }
+        if let place = stoppedAt, place.point.meters(to: fix.point) <= Self.restReach {
+            if fix.date.timeIntervalSince(since) >= Self.rest { (stopped, stoppedAt) = (nil, nil); return false }
+            guard Self.isMoving(place, fix, kmh) else { return true }
+        }
+        (stopped, stoppedAt) = (max(since, fix.date), fix)
         return true
     }
     /// Automatisch is net aangezet: dat geldt meteen.
-    mutating func mayStartAgain() { stopped = nil }
+    mutating func mayStartAgain() { (stopped, stoppedAt) = (nil, nil) }
+
+    /// De klok van de iPhone is verzet. De rit duurt daardoor niet langer of korter, en het is geen stilstand.
+    mutating func clockChanged(by seconds: Double) {
+        (last, speed, fast) = (nil, nil, [])
+        (stopped, lastMove) = (stopped?.addingTimeInterval(seconds), lastMove?.addingTimeInterval(seconds))
+        if var moved = drive {
+            (moved.start, moved.end) = (moved.start.addingTimeInterval(seconds), moved.end.addingTimeInterval(seconds))
+            drive = moved
+        }
+    }
 
     /// Ook zonder metingen: bij stilstand stuurt iOS niets meer.
     mutating func tick(_ now: Date) -> Event? {
@@ -115,7 +131,7 @@ struct DriveMeter {
         guard var done = drive else { return nil }
         done.end = max(done.start, date)
         (drive, lastMove, fast, isAutomaticDrive) = (nil, nil, [], false)
-        if isByHand { stopped = date }
+        if isByHand { (stopped, stoppedAt) = (date, last) }
         return .ended(done, isKept: done.meters >= Self.shortest)
     }
 

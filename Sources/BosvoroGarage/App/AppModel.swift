@@ -53,10 +53,10 @@ final class AppModel {
                             historyFile: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("OBD2", isDirectory: true).appendingPathComponent("history.json"))
     let hardwareTest: OBDHardwareTest
     /// Tot wanneer iOS de app opent.
-    let signing = AppSigning.installed()
+    let signing: AppSigning, signingReminders: SigningReminders
     /// Doet niets tot de gebruiker de navigatie aanzet.
     let driving = DriveCenter(book: DriveBook(file: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("Navigation", isDirectory: true).appendingPathComponent("drives.json")),
-                              provider: AppleMaps.provider, services: DriveSensors().services)
+                              provider: AppleMaps.provider, services: DriveSensors().services, uptime: DriveCenter.uptime)
     let bluetooth = BluetoothScanner()
 
     @ObservationIgnored private let runner = BackgroundRunner()
@@ -72,6 +72,8 @@ final class AppModel {
     init(store: GarageStore, template: InspectionTemplate, readCurrency: @escaping () throws -> Void) throws {
         self.store = store
         self.template = template
+        signing = AppSigning.installed()
+        signingReminders = SigningReminders(signing: signing, permission: SystemPermissionCenter(), center: SystemReminderCenter())
         hardwareTest = OBDHardwareTest(car: obd, history: obd.history, appVersion: "V\(AppModel.appVersion)", system: "iOS \(UIDevice.current.systemVersion)")
         reader = GarageReader(store: store)
         reader.prepare = readCurrency
@@ -324,10 +326,15 @@ final class AppModel {
 
     /// Bij een leesfout blijft staan wat er stond; een lege lijst zou alle meldingen wissen.
     func synchronizeReminders() {
-        if let plan = plannedReminders { reminderSync.submit(plan) }
+        // Zonder leesbare gegevens gaan alleen de meldingen over de ondertekening door; die staan los van de database.
+        if let plan = plannedReminders { reminderSync.submit(plan) } else { reminderSync.submit(signingPlan, part: AppSigning.prefix) }
         Task { [reminderSync, signing] in await reminderSync.removeDelivered(where: signing.isOutdated) }
         updateWidgets()
     }
+
+    /// Klaar als iOS alles heeft; dan is ook te zien of het lukte.
+    func planReminders() async { synchronizeReminders(); await reminderSync.finish() }
+    private var signingPlan: [PlannedReminder] { signing.reminders(SigningReminders.stored(.standard)) }
 
     /// `false`: ondertekend zonder App Group.
     var hasWidgets: Bool { widgets.isAvailable }
@@ -378,7 +385,7 @@ final class AppModel {
         let defaults = UserDefaults.standard
         do {
             return try store.reminderPlan(topics: ReminderTopic.set(from: defaults.string(forKey: PreferenceKey.reminderTopics)), apkLeadDays: defaults.integer(forKey: PreferenceKey.apkReminderDays),
-                                          signing: signing.reminders(AppSigning.leads(from: defaults.string(forKey: PreferenceKey.signingReminders))))
+                                          signing: signingPlan)
         } catch {
             Diagnostics.record(error, "Plan notifications", area: ErrorCategory.notifications.rawValue)
             return nil

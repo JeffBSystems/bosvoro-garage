@@ -177,6 +177,8 @@ import XCTest
         XCTAssertEqual(center.book.content.recents, [shop]); XCTAssertEqual(center.meter.drive?.destination, "Shop"); XCTAssertEqual(fakes.held.last, true); XCTAssertEqual(fakes.said.count, 1)
         center.stop()
         XCTAssertFalse(center.isDriving); XCTAssertEqual(fakes.held.last, false)
+        // Na Stop begint er pas weer vanzelf een rit als de auto echt drie minuten stilstond.
+        for second in [-200, -1] { feed(center, fakes, fix(Double(second), meters: 0, kmh: 0)) }
         for second in 0...5 { feed(center, fakes, fix(Double(second), meters: Double(second) * 20, kmh: 72)) }
         for _ in 0..<100 where fakes.asked == 0 { try await Task.sleep(for: .milliseconds(10)) }
         try await Task.sleep(for: .milliseconds(30))

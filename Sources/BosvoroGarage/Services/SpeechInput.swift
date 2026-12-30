@@ -50,7 +50,7 @@ enum SpeechInput {
             .init(on: { try session.setCategory(.record, mode: .measurement, options: .duckOthers) },
                   off: { Diagnostics.tidy("Restore the audio settings") { try session.setCategory(category, mode: mode, options: options) } }),
             // Bij het uitzetten gaat muziek weer op de oude sterkte verder.
-            .init(on: { try session.setActive(true, options: .notifyOthersOnDeactivation) },
+            .init(on: { try session.setActive(true) },
                   off: { Diagnostics.tidy("Turn off the microphone") { try session.setActive(false, options: .notifyOthersOnDeactivation) } }),
             .init(on: { observers = watch(engine, output) }, off: { observers.forEach { NotificationCenter.default.removeObserver($0) } }),
             .init(on: {

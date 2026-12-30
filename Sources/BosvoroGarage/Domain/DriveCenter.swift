@@ -35,6 +35,9 @@ final class DriveCenter {
     @ObservationIgnored private let provider: MapProvider
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: @MainActor () -> Date
+    /// Loopt gelijkmatig door, ook als de klok wordt verzet. Zonder deze teller wordt daar niet op gelet.
+    @ObservationIgnored private let uptime: (@MainActor () -> Double)?
+    @ObservationIgnored private var clock: (date: Date, uptime: Double)?
     @ObservationIgnored private var listening: Task<Void, Never>?
     @ObservationIgnored private var ticking: Task<Void, Never>?
     @ObservationIgnored private var asking: Task<Void, Never>?
@@ -51,11 +54,26 @@ final class DriveCenter {
     @ObservationIgnored private var askAgain = Date.distantPast
     @ObservationIgnored private var failures = 0
 
-    init(book: DriveBook, provider: MapProvider, services: DriveServices, defaults: UserDefaults = .standard, now: @escaping @MainActor () -> Date = { Date() }) {
-        (self.book, self.provider, self.services, self.defaults, self.now) = (book, provider, services, defaults, now)
+    init(book: DriveBook, provider: MapProvider, services: DriveServices, defaults: UserDefaults = .standard, now: @escaping @MainActor () -> Date = { Date() }, uptime: (@MainActor () -> Double)? = nil) {
+        (self.book, self.provider, self.services, self.defaults, self.now, self.uptime) = (book, provider, services, defaults, now, uptime)
         planner = RoutePlanner(provider)
         spoken = SpokenSearch(services.words)
         wasAutomatic = option(Self.automaticKey)
+    }
+
+    private static let launched = ContinuousClock.now
+    static func uptime() -> Double { (ContinuousClock.now - launched) / .seconds(1) }
+
+    /// Liep de klok anders dan de teller, dan is hij verzet.
+    private func checkClock() {
+        guard let uptime else { return }
+        let new = (date: now(), uptime: uptime())
+        defer { clock = new }
+        guard let clock else { return }
+        let jump = new.date.timeIntervalSince(clock.date) - (new.uptime - clock.uptime)
+        guard abs(jump) > DriveMeter.ahead else { return }
+        meter.clockChanged(by: jump)
+        (savedAt, askAgain, alarm) = (savedAt.addingTimeInterval(jump), askAgain.addingTimeInterval(jump), OverspeedAlarm())
     }
 
     var isOn: Bool { defaults.bool(forKey: RoutePlanner.key) }
@@ -96,7 +114,11 @@ final class DriveCenter {
             if isAutomatic { meter.mayStartAgain() } else if meter.isAutomaticDrive { stop() }
         }
         if !option(Self.voiceKey) { services.hush() }
-        if !option(Self.limitsKey) { (limit, area) = (nil, nil) }
+        if !option(Self.limitsKey) {
+            // Ook een vraag die al onderweg is: het antwoord telt niet meer.
+            asking?.cancel()
+            (asking, limit, area) = (nil, nil, nil)
+        }
         update()
     }
 
@@ -130,9 +152,13 @@ final class DriveCenter {
 
     /// De rit begint daarna niet vanzelf opnieuw zolang de auto blijft rijden.
     func stop() {
+        checkClock()
         if let event = meter.end(at: now(), isByHand: true) { handle(event) }
         update()
     }
+
+    /// Tijdens de vraag of het echt mag, kan er vanzelf een rit zijn begonnen. Die is nieuw en blijft.
+    func deleteDrives() { book.deleteDrives(except: meter.drive?.id, now: now()) }
 
     func turnOff() {
         stop()
@@ -212,6 +238,7 @@ final class DriveCenter {
     // MARK: Metingen
 
     func add(_ fix: DriveFix) {
+        checkClock()
         guard isListening else { return }
         for event in meter.add(fix, now: now(), isAutomatic: option(Self.automaticKey), vehicle: vehicle()) { handle(event) }
         // Oud, dubbel of onnauwkeurig: daar komt ook geen limiet, vraag of waarschuwing van.
@@ -228,6 +255,7 @@ final class DriveCenter {
     }
 
     func tick(_ now: Date) {
+        checkClock()
         if let event = meter.tick(now) { handle(event); update() }
         if meter.speed == nil, limit != nil { limit = nil }
     }

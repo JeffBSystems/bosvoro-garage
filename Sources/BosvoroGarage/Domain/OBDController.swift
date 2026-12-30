@@ -511,18 +511,15 @@ final class OBDController {
         let mine = round
         await run("Read the car") { [self] session in
             isScanStale = scan != nil
-            let result: OBDScan
-            do { result = try await session.scan() } catch {
-                // De laatste uitlezing telt, ook als die mislukte.
-                if round == mine { fail(.codes); updateRecord { $0.codes = "the last read did not finish" } }
-                throw error
-            }
+            // De laatste uitlezing telt. Dit staat er al voordat hij begint: valt de verbinding weg, dan is het verslag van deze verbinding meteen klaar.
+            fail(.codes); fail(.values); updateRecord { $0.codes = "the last read did not finish" }
+            let result = try await session.scan()
             guard round == mine else { return }
             (scan, isScanStale, savedSession, confirmedScan, info) = (result, false, nil, nil, session.info)
             scanContext = testContext
             if result.hasReadAllCodes { pass(.codes) } else { fail(.codes) }
             updateRecord { $0.codes = result.codesNote }
-            if !result.values.isEmpty { pass(.values) }
+            if result.values.contains(where: { $0.id != 0 }) { pass(.values) } else { fail(.values) }
         }
     }
 
@@ -712,14 +709,14 @@ final class OBDController {
             clearResult = result
             // De oude lijst is niet meer actueel; zonder nieuwe lezing is er niets te tonen.
             (self.scan, savedSession, confirmedScan, isScanStale) = (after, nil, nil, false)
-            if result == .cleared { pass(.clear) }
+            if result == .cleared { pass(.clear) } else { fail(.clear) }
         }
         guard round == mine else { return }
         isClearing = false
         // De app ging weg vóór het versturen; ook dat moet duidelijk zijn.
         if clearResult == nil, problem == nil { problem = OBDSession.notSent(GarageError("", .cancelled)) }
         // Na een onzekere poging zegt de oude lijst ook niets meer; eerst opnieuw lezen.
-        if problem?.code == .obdClearUnconfirmed { (self.scan, savedSession) = (nil, nil) }
+        if problem?.code == .obdClearUnconfirmed { (self.scan, savedSession) = (nil, nil); fail(.clear) }
         // Vlak ervoor niet te lezen: de bewaarde lijst blijft staan, maar geldt niet meer als wat er nu in de auto staat.
         if problem?.code == .obdNotRead { isScanStale = true }
     }

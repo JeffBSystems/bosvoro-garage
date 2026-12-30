@@ -525,6 +525,19 @@ final class OBDSafetyTests: StoreTestCase {
         XCTAssertFalse(obd.passed.contains(.clear)); XCTAssertEqual(clears, 1)
     }
 
+    /// #130: eerst gelukt, daarna niet te controleren. De laatste poging telt.
+    func testTheLastClearingCountsInTheReport() async throws {
+        await ready(); await obd.clearCodes(in: store)
+        XCTAssertEqual(obd.clearResult, .cleared); XCTAssertTrue(obd.passed.contains(.clear))
+        car.hasCodes = true; car.delay = .milliseconds(30)
+        await obd.readAll(); obd.confirmVehicle(vehicle); try obd.save(in: store)
+        let clearing = Task { await obd.clearCodes(in: store) }
+        await wait { clears == 2 }
+        car.replies["07"] = "NO DATA"
+        await clearing.value
+        XCTAssertEqual(obd.clearResult, .notVerified); XCTAssertFalse(obd.passed.contains(.clear)); XCTAssertEqual(clears, 2, "nooit vanzelf herhaald")
+    }
+
     func testOneModuleThatRefusesIsNotNothingCleared() async { // BG-077
         for reply in ["7E8037F0422", "7E8037F0422\r7E9037F0478"] {
             await ready()
