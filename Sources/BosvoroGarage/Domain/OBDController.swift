@@ -511,11 +511,16 @@ final class OBDController {
         let mine = round
         await run("Read the car") { [self] session in
             isScanStale = scan != nil
-            let result = try await session.scan()
+            let result: OBDScan
+            do { result = try await session.scan() } catch {
+                // De laatste uitlezing telt, ook als die mislukte.
+                if round == mine { fail(.codes); updateRecord { $0.codes = "the last read did not finish" } }
+                throw error
+            }
             guard round == mine else { return }
             (scan, isScanStale, savedSession, confirmedScan, info) = (result, false, nil, nil, session.info)
             scanContext = testContext
-            if result.hasReadAllCodes { pass(.codes) }
+            if result.hasReadAllCodes { pass(.codes) } else { fail(.codes) }
             updateRecord { $0.codes = result.codesNote }
             if !result.values.isEmpty { pass(.values) }
         }
@@ -994,6 +999,7 @@ final class OBDController {
     }
     private func updateRecord(_ change: (inout TestRecord) -> Void) { if !records.isEmpty { change(&records[records.count - 1]) } }
     /// De nagebootste adapter bewijst niets over de echte.
+    private func fail(_ check: Check) { if records.last?.passed.contains(check) == true { updateRecord { $0.passed.remove(check) } } }
     private func pass(_ check: Check) { if !isSimulated, records.last?.passed.contains(check) == false { updateRecord { $0.passed.insert(check) } } }
 
     /// Voor het beoordelen van de bèta. Zonder chassisnummer, kilometerstand, kenteken, naam van de auto of kenmerk van dit ene apparaat.

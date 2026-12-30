@@ -34,6 +34,13 @@ struct ReleaseNote: Identifiable, Sendable {
             new("magnifyingglass", "Search on the map", "Tap the map or the small bar above it and type a place or address."),
             new("mic", "Say a destination", "Tap the microphone and say where you want to go. After a short silence the app searches by itself."),
             improved("hand.raised", "Privacy policy", "Now covers the microphone, which is only on after you tap it. That is why the app asks you to accept the terms again."),
+            fixed("mic.slash", "Microphone", "Stays off if you leave or cancel while iOS asks for permission, stops during a call or when a headset connects or disconnects, and puts the sound back as it was."),
+            fixed("trash", "Deleting", "Places and drives that you delete stay deleted, also when the app could not read its file at that moment, and new ones are kept."),
+            fixed("eraser", "Erase all data", "First stops the GPS, the microphone and every pending request, so nothing can come back."),
+            fixed("clock.arrow.circlepath", "Drives", "After Stop, a new drive only starts by itself once the car has stood still for three minutes. Turning off automatic recording also stops a drive that started by itself, and old or impossible GPS measurements no longer count."),
+            fixed("gauge.with.dots.needle.50percent", "Speed limits", "A strange rule in OpenStreetMap no longer stops the app, and limits for one direction at certain times are used."),
+            fixed("trophy", "Records", "Totals and records stay complete after 2,000 drives, and the highest speed of the scanner is only saved while navigation is on."),
+            fixed("checklist", "Test report (Beta)", "Fault codes read always belongs to the last scan, also if that one was not complete."),
         ]),
         ReleaseNote(version: "V1.5.20", headline: "Your speed, your drives and your places.", items: [
             new("gauge.with.dots.needle.50percent", "Speed and speed limit", "See how fast you drive and, where it is known, the speed limit. Limits come from OpenStreetMap and can be wrong or missing; the signs count."),

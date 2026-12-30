@@ -180,6 +180,21 @@ import XCTest
         }
     }
 
+    /// Eerst alles gelezen, daarna in dezelfde verbinding niet meer: de laatste uitlezing telt.
+    func testAnIncompleteScanAfterACompleteOne() async {
+        let obd = controller(), sim = car()
+        sim.hasCodes = false; sim.replies["0A"] = "7E8024A00\r7E9024A00"
+        await obd.connect(sim); await obd.readAll(); XCTAssertTrue(obd.passed.contains(.codes))
+        sim.replies["0A"] = "7E9024A00"; await obd.readAll()
+        XCTAssertFalse(obd.passed.contains(.codes)); XCTAssertTrue(obd.report(appVersion: "V1", system: "iOS").contains("[ ] Fault codes read (stored and pending codes complete; permanent codes not complete:"))
+        sim.replies["0A"] = "7E8024A00\r7E9024A00"; await obd.readAll()
+        XCTAssertTrue(obd.passed.contains(.codes)); XCTAssertTrue(obd.report(appVersion: "V1", system: "iOS").contains("[x] Fault codes read\n"))
+        // De laatste uitlezing breekt helemaal af.
+        sim.replies["03"] = .some(nil); await obd.readAll()
+        XCTAssertFalse(obd.passed.contains(.codes), obd.report(appVersion: "V1", system: "iOS").components(separatedBy: "\n").first { $0.contains("Fault codes read") } ?? "-")
+        await obd.disconnect()
+    }
+
     // MARK: #115
 
     func testTheReportAfterALostConnection() async throws {

@@ -7,6 +7,13 @@ Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.
 - **Search on the map:** Tap the map or the small bar above it and type a place or address
 - **Say a destination:** Tap the microphone and say where you want to go. After a short silence the app searches by itself
 - **Privacy policy:** Now covers the microphone, which is only on after you tap it. That is why the app asks you to accept the terms again
+- **Microphone:** Stays off if you leave or cancel while iOS asks for permission, stops during a call or when a headset connects or disconnects, and puts the sound back as it was (#121)
+- **Deleting:** Places and drives that you delete stay deleted, also when the app could not read its file at that moment, and new ones are kept (#116)
+- **Erase all data:** First stops the GPS, the microphone and every pending request, so nothing can come back (#117)
+- **Drives:** After **Stop**, a new drive only starts by itself once the car has stood still for three minutes. Turning off automatic recording also stops a drive that started by itself, and old or impossible GPS measurements no longer count (#119)
+- **Speed limits:** A strange rule in OpenStreetMap no longer stops the app, and limits for one direction at certain times are used (#118)
+- **Records:** Totals and records stay complete after 2,000 drives, and the highest speed of the scanner is only saved while navigation is on (#120, #122)
+- **Test report (Beta):** *Fault codes read* always belongs to the last scan, also if that one was not complete (#114)
 
 Your data stays as it is.
 

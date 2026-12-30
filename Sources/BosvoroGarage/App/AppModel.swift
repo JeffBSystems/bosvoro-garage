@@ -73,7 +73,10 @@ final class AppModel {
         hardwareTest = OBDHardwareTest(car: obd, history: obd.history, appVersion: "V\(AppModel.appVersion)", system: "iOS \(UIDevice.current.systemVersion)")
         reader = GarageReader(store: store)
         reader.prepare = readCurrency
-        eraseProblem = store.eraseLeftovers().map(GarageStore.reminder)
+        let leftovers = store.eraseLeftovers()
+        eraseProblem = leftovers.map(GarageStore.reminder)
+        // Lag er na het wissen nog een bestand met ritten en plekken, dan mag dat niet weer in beeld komen. Wat er misgaat staat in `eraseProblem`.
+        if let leftovers, leftovers.isUnclear != true, leftovers.parts.contains(.liveLogs) { _ = driving.erase(before: leftovers.date) }
         translateInspections()
         stopArchivedRecurring()
         if let problem = reader.refresh() { throw problem }
@@ -121,7 +124,11 @@ final class AppModel {
     /// Gooit alleen een fout als er niets is gewist.
     func eraseEverything() async throws {
         isErasing = true
-        defer { isErasing = false }
+        // Eerst alles stil: gps, microfoon, klok en vragen aan servers mogen na het wissen niets meer terugschrijven.
+        driving.halt()
+        hardwareTest.stop()
+        cancelBackground()
+        defer { driving.resume(); isErasing = false }
         eraseProblem = try await eraser.erase()
         if let eraseProblem { Diagnostics.record(eraseProblem) }
     }

@@ -145,7 +145,9 @@ import XCTest
 
     // MARK: Alles samen
 
-    private final class Fakes: @unchecked Sendable { var said: [String] = [], held: [Bool] = [], asked = 0 }
+    private final class Fakes: @unchecked Sendable { var said: [String] = [], held: [Bool] = [], asked = 0, now = Date(timeIntervalSince1970: 1_790_000_000 - 300) }
+    /// Een meting van dit moment: de klok gaat mee.
+    private func feed(_ center: DriveCenter, _ fakes: Fakes, _ fix: DriveFix) { fakes.now = fix.date; center.add(fix) }
 
     private func center(_ fakes: Fakes, isOn: Bool = true) throws -> (DriveCenter, UserDefaults) {
         let name = "drive-\(UUID().uuidString)", defaults = try XCTUnwrap(UserDefaults(suiteName: name))
@@ -155,14 +157,14 @@ import XCTest
         let provider = MapProvider(search: { _, _ in [] }, route: { _ in trip }, mayUseLocation: { true }, open: { _ in true })
         let road = RoadLimits(points: [RoutePoint(latitude: 51.9, longitude: 5), RoutePoint(latitude: 52.1, longitude: 5)], tags: ["maxspeed": "50"])
         let services = DriveServices(listen: { _ in try await Task.sleep(for: .seconds(60)) }, holdBackground: { fakes.held.append($0) }, say: { fakes.said.append($0) }, hush: {},
-                                     roads: { point, _ in await MainActor.run { fakes.asked += 1 }; return RoadArea(center: point, radius: 800, roads: [road]) }, words: { _ in AsyncThrowingStream { $0.yield("Shop"); $0.finish() } })
-        return (DriveCenter(book: DriveBook(), provider: provider, services: services, defaults: defaults), defaults)
+                                     roads: { point, _ in await MainActor.run { fakes.asked += 1 }; return RoadArea(center: point, radius: 800, roads: [road]) }, words: .init(prepare: {}, open: { _ in AsyncThrowingStream { $0.yield("Shop"); $0.finish() } }))
+        return (DriveCenter(book: DriveBook(), provider: provider, services: services, defaults: defaults, now: { fakes.now }), defaults)
     }
 
     func testNothingHappensUntilNavigationIsOn() async throws {
         let fakes = Fakes(), (center, _) = try center(fakes, isOn: false)
         center.show(true); center.appIs(open: true); center.start(to: home)
-        for second in 0...30 { center.add(fix(Double(second), meters: Double(second) * 10, kmh: 36)) }
+        for second in 0...30 { feed(center, fakes, fix(Double(second), meters: Double(second) * 10, kmh: 36)) }
         XCTAssertNil(center.meter.drive); XCTAssertNil(center.meter.last); XCTAssertEqual(fakes.asked, 0); XCTAssertFalse(fakes.held.contains(true))
     }
 
@@ -175,14 +177,14 @@ import XCTest
         XCTAssertEqual(center.book.content.recents, [shop]); XCTAssertEqual(center.meter.drive?.destination, "Shop"); XCTAssertEqual(fakes.held.last, true); XCTAssertEqual(fakes.said.count, 1)
         center.stop()
         XCTAssertFalse(center.isDriving); XCTAssertEqual(fakes.held.last, false)
-        for second in 0...5 { center.add(fix(Double(second), meters: Double(second) * 20, kmh: 72)) }
+        for second in 0...5 { feed(center, fakes, fix(Double(second), meters: Double(second) * 20, kmh: 72)) }
         for _ in 0..<100 where fakes.asked == 0 { try await Task.sleep(for: .milliseconds(10)) }
         try await Task.sleep(for: .milliseconds(30))
-        for second in 6...30 { center.add(fix(Double(second), meters: Double(second) * 20, kmh: 72)) }
+        for second in 6...30 { feed(center, fakes, fix(Double(second), meters: Double(second) * 20, kmh: 72)) }
         XCTAssertEqual(center.limit?.value, 50); XCTAssertEqual(fakes.said.count, 2, "één waarschuwing"); XCTAssertEqual(fakes.asked, 1, "één gebied, één vraag"); XCTAssertTrue(center.isDriving)
         // Een andere app in beeld: de rit loopt door, maar er gaat niets meer naar de server.
         center.appIs(open: false)
-        for second in 31...100 { center.add(fix(Double(second), meters: Double(second) * 20, kmh: 72)) }
+        for second in 31...100 { feed(center, fakes, fix(Double(second), meters: Double(second) * 20, kmh: 72)) }
         XCTAssertNil(center.limit); XCTAssertEqual(fakes.asked, 1); XCTAssertEqual(fakes.said.count, 2)
         XCTAssertEqual(center.book.content.drives.first?.meters ?? 0, 1_420, accuracy: 5, "elke dertig seconden tussendoor bewaard")
         center.appIs(open: true)
@@ -205,7 +207,7 @@ import XCTest
         let fakes = Fakes(), (center, defaults) = try center(fakes)
         for key in [DriveCenter.automaticKey, DriveCenter.limitsKey, DriveCenter.voiceKey] { defaults.set(false, forKey: key) }
         center.show(true); center.optionsChanged()
-        for second in 0...30 { center.add(fix(Double(second), meters: Double(second) * 20, kmh: 72)) }
+        for second in 0...30 { feed(center, fakes, fix(Double(second), meters: Double(second) * 20, kmh: 72)) }
         XCTAssertEqual(center.meter.speed, 72); XCTAssertFalse(center.isDriving); XCTAssertNil(center.limit)
         center.speak("x"); XCTAssertTrue(fakes.said.isEmpty); XCTAssertEqual(fakes.asked, 0)
     }

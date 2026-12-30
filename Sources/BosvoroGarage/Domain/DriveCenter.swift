@@ -34,21 +34,28 @@ final class DriveCenter {
     @ObservationIgnored private let services: DriveServices
     @ObservationIgnored private let provider: MapProvider
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let now: @MainActor () -> Date
     @ObservationIgnored private var listening: Task<Void, Never>?
     @ObservationIgnored private var ticking: Task<Void, Never>?
     @ObservationIgnored private var asking: Task<Void, Never>?
     @ObservationIgnored private var isVisible = false
     @ObservationIgnored private var isOpen = true
+    /// Tijdens het wissen: niets begint, en wat nog onderweg is telt niet meer.
+    @ObservationIgnored private var isHalted = false
+    /// Alleen de gps die nu loopt mag metingen geven.
+    @ObservationIgnored private var round = 0
+    @ObservationIgnored private var wasAutomatic = true
     @ObservationIgnored private var savedAt = Date.distantPast
     @ObservationIgnored private var alarm = OverspeedAlarm()
     @ObservationIgnored private var area: RoadArea?
     @ObservationIgnored private var askAgain = Date.distantPast
     @ObservationIgnored private var failures = 0
 
-    init(book: DriveBook, provider: MapProvider, services: DriveServices, defaults: UserDefaults = .standard) {
-        (self.book, self.provider, self.services, self.defaults) = (book, provider, services, defaults)
+    init(book: DriveBook, provider: MapProvider, services: DriveServices, defaults: UserDefaults = .standard, now: @escaping @MainActor () -> Date = { Date() }) {
+        (self.book, self.provider, self.services, self.defaults, self.now) = (book, provider, services, defaults, now)
         planner = RoutePlanner(provider)
         spoken = SpokenSearch(services.words)
+        wasAutomatic = option(Self.automaticKey)
     }
 
     var isOn: Bool { defaults.bool(forKey: RoutePlanner.key) }
@@ -68,17 +75,26 @@ final class DriveCenter {
     /// De app zelf komt in beeld of gaat weg. In beeld let hij ook op andere pagina's op of er wordt gereden.
     func appIs(open: Bool, scanner: [OBDLiveSession] = []) {
         isOpen = open
-        if open {
+        if open, !isHalted {
             book.retry()
-            book.noteScanner(scanner)
+            noteScanner(scanner)
             // Toestemming kan intussen in Instellingen zijn gegeven.
             if problem != nil { return retry() }
         } else { services.hush(); spoken.stop() }
         update()
     }
 
+    /// Het record van de scanner hoort bij de navigatie; zonder die toestemming wordt er niets van bewaard.
+    func noteScanner(_ sessions: [OBDLiveSession]) { if isOn, !isHalted { book.noteScanner(sessions) } }
+
     /// Een keuze is veranderd.
     func optionsChanged() {
+        let isAutomatic = option(Self.automaticKey)
+        if isAutomatic != wasAutomatic {
+            wasAutomatic = isAutomatic
+            // Uit betekent ook dat een rit die vanzelf begon nu stopt. Een rit na een tik gaat door.
+            if isAutomatic { meter.mayStartAgain() } else if meter.isAutomaticDrive { stop() }
+        }
         if !option(Self.voiceKey) { services.hush() }
         if !option(Self.limitsKey) { (limit, area) = (nil, nil) }
         update()
@@ -86,13 +102,14 @@ final class DriveCenter {
 
     /// Eén tik luistert, nog een tik stopt. Na een korte stilte zoekt de app vanzelf.
     func listen(in area: MapArea?) {
-        guard isOn else { return }
+        guard isOn, !isHalted else { return }
         if spoken.isListening { return spoken.stop() }
         services.hush()
         spoken.start(onWords: { [planner] in planner.query = $0 }, onDone: { [planner] in planner.search(in: area) })
     }
 
     func choose(_ place: RoutePlace) {
+        guard isOn, !isHalted else { return }
         spoken.stop()
         book.visited(place)
         planner.choose(place)
@@ -106,18 +123,21 @@ final class DriveCenter {
     }
 
     func start(to place: RoutePlace? = nil) {
-        guard isOn else { return }
-        if let event = meter.begin(at: Date(), destination: place?.name ?? "", vehicle: vehicle()) { handle(event) }
+        guard isOn, !isHalted else { return }
+        if let event = meter.begin(at: now(), destination: place?.name ?? "", vehicle: vehicle()) { handle(event) }
         update()
     }
 
+    /// De rit begint daarna niet vanzelf opnieuw zolang de auto blijft rijden.
     func stop() {
-        if let event = meter.end(at: Date()) { handle(event) }
+        if let event = meter.end(at: now(), isByHand: true) { handle(event) }
         update()
     }
 
     func turnOff() {
         stop()
+        // Wie de navigatie daarna weer aanzet, kiest er opnieuw voor.
+        meter.mayStartAgain()
         planner.clear()
         services.hush()
         spoken.stop()
@@ -125,41 +145,55 @@ final class DriveCenter {
         update()
     }
 
-    /// Bij alles wissen: ook een rit die loopt, hoort bij de oude gegevens.
+    /// Vóór alles wissen: gps, microfoon, stem, klok en vragen aan servers stoppen, en niets begint opnieuw tot `resume()`.
+    /// De rit tot nu toe wordt nog bewaard, want het wissen kan mislukken.
+    func halt() {
+        stop()
+        isHalted = true
+        planner.clear()
+        services.hush()
+        spoken.stop()
+        update()
+    }
+
+    func resume() { isHalted = false; update() }
+
+    /// Bij alles wissen gaan ook de keuzes weg, dus de navigatie staat daarna uit. Met een datum: alleen wat van daarvoor is.
     func erase(before date: Date?) -> GarageError? {
-        if date == nil {
-            meter = DriveMeter()
-            planner.clear()
-            services.hush()
-            spoken.stop()
-            isVisible = false
-            update()
-        }
-        return book.erase(before: date)
+        guard date == nil else { return book.erase(before: date) }
+        let wasHalted = isHalted
+        halt()
+        for key in [RoutePlanner.key, Self.automaticKey, Self.limitsKey, Self.voiceKey] { defaults.removeObject(forKey: key) }
+        (meter, isVisible, problem, alarm, savedAt, askAgain, failures, wasAutomatic) = (DriveMeter(), false, nil, OverspeedAlarm(), .distantPast, .distantPast, 0, true)
+        defer { if !wasHalted { resume() } }
+        return book.erase(before: nil)
     }
 
     /// Ook na een tik op Opnieuw.
     func retry() { (problem, askAgain) = (nil, .distantPast); listening?.cancel(); listening = nil; update() }
 
-    private var isListening: Bool { isOn && (isDriving || isOpen && (isVisible || option(Self.automaticKey))) }
+    private var isListening: Bool { isOn && !isHalted && (isDriving || isOpen && (isVisible || option(Self.automaticKey))) }
 
     private func update() {
         services.holdBackground(isDriving)
         guard isListening else {
             for task in [listening, ticking, asking] { task?.cancel() }
-            (listening, ticking, asking, limit, area) = (nil, nil, nil, nil, nil)
+            (listening, ticking, asking, limit, area, round) = (nil, nil, nil, nil, nil, round + 1)
             return meter.pauseListening()
         }
         if ticking == nil {
             ticking = Task { [weak self] in
-                while (try? await Task.sleep(for: .seconds(1))) != nil { self?.tick(Date()) }
+                while (try? await Task.sleep(for: .seconds(1))) != nil { if let self { tick(now()) } }
             }
         }
         guard listening == nil, problem == nil else { return }
-        listening = Task { [weak self, provider, services] in
+        round += 1
+        listening = Task { [weak self, provider, services, mine = round] in
             do {
                 guard try await provider.mayUseLocation() else { throw GarageError("Without your location the app cannot show your speed or record drives.", .locationDenied) }
-                try await services.listen { self?.add($0) }
+                // Het antwoord kan komen als de gebruiker al weg is.
+                try Task.checkCancellation()
+                try await services.listen { if let self, mine == self.round { self.add($0) } }
             } catch {
                 guard !Task.isCancelled else { return }
                 self?.failed(RoutePlanner.problem(error, "Read the location"))
@@ -179,7 +213,9 @@ final class DriveCenter {
 
     func add(_ fix: DriveFix) {
         guard isListening else { return }
-        for event in meter.add(fix, isAutomatic: option(Self.automaticKey), vehicle: vehicle()) { handle(event) }
+        for event in meter.add(fix, now: now(), isAutomatic: option(Self.automaticKey), vehicle: vehicle()) { handle(event) }
+        // Oud, dubbel of onnauwkeurig: daar komt ook geen limiet, vraag of waarschuwing van.
+        guard meter.last == fix else { return }
         if let drive = meter.drive, fix.date.timeIntervalSince(savedAt) >= Self.checkpoint, drive.meters >= DriveMeter.shortest {
             savedAt = fix.date
             book.keep(drive)
@@ -218,7 +254,7 @@ final class DriveCenter {
             case .success(let area): (self.area, failures) = (area, 0)
             case .failure(let error):
                 failures += 1
-                askAgain = Date().addingTimeInterval(min(900, 30 * pow(2, Double(failures))))
+                askAgain = now().addingTimeInterval(min(900, 30 * pow(2, Double(failures))))
                 if failures == 1 { Diagnostics.record(GarageError.from(error, "Look up speed limits")) }
             }
         }

@@ -192,9 +192,8 @@ struct OBDPollPlan: Sendable {
             roundStart = now
             queue = items.filter { !$0.isHidden || $0.asked.map { now - $0 >= hiddenPause } ?? true }.map(\.id)
         }
-        return queue.first.map { .ask([$0]) } ?? .wait(pace)
+        return queue.first.map { .ask([$0]) } ?? .wait(Self.most)
     }
-    private var pace: Duration { .milliseconds(100) }
 
     /// `milliseconds` is `nil` als er geen bruikbaar antwoord kwam. `isBroken`: het antwoord op een combinatie was niet te vertrouwen.
     mutating func finish(_ ids: [UInt8], found: Set<UInt8>, isBroken: Bool = false, milliseconds: Int?, asked: Instant, at now: Instant) {

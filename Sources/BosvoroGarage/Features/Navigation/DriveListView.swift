@@ -64,11 +64,11 @@ struct DriveListView: View {
     private var content: DriveBook.Content { driving.book.content }
 
     var body: some View {
-        let drives = content.drives, all = DriveTotals(drives), calendar = Calendar.garage
+        let drives = content.drives, all = content.total, calendar = Calendar.garage
         let today = DriveTotals(drives, since: calendar.startOfDay(for: Date())), week = DriveTotals(drives, since: calendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date())
         List {
             Section {
-                record(tr("GPS"), drives.filter { $0.top != nil }.max { $0.top! < $1.top! }.map { ($0.top!, $0.start) })
+                record(tr("GPS"), content.top.map { ($0.kmh, $0.date) })
                 record(tr("OBD2 scanner"), content.obdTop.map { ($0.kmh, $0.date) })
             } header: { Text(tr("Highest speed ever")) } footer: { Text(tr("GPS and scanner values can be wrong. This is only for information. Always keep to the speed limit.")) }
             Section(tr("Distance driven")) {
@@ -76,14 +76,14 @@ struct DriveListView: View {
                 total(tr("This week"), week)
                 total(tr("Total"), all)
             }
-            if !drives.isEmpty {
+            if all.count > 0 {
                 Section(tr("Good to know")) {
                     LabeledContent(tr("Number of drives"), value: "\(all.count)")
-                    if let longest = drives.max(by: { $0.meters < $1.meters }) { LabeledContent(tr("Longest drive"), value: DriveText.distance(longest.meters)) }
+                    if let longest = content.longest { LabeledContent(tr("Longest drive"), value: DriveText.distance(longest)) }
                     if let average = all.average { LabeledContent(tr("Average speed while moving"), value: DriveText.speed(average)) }
                     LabeledContent(tr("Time driving"), value: DriveText.time(all.moving))
                     LabeledContent(tr("Time standing still"), value: DriveText.time(all.standing))
-                    if let highest = drives.compactMap(\.highest).max() { LabeledContent(tr("Highest point"), value: DriveText.height(highest)) }
+                    if let highest = content.highest { LabeledContent(tr("Highest point"), value: DriveText.height(highest)) }
                     LabeledContent(tr("Around the Earth"), value: all.aroundTheEarth.formatted(.percent.precision(.fractionLength(2)).locale(Region.current.locale)))
                 }
             }
@@ -98,7 +98,7 @@ struct DriveListView: View {
             Section {
                 NavigationLink { PlaceListView(driving: driving) } label: { Label(tr("Places"), systemImage: "star") }
                 Button(tr("Delete all drives and records"), systemImage: "trash", role: .destructive) { confirmsDelete = true }
-                    .disabled(driving.isDriving || drives.isEmpty && content.obdTop == nil)
+                    .disabled(driving.isDriving || all.count == 0 && content.obdTop == nil)
                     .confirmationDialog(tr("Delete all drives and records?"), isPresented: $confirmsDelete, titleVisibility: .visible) {
                         Button(tr("Delete"), role: .destructive) { driving.book.deleteDrives() }
                     }
@@ -106,7 +106,7 @@ struct DriveListView: View {
             BrandFooter()
         }
         .navigationTitle(tr("Drives and records"))
-        .onAppear { driving.book.noteScanner(model.obd.history.content.sessions) }
+        .onAppear { driving.noteScanner(model.obd.history.content.sessions) }
     }
 
     private func record(_ title: String, _ value: (Double, Date)?) -> some View {

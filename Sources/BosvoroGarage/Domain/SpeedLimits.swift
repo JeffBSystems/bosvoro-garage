@@ -19,12 +19,15 @@ struct RoadLimits: Sendable {
 
     /// Onbekend is altijd beter dan een gok: alles wat niet helemaal duidelijk is, geeft `nil`.
     func limit(isForward: Bool?, at date: Date, timeZone: TimeZone = .current) -> SpeedLimit? {
-        let ways = [tags["maxspeed:forward"] ?? tags["maxspeed"], tags["maxspeed:backward"] ?? tags["maxspeed"]].map { $0.flatMap(Self.parse) }
-        let base: SpeedLimit?
-        if let isForward { base = ways[isForward ? 0 : 1] } else { base = ways[0] == ways[1] ? ways[0] : nil }
-        guard let rules = tags["maxspeed:conditional"] else { return base }
-        var result = base
-        for rule in Self.rules(rules) {
+        guard let isForward else {
+            // Welke kant op is niet bekend: alleen een limiet die voor allebei geldt.
+            let forward = limit(isForward: true, at: date, timeZone: timeZone)
+            return forward == limit(isForward: false, at: date, timeZone: timeZone) ? forward : nil
+        }
+        let way = isForward ? "maxspeed:forward" : "maxspeed:backward"
+        var result = (tags[way] ?? tags["maxspeed"]).flatMap(Self.parse)
+        // De regels voor deze richting komen als laatste en gaan dus voor.
+        for rule in ["maxspeed:conditional", way + ":conditional"].flatMap({ Self.rules(tags[$0] ?? "") }) {
             // Voor vrachtwagens, aanhangers en bussen gelden andere borden; die zeggen niets over een gewone auto.
             if ["weight", "trailer", "hgv", "bus", "axle", "length"].contains(where: rule.condition.lowercased().contains) { continue }
             guard let limit = Self.parse(rule.value), let isNow = Self.isActive(rule.condition, date, timeZone) else { return nil }
@@ -48,7 +51,8 @@ struct RoadLimits: Sendable {
             if letter == ";", depth == 0 { parts.append("") } else { parts[parts.count - 1].append(letter) }
         }
         return parts.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.map { part in
-            let sides = part.split(separator: "@", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+            // Iedereen kan OpenStreetMap wijzigen, dus ook "@" zonder iets ervoor komt voor. Een lege kant is dan onbekend.
+            let sides = part.split(separator: "@", maxSplits: 1, omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
             return (sides[0], sides.count > 1 ? sides[1].trimmingCharacters(in: CharacterSet(charactersIn: "() ")) : "")
         }
     }

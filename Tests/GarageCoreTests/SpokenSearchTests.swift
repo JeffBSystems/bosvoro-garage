@@ -15,7 +15,7 @@ import XCTest
     private typealias Output = AsyncThrowingStream<String, Error>.Continuation
 
     private func search(_ limits: SpokenSearch.Limits = .init(silence: 0.1, first: 0.2, longest: 5), _ body: @escaping @Sendable (Output) -> Void) -> SpokenSearch {
-        SpokenSearch(limits: limits) { _ in AsyncThrowingStream { body($0) } }
+        SpokenSearch(limits: limits, .init(prepare: {}, open: { _ in AsyncThrowingStream { body($0) } }))
     }
     private func start(_ search: SpokenSearch, _ heard: Heard) { search.start(language: "nl-NL", onWords: { heard.words.append($0) }, onDone: { heard.done += 1 }) }
     private func wait(_ search: SpokenSearch) async throws { for _ in 0..<200 where search.isListening { try await Task.sleep(for: .milliseconds(10)) } }
@@ -48,7 +48,7 @@ import XCTest
     }
 
     func testARefusedMicrophoneIsExplained() async throws {
-        let heard = Heard(), search = SpokenSearch { _ in throw GarageError("Without the microphone and speech recognition you can still type the destination.", .microphoneDenied) }
+        let heard = Heard(), search = SpokenSearch(.init(prepare: { throw GarageError("Without the microphone and speech recognition you can still type the destination.", .microphoneDenied) }, open: { _ in AsyncThrowingStream { _ in } }))
         start(search, heard); try await wait(search)
         XCTAssertEqual(search.problem?.code, .microphoneDenied); XCTAssertEqual(heard.done, 0)
         search.stop(); XCTAssertNotNil(search.problem)

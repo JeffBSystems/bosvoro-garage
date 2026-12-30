@@ -4,7 +4,7 @@
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4) | 970 of 973 pass; the other three run only on request, and pass then too (five minutes of live data in real time, last run for V1.5.18, together with Swift 6.4.3; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 988 of 991 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.21; the export of texts to translate; and real files with exchange rates) |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
 | Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). The rest was checked with V1.5.9.1 |
 | Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
@@ -16,7 +16,8 @@
 | Build and use of V1.5.14 (build 49) on an iPhone | Installed by the owner on December 29, 2026: the app starts on iOS 27.0.1 and its error log had no entries of this version. Safe mode itself, with its two questions and Face ID, has not been reported yet |
 | Build and use of V1.5.15 (build 50) on an iPhone | Installed and used by the owner on December 29, 2026, on iOS 27.0.1, for the first test with a real adapter. The transmission values are only tested with a simulated car: the real car does not list them |
 | Build and use of V1.5.16 (build 51) on an iPhone | Installed and used by the owner on December 29, 2026, on iOS 27.0.1 with the real adapter and car. Good: asking the silent car once more (#108), reading codes and values, and faster live data with combined questions. The other points of the checklist are not reported; see [the second test](OBD2-Bluetooth.md#second-test-v1516) |
-| Search bar and microphone of V1.5.21 (build 56) | **Not done on an iPhone yet**. Tested on Linux with simulated words. The real microphone and the speech recognition of iOS cannot be tested there |
+| Search bar and microphone of V1.5.21 (build 56) | **Not done on an iPhone yet**. Tested on Linux with simulated words, and the order of turning the sound on and off with a simulated microphone. The real microphone, Bluetooth headsets, calls and the speech recognition of iOS cannot be tested there |
+| Audit of V1.5.21 (#114, #116 to #122) | 14 new tests failed on the code before the audit and pass now, see [the report](Audits/7-Navigation-and-Microphone.md). All simulated: no real GPS, iPhone, adapter or car |
 | Speed, limits, drives and voice of V1.5.20 (build 55) | **Not done on an iPhone yet**. Tested on Linux with simulated GPS and a simulated server. The real GPS, the voice, recording in the background and the real server for speed limits have not been tried |
 | Navigation of V1.5.19 (build 54) | **Not done on an iPhone yet**. Tested on Linux with a simulated map service. Apple Maps itself, the map on screen and the question for the location cannot be tested there |
 | Build and use of V1.5.18 (build 53) on an iPhone | **Not done yet**. The screens are only checked for errors in the code |
@@ -208,6 +209,14 @@ Connecting and live data were tried on December 29 with V1.5.15; the points belo
 - [ ] Say nothing: listening stops by itself. Tap the microphone again while it listens: it stops without searching
 - [ ] Music gets softer or pauses while listening and comes back after it
 - [ ] Refuse the microphone: the app explains it, and typing still works
+- [ ] First time only: tap the microphone, go to the Home Screen while iOS asks for permission, allow it and return: the orange dot of the microphone stays off (#121)
+- [ ] Tap the microphone about ten times quickly: the app keeps working and the last state is right (#121)
+- [ ] Get a call while listening: listening stops. After the call the microphone works again (#121)
+- [ ] Connect and disconnect a Bluetooth headset or the car while listening: the app explains it or goes on, and music sounds as before (#121)
+- [ ] A passenger taps **Stop** while the car drives: no new drive starts at a traffic light. After parking for more than three minutes and driving again, a drive starts by itself (#119)
+- [ ] A passenger turns off **Record drives by itself** during such a drive: it stops and is saved (#119)
+- [ ] **Erase all data** (after a backup) during a drive: the location arrow of iOS goes away, navigation is off, and no drive or place comes back after a restart (#116, #117)
+- [ ] Read the codes twice in one connection: the report shows the result of the last scan (#114)
 
 **V1.5.20**
 
