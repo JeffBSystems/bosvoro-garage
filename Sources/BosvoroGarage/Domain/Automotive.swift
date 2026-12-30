@@ -196,6 +196,8 @@ enum Measurement {
     }
 
     static func fuelTrim(_ percent: Double) -> Assessment {
+        // Zover regelt geen enkele motor bij; dan klopt het getal niet en zegt het niets over het mengsel.
+        if abs(percent) > 50 { return .init(level: .attention, text: tr("Unlikely value. Check the measurement.")) }
         let direction = percent > 0 ? tr("The ECU adds fuel.") : percent < 0 ? tr("The ECU reduces fuel.") : tr("No correction.")
         switch abs(percent) {
         case ...5: return .init(level: .good, text: tr("\(direction) Usually normal."))

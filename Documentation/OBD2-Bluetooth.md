@@ -177,6 +177,7 @@ These are on the adapter screen, under **Check** and **Looking back**.
 
 | What | Where | Contains |
 | --- | --- | --- |
+| Warning at impossible values | Live data, Read the car and the reports | Fuel trims, timing and throttle position that cannot be right while the engine runs. Not on the Lock Screen, in CarPlay or in the widgets. The number is never changed |
 | Live data log | Adapter screen > Live data logs | CSV with each value, clock time, module, response time, missed values and the reason it stopped. The last ten are kept; two in the same second each get their own file. Written in the background, so slow storage does not hold up measuring |
 | Test report | Adapter screen > Share test report | Bluetooth services found, kind of writes, protocol, modules, supported values, response times, last commands with raw answers |
 | Reports of tests, live data, available values and connections | Adapter screen, only when you share them | Codes, counts, times and measured values, without mileage |

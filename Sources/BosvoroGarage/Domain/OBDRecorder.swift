@@ -155,6 +155,14 @@ final class OBDRecorder {
             window?.add(at: now)
         }
     }
+    /// Alleen voor dit deel: na opnieuw verbinden kan het een andere auto zijn.
+    func doubt(_ ids: Set<UInt8>) {
+        guard let live, !ids.isEmpty || live.values.contains(where: { $0.isDoubtful == true }) else { return }
+        for index in live.values.indices where live.values[index].part == part {
+            let isDoubtful = ids.contains(live.values[index].parameter)
+            if (live.values[index].isDoubtful ?? false) != isDoubtful { self.live?.values[index].isDoubtful = isDoubtful }
+        }
+    }
     func miss(_ parameter: UInt8, ecu: String?) { change(parameter, ecu ?? "") { $0.misses += 1 } }
 
     func liveLost(_ code: String, at now: Instant = .now) {

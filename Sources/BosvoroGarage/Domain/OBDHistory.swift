@@ -39,6 +39,8 @@ struct OBDLiveSession: Codable, Equatable, Identifiable {
         var samples = 0, misses = 0, low = 0.0, high = 0.0, sum = 0.0
         /// Langste tijd zonder meting, in seconden.
         var gap = 0.0
+        /// Sinds V1.5.21; oudere metingen hebben dit niet.
+        var isDoubtful: Bool?
         var id: String { "\(part) \(parameter) \(ecu)" }
         var average: Double? { samples > 0 ? sum / Double(samples) : nil }
     }
@@ -70,7 +72,7 @@ struct OBDLiveSession: Codable, Equatable, Identifiable {
             guard let parameter = OBDParameter.byId[value.parameter] else { continue }
             let isPrivate = value.parameter == OBDParameter.odometer.id
             let numbers = value.average.map { isPrivate ? "(private)" : "low \(parameter.text(value.low)), high \(parameter.text(value.high)), \(parameter.states.isEmpty ? "average \(parameter.text($0)) \(parameter.unit)" : "no average")" } ?? "no value"
-            lines.append("  \(parts > 1 ? "part \(value.part + 1), " : "")\(value.ecu) \(parameter.name): \(numbers), \(value.samples) samples, \(value.misses) without value, longest gap \(number(value.gap)) s\(parts == 1 ? speed?.perSecond(value.samples).map { ", \(number($0)) per second" } ?? "" : "")")
+            lines.append("  \(parts > 1 ? "part \(value.part + 1), " : "")\(value.ecu) \(parameter.name): \(numbers), \(value.samples) samples, \(value.misses) without value, longest gap \(number(value.gap)) s\(parts == 1 ? speed?.perSecond(value.samples).map { ", \(number($0)) per second" } ?? "" : "")\(value.isDoubtful == true ? ", \(OBDDoubt.reportText)" : "")")
         }
         return lines
     }

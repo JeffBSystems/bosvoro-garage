@@ -118,7 +118,7 @@ struct OBDScan: Equatable, Sendable {
             return DiagnosticCode(sessionId: session.id, code: fault.code, details: OBDCodeText.text(fault.code), module: tr("Module \(fault.ecu)"), status: fault.status,
                                   freezeFrame: fault.freezeFrame, notes: others.isEmpty ? "" : tr("Also: \(others.joined(separator: ", "))"), detectedAt: date)
         }, measurements: values.map {
-            DiagnosticMeasurement(sessionId: session.id, parameter: $0.name, value: $0.text, unit: $0.unit, measuredAt: $0.date, engineCondition: condition, notes: $0.ecu.isEmpty ? "" : tr("Module \($0.ecu)"))
+            DiagnosticMeasurement(sessionId: session.id, parameter: $0.name, value: $0.text, unit: $0.unit, measuredAt: $0.date, engineCondition: condition, notes: [$0.ecu.isEmpty ? "" : tr("Module \($0.ecu)"), $0.isDoubtful ? OBDDoubt.short : ""].filter { !$0.isEmpty }.joined(separator: ". "))
         }, monitors: (status?.monitors ?? [:]).sorted { $0.key < $1.key }.map { DiagnosticMonitor(sessionId: session.id, name: $0.key, status: $0.value) })
     }
 }
@@ -176,6 +176,8 @@ struct OBDReading: Equatable, Sendable, Identifiable {
     /// `false`: de laatste goede meting is te oud of de auto geeft hem niet meer.
     var isFresh = true
     var perSecond: Double?
+    /// Kan bij een draaiende motor niet kloppen; zie `OBDDoubt`.
+    var isDoubtful = false
 }
 
 struct OBDSample: Equatable, Sendable { let number: Double, ecu: String }
@@ -486,6 +488,7 @@ final class OBDSession {
             scan.values.append(OBDReading(id: parameter.id, name: parameter.name, unit: parameter.unit, text: parameter.text(sample.number), number: sample.number, date: Date(), low: sample.number, high: sample.number, ecu: sample.ecu))
             if parameter.id == OBDParameter.rpm.id { scan.isEngineRunning = sample.number > 0 }
         }
+        OBDDoubt.mark(&scan.values)
         if case .success(let voltage?) = try await soft({ try await self.voltage() }) {
             scan.values.append(OBDReading(id: 0, name: OBDReference.adapterVoltage, unit: "V", text: String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), voltage), number: voltage, date: Date(), low: voltage, high: voltage))
         }

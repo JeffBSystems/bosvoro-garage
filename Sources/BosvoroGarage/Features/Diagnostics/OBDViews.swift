@@ -223,6 +223,7 @@ struct OBDView: View {
         }
         if !scan.values.isEmpty {
             Section(tr("Values")) {
+                if let warning = OBDDoubt.warning(scan.values.filter(\.isDoubtful).map(\.name)) { WarningCard(text: warning) }
                 ForEach(scan.values) { LabeledContent(tr(known: $0.name), value: Region.current.units.measured($0.text, $0.unit)) }
                 if !scan.unavailable.isEmpty { Text(tr("No valid value: \(scan.unavailable.joined(separator: ", ")).")).font(.footnote).foregroundStyle(.secondary) }
                 if let odometer = scan.odometer { LabeledContent(tr("Odometer"), value: Format.km(Int(odometer))) }
@@ -380,6 +381,7 @@ struct OBDLiveView: View {
                 if !obd.liveNotice.isEmpty { Text(obd.liveNotice).font(.footnote) }
                 if !obd.displayNotice.isEmpty { Text(obd.displayNotice).font(.footnote) }
             } footer: { Text(tr("Do not operate the app while driving; press Start before you leave. Live data goes on when you open another screen. With Lock Screen and CarPlay on, it also goes on when you lock the iPhone or open another app; swiping the app away stops it. iOS decides how long an app may go on and can pause it. If the connection is lost, the app keeps trying again for five minutes. It stops by itself when the engine has been off for ten minutes. Everything is logged to a file automatically. The smaller number shows the lowest and highest value since Start.")) }
+            if let warning = OBDDoubt.warning(obd.readings.filter(\.isDoubtful).map(\.name)) { Section { WarningCard(text: warning) } }
             if !obd.readings.isEmpty {
                 Section(obd.isLive ? tr("Live") : tr("Last values, no longer live")) {
                     ForEach(obd.readings) { value in
@@ -393,6 +395,7 @@ struct OBDLiveView: View {
                             }
                         } label: {
                             Text(tr(known: value.name))
+                            if value.isDoubtful { Label(tr("Probably not right"), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
                             Text(tr("Module \(value.ecu)") + (value.perSecond.map { " · " + tr("\(Format.decimal($0, 1)) per second") } ?? ""))
                         }
                     }

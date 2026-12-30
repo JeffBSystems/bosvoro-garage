@@ -134,6 +134,7 @@ final class OBDController {
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private(set) var ticker: Task<Void, Never>?
     @ObservationIgnored private var monitor: OBDLiveMonitor?
+    @ObservationIgnored private var doubt = OBDDoubt()
     /// Verhoogt bij elke nieuwe verbinding, zodat een afgebroken poging niets meer kan aanpassen.
     @ObservationIgnored private var round = 0
     @ObservationIgnored private var attempt = 0
@@ -765,7 +766,7 @@ final class OBDController {
         self.request = request
         ending = nil
         (isLive, problem, logNotice, stopNotice, carNotice) = (true, nil, "", "", "")
-        if !isSameCar { readings = [] }
+        if !isSameCar { (readings, doubt) = ([], OBDDoubt()) }
         (latest, withoutValue, publishedAt, refreshedAt) = (readings, [], nil, nil)
         plan = OBDPollPlan(parameters, hidden: guards, info: session.info, mode: request.mode, hiddenPause: limits.guardPause, scale: limits.rate)
         measuredAt = .now
@@ -821,6 +822,8 @@ final class OBDController {
                     if wasOn, plan?.batching.isOn == false { trail.add("combined questions turned off, not reliable here") }
                     monitor?.intervals = plan?.intervals ?? [:]
 
+                    doubt.add(found, at: now)
+                    recorder.doubt(doubt.ids)
                     let before = missed / parameters.count
                     for parameter in chosen where shown.contains(parameter.id) {
                         if let sample = found[parameter.id] {
@@ -923,7 +926,7 @@ final class OBDController {
         // Laagste en hoogste alleen van hetzelfde regelapparaat.
         let old = latest.first { $0.id == parameter.id && $0.ecu == sample.ecu }
         let reading = OBDReading(id: parameter.id, name: parameter.name, unit: parameter.unit, text: parameter.text(sample.number), number: sample.number, date: Date(),
-                                 low: min(old?.low ?? sample.number, sample.number), high: max(old?.high ?? sample.number, sample.number), ecu: sample.ecu, perSecond: monitor?.perSecond(parameter.id))
+                                 low: min(old?.low ?? sample.number, sample.number), high: max(old?.high ?? sample.number, sample.number), ecu: sample.ecu, perSecond: monitor?.perSecond(parameter.id), isDoubtful: doubt.ids.contains(parameter.id))
         if let index = latest.firstIndex(where: { $0.id == parameter.id }) { latest[index] = reading } else { latest.append(reading) }
     }
 
@@ -1028,6 +1031,8 @@ final class OBDController {
             lines.append("Scan: \(scan.completeness)\(isScanStale ? ", from before the last attempt" : "")")
             lines += OBDPart.allCases.compactMap { part in scan.parts[part].map { "  \(part.rawValue): \($0.problem.map { "NOT COMPLETE (\($0))" } ?? "\($0)")" } }
             if !scan.vanished.isEmpty { lines.append("  seen once, not in the second reading: \(scan.vanished.map { fault in "\(fault.code) \(fault.ecu) (\(fault.kinds.map(\.rawValue).sorted().joined(separator: ", ")))" }.joined(separator: ", "))") }
+            let doubtful = scan.values.filter(\.isDoubtful).map(\.name)
+            if !doubtful.isEmpty { lines.append("  \(OBDDoubt.reportText): \(doubtful.joined(separator: ", "))") }
             if !scan.unavailable.isEmpty { lines.append("  no valid value: \(scan.unavailable.joined(separator: ", "))") }
         }
         if case .failed(let error) = state { lines.append("Last error: \(error.code.rawValue) \(error.detail)") }

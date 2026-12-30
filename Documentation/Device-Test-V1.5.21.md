@@ -81,6 +81,7 @@ Outside or with good ventilation when the engine runs. Safe mode stays on.
 | 4.10 | Compare engine speed, speed and coolant temperature with the dashboard | | |
 | 4.11 | Live data 30 minutes in front and 30 minutes with a locked screen, about six values, **Performance**. Note from the report: values per second, answer times and gaps; and from iOS: battery use, whether the iPhone gets warm, and whether scrolling stays smooth | #81, #50 | |
 | 4.12 | Open the log of 4.11 under **Live data logs** and share it: the first row says start, the last row stop, and the time in between has no gap that the report does not mention | #81 | |
+| 4.13 | In the car with the impossible values: engine running, live data with fuel trims, timing, throttle position and intake pressure. The warning appears within about ten seconds and is in the report. In a car with normal values there is no warning | #139 | |
 
 Not to be caused on purpose: #12 (a module that only answers later) can only be judged when it happens. Stay with the simulated adapter for clearing.
 

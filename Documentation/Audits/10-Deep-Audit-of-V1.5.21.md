@@ -61,7 +61,7 @@ An index of the compiled code and a search of the source code were both used, an
 
 | Run | Result |
 | --- | --- |
-| Swift 6.2.4 and 6.4.3 | 1,060 of 1,063 pass with both; three run only on request |
+| Swift 6.2.4 and 6.4.3 | 1,065 of 1,068 pass with Swift 6.2.4. Swift 6.4.3 and the sanitizers were run before the warning of #139 was added; three run only on request |
 | Five minutes of live data in real time | Passes |
 | Thread Sanitizer | No data race in the app. One warning, the known false alarm about `Mutex` in `MicrophoneTurn.swift` |
 | Address Sanitizer | No memory used wrongly. One test fails with it by nature, see [Testing](../Testing.md). Of the memory that is not given back, none is in the code that changed here |
@@ -70,7 +70,12 @@ An index of the compiled code and a search of the source code were both used, an
 
 ## Found at the same time in a real car
 
-A test report of V1.5.20 shows impossible fuel trims, timing and throttle position in one car, without a warning: [#139](https://github.com/JeffBSystems/bosvoro-garage/issues/139). The app calculates as the standard says. The cause is not known yet, so nothing was changed.
+A test report of V1.5.20 shows impossible fuel trims, timing and throttle position in one car, without a warning: [#139](https://github.com/JeffBSystems/bosvoro-garage/issues/139). The app calculates as the standard says. The cause is not known yet, so the app does not convert anything. It now warns when a number cannot be right while the engine runs:
+
+- Fuel trim beyond 50%, or timing below -40° or above 60°
+- While idling, a throttle that is more than 60% open together with an intake pressure below 50 kPa. A diesel with an open throttle has no such vacuum and gets no warning
+
+One strange number is not enough: at least five, and a quarter of all measurements. Without a known engine speed the app says nothing. The Lock Screen, CarPlay and the widgets show the number without the warning. Tests: `DoubtTests`, with the bytes from the report.
 
 ## Not verified
 
