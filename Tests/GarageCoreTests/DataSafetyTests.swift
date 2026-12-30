@@ -96,7 +96,7 @@ final class DataSafetyTests: StoreTestCase {
     @MainActor func testARetryKeepsWhatIsNew() async throws {
         nonisolated(unsafe) var works = false
         let error = denied, url = file("diagnostics.json"), live = file(GarageWidgetStorage.liveFileName), general = file(GarageWidgetStorage.fileName)
-        let log = DiagnosticsLog(url: url, appVersion: "test", write: { if works { try $0.write(to: $1) } else { throw error } })
+        let log = DiagnosticsLog(url: url, appVersion: "test", write: { if works { try $0.write(to: $1, options: .atomic) } else { throw error } })
         // Oud: het bestand staat er al, en alles wissen lukt niet.
         try JSONEncoder().encode([DiagnosticsLog.Entry]()).write(to: url)
         try Data("old".utf8).write(to: live); try Data("old".utf8).write(to: general)

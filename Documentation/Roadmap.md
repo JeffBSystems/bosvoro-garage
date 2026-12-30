@@ -34,10 +34,13 @@ Choices that hold for everything that follows:
 
 #### V1.6
 
-Meant for the version after the first test with a real adapter; what that test shows goes first. No date.
+Working title: Advanced Diagnostics & Vehicle Intelligence. **Designed, not built.** It starts after the [iPhone test of V1.5.21](Device-Test-V1.5.21.md) and the approval of the owner. No date. [The technical design](V1.6.md) says for each feature what is already in the app, what is missing, the database and the stages.
 
-- **Live data graphs** – a line for each value you choose, live and afterwards, over 30 seconds, one minute, five minutes or the whole session. A gap stays a gap and is not filled in. Drawing asks nothing extra from the car, and keeps a fixed number of points so that a drive of hours stays light. Where the history is kept has been decided, and the calculations are ready; there is no screen yet. See [Preparing V1.6](V1.6.md)
-- **Comparing sessions** – the same value of the same car from two sessions next to each other, with the number of measurements, the dates and the gaps. Only the same unit and the same module are compared, and the app gives no verdict about the health of the car. It builds on the reports of V1.5
+- **High priority:** live data graphs, comparing sessions, a viewer for freeze frames, voltage history, own live dashboards, a health overview, a fault code library, and more about fuel consumption
+- **Medium priority:** export of measurements, maintenance schedules, tire history, timing belt or chain, a document center, total cost of ownership, and the remaining range
+- **Low priority:** trip costs, and comparing cars to buy
+
+Graphs and comparing come first: their calculations are ready and tested, but there is no screen yet. Nothing sends new kinds of commands to the car.
 
 #### Without a version
 

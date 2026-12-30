@@ -364,4 +364,28 @@ final class LiveSafetyTests: StoreTestCase {
         let log = obd.report(appVersion: "test", system: "test")
         XCTAssertTrue(log.contains("0902"), log); XCTAssertFalse(log.contains("49020153584D"), log)
     }
+
+    // MARK: Geheugen
+
+    /// Een verbinding die dicht is, blijft niet in het geheugen staan: niet na stoppen, na wegvallen, of als iemand stopt tijdens het verbinden.
+    @MainActor func testAClosedConnectionLeavesNothingInMemory() async {
+        struct Left { weak var adapter: AnyObject? }
+        var left: [Left] = [], controllers: [() -> OBDController?] = []
+        for round in 0..<12 {
+            let (obd, _) = controller()
+            let adapter = car(); left.append(Left(adapter: adapter))
+            if round % 3 == 2 {
+                async let opening: Void = obd.connect(adapter, isSimulated: true)
+                await wait { obd.state == .connecting }; await obd.disconnect(); await opening
+            } else {
+                await obd.connect(adapter, isSimulated: true); await obd.startLive([0x0C, 5])
+                await wait { !obd.readings.isEmpty }
+                if round % 3 == 1 { adapter.drop(); await wait { !obd.isConnected } }
+                await obd.disconnect()
+            }
+            controllers.append { [weak obd] in obd }
+        }
+        await wait { left.allSatisfy { $0.adapter == nil } && controllers.allSatisfy { $0() == nil } }
+        XCTAssertEqual(left.count { $0.adapter != nil }, 0, "adapters blijven staan"); XCTAssertEqual(controllers.count { $0() != nil }, 0, "scanners blijven staan")
+    }
 }
