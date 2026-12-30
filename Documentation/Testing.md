@@ -4,7 +4,7 @@
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,015 of 1,018 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.21; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,027 of 1,030 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.21; the export of texts to translate; and real files with exchange rates) |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
 | Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). The rest was checked with V1.5.9.1 |
 | Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
@@ -17,6 +17,7 @@
 | Build and use of V1.5.15 (build 50) on an iPhone | Installed and used by the owner on December 29, 2026, on iOS 27.0.1, for the first test with a real adapter. The transmission values are only tested with a simulated car: the real car does not list them |
 | Build and use of V1.5.16 (build 51) on an iPhone | Installed and used by the owner on December 29, 2026, on iOS 27.0.1 with the real adapter and car. Good: asking the silent car once more (#108), reading codes and values, and faster live data with combined questions. The other points of the checklist are not reported; see [the second test](OBD2-Bluetooth.md#second-test-v1516) |
 | Search bar and microphone of V1.5.21 (build 56) | **Not done on an iPhone yet**. Tested on Linux with simulated words, and the order of turning the sound on and off with a simulated microphone. The real microphone, Bluetooth headsets, calls and the speech recognition of iOS cannot be tested there |
+| Navigation in the app of V1.5.21 (build 56) | **Not done on an iPhone yet**. Tested on Linux with a simulated car and made-up routes: turns, timing of the voice, leaving the route, tunnels, arrival and the red speed. Real routes of Apple, the moving map, the voice in the background and driving cannot be tested there |
 | App Signing of V1.5.21 (build 56) | **Not done on an iPhone yet**. Reading the date, the status, the time left and the notifications are tested on Linux with made-up profiles. No profile of Xtool or Apple was used, and the screens only had a type check |
 | Second audit of V1.5.21 (#116, #119, #121, #123 to #131) | Regression tests that fail on the old code or without the fix, see [the report](Audits/8-Second-Audit-of-V1.5.21.md). All simulated: no real notification, GPS, microphone, adapter or car |
 | Audit of V1.5.21 (#114, #116 to #122) | 14 new tests failed on the code before the audit and pass now, see [the report](Audits/7-Navigation-and-Microphone.md). All simulated: no real GPS, iPhone, adapter or car |
@@ -96,6 +97,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `SpokenSearchTests.swift` covers saying a destination, silence, stopping, errors and the language, with simulated words.
 `SecondAuditTests.swift` has the regression tests of the [second audit of V1.5.21](Audits/8-Second-Audit-of-V1.5.21.md): signing notifications, damaged and split profiles, clock changes, deletions after a restart, gaps in the GPS, late speed limits and the test report.
 `DriveTests.swift` covers recording drives, speed limits, records, places, storage, erasing and the voice, with simulated GPS and a local server.
+`RouteGuideTests.swift` covers the directions: turns in every language, what is said and when, leaving the route, tunnels, crossings, arrival, the background and the red speed, with a simulated car.
 `RoutePlannerTests.swift` covers searching, choosing, late answers, refused location, errors and units of the navigation, with a simulated map service.
 `ProjectTests.swift` covers reservations, completion, conversion to maintenance without double counting, deletion and privacy of projects.
 `ModificationTests.swift` and `AccidentTests.swift` cover history, single counting of costs and privacy. `testReleasedMigrationsNeverChange` compares every migration with a stored fingerprint.
@@ -206,6 +208,16 @@ Connecting and live data were tried on December 29 with V1.5.15; the points belo
 
 **V1.5.21**
 
+- [ ] The app asks to accept the terms again
+- [ ] Only a passenger does the checks while driving. Compare with the signs and another navigation app, and start with a short route that you know
+- [ ] Choose a place and tap **Start navigation**: the map follows the car, and the next turn is at the top with the right arrow, street and distance
+- [ ] The voice says each turn before you are there, never after it, and in the language of the app. Music gets softer and comes back
+- [ ] Drive another way on purpose: within about ten seconds there is a new route
+- [ ] Lock the screen or open another app during a route: the voice goes on. After arriving or **Stop**, the location arrow of iOS goes away
+- [ ] Move the map: it stays there. Tap the button with the arrow: it follows again. Tap it once more: the whole route
+- [ ] Turn off mobile data and leave the route: the app says that it tries again, and the old route stays
+- [ ] Arrive: the app says so. **Done** brings back the search bar
+- [ ] The two circles are small and easy to read, also in dark mode. Your speed turns red just above the limit
 - [ ] Tap the map: the keyboard opens. Type an address and search: the places appear. Tap the map again: the keyboard closes
 - [ ] Moving and zooming the map does not open the keyboard
 - [ ] Tap the microphone, allow it and say an address: the words appear and the search starts after a short silence
@@ -249,7 +261,7 @@ Connecting and live data were tried on December 29 with V1.5.15; the points belo
 - [ ] The app asks to accept the terms again; after that all data is there and the scanner is still on if it was on
 - [ ] **Navigation** shows no map until you turn it on
 - [ ] Search for a place, choose it, allow the location: the map shows the route, travel time and distance
-- [ ] **Start in Apple Maps** opens Apple Maps with the same destination, by car
+- [ ] **Open in Apple Maps** (V1.5.19 and V1.5.20: **Start in Apple Maps**) opens Apple Maps with the same destination, by car
 - [ ] Refuse the location: the app explains it, and starting in Apple Maps still works
 - [ ] Airplane mode: a clear message, and **Try again** works after going online
 - [ ] Turn navigation off: the map is gone. **Erase all data** turns it off too

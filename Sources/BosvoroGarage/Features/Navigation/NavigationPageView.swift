@@ -22,7 +22,7 @@ struct NavigationPageView: View {
                 .listRowSeparator(.hidden)
             Section {
                 Label(tr("This is only an aid. You drive the car, and you are responsible. Road signs and traffic rules always come first."), systemImage: "exclamationmark.triangle")
-                Label(tr("Apple receives the part of the map you look at, what you search for, your location and your destination."), systemImage: "map")
+                Label(tr("Apple receives the part of the map you look at, what you search for, your location and your destination. If you leave the route while the app guides you, it asks Apple for a new one."), systemImage: "map")
                 Label(tr("For speed limits, a server with OpenStreetMap data receives your location while you drive with the app open, rounded to about a hundred meters."), systemImage: "gauge.with.dots.needle.50percent")
                 Label(tr("Your places and drives stay on this iPhone. A drive is recorded by itself, also when another app is open. The app keeps times, distance, speeds and the destination, not the road you took."), systemImage: "lock.iphone")
             } header: { Text(tr("Before you turn it on")) }
@@ -46,6 +46,8 @@ private struct RoutePlannerView: View {
     @AppStorage(PreferenceKey.spokenWords) private var speaks = true
     @State private var camera = MapCameraPosition.userLocation(fallback: .automatic)
     @State private var area: MapArea?
+    /// De kaart loopt mee tot iemand hem verschuift.
+    @State private var isFollowing = true
     @FocusState private var isTyping: Bool
     private var planner: RoutePlanner { driving.planner }
 
@@ -54,12 +56,22 @@ private struct RoutePlannerView: View {
         Group { if planner.showsResults { list } else { map } }
             .navigationTitle(tr("Navigation"))
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .top) { searchBar($planner.query) }
+            .safeAreaInset(edge: .top) { if let guide = driving.guide { GuideBanner(driving: driving, guide: guide) } else { searchBar($planner.query) } }
             .onChange(of: planner.query) { _, words in if words.isEmpty, planner.showsResults { planner.clear() } }
-            .onChange(of: planner.trip) { _, trip in camera = .automatic; if trip != nil { driving.sayRoute() } }
+            .onChange(of: planner.trip) { _, trip in
+                // Een nieuwe route onderweg verandert niets aan wat je ziet.
+                guard !driving.isGuiding else { return }
+                camera = .automatic
+                if trip != nil { driving.sayRoute() }
+            }
             .onChange(of: planner.place) { camera = .automatic; isTyping = false }
+            .onChange(of: driving.isGuiding) { _, isGuiding in
+                isFollowing = true
+                if isGuiding { follow() } else { camera = .userLocation(fallback: .automatic) }
+            }
+            .onChange(of: driving.meter.last) { follow() }
             .onChange(of: [isAutomatic, showsLimits, speaks]) { driving.optionsChanged() }
-            .onAppear { driving.show(true) }
+            .onAppear { driving.show(true); follow() }
             .onDisappear { driving.show(false) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { NavigationLink { DriveListView(driving: driving) } label: { Label(tr("Drives and records"), systemImage: "clock.arrow.circlepath") } }
@@ -68,6 +80,7 @@ private struct RoutePlannerView: View {
                         Toggle(tr("Record drives by itself"), systemImage: "record.circle", isOn: $isAutomatic)
                         Toggle(tr("Show speed limits"), systemImage: "gauge.with.dots.needle.50percent", isOn: $showsLimits)
                         Toggle(tr("Voice"), systemImage: "speaker.wave.2", isOn: $speaks)
+                        Section(tr("GPS speed and limits can be wrong. The signs and your dashboard count.")) {}
                         Divider()
                         Button(tr("Turn off navigation"), systemImage: "power") { driving.turnOff() }
                     }.toggleStyle(.automatic)
@@ -103,6 +116,16 @@ private struct RoutePlannerView: View {
         .padding(.top, 8)
     }
 
+    /// Achter de auto, met de weg vooruit in beeld. Harder rijden geeft meer overzicht.
+    private func follow() {
+        guard let guide = driving.guide, !guide.hasArrived, isFollowing, let fix = driving.meter.last else { return }
+        let kmh = driving.meter.speed ?? 0, distance = min(1_600, 450 + kmh * 9), heading = guide.isLost ? fix.course ?? guide.heading : guide.heading ?? fix.course
+        let ahead = fix.point.moved(distance * 0.18, toward: heading ?? 0)
+        withAnimation(.linear(duration: 1)) {
+            camera = .camera(MapCamera(centerCoordinate: CLLocationCoordinate2D(latitude: ahead.latitude, longitude: ahead.longitude), distance: distance, heading: heading ?? 0, pitch: 50))
+        }
+    }
+
     private func search() { isTyping = false; planner.search(in: area) }
 
     private var list: some View {
@@ -125,14 +148,36 @@ private struct RoutePlannerView: View {
                 MapPolyline(coordinates: trip.points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }).stroke(Brand.tint, lineWidth: 6)
             }
         }
+        .mapStyle(.standard(showsTraffic: driving.isGuiding))
+        .onChange(of: camera.positionedByUser) { _, isMoved in if isMoved, driving.isGuiding { isFollowing = false } }
         .onMapCameraChange { context in
             let region = context.region
             area = MapArea(latitude: region.center.latitude, longitude: region.center.longitude, height: region.span.latitudeDelta, width: region.span.longitudeDelta)
         }
         // Een tik op de kaart opent het toetsenbord, nog een tik sluit het.
-        .onTapGesture { isTyping.toggle() }
-        .safeAreaInset(edge: .top) { if !isTyping { SpeedPanel(driving: driving, showsLimits: showsLimits) } }
-        .safeAreaInset(edge: .bottom) { if let place = planner.place { panel(place) } else { places } }
+        .onTapGesture { if !driving.isGuiding { isTyping.toggle() } }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 8) {
+                if !isTyping {
+                    HStack(alignment: .bottom) {
+                        SpeedPanel(driving: driving, showsLimits: showsLimits)
+                        if let guide = driving.guide, !guide.hasArrived { mapButton }
+                    }
+                }
+                if let guide = driving.guide { GuideBar(driving: driving, guide: guide) }
+                else if let place = planner.place { panel(place) }
+                else { places }
+            }
+        }
+    }
+
+    /// Wisselt tussen meelopen en de hele route.
+    private var mapButton: some View {
+        Button(isFollowing ? tr("Show the whole route") : tr("Follow my position"), systemImage: isFollowing ? "point.topleft.down.to.point.bottomright.curvepath" : "location.fill") {
+            isFollowing.toggle()
+            if isFollowing { follow() } else { withAnimation { camera = .automatic } }
+        }
+        .labelStyle(.iconOnly).buttonStyle(.glass).controlSize(.large).padding(.trailing)
     }
 
     // MARK: Thuis, werk, favorieten en recent
@@ -178,8 +223,9 @@ private struct RoutePlannerView: View {
             if planner.activity == .routing { ProgressView(tr("Planning the route…")) }
             if let trip = planner.trip { Text(verbatim: "\(trip.time()) · \(trip.distance())").font(.title2.weight(.semibold)) }
             if let problem = planner.problem { failure(problem) }
-            Button { driving.startInMaps() } label: { Label(tr("Start in Apple Maps"), systemImage: "location.north.line").frame(maxWidth: .infinity) }.buttonStyle(.glassProminent).controlSize(.large)
-            Text(tr("Do this before you drive. Apple Maps can choose another route.")).font(.footnote).foregroundStyle(.secondary)
+            Button { driving.startGuide() } label: { Label(tr("Start navigation"), systemImage: "location.north.line.fill").frame(maxWidth: .infinity) }.buttonStyle(.glassProminent).controlSize(.large).disabled(planner.trip == nil)
+            Button(tr("Open in Apple Maps"), systemImage: "arrow.up.forward.app") { driving.startInMaps() }.font(.subheadline)
+            Text(tr("Start before you drive. Use Apple Maps for CarPlay.")).font(.footnote).foregroundStyle(.secondary)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)

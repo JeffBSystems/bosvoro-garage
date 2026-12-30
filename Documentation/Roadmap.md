@@ -62,7 +62,7 @@ A release tag follows only after the device checklist is complete.
 
 ## Ideas
 
-- **Navigation, trips and automatic mileage** – since V1.5.20 the app plans a route, shows speed and speed limit, and records drives; Apple Maps does the guidance. Still ideas: guidance inside the app, which needs another provider, and adding the distance to the mileage of a car. Speed camera warnings are not planned: there is no open source of data for them, and drivers may not use them in some countries, such as Germany. Measured distance is an estimate and never silently replaces the odometer. Not decided
+- **Navigation, trips and automatic mileage** – since V1.5.20 the app plans a route, shows speed and speed limit, and records drives; since V1.5.21 it also guides you itself, with maps and routes of Apple. Still ideas: adding the distance to the mileage of a car. Speed camera warnings are not planned: there is no open source of data for them, and drivers may not use them in some countries, such as Germany. Measured distance is an estimate and never silently replaces the odometer. Not decided
 - Choosing the car in the widget itself, so that you can have a widget per car. That needs App Intents data that only Xcode makes, and this app is also built without Xcode
 - Sync between devices, possibly together with the web panel
 

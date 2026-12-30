@@ -398,3 +398,6 @@
 1|Sources/BosvoroGarage/Features/Settings/AppSigningView.swift|BrandFooter()
 1|Tests/GarageCoreTests/AppSigningTests.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/SecondAuditTests.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/RouteGuide.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Navigation/GuideViews.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/RouteGuideTests.swift|Made by JeffB Systems

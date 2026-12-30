@@ -30,6 +30,11 @@ final class DriveCenter {
     private(set) var meter = DriveMeter()
     private(set) var limit: SpeedLimit?
     private(set) var problem: GarageError?
+    /// De begeleiding over de gekozen route; `nil` als die niet loopt.
+    private(set) var guide: RouteGuide?
+    private(set) var isPlanningAgain = false
+    /// Zoveel keer achter elkaar lukte een nieuwe route niet.
+    private(set) var planFailures = 0
     @ObservationIgnored var vehicle: @MainActor () -> UUID? = { nil }
     @ObservationIgnored private let services: DriveServices
     @ObservationIgnored private let provider: MapProvider
@@ -41,6 +46,8 @@ final class DriveCenter {
     @ObservationIgnored private var listening: Task<Void, Never>?
     @ObservationIgnored private var ticking: Task<Void, Never>?
     @ObservationIgnored private var asking: Task<Void, Never>?
+    @ObservationIgnored private var planning: Task<Void, Never>?
+    @ObservationIgnored private var planAgain = Date.distantPast
     @ObservationIgnored private var isVisible = false
     @ObservationIgnored private var isOpen = true
     /// Tijdens het wissen: niets begint, en wat nog onderweg is telt niet meer.
@@ -73,11 +80,16 @@ final class DriveCenter {
         let jump = new.date.timeIntervalSince(clock.date) - (new.uptime - clock.uptime)
         guard abs(jump) > DriveMeter.ahead else { return }
         meter.clockChanged(by: jump)
+        guide?.clockChanged(by: jump)
+        planAgain = planAgain.addingTimeInterval(jump)
         (savedAt, askAgain, alarm) = (savedAt.addingTimeInterval(jump), askAgain.addingTimeInterval(jump), OverspeedAlarm())
     }
 
     var isOn: Bool { defaults.bool(forKey: RoutePlanner.key) }
     var isDriving: Bool { meter.drive != nil }
+    var isGuiding: Bool { guide != nil }
+    /// Precies zoals de getallen op het scherm: 51 is meer dan 50. De stem wacht iets langer.
+    var isOverLimit: Bool { if let speed = meter.speed, let limit { DriveText.number(speed) > DriveText.number(limit.kmh) } else { false } }
     /// Zonder eigen keuze staan ze aan; de uitleg vóór het aanzetten noemt ze alle drie.
     private func option(_ key: String) -> Bool { defaults.object(forKey: key) as? Bool ?? true }
 
@@ -98,7 +110,11 @@ final class DriveCenter {
             noteScanner(scanner)
             // Toestemming kan intussen in Instellingen zijn gegeven.
             if problem != nil { return retry() }
-        } else { services.hush(); spoken.stop() }
+        } else {
+            // De begeleiding praat door met een andere app of een vergrendeld scherm.
+            if !isGuiding { services.hush() }
+            spoken.stop()
+        }
         update()
     }
 
@@ -124,7 +140,8 @@ final class DriveCenter {
 
     /// Eén tik luistert, nog een tik stopt. Na een korte stilte zoekt de app vanzelf.
     func listen(in area: MapArea?) {
-        guard isOn, !isHalted else { return }
+        // Geluid op de achtergrond is er alleen voor de stem, nooit voor de microfoon.
+        guard isOn, !isHalted, isOpen else { return }
         if spoken.isListening { return spoken.stop() }
         services.hush()
         spoken.start(onWords: { [planner] in planner.query = $0 }, onDone: { [planner] in planner.search(in: area) })
@@ -133,6 +150,7 @@ final class DriveCenter {
     func choose(_ place: RoutePlace) {
         guard isOn, !isHalted else { return }
         spoken.stop()
+        stopGuide()
         book.visited(place)
         planner.choose(place)
     }
@@ -142,6 +160,67 @@ final class DriveCenter {
         guard let place = planner.place else { return }
         if option(Self.automaticKey) { start(to: place) }
         planner.open()
+    }
+
+    // MARK: Begeleiding
+
+    /// Eerst de rit: die hoort bij dezelfde tik. Daarna wijst de app zelf de weg.
+    func startGuide() {
+        guard isOn, !isHalted, let place = planner.place, let trip = planner.trip, let new = RouteGuide(trip, at: now()) else { return }
+        spoken.stop()
+        (guide, planAgain, planFailures) = (new, now().addingTimeInterval(10), 0)
+        if option(Self.automaticKey) { start(to: place) } else { update() }
+        if let fix = meter.last, fix.isFresh(now()) { follow(fix) }
+    }
+
+    func stopGuide() {
+        planning?.cancel()
+        guard guide != nil else { return }
+        (guide, planning, isPlanningAgain, planFailures) = (nil, nil, false, 0)
+        services.hush()
+        update()
+    }
+
+    /// Klaar op de plek zelf, of eerder gestopt: ook de bestemming gaat weg.
+    func finishGuide() { stopGuide(); planner.clear() }
+
+    private func follow(_ fix: DriveFix) {
+        guard let events = guide?.update(fix) else { return }
+        for event in events {
+            switch event {
+            case .say(let text, let isUrgent):
+                if isUrgent { services.hush() }
+                speak(text, alsoAway: true)
+            case .lost: planNewRoute()
+            case .arrived:
+                planning?.cancel()
+                (planning, isPlanningAgain) = (nil, false)
+                speak(tr("You have arrived."), alsoAway: true)
+                update()
+            }
+        }
+    }
+
+    /// Hoogstens eens per tien seconden, en na een fout steeds minder vaak. Tot die tijd blijft de oude route staan.
+    private func planNewRoute() {
+        guard planning == nil, now() >= planAgain, let place = planner.place else { return }
+        isPlanningAgain = true
+        planning = Task { [weak self, provider] in
+            let answer: Result<RouteTrip, Error>
+            do { answer = .success(try await provider.route(place)) } catch { answer = .failure(error) }
+            guard let self, !Task.isCancelled, guide != nil else { return }
+            (planning, isPlanningAgain) = (nil, false)
+            if case .success(let trip) = answer, let new = RouteGuide(trip, at: now()) {
+                (guide, planFailures, planAgain) = (new, 0, now().addingTimeInterval(10))
+                planner.replace(trip)
+                speak(tr("There is a new route."), alsoAway: true)
+                if let fix = meter.last, fix.isFresh(now()) { follow(fix) }
+            } else {
+                planFailures += 1
+                planAgain = now().addingTimeInterval(min(120, 10 * pow(2, Double(planFailures))))
+                if planFailures == 1, case .failure(let error) = answer { Diagnostics.record(RoutePlanner.problem(error, "Plan a new route")) }
+            }
+        }
     }
 
     func start(to place: RoutePlace? = nil) {
@@ -162,6 +241,7 @@ final class DriveCenter {
 
     func turnOff() {
         stop()
+        stopGuide()
         // Wie de navigatie daarna weer aanzet, kiest er opnieuw voor.
         meter.mayStartAgain()
         planner.clear()
@@ -175,6 +255,7 @@ final class DriveCenter {
     /// De rit tot nu toe wordt nog bewaard, want het wissen kan mislukken.
     func halt() {
         stop()
+        stopGuide()
         isHalted = true
         planner.clear()
         services.hush()
@@ -198,10 +279,12 @@ final class DriveCenter {
     /// Ook na een tik op Opnieuw.
     func retry() { (problem, askAgain) = (nil, .distantPast); listening?.cancel(); listening = nil; update() }
 
-    private var isListening: Bool { isOn && !isHalted && (isDriving || isOpen && (isVisible || option(Self.automaticKey))) }
+    private var isListening: Bool { isOn && !isHalted && (isDriving || needsPosition || isOpen && (isVisible || option(Self.automaticKey))) }
+
+    private var needsPosition: Bool { guide?.hasArrived == false }
 
     private func update() {
-        services.holdBackground(isDriving)
+        services.holdBackground(isDriving || needsPosition)
         guard isListening else {
             for task in [listening, ticking, asking] { task?.cancel() }
             (listening, ticking, asking, limit, area, round) = (nil, nil, nil, nil, nil, round + 1)
@@ -247,6 +330,7 @@ final class DriveCenter {
             savedAt = fix.date
             book.keep(drive)
         }
+        follow(fix)
         // Niemand kijkt: dan gaat er ook niets naar OpenStreetMap.
         guard isOpen, option(Self.limitsKey) else { limit = nil; return }
         limit = area?.limit(for: fix)
@@ -258,6 +342,8 @@ final class DriveCenter {
         checkClock()
         if let event = meter.tick(now) { handle(event); update() }
         if meter.speed == nil, limit != nil { limit = nil }
+        // Geparkeerd zonder te stoppen: de gps hoeft niet de hele dag aan te blijven.
+        if let moved = guide?.movedAt, needsPosition, now.timeIntervalSince(moved) >= RouteGuide.patience { stopGuide() }
     }
 
     private func handle(_ event: DriveMeter.Event) {
@@ -290,7 +376,7 @@ final class DriveCenter {
 
     // MARK: Stem
 
-    func speak(_ text: String) { if isOpen, !spoken.isListening, option(Self.voiceKey) { services.say(text) } }
+    func speak(_ text: String, alsoAway: Bool = false) { if isOpen || alsoAway, !spoken.isListening, option(Self.voiceKey) { services.say(text) } }
 
     func sayRoute() {
         guard let place = planner.place, let trip = planner.trip else { return }

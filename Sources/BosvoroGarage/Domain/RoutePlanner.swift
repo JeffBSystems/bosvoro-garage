@@ -21,6 +21,9 @@ struct MapArea: Hashable, Sendable { let latitude: Double, longitude: Double, he
 
 struct RouteTrip: Hashable, Sendable {
     let meters: Double, seconds: Double, points: [RoutePoint]
+    var steps: [RouteStep] = []
+    /// Anders gebruikt de app eigen woorden, zodat scherm en stem één taal spreken.
+    var isInLanguageOfApp = true
     var isValid: Bool { meters.isFinite && seconds.isFinite && meters >= 0 && seconds >= 0 && points.count > 1 }
 
     /// Onder de tien met één cijfer achter de komma.
@@ -116,6 +119,9 @@ final class RoutePlanner {
     func back() { stop(); (place, trip, showsResults) = (nil, nil, !results.isEmpty) }
 
     func clear() { stop(); (query, results, showsResults, place, trip) = ("", [], false, nil, nil) }
+
+    /// Onderweg een nieuwe route naar dezelfde plek.
+    func replace(_ trip: RouteTrip) { if place != nil { self.trip = trip } }
 
     /// Apple Kaarten begeleidt de rit; daar is geen route van de app voor nodig.
     func open() {

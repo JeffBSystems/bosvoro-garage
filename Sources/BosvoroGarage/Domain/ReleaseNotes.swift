@@ -30,13 +30,17 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
-        ReleaseNote(version: "V1.5.21", headline: "Type or say where you want to go.", items: [
+        ReleaseNote(version: "V1.5.21", headline: "Navigation in the app itself.", items: [
+            new("location.north.line.fill", "Navigation in the app", "Tap Start navigation and the app itself guides you: the next turn at the top, a map that follows you with traffic, and your arrival time at the bottom. The voice tells you in time, also with another app open or the screen locked."),
+            new("arrow.triangle.swap", "New route", "If you leave the route, the app looks for a new one. If that fails, the old one stays and the app tries again."),
+            improved("gauge.with.dots.needle.50percent", "Speed", "Now two small circles, the speed limit and your own speed. Yours turns red as soon as you go over the limit."),
+            improved("map", "Apple Maps", "Still there with Open in Apple Maps, for example for CarPlay."),
             new("magnifyingglass", "Search on the map", "Tap the map or the small bar above it and type a place or address."),
             new("mic", "Say a destination", "Tap the microphone and say where you want to go. After a short silence the app searches by itself."),
             new("signature", "App Signing", "Settings > App Signing shows until when iOS opens the app, with the days and hours left. The date comes from the app itself; if it cannot be read, it says Unknown."),
             new("bell.badge", "Notifications before it expires", "3 days, 24 hours and 6 hours before, each with its own switch. The Dashboard warns in the last three days. After you sign the app again, the new date and notifications follow by themselves."),
             improved("bell", "Planned or not", "The page shows whether iOS has really planned these notifications, and what to do if not. They no longer depend on your data being readable, and the time is exact in the night that the clock changes. iOS decides whether and when a notification appears."),
-            improved("hand.raised", "Privacy policy", "Now covers the microphone, which is only on after you tap it. That is why the app asks you to accept the terms again."),
+            improved("hand.raised", "Terms and privacy policy", "Now cover directions in the app, and the microphone, which is only on after you tap it. That is why the app asks you to accept the terms again."),
             fixed("mic.slash", "Microphone", "Stays off if you leave or cancel while iOS asks for permission, stops during a call or when a headset connects or disconnects, and puts the sound back as it was."),
             fixed("trash", "Deleting", "Places, drives and OBD2 reports that you delete stay deleted, and new ones are kept, also when the app could not read its file at that moment and was closed after it. A drive that just started stays when you delete all drives."),
             fixed("eraser", "Erase all data", "First stops the GPS, the microphone and every pending request, so nothing can come back."),
