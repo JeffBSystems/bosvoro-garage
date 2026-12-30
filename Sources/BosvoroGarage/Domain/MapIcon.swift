@@ -48,6 +48,29 @@ struct MapIcon: Equatable, RawRepresentable, Sendable {
     }
 }
 
+/// Het icoon per auto. Zolang de scanner met die auto verbonden is, staat dat op de kaart.
+struct MapIconCars: Equatable, RawRepresentable, Sendable {
+    static let key = "navigation.icon.cars"
+    private(set) var icons: [UUID: MapIcon] = [:]
+
+    init() {}
+    /// Regels van `voertuig=icoon`. Wat niet klopt, telt niet mee.
+    init(rawValue: String) {
+        for line in rawValue.split(separator: "\n") {
+            let parts = line.split(separator: "=", maxSplits: 1).map(String.init)
+            if parts.count == 2, let id = UUID(uuidString: parts[0]) { icons[id] = MapIcon(rawValue: parts[1]) }
+        }
+    }
+    var rawValue: String { icons.map { "\($0.key.uuidString)=\($0.value.rawValue)" }.sorted().joined(separator: "\n") }
+
+    subscript(id: UUID) -> MapIcon? { get { icons[id] } set { icons[id] = newValue } }
+    /// `connected`: de auto waar de scanner nu aan zit. Zonder eigen icoon, of zonder verbinding, is het `normal`.
+    func icon(connected: UUID?, normal: MapIcon) -> MapIcon { connected.flatMap { icons[$0] } ?? normal }
+    /// Van auto's die niet meer bestaan hoeft niets te blijven.
+    mutating func keep(_ ids: Set<UUID>) { icons = icons.filter { ids.contains($0.key) } }
+    func pictures(and normal: MapIcon) -> Set<UUID> { Set(([normal] + icons.values).compactMap(\.picture)) }
+}
+
 /// Eén vlak of lijn van een tekening, met de voorkant boven. `body` krijgt de gekozen kleur.
 struct MapIconLayer: Sendable {
     enum Fill: Sendable { case body, glass, light, dark, silver, lamp, red }
@@ -162,11 +185,11 @@ struct MapPictures: Sendable {
         return id
     }
 
-    /// Alles behalve de foto die in gebruik is. `before`: alleen wat van daarvoor is.
-    func remove(except kept: UUID? = nil, before date: Date? = nil, remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) -> GarageError? {
+    /// Alles behalve de foto's die in gebruik zijn. `before`: alleen wat van daarvoor is.
+    func remove(except kept: Set<UUID> = [], before date: Date? = nil, remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) -> GarageError? {
         guard let folder, FileManager.default.fileExists(atPath: folder.path) else { return nil }
         do {
-            for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) where file.lastPathComponent != kept.map({ "\($0.uuidString).png" }) {
+            for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) where !kept.contains(where: { file.lastPathComponent == "\($0.uuidString).png" }) {
                 if let date, let made = try file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate, made >= date { continue }
                 try remove(file)
             }

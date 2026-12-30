@@ -14,6 +14,8 @@ Follows V1.5.20. This version was called V1.5.21 while it was made.
 - **Addresses under the search bar:** The list now opens as a small scrolling list under the search bar, and the map stays in view. While you type you see your own saved places; the app still only searches after you tap Search
 - **Star and cross:** Are large enough to press now. The star saves an address right away, and the cross closes it (#140)
 - **Icon on the map:** Choose the blue dot, an arrow, a station wagon, a small city car or your own photo, with your own color and size. The car points the way you drive
+- **Icon per car:** Give each car its own icon. It is on the map as long as the OBD2 scanner is connected to that car
+- **Version at the bottom:** Every page shows the version under the brand. Tap it for the changelog
 - **New look:** The destination, the buttons on the map and the route are clearer, and there is a satellite map
 - **Say a destination:** Tap the microphone and say where you want to go. After a short silence the app searches by itself
 - **App Signing:** **Settings > App Signing** shows until when iOS opens the app, with the days and hours left. The date comes from the app itself; if it cannot be read, it says **Unknown**

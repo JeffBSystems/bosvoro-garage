@@ -4257,5 +4257,8 @@
 "Your own color": "Eigene Farbe",
 "Your own photo": "Eigenes Foto",
 "Your own photo stays on this iPhone and is not in a backup of the app. A picture with a transparent background, seen from above, looks best.": "Dein eigenes Foto bleibt auf diesem iPhone und ist nicht in einem Backup der App. Am schönsten ist ein Bild von oben mit transparentem Hintergrund.",
-"Your photo for the map could not be deleted.": "Dein Foto für die Karte konnte nicht gelöscht werden."
+"Your photo for the map could not be deleted.": "Dein Foto für die Karte konnte nicht gelöscht werden.",
+"When connected to a car": "Bei Verbindung mit einem Auto",
+"Give each car its own icon. It is on the map as long as the OBD2 scanner is connected to that car.": "Gib jedem Auto ein eigenes Symbol. Es ist auf der Karte, solange der OBD2-Scanner mit diesem Auto verbunden ist.",
+"Same as normal": "Wie normal"
 }

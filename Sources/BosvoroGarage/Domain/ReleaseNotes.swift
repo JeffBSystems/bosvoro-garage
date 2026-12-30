@@ -39,6 +39,8 @@ struct ReleaseNote: Identifiable, Sendable {
             new("list.bullet", "Addresses under the search bar", "The list now opens as a small scrolling list under the search bar, and the map stays in view. While you type you see your own saved places; the app still only searches after you tap Search."),
             fixed("star", "Star and cross", "Are large enough to press now. The star saves an address right away, and the cross closes it."),
             new("car.fill", "Icon on the map", "Choose the blue dot, an arrow, a station wagon, a small city car or your own photo, with your own color and size. The car points the way you drive."),
+            new("car.2.fill", "Icon per car", "Give each car its own icon. It is on the map as long as the OBD2 scanner is connected to that car."),
+            new("number", "Version at the bottom", "Every page shows the version under the brand. Tap it for the changelog."),
             improved("sparkles", "New look", "The destination, the buttons on the map and the route are clearer, and there is a satellite map."),
             new("mic", "Say a destination", "Tap the microphone and say where you want to go. After a short silence the app searches by itself."),
             new("signature", "App Signing", "Settings > App Signing shows until when iOS opens the app, with the days and hours left. The date comes from the app itself; if it cannot be read, it says Unknown."),

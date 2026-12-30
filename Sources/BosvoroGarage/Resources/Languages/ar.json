@@ -4257,5 +4257,8 @@
 "Your own color": "لونك الخاص",
 "Your own photo": "صورتك الخاصة",
 "Your own photo stays on this iPhone and is not in a backup of the app. A picture with a transparent background, seen from above, looks best.": "تبقى صورتك على هذا الـ iPhone ولا تدخل في النسخة الاحتياطية للتطبيق. الأفضل صورة من الأعلى بخلفية شفافة.",
-"Your photo for the map could not be deleted.": "تعذّر حذف صورتك الخاصة بالخريطة."
+"Your photo for the map could not be deleted.": "تعذّر حذف صورتك الخاصة بالخريطة.",
+"When connected to a car": "عند الاتصال بسيارة",
+"Give each car its own icon. It is on the map as long as the OBD2 scanner is connected to that car.": "امنح كل سيارة أيقونة خاصة بها. تظهر على الخريطة ما دام ماسح OBD2 متصلًا بتلك السيارة.",
+"Same as normal": "كالمعتاد"
 }

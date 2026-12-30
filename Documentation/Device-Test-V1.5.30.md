@@ -44,6 +44,7 @@ The checks that only the owner can do, in the order that takes the least time. N
 | 2.19 | The same with a wrong face and then the passcode: after the right passcode the app opens once, without asking twice | #81 | |
 | 2.20 | Choose an address. The **star** saves it at the first tap and turns yellow, tap again and it is gone. The **cross** closes it at the first tap and the map goes back to where you are. Do both ten times, also right after choosing | #140 | |
 | 2.21 | **Icon on the map** (the car button): choose each icon, another color, each size and a photo of your own. The map shows it right away, and also after closing the app. **Satellite map** in the menu works | | |
+| 2.22 | The version is at the bottom of each page, under the brand. Tap it: the changelog opens, and Done closes it | | |
 
 ## 3. Driving, with a passenger (45 minutes)
 
@@ -85,6 +86,7 @@ Outside or with good ventilation when the engine runs. Safe mode stays on.
 | 4.11 | Live data 30 minutes in front and 30 minutes with a locked screen, about six values, **Performance**. Note from the report: values per second, answer times and gaps; and from iOS: battery use, whether the iPhone gets warm, and whether scrolling stays smooth | #81, #50 | |
 | 4.12 | Open the log of 4.11 under **Live data logs** and share it: the first row says start, the last row stop, and the time in between has no gap that the report does not mention | #81 | |
 | 4.13 | In the car with the impossible values: engine running, live data with fuel trims, timing, throttle position and intake pressure. The warning appears within about ten seconds and is in the report. In a car with normal values there is no warning | #139 | |
+| 4.14 | Give two cars their own icon under **Icon on the map**. Connect with the first car and open Navigation: its icon is there. Disconnect: the normal icon is back. The same with the second car | | |
 
 Not to be caused on purpose: #12 (a module that only answers later) can only be judged when it happens. Stay with the simulated adapter for clearing.
 

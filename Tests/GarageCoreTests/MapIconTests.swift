@@ -56,7 +56,7 @@ import XCTest
         defer { try? FileManager.default.removeItem(at: folder) }
         XCTAssertNil(pictures.remove(), "nog geen map is geen fout")
         let old = try pictures.save(Data([1])), new = try pictures.save(Data([2]))
-        XCTAssertNil(pictures.remove(except: new))
+        XCTAssertNil(pictures.remove(except: [new]))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["\(new.uuidString).png"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: pictures.file(old)!.path))
         XCTAssertNil(pictures.remove(before: .distantPast)); XCTAssertEqual(try Data(contentsOf: pictures.file(new)!), Data([2]), "van na het wissen blijft")
@@ -72,10 +72,44 @@ import XCTest
         defer { try? FileManager.default.removeItem(at: folder); defaults.removePersistentDomain(forName: name) }
         let pictures = MapPictures(folder: folder), center = DriveCenter(book: DriveBook(file: nil), pictures: pictures, provider: MapProvider(search: { _, _ in [] }, route: { _ in throw CancellationError() }, mayUseLocation: { false }, open: { _ in false }), services: DriveServices(listen: { _ in }, holdBackground: { _ in }, say: { _ in }, hush: {}, roads: { point, _ in RoadArea(center: point, radius: 800, roads: []) }, words: .init(prepare: {}, open: { _ in AsyncThrowingStream { $0.finish() } })), defaults: defaults)
         let id = try pictures.save(Data([1]))
+        defaults.set("x", forKey: MapIconCars.key)
         defaults.set("own||normal|0|\(id.uuidString)", forKey: MapIcon.key); defaults.set(true, forKey: DriveCenter.satelliteKey)
         XCTAssertNil(center.erase(before: nil))
         XCTAssertFalse(FileManager.default.fileExists(atPath: pictures.file(id)!.path))
+        XCTAssertNil(defaults.object(forKey: MapIconCars.key))
         XCTAssertNil(defaults.object(forKey: MapIcon.key)); XCTAssertNil(defaults.object(forKey: DriveCenter.satelliteKey))
+    }
+
+    func testEachCarHasItsOwnIcon() async {
+        let first = UUID(), second = UUID(), normal = MapIcon(kind: .arrow)
+        var cars = MapIconCars(), own = MapIcon(kind: .own); own.picture = UUID()
+        cars[first] = MapIcon(kind: .wagon, color: 5); cars[second] = own
+        XCTAssertEqual(MapIconCars(rawValue: cars.rawValue), cars)
+        XCTAssertEqual(MapIconCars(rawValue: "nonsense\nx=wagon||normal|0|\n"), MapIconCars())
+        XCTAssertEqual(cars.icon(connected: first, normal: normal).kind, .wagon)
+        XCTAssertEqual(cars.icon(connected: nil, normal: normal), normal); XCTAssertEqual(cars.icon(connected: UUID(), normal: normal), normal)
+        XCTAssertEqual(cars.pictures(and: normal), [own.picture!])
+        cars.keep([first]); XCTAssertNil(cars[second]); XCTAssertNotNil(cars[first])
+    }
+
+    /// Met de nagebootste adapter: het gelezen nummer gaat voor de keuze, en zonder verbinding is er geen auto.
+    func testTheConnectedCarIsRecognised() async throws {
+        let obd = OBDController(timing: .init(request: .milliseconds(500), clear: .milliseconds(500), search: .seconds(1))), adapter = OBDSimulator()
+        adapter.delay = .zero
+        var chosen = Vehicle(), other = Vehicle()
+        chosen.vin = ""; other.vin = "SXM00000000000001"
+        XCTAssertNil(obd.connectedVehicle(in: [chosen, other]))
+        await obd.connect(adapter, vehicle: chosen.id, isSimulated: true)
+        XCTAssertTrue(obd.isConnected)
+        XCTAssertEqual(obd.connectedVehicle(in: [chosen, other]), chosen.id, "nog niet gelezen: de gekozen auto")
+        await obd.readAll()
+        XCTAssertEqual(obd.scan?.vin, "SXM00000000000001")
+        XCTAssertEqual(obd.connectedVehicle(in: [chosen, other]), other.id, "het nummer hoort bij de andere auto")
+        XCTAssertEqual(obd.connectedVehicle(in: [chosen]), chosen.id, "niets ingevuld: de keuze blijft gelden")
+        chosen.vin = "SXM00000000000002"
+        XCTAssertNil(obd.connectedVehicle(in: [chosen]), "een andere auto dan gekozen")
+        await obd.disconnect()
+        XCTAssertNil(obd.connectedVehicle(in: [chosen, other]))
     }
 
     func testSavedPlacesAreFoundWhileTyping() async {

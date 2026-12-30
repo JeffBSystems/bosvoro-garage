@@ -99,7 +99,8 @@ struct BrandCredit: View {
         VStack(spacing: isLinked ? 0 : 2) {
             if let notice = Brand.notice { Text(notice) }
             BrandCreditLine(text: Brand.credit, name: Brand.developer, address: isLinked ? Brand.developerPage : nil, alignment: .bottom)
-            BrandCreditLine(text: Brand.product, name: Brand.parent, address: isLinked ? Brand.website : nil, alignment: .top)
+            BrandCreditLine(text: Brand.product, name: Brand.parent, address: isLinked ? Brand.website : nil, alignment: .top, height: 30)
+            VersionLine(isLinked: isLinked)
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -114,6 +115,7 @@ struct BrandCredit: View {
 private struct BrandCreditLine: View {
     @Environment(\.openURL) private var openURL
     let text: String, name: String, address: String?, alignment: Alignment
+    var height = 44.0
 
     var body: some View {
         if let url = address.flatMap(URL.init(string:)) {
@@ -127,7 +129,7 @@ private struct BrandCreditLine: View {
                 // De tekst is Engels, ook in het Arabisch.
                 .environment(\.layoutDirection, .leftToRight)
                 .padding(.vertical, 3)
-                .frame(minHeight: 44, alignment: alignment)
+                .frame(minHeight: height, alignment: alignment)
                 .contentShape(Rectangle())
             }
             // In een lijst zou een gewone knop de hele rij pakken, en dus beide links tegelijk.
@@ -138,6 +140,34 @@ private struct BrandCreditLine: View {
         } else { Text(text) }
     }
 }
+
+/// De versie onder het merk. Een tik opent wat er per versie is veranderd.
+private struct VersionLine: View {
+    @Environment(\.isChangelog) private var isChangelog
+    @State private var showsChangelog = false
+    let isLinked: Bool
+    private var text: String { "V\(AppModel.appVersion)" }
+
+    var body: some View {
+        // Op de pagina zelf en op het toegangsscherm valt er niets te openen.
+        if isLinked, !isChangelog {
+            Button { showsChangelog = true } label: {
+                Text(verbatim: text).foregroundStyle(Brand.tint).padding(.vertical, 3).padding(.horizontal, 16).frame(minHeight: 36, alignment: .top).contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(tr("Version") + " " + text)
+            .accessibilityHint(tr("Changelog"))
+            .sheet(isPresented: $showsChangelog) {
+                NavigationStack {
+                    ChangelogView().toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { showsChangelog = false } } }
+                }
+            }
+        } else { Text(verbatim: text) }
+    }
+}
+
+private struct IsChangelogKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues { var isChangelog: Bool { get { self[IsChangelogKey.self] } set { self[IsChangelogKey.self] = newValue } } }
 
 /// Laatste regel van een lijst of formulier. Hij schuift mee met de inhoud en ligt nooit over knoppen, velden of live waarden.
 struct BrandFooter: View {

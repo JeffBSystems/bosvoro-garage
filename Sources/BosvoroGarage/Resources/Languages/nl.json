@@ -4257,5 +4257,8 @@
 "Your own color": "Eigen kleur",
 "Your own photo": "Je eigen foto",
 "Your own photo stays on this iPhone and is not in a backup of the app. A picture with a transparent background, seen from above, looks best.": "Je eigen foto blijft op deze iPhone en zit niet in een back-up van de app. Een plaatje van bovenaf met een doorzichtige achtergrond is het mooist.",
-"Your photo for the map could not be deleted.": "Je foto voor de kaart kon niet worden verwijderd."
+"Your photo for the map could not be deleted.": "Je foto voor de kaart kon niet worden verwijderd.",
+"When connected to a car": "Bij verbinding met een auto",
+"Give each car its own icon. It is on the map as long as the OBD2 scanner is connected to that car.": "Geef elke auto een eigen icoon. Het staat op de kaart zolang de OBD2-scanner met die auto verbonden is.",
+"Same as normal": "Zelfde als normaal"
 }

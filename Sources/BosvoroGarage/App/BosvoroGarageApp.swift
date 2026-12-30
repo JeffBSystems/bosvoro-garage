@@ -71,6 +71,7 @@ enum PreferenceKey {
     static let spokenWords = DriveCenter.voiceKey
     static let satellite = DriveCenter.satelliteKey
     static let mapIcon = MapIcon.key
+    static let mapIconCars = MapIconCars.key
     static let widgets = "widgets.on"
     static let widgetPayments = "widgets.payments"
     static let widgetCar = "widgets.car"
@@ -79,7 +80,7 @@ enum PreferenceKey {
     static let units = "region.units"
     /// Eigen sleutel van iOS voor de taal van een app.
     static let systemLanguages = "AppleLanguages"
-    static let all = [country, language, units, systemLanguages, reminderTopics, signingReminders, pdfLanguage, appearance, haptics, lockEnabled, lockDelay, defaultFuel, defaultCategory, defaultTemplate, navigation, apkReminderDays, liveActivity, liveTiles, liveSmooth, polling, automaticDrives, speedLimits, spokenWords, satellite, mapIcon, widgets, widgetPayments, widgetCar, routes]
+    static let all = [country, language, units, systemLanguages, reminderTopics, signingReminders, pdfLanguage, appearance, haptics, lockEnabled, lockDelay, defaultFuel, defaultCategory, defaultTemplate, navigation, apkReminderDays, liveActivity, liveTiles, liveSmooth, polling, automaticDrives, speedLimits, spokenWords, satellite, mapIcon, mapIconCars, widgets, widgetPayments, widgetCar, routes]
 }
 
 enum Appearance: String, CaseIterable, Identifiable {

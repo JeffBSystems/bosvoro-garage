@@ -284,7 +284,7 @@ final class DriveCenter {
         guard date == nil else { return GarageStore.summary([book.erase(before: date), pictures.remove(before: date)].compactMap { $0 }) }
         let wasHalted = isHalted
         halt()
-        for key in [RoutePlanner.key, Self.automaticKey, Self.limitsKey, Self.voiceKey, Self.satelliteKey, MapIcon.key] { defaults.removeObject(forKey: key) }
+        for key in [RoutePlanner.key, Self.automaticKey, Self.limitsKey, Self.voiceKey, Self.satelliteKey, MapIcon.key, MapIconCars.key] { defaults.removeObject(forKey: key) }
         (meter, isVisible, problem, alarm, savedAt, askAgain, failures, wasAutomatic) = (DriveMeter(), false, nil, OverspeedAlarm(), .distantPast, .distantPast, 0, true)
         defer { if !wasHalted { resume() } }
         return GarageStore.summary([book.erase(before: nil), pictures.remove()].compactMap { $0 })

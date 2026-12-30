@@ -4257,5 +4257,8 @@
 "Your own color": "Свой цвет",
 "Your own photo": "Своё фото",
 "Your own photo stays on this iPhone and is not in a backup of the app. A picture with a transparent background, seen from above, looks best.": "Своё фото остаётся на этом iPhone и не входит в резервную копию приложения. Лучше всего подходит вид сверху с прозрачным фоном.",
-"Your photo for the map could not be deleted.": "Не удалось удалить фото для карты."
+"Your photo for the map could not be deleted.": "Не удалось удалить фото для карты.",
+"When connected to a car": "При подключении к автомобилю",
+"Give each car its own icon. It is on the map as long as the OBD2 scanner is connected to that car.": "Задайте каждому автомобилю свой значок. Он показан на карте, пока сканер OBD2 подключён к этому автомобилю.",
+"Same as normal": "Как обычно"
 }

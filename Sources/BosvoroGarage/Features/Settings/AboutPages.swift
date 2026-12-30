@@ -88,6 +88,7 @@ struct ChangelogView: View {
                 }
             }
         }
+        .environment(\.isChangelog, true)
     }
 }
 
