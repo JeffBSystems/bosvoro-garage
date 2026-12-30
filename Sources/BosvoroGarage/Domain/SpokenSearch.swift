@@ -32,6 +32,9 @@ final class SpokenSearch {
 
     init(limits: Limits = Limits(), _ source: Source) { (self.limits, self.source) = (limits, source) }
 
+    /// Zonder eigenaar gaat ook de microfoon uit.
+    deinit { for task in tasks + [quiet].compactMap({ $0 }) { task.cancel() } }
+
     func start(language: String = SpokenSearch.language(), onWords: @escaping @MainActor (String) -> Void, onDone: @escaping @MainActor () -> Void) {
         stop()
         (isListening, problem, heard) = (true, nil, "")

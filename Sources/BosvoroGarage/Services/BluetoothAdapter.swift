@@ -26,7 +26,7 @@ final class BluetoothScanner: NSObject {
 
     @ObservationIgnored private var central: CBCentralManager?
     @ObservationIgnored private var peripherals: [UUID: CBPeripheral] = [:]
-    @ObservationIgnored private var timer: Task<Void, Never>?
+    @ObservationIgnored private(set) var timer: Task<Void, Never>?
     @ObservationIgnored private weak var active: BluetoothTransport?
     /// Er wordt echt gezocht. `isScanning` is ook waar zolang de app nog op Bluetooth wacht.
     @ObservationIgnored private var isListening = false
@@ -37,6 +37,8 @@ final class BluetoothScanner: NSObject {
 
     /// Hooguit zoveel onbekende apparaten per zoekactie, en evenveel met een naam die op een adapter lijkt.
     static let limit = 100
+
+    deinit { timer?.cancel() }
 
     /// Elke zoekactie begint leeg, ook de grens. Een verbinding die er al is, bewaart haar eigen apparaat en merkt hier niets van.
     func start() {

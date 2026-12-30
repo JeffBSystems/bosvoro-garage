@@ -89,8 +89,9 @@ final class DriveBook {
     @ObservationIgnored private var added: Set<RoutePlace> = []
     @ObservationIgnored private let opened = Date()
 
-    init(file: URL? = nil, write: @escaping Write = OBDHistory.write) {
-        (self.file, self.write, pending) = (file, write, file.map { PendingFiles(beside: $0, write: write) })
+    /// `list` is alleen voor tests: een map die niet te lezen is.
+    init(file: URL? = nil, write: @escaping Write = OBDHistory.write, list: @escaping (URL) throws -> [String] = FolderNames.of) {
+        (self.file, self.write, pending) = (file, write, file.map { PendingFiles(beside: $0, write: write, list: list) })
         load()
     }
 
@@ -262,7 +263,7 @@ final class DriveBook {
     }
 
     /// Bij alles wissen. `date`: wat daarna is gemaakt, blijft.
-    func erase(before date: Date? = nil) -> GarageError? {
+    func erase(before date: Date? = nil, remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) -> GarageError? {
         erased = max(erased ?? .distantPast, date ?? Date())
         if let date {
             let isTidy = pending?.removeDamaged(before: date) ?? true
@@ -275,7 +276,7 @@ final class DriveBook {
         }
         (content, deleted, added, damaged) = (Content(), nil, [], [])
         do {
-            if let file, FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
+            if let file, FileManager.default.fileExists(atPath: file.path) { try remove(file) }
             (isUnreadable, isDirty, problem) = (false, false, nil)
             guard let left = pending?.removeAll() ?? (pending == nil ? [] : nil) else { return Self.notDeleted("pending changes") }
             used = left
@@ -285,9 +286,11 @@ final class DriveBook {
             return used.isEmpty ? nil : Self.notDeleted("pending changes")
         } catch {
             // Dan in elk geval de inhoud weg.
-            (isUnreadable, used) = (false, pending?.removeAll() ?? used)
+            let left = pending.map { $0.removeAll() } ?? []
+            (isUnreadable, used) = (false, left ?? used)
             save()
-            return isDirty || !used.isEmpty ? Self.notDeleted(GarageError.from(error).detail) : nil
+            // Is niet te zeggen of er nog iets ligt, dan is het niet gelukt.
+            return left == nil || isDirty || !used.isEmpty ? Self.notDeleted(GarageError.from(error).detail) : nil
         }
     }
     private static func notDeleted(_ detail: String) -> GarageError { GarageError("Your places and drives could not be deleted.", .cleanUp, detail: detail) }

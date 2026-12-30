@@ -13,10 +13,11 @@ struct PendingFiles<Value: Codable> {
     struct Entry: Codable { let id: UUID, date: Date, value: Value }
     let id = UUID()
     private let folder: URL, prefix: String, opened = Date()
-    private let write: (Data, URL) throws -> Void
+    typealias List = (URL) throws -> [String]
+    private let write: (Data, URL) throws -> Void, list: List
 
-    init(beside file: URL, write: @escaping (Data, URL) throws -> Void) {
-        (folder, prefix, self.write) = (file.deletingLastPathComponent(), file.deletingPathExtension().lastPathComponent + "-pending-", write)
+    init(beside file: URL, write: @escaping (Data, URL) throws -> Void, list: @escaping List = FolderNames.of) {
+        (self.list, folder, prefix, self.write) = (list, file.deletingLastPathComponent(), file.deletingPathExtension().lastPathComponent + "-pending-", write)
     }
 
     private var aside: String { prefix.replacingOccurrences(of: "-pending-", with: "-damaged-") }
@@ -25,7 +26,7 @@ struct PendingFiles<Value: Codable> {
     private func ids(_ start: String? = nil) throws -> [UUID] {
         let start = start ?? prefix
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
-        return try FileManager.default.contentsOfDirectory(atPath: folder.path).compactMap { $0.hasPrefix(start) && $0.hasSuffix(".json") ? UUID(uuidString: String($0.dropFirst(start.count).dropLast(5))) : nil }
+        return try list(folder).compactMap { $0.hasPrefix(start) && $0.hasSuffix(".json") ? UUID(uuidString: String($0.dropFirst(start.count).dropLast(5))) : nil }
     }
 
     /// Een bijlage hoort bij de naam van het bestand; anders is het geen bijlage van de app.
@@ -71,4 +72,8 @@ struct PendingFiles<Value: Codable> {
         guard let old = try? ids(aside), remove(Set(old), aside).isEmpty else { return nil }
         return (try? ids()).map { remove(Set($0)) }
     }
+}
+
+enum FolderNames {
+    static func of(_ folder: URL) throws -> [String] { try FileManager.default.contentsOfDirectory(atPath: folder.path) }
 }

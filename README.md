@@ -183,7 +183,7 @@ Setup, safety and limits: [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md)
 - **Internet only for something you do:** opening an AutoScout24 link, looking up a Dutch plate at the RDW (only the plate is sent), looking up an exchange rate when you change your currency (your amounts and currencies are not sent) opening Autodoc, GitHub or the website, and navigation after you turn it on (Apple Maps then receives what you look at and search for, your location and your destination, and a server with OpenStreetMap data your rounded location for speed limits). Autodoc has its own privacy policy and cookies
 - **Backups:** one ZIP with everything, including photos, under **Settings > Backup, restore, import and export**. Before a restore, the app checks the file and makes a safety backup
 - **Not encrypted:** backups and PDFs can be read by anyone who has the file. On the iPhone, the data relies on the file protection of iOS
-- **App lock:** optional, with Face ID
+- **App lock:** optional, with Face ID. Your data also stays covered in the app switcher
 
 Read the full [privacy policy](PRIVACY.md), and more about [backup and restore](Documentation/Backup-Restore.md).
 
@@ -242,7 +242,7 @@ Navigation has its own [navigation terms](NAVIGATION-TERMS.md) too. It only work
 | --- | --- |
 | [Install on Windows](Documentation/Xtool-Build.md) | [Architecture](Documentation/Architecture.md) |
 | [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md) | [Database](Documentation/Database.md) |
-| [Backup and restore](Documentation/Backup-Restore.md) | [Testing](Documentation/Testing.md) |
+| [Backup and restore](Documentation/Backup-Restore.md) | [Testing](Documentation/Testing.md) and the [iPhone test of V1.5.21](Documentation/Device-Test-V1.5.21.md) |
 | [Terms of use](TERMS.md), [OBD2 scanner terms](OBD2-TERMS.md), [navigation terms](NAVIGATION-TERMS.md) and [privacy policy](PRIVACY.md) | |
 | [Changelog](CHANGELOG.md) | [Error handling](Documentation/Error-Handling.md) |
 | [Roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) and [notes](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |

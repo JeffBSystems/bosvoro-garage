@@ -31,19 +31,27 @@ struct LockPolicy: Equatable {
     private(set) var isLocked: Bool
     private(set) var isAuthenticating = false
     private var backgroundedAt: Date?
+    /// De app is niet in beeld. Dan blijft het scherm afgedekt, ook als het antwoord van iOS nu pas komt.
+    private(set) var isAway = false
+    /// Na het invoeren van de toegangscode is de app binnen zoveel seconden weer in beeld. Duurt het langer, dan was de gebruiker echt weg.
+    static let returnTime = 3.0
     private var shouldPrompt = true
     private var hasActivated = false
+    private var unlockedAwayAt: Date?
 
     init(isEnabled: Bool) { isLocked = isEnabled }
 
     mutating func enteredBackground(at now: Date) {
         // Het invoeren van de toegangscode zelf telt niet als verlaten van de app.
         if backgroundedAt == nil, !isAuthenticating { backgroundedAt = now }
+        isAway = true
     }
 
     /// Geeft `true` als er nu automatisch om authenticatie gevraagd moet worden. Dat gebeurt hooguit één keer per
     /// vergrendeling: de Face ID-melding maakt de app zelf ook kort inactief.
     mutating func becameActive(at now: Date, isEnabled: Bool, delay: TimeInterval) -> Bool {
+        isAway = false
+        defer { unlockedAwayAt = nil }
         if !hasActivated {
             hasActivated = true
             // iOS kan een app vooraf laden terwijl de voorkeuren nog niet leesbaar zijn; daarom nu opnieuw bepalen.
@@ -58,6 +66,11 @@ struct LockPolicy: Equatable {
                 shouldPrompt = true
             }
         }
+        // Ontgrendeld terwijl de app al weg was, en pas later teruggekomen: dan geldt de gekozen tijd net als anders.
+        if let since = unlockedAwayAt, isEnabled {
+            let elapsed = now.timeIntervalSince(since)
+            if elapsed >= max(delay, Self.returnTime) || elapsed < 0 { (isLocked, shouldPrompt) = (true, true) }
+        }
         guard isLocked, shouldPrompt else { return false }
         shouldPrompt = false
         return true
@@ -69,8 +82,10 @@ struct LockPolicy: Equatable {
         return true
     }
 
-    mutating func endAuthentication(succeeded: Bool) {
+    mutating func endAuthentication(succeeded: Bool, at now: Date? = nil) {
         isAuthenticating = false
-        if succeeded { isLocked = false }
+        guard succeeded else { return }
+        isLocked = false
+        if isAway { unlockedAwayAt = now }
     }
 }

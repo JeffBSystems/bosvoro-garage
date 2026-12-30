@@ -79,8 +79,8 @@ final class AppModel {
         reader.prepare = readCurrency
         let leftovers = store.eraseLeftovers()
         eraseProblem = leftovers.map(GarageStore.reminder)
-        // Lag er na het wissen nog een bestand met ritten en plekken, dan mag dat niet weer in beeld komen. Wat er misgaat staat in `eraseProblem`.
-        if let leftovers, leftovers.isUnclear != true, leftovers.parts.contains(.liveLogs) { _ = driving.erase(before: leftovers.date) }
+        // Wat er misgaat staat al in `eraseProblem`.
+        GarageEraser.hideLeftovers(leftovers, obd, driving)
         translateInspections()
         stopArchivedRecurring()
         if let problem = reader.refresh() { throw problem }
@@ -118,7 +118,7 @@ final class AppModel {
     private(set) var eraseProblem: GarageError?
     private(set) var isErasing = false
     private var eraser: GarageEraser {
-        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd, driving] in GarageStore.summary([obd.eraseFiles(before: $0), driving.erase(before: $0)].compactMap { $0 }) }, notifications: { [reminderSync] in await reminderSync.eraseAll() }, widgets: { [widgets, obd] in
+        GarageEraser(store: store, temporary: FileManager.default.temporaryDirectory, log: Diagnostics.log, liveLogs: { [obd, driving] in GarageEraser.eraseFiles(obd, driving, before: $0) }, notifications: { [reminderSync] in await reminderSync.eraseAll() }, widgets: { [widgets, obd] in
             // Bij een nieuwe poging hoort een meting die nu loopt bij de nieuwe gegevens.
             if $0 == nil { obd.releaseWidget() }
             return widgets.erase(before: $0)

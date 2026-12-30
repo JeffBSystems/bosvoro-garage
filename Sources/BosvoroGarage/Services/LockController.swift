@@ -58,9 +58,10 @@ final class LockController {
         guard policy.beginAuthentication() else { return }
         switch await Self.authenticate(reason: tr("Unlock \(Brand.name)")) {
         case .success:
-            policy.endAuthentication(succeeded: true)
+            policy.endAuthentication(succeeded: true, at: Date())
             message = nil
-            hideWindow()
+            // Komt het antwoord pas als de app al weg is, dan blijft alles afgedekt; anders staat het in de appwisselaar. `sceneChanged` haalt het venster weg.
+            if !policy.isAway { hideWindow() }
         case .failure(let error):
             policy.endAuthentication(succeeded: false)
             message = error.text

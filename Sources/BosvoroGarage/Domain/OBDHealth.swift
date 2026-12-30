@@ -19,8 +19,10 @@ struct OBDTraffic: Equatable, Sendable {
     static let window = 50
     private(set) var answers = 0, timeouts = 0, failures = 0, checks = 0, slowest = 0
     private var total = 0
-    /// Hoe vaak elke antwoordtijd voorkwam. Boven een seconde in stappen van 50 ms, zodat dit klein blijft.
-    private var times: [Int: Int] = [:]
+    /// Hoe vaak elke antwoordtijd voorkwam: per milliseconde, en boven een seconde in stappen van 50 ms, zodat dit klein blijft. Op volgorde, dus er hoeft nooit te worden gesorteerd.
+    private var times: [Int] = []
+    /// Alles boven een minuut is samen één stap; de langste tijd zelf staat in `slowest`.
+    private static func slot(_ time: Int) -> Int { time < 1000 ? max(0, time) : 980 + min(60_000, time) / 50 }
     /// De laatste uitwisselingen; `nil` is geen bruikbaar antwoord.
     private var recent: [Int?] = []
 
@@ -30,7 +32,7 @@ struct OBDTraffic: Equatable, Sendable {
     func percentile(_ share: Double) -> Int? {
         let needed = Int((Double(answers) * share).rounded(.up))
         var seen = 0
-        for (time, count) in times.sorted(by: { $0.key < $1.key }) { seen += count; if seen >= needed { return time } }
+        for (slot, count) in times.enumerated() where count > 0 { seen += count; if seen >= needed { return slot < 1000 ? slot : (slot - 980) * 50 } }
         return nil
     }
     /// Percentage van alle vragen.
@@ -41,7 +43,11 @@ struct OBDTraffic: Equatable, Sendable {
 
     mutating func add(_ event: Event) {
         switch event {
-        case .answered(let time): answers += 1; total += time; times[time < 1000 ? time : time / 50 * 50, default: 0] += 1; slowest = max(slowest, time); recent.append(time)
+        case .answered(let time):
+            answers += 1; total += time; slowest = max(slowest, time); recent.append(time)
+            let slot = Self.slot(time)
+            if slot >= times.count { times += Array(repeating: 0, count: slot + 1 - times.count) }
+            times[slot] += 1
         case .timedOut: timeouts += 1; recent.append(nil)
         case .failed: failures += 1; recent.append(nil)
         case .checked: checks += 1

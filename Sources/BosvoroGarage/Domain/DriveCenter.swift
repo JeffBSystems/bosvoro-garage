@@ -44,8 +44,8 @@ final class DriveCenter {
     /// Loopt gelijkmatig door, ook als de klok wordt verzet. Zonder deze teller wordt daar niet op gelet.
     @ObservationIgnored private let uptime: (@MainActor () -> Double)?
     @ObservationIgnored private var clock: (date: Date, uptime: Double)?
-    @ObservationIgnored private var listening: Task<Void, Never>?
-    @ObservationIgnored private var ticking: Task<Void, Never>?
+    @ObservationIgnored private(set) var listening: Task<Void, Never>?
+    @ObservationIgnored private(set) var ticking: Task<Void, Never>?
     @ObservationIgnored private var asking: Task<Void, Never>?
     @ObservationIgnored private var planning: Task<Void, Never>?
     @ObservationIgnored private var planAgain = Date.distantPast
@@ -61,13 +61,19 @@ final class DriveCenter {
     @ObservationIgnored private var area: RoadArea?
     @ObservationIgnored private var askAgain = Date.distantPast
     @ObservationIgnored private var failures = 0
+    /// Zoveel keer achter elkaar hield de gps vanzelf op, zonder één meting.
+    @ObservationIgnored private var streamEnds = 0
+    @ObservationIgnored private let streamPause: Duration
+    static let maxStreamEnds = 5
 
-    init(book: DriveBook, provider: MapProvider, services: DriveServices, defaults: UserDefaults = .standard, now: @escaping @MainActor () -> Date = { Date() }, uptime: (@MainActor () -> Double)? = nil) {
-        (self.book, self.provider, self.services, self.defaults, self.now, self.uptime) = (book, provider, services, defaults, now, uptime)
+    init(book: DriveBook, provider: MapProvider, services: DriveServices, defaults: UserDefaults = .standard, now: @escaping @MainActor () -> Date = { Date() }, uptime: (@MainActor () -> Double)? = nil, streamPause: Duration = .seconds(1)) {
+        (self.book, self.provider, self.services, self.defaults, self.now, self.uptime, self.streamPause) = (book, provider, services, defaults, now, uptime, streamPause)
         planner = RoutePlanner(provider)
         spoken = SpokenSearch(services.words)
         wasAutomatic = option(Self.automaticKey)
     }
+
+    deinit { for task in [listening, ticking, asking, planning] { task?.cancel() } }
 
     private static let launched = ContinuousClock.now
     static func uptime() -> Double { (ContinuousClock.now - launched) / .seconds(1) }
@@ -216,7 +222,7 @@ final class DriveCenter {
             do { answer = .success(try await provider.route(place)) } catch { answer = .failure(error) }
             guard let self, !Task.isCancelled, guide != nil else { return }
             (planning, isPlanningAgain) = (nil, false)
-            if case .success(let trip) = answer, let new = RouteGuide(trip, at: now()) {
+            if case .success(let trip) = answer, let new = RouteGuide(trip, at: now(), after: guide) {
                 (guide, planFailures, planAgain) = (new, 0, now().addingTimeInterval(10))
                 planner.replace(trip)
                 speak(tr("There is a new route."), alsoAway: true)
@@ -299,22 +305,39 @@ final class DriveCenter {
         }
         if ticking == nil {
             ticking = Task { [weak self] in
-                while (try? await Task.sleep(for: .seconds(1))) != nil { if let self { tick(now()) } }
+                while (try? await Task.sleep(for: .seconds(1))) != nil {
+                    guard let self else { return }
+                    tick(now())
+                }
             }
         }
         guard listening == nil, problem == nil else { return }
-        round += 1
+        (round, streamEnds) = (round + 1, 0)
         listening = Task { [weak self, provider, services, mine = round] in
             do {
                 guard try await provider.mayUseLocation() else { throw GarageError("Without your location the app cannot show your speed or record drives.", .locationDenied) }
                 // Het antwoord kan komen als de gebruiker al weg is.
                 try Task.checkCancellation()
-                try await services.listen { if let self, mine == self.round { self.add($0) } }
+                while true {
+                    try await services.listen { if let self, mine == self.round { self.streamEnds = 0; self.add($0) } }
+                    // iOS kan ermee ophouden zonder fout. Zolang er iets op wacht, begint het opnieuw, steeds iets later.
+                    try Task.checkCancellation()
+                    guard let pause = try self?.pauseAfterStream(mine) else { return }
+                    try await Task.sleep(for: pause)
+                }
             } catch {
                 guard !Task.isCancelled else { return }
                 self?.failed(RoutePlanner.problem(error, "Read the location"))
             }
         }
+    }
+
+    /// `nil` als deze gps niet meer nodig is. Blijft het ophouden zonder één meting, dan hoort de gebruiker het, met een knop om het opnieuw te proberen.
+    private func pauseAfterStream(_ mine: Int) throws -> Duration? {
+        guard mine == round, isListening else { return nil }
+        streamEnds += 1
+        guard streamEnds < Self.maxStreamEnds else { throw GarageError("Your location could not be found.", .locationUnknown, detail: "stream ended") }
+        return streamPause * (1 << (streamEnds - 1))
     }
 
     private func failed(_ error: GarageError) {
@@ -330,9 +353,10 @@ final class DriveCenter {
     func add(_ fix: DriveFix) {
         checkClock()
         guard isListening else { return }
+        let before = meter.last
         for event in meter.add(fix, now: now(), isAutomatic: option(Self.automaticKey), vehicle: vehicle()) { handle(event) }
         // Oud, dubbel of onnauwkeurig: daar komt ook geen limiet, vraag of waarschuwing van.
-        guard meter.last == fix else { return }
+        guard meter.last == fix, before != fix else { return }
         if let drive = meter.drive, fix.date.timeIntervalSince(savedAt) >= Self.checkpoint, drive.meters >= DriveMeter.shortest {
             savedAt = fix.date
             book.keep(drive)

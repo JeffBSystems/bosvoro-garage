@@ -177,7 +177,7 @@ These are on the adapter screen, under **Check** and **Looking back**.
 
 | What | Where | Contains |
 | --- | --- | --- |
-| Live data log | Adapter screen > Live data logs | CSV with each value, clock time, module, response time, missed values and the reason it stopped. The last ten are kept; two in the same second each get their own file |
+| Live data log | Adapter screen > Live data logs | CSV with each value, clock time, module, response time, missed values and the reason it stopped. The last ten are kept; two in the same second each get their own file. Written in the background, so slow storage does not hold up measuring |
 | Test report | Adapter screen > Share test report | Bluetooth services found, kind of writes, protocol, modules, supported values, response times, last commands with raw answers |
 | Reports of tests, live data, available values and connections | Adapter screen, only when you share them | Codes, counts, times and measured values, without mileage |
 | Error log | Settings | Errors with their code |

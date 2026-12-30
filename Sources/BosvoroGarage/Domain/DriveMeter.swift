@@ -91,7 +91,8 @@ struct DriveMeter {
             let run = fast
             if let event = begin(at: run[0].date, vehicle: vehicle) { events.append(event); isAutomaticDrive = true }
             for (a, b) in zip(run, run.dropFirst()) { count(a, b, b.kmh) }
-        } else if let before { count(before, fix, kmh) }
+            // Het stuk vóór de tik op Start hoort niet bij de rit.
+        } else if let before, let drive, before.date >= drive.start { count(before, fix, kmh) }
         return events
     }
 
@@ -129,7 +130,8 @@ struct DriveMeter {
     /// De tijd na de laatste beweging hoort niet bij de rit als die vanzelf stopt.
     mutating func end(at date: Date, isByHand: Bool = false) -> Event? {
         guard var done = drive else { return nil }
-        done.end = max(done.start, date)
+        // Een meting mag iets voorlopen op de klok; wat al is gereden, hoort bij de rit.
+        done.end = max(done.start, date, lastMove ?? date)
         (drive, lastMove, fast, isAutomaticDrive) = (nil, nil, [], false)
         if isByHand { (stopped, stoppedAt) = (date, last) }
         return .ended(done, isKept: done.meters >= Self.shortest)

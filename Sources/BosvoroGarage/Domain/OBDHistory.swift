@@ -118,12 +118,15 @@ final class OBDHistory {
         var connections = false, items: Set<UUID> = [], devices: Set<String> = []
         func and(_ other: Deleted) -> Deleted { Deleted(connections: connections || other.connections, items: items.union(other.items), devices: devices.union(other.devices)) }
     }
-    private struct Changes: Codable { let content: Content, deleted: Deleted? }
+    private struct Changes: Codable { let content: Content, deleted: Deleted?, erased: Date? }
     /// Zolang het bestand niet te lezen is, staat alles wat verandert hierin.
     @ObservationIgnored private let pending: PendingFiles<Changes>?
     /// Bijlagen die al in `content` zitten.
     @ObservationIgnored private var used: Set<UUID> = []
     @ObservationIgnored private var deleted: Deleted?
+    /// Alles tot en met deze tijd is gewist, ook als het nog ergens ligt.
+    @ObservationIgnored private var erased: Date?
+    @ObservationIgnored private let opened = Date()
 
     init(file: URL? = nil, write: @escaping Write = OBDHistory.write) {
         (self.file, self.write, pending) = (file, write, file.map { PendingFiles(beside: $0, write: write) })
@@ -156,13 +159,14 @@ final class OBDHistory {
             if isDamaged { throw GarageError(text: "damaged pending changes", .fileRead, detail: "damaged pending changes") }
             // Van nieuw naar oud: wat later is gewist, gaat voor.
             for entry in entries.reversed() where !applied.contains(entry.id) {
+                erased = [erased, entry.value.erased].compactMap { $0 }.max()
                 merge(entry.value.content)
                 if let gone = entry.value.deleted { deleted = deleted?.and(gone) ?? gone }
             }
             used.formUnion(broken.union(entries.map(\.id)))
             if let old = try stored.get() { merge(old) }
             (isUnreadable, deleted, problem) = (false, nil, nil)
-            if !used.isEmpty { save() }
+            if !used.isEmpty || isDirty { save() }
         } catch {
             isUnreadable = true
             unreadable(GarageError.from(error).detail, isKept: true)
@@ -183,8 +187,10 @@ final class OBDHistory {
     }
 
     /// Wat er intussen in het geheugen bijkwam, is nieuwer en blijft. Wat intussen is gewist, komt niet terug, en de lijsten blijven binnen hun grens.
-    private func merge(_ stored: Content) {
-        let gone = deleted ?? Deleted()
+    private func merge(_ all: Content) {
+        let gone = deleted ?? Deleted(), stored = erased.map { Self.after($0, all) } ?? all
+        // Wat al gewist had moeten zijn, gaat ook uit het bestand.
+        if stored != all { isDirty = true }
         func merged<T: Identifiable>(_ new: [T], _ old: [T], _ limit: Int) -> [T] where T.ID == UUID {
             let known = Set(new.map(\.id)).union(gone.items)
             return Array((new + old.filter { !known.contains($0.id) }).prefix(limit))
@@ -200,6 +206,15 @@ final class OBDHistory {
         }
         content = Content(connections: merged(content.connections, gone.connections ? [] : stored.connections, Self.maxConnections), sessions: merged(content.sessions, stored.sessions, Self.maxSessions),
                           adapters: merged(adapters, old.filter { known in !adapters.contains { $0.device == known.device } }, Self.maxAdapters), tests: merged(content.tests, stored.tests, Self.maxTests))
+    }
+
+    private static func after(_ date: Date, _ all: Content) -> Content {
+        var new = all
+        new.connections.removeAll { $0.start <= date }
+        new.sessions.removeAll { $0.start <= date }
+        new.adapters.removeAll { $0.first <= date }
+        new.tests.removeAll { $0.start <= date }
+        return new
     }
 
     private func save() {
@@ -225,7 +240,7 @@ final class OBDHistory {
         let detail = problem?.detail ?? "", older = used.subtracting([pending.id])
         do {
             content.applied = older.isEmpty ? nil : older.sorted { $0.uuidString < $1.uuidString }
-            try pending.save(Changes(content: content, deleted: deleted))
+            try pending.save(Changes(content: content, deleted: deleted, erased: erased))
             // Eerdere bijlagen zitten nu in deze.
             used = pending.remove(older).union([pending.id])
             isDirty = false
@@ -315,32 +330,41 @@ final class OBDHistory {
     /// Met een datum blijft wat nieuwer is. `nil` als alles weg is.
     @discardableResult
     func delete(before date: Date? = nil, remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) -> GarageError? {
+        // Ligt er niets ouds meer, dan hoeft er ook niets meer te worden tegengehouden.
+        func finished() -> GarageError? { erased = nil; return nil }
         func failed(_ detail: String) -> GarageError {
             let problem = GarageError("The connection history could not be deleted. Try again.", .cleanUp, detail: detail, dataState: .partiallySaved).during("Delete the OBD2 history")
             Diagnostics.record(problem)
             return problem
         }
+        erased = max(erased ?? .distantPast, date ?? Date())
         if let date {
             // Onleesbaar zegt niet hoe oud het is; dan blijft het staan en telt het als niet opgeruimd.
             let isTidy = pending?.removeDamaged(before: date) ?? true
             if isUnreadable { load() }
-            if isUnreadable || !isTidy { return failed("unreadable") }
-            content = Content(connections: content.connections.filter { $0.start > date }, sessions: content.sessions.filter { $0.start > date }, adapters: content.adapters.filter { $0.first > date }, tests: content.tests.filter { $0.start > date })
+            if isUnreadable || !isTidy {
+                // Wat uit een bijlage van een eerdere start komt, is al in beeld. Wat sinds de start is toegevoegd, blijft tot het opruimen echt lukt.
+                content = Self.after(min(date, opened), content)
+                // Zo weet de app ook na een herstart nog dat het oude weg moet.
+                if isUnreadable { save() }
+                return failed("unreadable")
+            }
+            content = Self.after(date, content)
         } else { content = Content() }
         onTests(Set(content.tests.map(\.id)))
         // Wat blijft, moet in het bestand staan, ook als dat er nog niet is omdat het eerste schrijven mislukte. Pas dan is het gelukt.
         if file != nil, date != nil, !content.isEmpty {
             save()
-            return isDirty || !used.isEmpty ? failed("not written") : nil
+            return isDirty || !used.isEmpty ? failed("not written") : finished()
         }
         guard let left = pending?.removeAll() ?? (pending == nil ? [] : nil) else { return failed("pending changes") }
         used = left
         if let file, FileManager.default.fileExists(atPath: file.path) { do { try remove(file) } catch { return failed(GarageError.from(error).detail) } }
         (isUnreadable, isDirty, deleted, problem, damaged) = (false, false, nil, nil, [])
-        guard !used.isEmpty else { return nil }
+        guard !used.isEmpty else { return finished() }
         // Wat er dan nog ligt, wordt nooit meer gebruikt.
         save()
-        return used.isEmpty ? nil : failed("pending changes")
+        return used.isEmpty ? finished() : failed("pending changes")
     }
 
     /// Alles wat de filter toont, als tekst. Zonder auto's, eigen namen of kenmerken van apparaten.

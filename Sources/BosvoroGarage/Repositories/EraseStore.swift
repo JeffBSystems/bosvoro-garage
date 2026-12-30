@@ -206,6 +206,18 @@ extension GarageStore {
 /// Alles wissen, met de meldingen van iOS erbij. Los van de schermen, zodat elke afloop te testen is.
 @MainActor
 struct GarageEraser {
+    /// Alles van de scanner en de navigatie dat buiten de database staat. Een fout bij het ene houdt het andere niet tegen.
+    static func eraseFiles(_ obd: OBDController, _ driving: DriveCenter, before date: Date?) -> GarageError? {
+        GarageStore.summary([obd.eraseFiles(before: date), driving.erase(before: date)].compactMap { $0 })
+    }
+
+    /// Bij het openen, vóór er iets in beeld komt: wat na het wissen bleef liggen, mag niet terugkomen. Lukt het weer niet, dan blijft het uit beeld en blijft de melding staan.
+    /// Staat niet vast of er is gewist, dan verdwijnt er niets.
+    static func hideLeftovers(_ work: EraseLeftovers?, _ obd: OBDController, _ driving: DriveCenter) {
+        guard let work, work.isUnclear != true, work.parts.contains(.liveLogs) else { return }
+        _ = eraseFiles(obd, driving, before: work.date)
+    }
+
     let store: GarageStore, temporary: URL?, log: DiagnosticsLog?
     /// Met een datum: alleen logboeken van daarvoor.
     let liveLogs: (Date?) -> GarageError?

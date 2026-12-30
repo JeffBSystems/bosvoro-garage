@@ -40,6 +40,8 @@ The checks that only the owner can do, in the order that takes the least time. N
 | 2.15 | Make a full backup and export the database. Both can be opened or shared | | |
 | 2.16 | Use the app for a minute in Dutch, once in Arabic, in the dark, with the largest text and with VoiceOver | | |
 | 2.17 | Simulated adapter: read the car, live data, gauges, stop. Everything says simulated | | |
+| 2.18 | **App lock** on, *Immediately*. Unlock with Face ID and swipe to the Home Screen at the same moment, about ten times. The app switcher never shows your data, and the app asks again when you return | #81 | |
+| 2.19 | The same with a wrong face and then the passcode: after the right passcode the app opens once, without asking twice | #81 | |
 
 ## 3. Driving, with a passenger (45 minutes)
 
@@ -56,6 +58,10 @@ The checks that only the owner can do, in the order that takes the least time. N
 | 3.9 | Turn off **Record drives by itself** during a drive: it stops and is saved | #119 | |
 | 3.10 | Open **Delete all drives** while standing still, drive off, then confirm: the new drive stays | #129 | |
 | 3.11 | Arrive: the app says so. The location arrow of iOS goes away after a while | | |
+| 3.12 | A passenger taps **Start** while the car already drives: distance and time start at zero, and the time that the car moved is never longer than the drive | #136 | |
+| 3.13 | A route of more than 30 minutes, with a tunnel or parking garage if possible: directions do not stop while the car drives | #138 | |
+| 3.14 | Turn off the location for the app in the iOS Settings and on again: the speed comes back, or the app says what is wrong with a button to try again | #137 | |
+| 3.15 | Park with directions on and do not tap Stop: the location arrow is gone after about half an hour | #138 | |
 
 ## 4. Adapter, parked (45 minutes)
 
@@ -73,6 +79,8 @@ Outside or with good ventilation when the engine runs. Safe mode stays on.
 | 4.8 | Take the adapter out and put it back during live data: the same car goes on. If you have a second car: the values are never mixed | #47 | |
 | 4.9 | Live data 15 minutes with another app open, and 15 minutes with a locked screen. Share the report, also if it goes well | #50 | |
 | 4.10 | Compare engine speed, speed and coolant temperature with the dashboard | | |
+| 4.11 | Live data 30 minutes in front and 30 minutes with a locked screen, about six values, **Performance**. Note from the report: values per second, answer times and gaps; and from iOS: battery use, whether the iPhone gets warm, and whether scrolling stays smooth | #81, #50 | |
+| 4.12 | Open the log of 4.11 under **Live data logs** and share it: the first row says start, the last row stop, and the time in between has no gap that the report does not mention | #81 | |
 
 Not to be caused on purpose: #12 (a module that only answers later) can only be judged when it happens. Stay with the simulated adapter for clearing.
 
@@ -91,7 +99,7 @@ Only with the backup of 1.1 outside the app.
 
 | Issue | Why | What to do |
 | --- | --- | --- |
-| #133, and a part of #116 and #128 | Need a damaged or unreadable file | If the message ever appears: can you read all of it, and does **Show the older data** ask first? |
+| #133, #135, and a part of #116 and #128 | Need a damaged or unreadable file | If the message ever appears: can you read all of it, and does **Show the older data** ask first? |
 | #124 | Only in the night that the clock goes back | Nothing. Tested with a calendar |
 | #125, other forms of a profile | Xtool may never make one | 2.1 is enough for your own build |
 

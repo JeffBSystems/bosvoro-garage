@@ -95,15 +95,20 @@ struct RouteGuide: Sendable {
     private(set) var movedAt: Date?
     private let along: [Double]
     private var hasJoined = false, missed = 0, missedSince: Date?, wrongSince: Date?, lastFix: Date?
+    /// Waar de auto het laatst zeker reed, en hoeveel metingen achter elkaar daar duidelijk vandaan zijn.
+    private var anchor: DriveFix?, away = 0
+    /// Zoveel meter is meer dan een zwervende gps van een geparkeerde auto.
+    private static let drift = 50.0
     /// Voor welke afslag er iets is gezegd, en hoe dichtbij dat was.
     private var told = (at: -1.0, level: 0)
 
-    init?(_ trip: RouteTrip, at date: Date? = nil) {
+    /// `old`: een nieuwe route onderweg. Hoelang de auto al stilstaat, begint dan niet opnieuw.
+    init?(_ trip: RouteTrip, at date: Date? = nil, after old: RouteGuide? = nil) {
         guard trip.isValid, trip.points.allSatisfy({ $0.latitude.isFinite && $0.longitude.isFinite }) else { return nil }
         var along = [0.0]
         for (a, b) in zip(trip.points, trip.points.dropFirst()) { along.append(along.last! + a.meters(to: b)) }
         guard let length = along.last, length > 1 else { return nil }
-        (self.trip, self.along, self.length, movedAt) = (trip, along, length, date)
+        (self.trip, self.along, self.length, movedAt, anchor, away) = (trip, along, length, old?.movedAt ?? date, old?.anchor, old?.away ?? 0)
         maneuvers = Self.maneuvers(trip, along)
     }
 
@@ -179,11 +184,24 @@ struct RouteGuide: Sendable {
         (movedAt, lastFix, missedSince, wrongSince) = (movedAt?.addingTimeInterval(seconds), lastFix?.addingTimeInterval(seconds), nil, nil)
     }
 
+    /// Geeft iOS geen snelheid, dan telt de plek: twee metingen achter elkaar die verder weg zijn dan een zwervende gps kan verklaren.
+    private mutating func isMoving(_ fix: DriveFix) -> Bool {
+        if let kmh = fix.kmh {
+            guard kmh >= 3 else { return false }
+        } else if let anchor {
+            guard anchor.point.meters(to: fix.point) > max(Self.drift, anchor.accuracy + fix.accuracy) else { away = 0; return false }
+            away += 1
+            guard away >= 2 else { return false }
+        }
+        (anchor, away) = (fix, 0)
+        return true
+    }
+
     mutating func update(_ fix: DriveFix) -> [Event] {
         guard !hasArrived, fix.isUsable else { return [] }
         let gap = lastFix.map { max(0, fix.date.timeIntervalSince($0)) } ?? 0, course = (fix.kmh ?? 0) >= 10 ? fix.course : nil
         lastFix = fix.date
-        if movedAt == nil || (fix.kmh ?? 0) >= 3 { movedAt = fix.date }
+        if isMoving(fix) || movedAt == nil { movedAt = fix.date }
         let limit = max(Self.tolerance, min(80, fix.accuracy * 1.5))
         var match = nearest(fix.point, course, from: progress - 60, to: progress + max(400, gap * 70))
         // Een kortere weg of een lange tunnel: verderop weer op de route. Eén keer kruisen is niet genoeg.
