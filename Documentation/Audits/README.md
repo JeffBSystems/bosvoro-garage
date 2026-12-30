@@ -1,6 +1,6 @@
 # Audits
 
-Checks of the source code, in order: 1 to 6 before V1.0, and 7 to 10 for V1.5.21. Everything found since V1.0 is in [GitHub Issues](https://github.com/JeffBSystems/bosvoro-garage/issues). Every finding has its cause, fix and test. They were done on Linux with a simulated car, not on an iPhone, adapter or car.
+Checks of the source code, in order: 1 to 6 before V1.0, and 7 to 10 for V1.5.21, which later became V1.5.30. Everything found since V1.0 is in [GitHub Issues](https://github.com/JeffBSystems/bosvoro-garage/issues). Every finding has its cause, fix and test. They were done on Linux with a simulated car, not on an iPhone, adapter or car.
 
 | Audit | About |
 | --- | --- |

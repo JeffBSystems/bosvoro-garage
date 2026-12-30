@@ -16,6 +16,7 @@ Checked on December 30, 2026:
 - **40 releases** are published, from V1.0 up to and including V1.5.20, in the order of their versions. **V1.5.20** is marked as the latest
 - **Every tag is signed** by JeffB Systems, and GitHub shows each one as **Verified**
 - Each tag points to the original commit of that version. The history of the code was not changed
+- **V1.5.21 to V1.5.29 do not exist as releases.** The version after V1.5.20 was called V1.5.21 while it was made, and became V1.5.30 at the request of the owner
 - **V1.5.5 has no release or tag.** It was skipped on purpose; its changes are in the [changelog](../CHANGELOG.md) and in every later version
 - The releases were rebuilt on December 30, 2026. The date on a release or tag can therefore be later than the date of the code; the commit shows when it was made
 
@@ -60,7 +61,7 @@ Choose a passphrase. Add the content of `bosvoro-signing.pub` on GitHub under **
 Publish releases **one at a time**, in the order of their versions. Push the signed tag and check that GitHub shows it as verified **before** you publish. Finish one release completely before you start the next. Set `V` to the new version:
 
 ```sh
-V=V1.5.21
+V=V1.5.30
 git switch main && git pull --ff-only origin main
 Scripts/check-credits.sh && Scripts/check-brand.sh
 git tag -s "$V" -m "Bosvoro Garage $V"

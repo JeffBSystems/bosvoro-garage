@@ -110,10 +110,14 @@ final class OBDSimulator: OBDTransport {
         return lines
     }
 
+    /// Bluetooth houdt de volgorde aan; dat moet hier ook als het druk is.
+    private var lastDelivery: Task<Void, Never>?
+
     private func deliver(_ text: String) {
-        let target = onData
-        Task {
+        let target = onData, previous = lastDelivery
+        lastDelivery = Task {
             try? await Task.sleep(for: delay)
+            await previous?.value
             guard isOpen else { return }
             // Bluetooth levert in stukjes van hooguit twintig bytes.
             var rest = Data(text.utf8)

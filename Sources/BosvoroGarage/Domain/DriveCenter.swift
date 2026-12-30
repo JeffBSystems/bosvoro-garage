@@ -23,10 +23,10 @@ struct DriveServices {
 /// Snelheid, limiet, ritten en stem. Doet niets tot de gebruiker de navigatie aanzet.
 @MainActor @Observable
 final class DriveCenter {
-    nonisolated static let automaticKey = "navigation.automatic", limitsKey = "navigation.limits", voiceKey = "navigation.voice"
+    nonisolated static let automaticKey = "navigation.automatic", limitsKey = "navigation.limits", voiceKey = "navigation.voice", satelliteKey = "navigation.satellite"
     static let checkpoint = 30.0
 
-    let book: DriveBook, planner: RoutePlanner, spoken: SpokenSearch
+    let book: DriveBook, planner: RoutePlanner, spoken: SpokenSearch, pictures: MapPictures
     private(set) var meter = DriveMeter()
     private(set) var limit: SpeedLimit?
     private(set) var problem: GarageError?
@@ -66,8 +66,9 @@ final class DriveCenter {
     @ObservationIgnored private let streamPause: Duration
     static let maxStreamEnds = 5
 
-    init(book: DriveBook, provider: MapProvider, services: DriveServices, defaults: UserDefaults = .standard, now: @escaping @MainActor () -> Date = { Date() }, uptime: (@MainActor () -> Double)? = nil, streamPause: Duration = .seconds(1)) {
+    init(book: DriveBook, pictures: MapPictures = MapPictures(folder: nil), provider: MapProvider, services: DriveServices, defaults: UserDefaults = .standard, now: @escaping @MainActor () -> Date = { Date() }, uptime: (@MainActor () -> Double)? = nil, streamPause: Duration = .seconds(1)) {
         (self.book, self.provider, self.services, self.defaults, self.now, self.uptime, self.streamPause) = (book, provider, services, defaults, now, uptime, streamPause)
+        self.pictures = pictures
         planner = RoutePlanner(provider)
         spoken = SpokenSearch(services.words)
         wasAutomatic = option(Self.automaticKey)
@@ -280,13 +281,13 @@ final class DriveCenter {
 
     /// Bij alles wissen gaan ook de keuzes weg, dus de navigatie staat daarna uit. Met een datum: alleen wat van daarvoor is.
     func erase(before date: Date?) -> GarageError? {
-        guard date == nil else { return book.erase(before: date) }
+        guard date == nil else { return GarageStore.summary([book.erase(before: date), pictures.remove(before: date)].compactMap { $0 }) }
         let wasHalted = isHalted
         halt()
-        for key in [RoutePlanner.key, Self.automaticKey, Self.limitsKey, Self.voiceKey] { defaults.removeObject(forKey: key) }
+        for key in [RoutePlanner.key, Self.automaticKey, Self.limitsKey, Self.voiceKey, Self.satelliteKey, MapIcon.key] { defaults.removeObject(forKey: key) }
         (meter, isVisible, problem, alarm, savedAt, askAgain, failures, wasAutomatic) = (DriveMeter(), false, nil, OverspeedAlarm(), .distantPast, .distantPast, 0, true)
         defer { if !wasHalted { resume() } }
-        return book.erase(before: nil)
+        return GarageStore.summary([book.erase(before: nil), pictures.remove()].compactMap { $0 })
     }
 
     /// Ook na een tik op Opnieuw.

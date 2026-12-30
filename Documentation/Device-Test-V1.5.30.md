@@ -1,4 +1,4 @@
-# iPhone test of V1.5.21
+# iPhone test of V1.5.30
 
 The checks that only the owner can do, in the order that takes the least time. Nothing here has been done yet. The full list, also for older versions, is in [Testing](Testing.md#device-checklist).
 
@@ -15,7 +15,7 @@ The checks that only the owner can do, in the order that takes the least time. N
 | --- | --- | --- | --- |
 | 1.1 | Make a full backup in the installed version and keep it outside the app | | |
 | 1.2 | Build with Xtool and install over it. Write down errors and warnings | | |
-| 1.3 | Settings shows V1.5.21. All cars, photos, documents, costs and maintenance are there | | |
+| 1.3 | Settings shows V1.5.30. All cars, photos, documents, costs and maintenance are there | | |
 | 1.4 | The app asks for the terms again. Navigation is off, and the scanner is as you left it | | |
 | 1.5 | Close the app completely and open it again: still everything there | | |
 
@@ -29,7 +29,7 @@ The checks that only the owner can do, in the order that takes the least time. N
 | 2.4 | Maintenance reminders are still there after this | #123 | |
 | 2.5 | **Navigation** in airplane mode, before opening the page: accept every point; the button stays gray and the app says why | #132 | |
 | 2.6 | Airplane mode off: the button works, and the points are still on. Try once with only Wi-Fi and once with only mobile data | #132 | |
-| 2.7 | Tap the map: the keyboard opens. Search for an address. Move and zoom: no keyboard | | |
+| 2.7 | Tap the map: the keyboard opens, with your saved places under the search bar. Type an address and tap Search: the results are in the same small list, which scrolls, and the map stays visible. Move and zoom: no keyboard | #140 | |
 | 2.8 | Microphone, first time: go to the Home Screen while iOS asks for permission, allow it, return: the orange dot stays off | #121 | |
 | 2.9 | Say an address: the words appear and it searches after a short silence. Say nothing: it stops | #121 | |
 | 2.10 | Tap the microphone ten times quickly; get a call while listening; connect and disconnect a headset. The app keeps working, and music sounds as before | #121 | |
@@ -42,6 +42,8 @@ The checks that only the owner can do, in the order that takes the least time. N
 | 2.17 | Simulated adapter: read the car, live data, gauges, stop. Everything says simulated | | |
 | 2.18 | **App lock** on, *Immediately*. Unlock with Face ID and swipe to the Home Screen at the same moment, about ten times. The app switcher never shows your data, and the app asks again when you return | #81 | |
 | 2.19 | The same with a wrong face and then the passcode: after the right passcode the app opens once, without asking twice | #81 | |
+| 2.20 | Choose an address. The **star** saves it at the first tap and turns yellow, tap again and it is gone. The **cross** closes it at the first tap and the map goes back to where you are. Do both ten times, also right after choosing | #140 | |
+| 2.21 | **Icon on the map** (the car button): choose each icon, another color, each size and a photo of your own. The map shows it right away, and also after closing the app. **Satellite map** in the menu works | | |
 
 ## 3. Driving, with a passenger (45 minutes)
 
@@ -62,6 +64,7 @@ The checks that only the owner can do, in the order that takes the least time. N
 | 3.13 | A route of more than 30 minutes, with a tunnel or parking garage if possible: directions do not stop while the car drives | #138 | |
 | 3.14 | Turn off the location for the app in the iOS Settings and on again: the speed comes back, or the app says what is wrong with a button to try again | #137 | |
 | 3.15 | Park with directions on and do not tap Stop: the location arrow is gone after about half an hour | #138 | |
+| 3.16 | The car on the map points the way you drive, also in a bend and when you turn the map. At a traffic light it does not spin | | |
 
 ## 4. Adapter, parked (45 minutes)
 
@@ -106,4 +109,4 @@ Only with the backup of 1.1 outside the app.
 
 ## After the test
 
-Every issue whose checks are OK can be closed, with the date, the iPhone and the version. A fault goes back to its issue or gets a new one. V1.5.21 is only released after the owner agrees.
+Every issue whose checks are OK can be closed, with the date, the iPhone and the version. A fault goes back to its issue or gets a new one. V1.5.30 is only released after the owner agrees.

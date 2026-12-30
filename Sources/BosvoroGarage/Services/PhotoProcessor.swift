@@ -28,6 +28,12 @@ enum PhotoProcessor {
         return output as Data
     }
 
+    /// Klein en als PNG, zodat een doorzichtige achtergrond blijft. Zonder de gegevens van de foto, zoals de plek.
+    static func icon(from data: Data) throws -> Data {
+        guard let png = image(from: data, maxPixels: MapPictures.maxPixels)?.pngData() else { throw GarageError("This photo cannot be read.", .attachmentInvalid) }
+        return png
+    }
+
     static func image(at url: URL, maxPixels: Int) -> UIImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return downsample(source, maxPixels: maxPixels).map { UIImage(cgImage: $0) }

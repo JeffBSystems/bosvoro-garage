@@ -39,7 +39,7 @@ struct OBDLiveSession: Codable, Equatable, Identifiable {
         var samples = 0, misses = 0, low = 0.0, high = 0.0, sum = 0.0
         /// Langste tijd zonder meting, in seconden.
         var gap = 0.0
-        /// Sinds V1.5.21; oudere metingen hebben dit niet.
+        /// Sinds V1.5.30; oudere metingen hebben dit niet.
         var isDoubtful: Bool?
         var id: String { "\(part) \(parameter) \(ecu)" }
         var average: Double? { samples > 0 ? sum / Double(samples) : nil }

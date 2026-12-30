@@ -61,7 +61,7 @@ An index of the compiled code and a search of the source code were both used, an
 
 | Run | Result |
 | --- | --- |
-| Swift 6.2.4 and 6.4.3 | 1,065 of 1,068 pass with Swift 6.2.4. Swift 6.4.3 and the sanitizers were run before the warning of #139 was added; three run only on request |
+| Swift 6.2.4 and 6.4.3 | 1,065 of 1,068 pass with both; three run only on request |
 | Five minutes of live data in real time | Passes |
 | Thread Sanitizer | No data race in the app. One warning, the known false alarm about `Mutex` in `MicrophoneTurn.swift` |
 | Address Sanitizer | No memory used wrongly. One test fails with it by nature, see [Testing](../Testing.md). Of the memory that is not given back, none is in the code that changed here |
@@ -79,4 +79,4 @@ One strange number is not enough: at least five, and a quarter of all measuremen
 
 ## Not verified
 
-The checks for an iPhone, adapter and car are in [the device test](../Device-Test-V1.5.21.md) and in [Testing](../Testing.md), under **V1.5.21**. The most important for this audit are 2.18, 2.19, 3.12 to 3.15, 4.11 and 4.12.
+The checks for an iPhone, adapter and car are in [the device test](../Device-Test-V1.5.30.md) and in [Testing](../Testing.md), under **V1.5.30**. The most important for this audit are 2.18, 2.19, 3.12 to 3.15, 4.11 and 4.12.

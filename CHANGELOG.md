@@ -2,13 +2,19 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
-## V1.5.21
+## V1.5.30
+
+Follows V1.5.20. This version was called V1.5.21 while it was made.
 
 - **Navigation in the app:** Tap **Start navigation** and the app itself guides you: the next turn at the top, a map that follows you with traffic, and your arrival time at the bottom. The voice tells you in time, also with another app open or the screen locked
 - **New route:** If you leave the route, the app looks for a new one. If that fails, the old one stays and the app tries again
 - **Speed:** Now two small circles, the speed limit and your own speed. Yours turns red as soon as you go over the limit
 - **Apple Maps:** Still there with **Open in Apple Maps**, for example for CarPlay
 - **Search on the map:** Tap the map or the small bar above it and type a place or address
+- **Addresses under the search bar:** The list now opens as a small scrolling list under the search bar, and the map stays in view. While you type you see your own saved places; the app still only searches after you tap Search
+- **Star and cross:** Are large enough to press now. The star saves an address right away, and the cross closes it (#140)
+- **Icon on the map:** Choose the blue dot, an arrow, a station wagon, a small city car or your own photo, with your own color and size. The car points the way you drive
+- **New look:** The destination, the buttons on the map and the route are clearer, and there is a satellite map
 - **Say a destination:** Tap the microphone and say where you want to go. After a short silence the app searches by itself
 - **App Signing:** **Settings > App Signing** shows until when iOS opens the app, with the days and hours left. The date comes from the app itself; if it cannot be read, it says **Unknown**
 - **Notifications before it expires:** 3 days, 24 hours and 6 hours before, each with its own switch. The Dashboard warns in the last three days. After you sign the app again, the new date and notifications follow by themselves

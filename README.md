@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>V1.5.21</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
+  <b>V1.5.30</b> · iPhone with iOS 26 · SwiftUI and SQLite · <a href="LICENSE">GPL-3.0</a> · 7 languages
 </p>
 
 <p align="center">
@@ -242,7 +242,7 @@ Navigation has its own [navigation terms](NAVIGATION-TERMS.md) too. It only work
 | --- | --- |
 | [Install on Windows](Documentation/Xtool-Build.md) | [Architecture](Documentation/Architecture.md) |
 | [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md) | [Database](Documentation/Database.md) |
-| [Backup and restore](Documentation/Backup-Restore.md) | [Testing](Documentation/Testing.md) and the [iPhone test of V1.5.21](Documentation/Device-Test-V1.5.21.md) |
+| [Backup and restore](Documentation/Backup-Restore.md) | [Testing](Documentation/Testing.md) and the [iPhone test of V1.5.30](Documentation/Device-Test-V1.5.30.md) |
 | [Terms of use](TERMS.md), [OBD2 scanner terms](OBD2-TERMS.md), [navigation terms](NAVIGATION-TERMS.md) and [privacy policy](PRIVACY.md) | |
 | [Changelog](CHANGELOG.md) | [Error handling](Documentation/Error-Handling.md) |
 | [Roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) and [notes](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |

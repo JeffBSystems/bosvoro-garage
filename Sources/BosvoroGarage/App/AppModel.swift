@@ -56,6 +56,7 @@ final class AppModel {
     let signing: AppSigning, signingReminders: SigningReminders
     /// Doet niets tot de gebruiker de navigatie aanzet.
     let driving = DriveCenter(book: DriveBook(file: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("Navigation", isDirectory: true).appendingPathComponent("drives.json")),
+                              pictures: MapPictures(folder: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("MapPictures", isDirectory: true)),
                               provider: AppleMaps.provider, services: DriveSensors().services, uptime: DriveCenter.uptime)
     let bluetooth = BluetoothScanner()
 

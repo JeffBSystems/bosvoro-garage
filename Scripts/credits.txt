@@ -410,3 +410,7 @@
 1|Tests/GarageCoreTests/LiveLogTests.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Domain/OBDDoubt.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/DoubtTests.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/MapIcon.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Navigation/MapIconViews.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/MapIconTests.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Navigation/MapIconViews.swift|BrandFooter()

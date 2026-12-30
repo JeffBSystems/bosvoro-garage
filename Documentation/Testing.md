@@ -1,10 +1,12 @@
 # Testing
 
-## Status of V1.5.21
+## Status of V1.5.30
+
+While it was made, this version was called V1.5.21. The audit reports keep that name.
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,065 of 1,068 pass with Swift 6.2.4. With 6.4.3 and the sanitizers, everything before the warning for impossible values (#139) was run; the other three run only on request (five minutes of live data in real time, run again for V1.5.21; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,071 of 1,074 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.30; the export of texts to translate; and real files with exchange rates) |
 | Speed on Linux (optimized, before and after) | Writing the live data log holds up the main thread for 0.03 ms per row instead of 0.21 ms, and 0.04 instead of 2.4 ms with slow storage. The number of questions per second and the processor use are the same. The numbers are in [audit 10](Audits/10-Deep-Audit-of-V1.5.21.md); an iPhone was not measured |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8 and again for V1.5.21. No data race in the app. The one warning for V1.5.21, in `MicrophoneTurn.swift`, is a false alarm: the tool does not see the lock `Mutex` of Swift. A program with only that lock gives the same warning, and the same code with another lock gives none. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
 | Address Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.21. No memory was used wrongly. One test fails with it by nature: the one that limits memory while importing a large file, because the tool keeps freed memory. Without the tool it passes. It also lists memory that is not given back; the places looked at are in the Linux version of Foundation, for searching text and for files that cannot be read. iOS has its own version. For the scanner there is a separate test: after 12 connections that were stopped, lost or broken off, nothing stays in memory. Memory use on an iPhone was not measured |
@@ -18,9 +20,10 @@
 | Build and use of V1.5.14 (build 49) on an iPhone | Installed by the owner on December 29, 2026: the app starts on iOS 27.0.1 and its error log had no entries of this version. Safe mode itself, with its two questions and Face ID, has not been reported yet |
 | Build and use of V1.5.15 (build 50) on an iPhone | Installed and used by the owner on December 29, 2026, on iOS 27.0.1, for the first test with a real adapter. The transmission values are only tested with a simulated car: the real car does not list them |
 | Build and use of V1.5.16 (build 51) on an iPhone | Installed and used by the owner on December 29, 2026, on iOS 27.0.1 with the real adapter and car. Good: asking the silent car once more (#108), reading codes and values, and faster live data with combined questions. The other points of the checklist are not reported; see [the second test](OBD2-Bluetooth.md#second-test-v1516) |
-| Search bar and microphone of V1.5.21 (build 56) | **Not done on an iPhone yet**. Tested on Linux with simulated words, and the order of turning the sound on and off with a simulated microphone. The real microphone, Bluetooth headsets, calls and the speech recognition of iOS cannot be tested there |
-| Navigation in the app of V1.5.21 (build 56) | **Not done on an iPhone yet**. Tested on Linux with a simulated car and made-up routes: turns, timing of the voice, leaving the route, tunnels, arrival and the red speed. Real routes of Apple, the moving map, the voice in the background and driving cannot be tested there |
-| App Signing of V1.5.21 (build 56) | **Not done on an iPhone yet**. Reading the date, the status, the time left and the notifications are tested on Linux with made-up profiles. No profile of Xtool or Apple was used, and the screens only had a type check |
+| Search bar and microphone of V1.5.30 (build 57) | **Not done on an iPhone yet**. Tested on Linux with simulated words, and the order of turning the sound on and off with a simulated microphone. The real microphone, Bluetooth headsets, calls and the speech recognition of iOS cannot be tested there |
+| Search list, icon on the map and new layout of V1.5.30 (build 57, #140) | **Not done on an iPhone yet**. The drawings, the choice, erasing the photo and the saved places while typing are tested on Linux. The screens only had a type check, so how they look and feel has not been seen |
+| Navigation in the app of V1.5.30 (build 57) | **Not done on an iPhone yet**. Tested on Linux with a simulated car and made-up routes: turns, timing of the voice, leaving the route, tunnels, arrival and the red speed. Real routes of Apple, the moving map, the voice in the background and driving cannot be tested there |
+| App Signing of V1.5.30 (build 57) | **Not done on an iPhone yet**. Reading the date, the status, the time left and the notifications are tested on Linux with made-up profiles. No profile of Xtool or Apple was used, and the screens only had a type check |
 | Follow-up audit of V1.5.21 (#126, #132, #133, #134) | Each problem was repeated on the old code first, see [the report](Audits/9-Follow-up-Audit-of-V1.5.21.md). All simulated: no real iPhone, GPS, internet connection, adapter or car |
 | Second audit of V1.5.21 (#116, #119, #121, #123 to #131) | Regression tests that fail on the old code or without the fix, see [the report](Audits/8-Second-Audit-of-V1.5.21.md). All simulated: no real notification, GPS, microphone, adapter or car |
 | Audit of V1.5.21 (#114, #116 to #122) | 14 new tests failed on the code before the audit and pass now, see [the report](Audits/7-Navigation-and-Microphone.md). All simulated: no real GPS, iPhone, adapter or car |
@@ -127,7 +130,7 @@ Not covered: the interface, downloads from AutoScout24 and the RDW themselves, H
 
 ## Device checklist
 
-For V1.5.21 there is a [shorter list in a handy order](Device-Test-V1.5.21.md), with a place for the results. This is the full one.
+For V1.5.30 there is a [shorter list in a handy order](Device-Test-V1.5.30.md), with a place for the results. This is the full one.
 
 **Start and data**
 - [ ] The empty dashboard shows a normal "Add vehicle" button; with a vehicle, all quick actions show icon and text
@@ -193,7 +196,7 @@ For V1.5.21 there is a [shorter list in a handy order](Device-Test-V1.5.21.md), 
 - [ ] A known part with another price on the invoice: the switch for the new price appears
 
 **Several currencies and clearing**
-- [ ] Settings shows V1.5.21; the changelog shows V1.5.21, V1.5.20, V1.5.19, V1.5.18, V1.5.17, V1.5.16, V1.5.15, V1.5.14, V1.5.13, V1.5.12, V1.5.11, V1.5.10, V1.5.9.2, V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
+- [ ] Settings shows V1.5.30; the changelog shows V1.5.30, V1.5.20, V1.5.19, V1.5.18, V1.5.17, V1.5.16, V1.5.15, V1.5.14, V1.5.13, V1.5.12, V1.5.11, V1.5.10, V1.5.9.2, V1.5.9.1, V1.5.9, V1.5.8, V1.5.7, V1.5.6, V1.5.5, V1.5.4, V1.5.3, V1.5.2, V1.5.1, V1.5, V1.4.8, V1.4.7, V1.4.6, V1.4.5, V1.4.4, V1.4.3, V1.4.2, V1.4.1, V1.4, V1.3, V1.2, V1.1.2, V1.1.1, V1.1, V1.0.3, V1.0.2, V1.0.1, V1.0, V0.2.0 and V0.1.0
 - [ ] "Modified version" is not shown anywhere, also not in a PDF
 - [ ] An invoice with two currencies: prices without a clear currency are empty and the reason is shown
 - [ ] Change the module of a saved fault code: the app refuses to clear and sends nothing. Do this only with a scan you no longer need
@@ -213,8 +216,10 @@ Connecting and live data were tried on December 29 with V1.5.15; the points belo
 - [ ] Search again: the adapter is at the top as used before; give it a name, then let the app forget it
 - [ ] **Erase all data** (after a backup): history, reports, tests and adapters are gone
 
-**V1.5.21**
+**V1.5.30**
 
+- [ ] The list of addresses opens under the search bar, scrolls, and leaves the map visible. The star and the cross of a chosen address work at the first tap (#140)
+- [ ] **Icon on the map**: every icon, color and size, and an own photo. The car points the way you drive
 - [ ] The app asks to accept the terms again
 - [ ] Navigation is off after the update and shows its own terms. The button stays gray until every point is on; turn one off again and it is gray again
 - [ ] Airplane mode: the button is gray and the app says that there is no internet. Back online it works again without leaving the page, and the points are still on. Do the same with airplane mode on before opening the page, with Wi-Fi only, and with mobile data only (#132)

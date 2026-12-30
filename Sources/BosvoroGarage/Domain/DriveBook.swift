@@ -224,6 +224,18 @@ final class DriveBook {
     func visited(_ place: RoutePlace) { added.insert(place); addRecent(place); save() }
     func setHome(_ place: RoutePlace?) { if let place { added.insert(place) } else { note { $0.home = true } }; content.home = place; save() }
     func setWork(_ place: RoutePlace?) { if let place { added.insert(place) } else { note { $0.work = true } }; content.work = place; save() }
+    /// Onder de zoekbalk tijdens het typen, uit wat hier al is bewaard. Er gaat niets voor weg.
+    func suggestions(_ words: String) -> [Suggestion] {
+        let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        var seen: Set<RoutePlace> = []
+        let all = [content.home.map { Suggestion(kind: .home, place: $0) }, content.work.map { Suggestion(kind: .work, place: $0) }].compactMap { $0 }
+            + content.favorites.map { Suggestion(kind: .favorite, place: $0) } + content.recents.map { Suggestion(kind: .recent, place: $0) }
+        return all.filter { suggestion in
+            (words.isEmpty || [suggestion.place.name, suggestion.place.address].contains { $0.range(of: words, options: [.caseInsensitive, .diacriticInsensitive]) != nil }) && seen.insert(suggestion.place).inserted
+        }
+    }
+    struct Suggestion: Hashable { enum Kind { case home, work, favorite, recent }; let kind: Kind, place: RoutePlace }
+    var isFull: Bool { content.favorites.count >= Self.maxFavorites }
     func isFavorite(_ place: RoutePlace) -> Bool { content.favorites.contains(place) }
     func toggleFavorite(_ place: RoutePlace) {
         if isFavorite(place) { note { $0.favorites.insert(place) }; content.favorites.removeAll { $0 == place } } else if content.favorites.count < Self.maxFavorites { added.insert(place); content.favorites.append(place) }

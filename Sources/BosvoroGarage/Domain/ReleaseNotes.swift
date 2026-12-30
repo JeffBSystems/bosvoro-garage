@@ -30,12 +30,16 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
-        ReleaseNote(version: "V1.5.21", headline: "Navigation in the app itself.", items: [
+        ReleaseNote(version: "V1.5.30", headline: "Navigation in the app itself.", items: [
             new("location.north.line.fill", "Navigation in the app", "Tap Start navigation and the app itself guides you: the next turn at the top, a map that follows you with traffic, and your arrival time at the bottom. The voice tells you in time, also with another app open or the screen locked."),
             new("arrow.triangle.swap", "New route", "If you leave the route, the app looks for a new one. If that fails, the old one stays and the app tries again."),
             improved("gauge.with.dots.needle.50percent", "Speed", "Now two small circles, the speed limit and your own speed. Yours turns red as soon as you go over the limit."),
             improved("map", "Apple Maps", "Still there with Open in Apple Maps, for example for CarPlay."),
             new("magnifyingglass", "Search on the map", "Tap the map or the small bar above it and type a place or address."),
+            new("list.bullet", "Addresses under the search bar", "The list now opens as a small scrolling list under the search bar, and the map stays in view. While you type you see your own saved places; the app still only searches after you tap Search."),
+            fixed("star", "Star and cross", "Are large enough to press now. The star saves an address right away, and the cross closes it."),
+            new("car.fill", "Icon on the map", "Choose the blue dot, an arrow, a station wagon, a small city car or your own photo, with your own color and size. The car points the way you drive."),
+            improved("sparkles", "New look", "The destination, the buttons on the map and the route are clearer, and there is a satellite map."),
             new("mic", "Say a destination", "Tap the microphone and say where you want to go. After a short silence the app searches by itself."),
             new("signature", "App Signing", "Settings > App Signing shows until when iOS opens the app, with the days and hours left. The date comes from the app itself; if it cannot be read, it says Unknown."),
             new("bell.badge", "Notifications before it expires", "3 days, 24 hours and 6 hours before, each with its own switch. The Dashboard warns in the last three days. After you sign the app again, the new date and notifications follow by themselves."),
