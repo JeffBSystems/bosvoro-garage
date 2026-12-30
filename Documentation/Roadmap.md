@@ -2,10 +2,10 @@
 
 The [public roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) shows which features are ideas, planned, in development, implemented or released, and a short card for each bug. This page has the thinking behind the features; nothing here is in the app, unless it says so. The bugs themselves are in [GitHub Issues](https://github.com/JeffBSystems/bosvoro-garage/issues).
 
-## Before the first release
+## Before the next release
 
 - Complete the [device checklist](Testing.md#device-checklist)
-- Fix what that turns up, then tag the version
+- Fix what that turns up, then publish the version as described in [Releases](Releases.md)
 
 ## Planned
 

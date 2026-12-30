@@ -6,12 +6,22 @@ How an official release of Bosvoro Garage is made, and how anyone can check one.
 
 - Only releases on [github.com/JeffBSystems/bosvoro-garage](https://github.com/JeffBSystems/bosvoro-garage/releases), approved by JeffB Systems
 - A release has the source code only. There is no ready-made app file. An `.ipa` that someone offers as Bosvoro Garage is not official
-- GitHub adds the file `Bosvoro-Garage-V….zip` to a release, with the source code of its tag. It is the same code as **Source code (zip)**, but GitHub counts how often it is downloaded
+- Releases from V1.5.11 on also have the file `Bosvoro-Garage-V….zip`, with the source code of its tag. It is the same code as **Source code (zip)**, but GitHub counts how often it is downloaded
 - Whoever builds the app signs it with their own Apple ID. That signature says who built it, not that the code is original
 
-## Status of the signatures
+## Status
 
-**V1.5.9** is the first release with a signed tag, and GitHub shows it as verified. The tags up to V1.5.8 were **not signed** as a tag. Many commits have a signature of the computer they were made on, with a key that GitHub does not know, so GitHub shows them as unverified. That says nothing bad about the code, but proves nothing either.
+Checked on December 30, 2026:
+
+- **40 releases** are published, from V1.0 up to and including V1.5.20, in the order of their versions. **V1.5.20** is marked as the latest
+- **Every tag is signed** by JeffB Systems, and GitHub shows each one as **Verified**
+- Each tag points to the original commit of that version. The history of the code was not changed
+- **V1.5.5 has no release or tag.** It was skipped on purpose; its changes are in the [changelog](../CHANGELOG.md) and in every later version
+- The releases were rebuilt on December 30, 2026. The date on a release or tag can therefore be later than the date of the code; the commit shows when it was made
+
+Many older commits have a signature with a key that GitHub does not know, so GitHub shows those commits as unverified. The signature of the tag is what counts.
+
+A published release says which code belongs to a version. It does not say that everything was tested on an iPhone, with an adapter or in a car; [Testing](Testing.md) says what was.
 
 ## Check a release
 
@@ -21,12 +31,12 @@ How an official release of Bosvoro Garage is made, and how anyone can check one.
    ```sh
    git clone https://github.com/JeffBSystems/bosvoro-garage.git && cd bosvoro-garage
    curl -s https://api.github.com/users/JeffBSystems/ssh_signing_keys | grep '"key"' | sed 's/.*"key": "\(.*\)".*/release \1/' > /tmp/bosvoro-signers
-   git -c gpg.ssh.allowedSignersFile=/tmp/bosvoro-signers verify-tag V1.5.9
+   git -c gpg.ssh.allowedSignersFile=/tmp/bosvoro-signers verify-tag V1.5.20
    ```
 
    `Good "git" signature` means that a key of the account signed this tag. `no signature found` means that the tag is not signed
-3. The release belongs to the main branch: `git merge-base --is-ancestor V1.5.9 origin/main && echo yes`
-4. The credits, logos, app icon and license are complete: `git checkout V1.5.9 && Scripts/check-credits.sh && Scripts/check-brand.sh`
+3. The release belongs to the main branch: `git merge-base --is-ancestor V1.5.20 origin/main && echo yes`
+4. The credits, logos, app icon and license are complete: `git checkout V1.5.20 && Scripts/check-credits.sh && Scripts/check-brand.sh`
 
 Step 4 alone proves little, because someone who changes the code can change these scripts too. The signature is what counts. In the app, **Settings > About** shows "Modified version" or "Unverified version" if the name or logo is not the original; without such a line nothing is promised either.
 
@@ -47,16 +57,25 @@ Choose a passphrase. Add the content of `bosvoro-signing.pub` on GitHub under **
 
 **Each release**
 
+Publish releases **one at a time**, in the order of their versions. Push the signed tag and check that GitHub shows it as verified **before** you publish. Finish one release completely before you start the next. Set `V` to the new version:
+
 ```sh
+V=V1.5.21
 git switch main && git pull --ff-only origin main
 Scripts/check-credits.sh && Scripts/check-brand.sh
-git tag -s V1.5.9 -m "Bosvoro Garage V1.5.9"
-git push origin V1.5.9
+git tag -s "$V" -m "Bosvoro Garage $V"
+git verify-tag "$V"
+git push origin "$V"
 ```
 
-Push the signed tag first. Then choose that existing tag when you make the release on GitHub. A tag that GitHub makes itself while you publish is not signed.
+1. Push only this tag, not `git push --tags`
+2. Open the tag on GitHub and wait until it shows **Verified**. If it does not, do not publish
+3. Make the release on GitHub and choose that existing tag. A tag that GitHub makes itself while you publish is not signed
+4. Mark it as the latest release, and check the version, the notes and the commit
 
-Never move or replace a tag that is published. Something wrong? Make the next version.
+`git verify-tag` needs the file with allowed signers from [Check a release](#check-a-release), set with `git config gpg.ssh.allowedSignersFile`.
+
+Never move, replace or delete a tag or release that is published. Something wrong? Make the next version.
 
 ## How often it is downloaded
 

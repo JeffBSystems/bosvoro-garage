@@ -213,6 +213,10 @@ The same terms apply during the beta and after it.
 | [Roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) and [notes](Documentation/Roadmap.md) | [Inspection template](Documentation/Inspection-Template.md) |
 | | [Audits](Documentation/Audits/README.md) and [brand](Documentation/Branding.md), [releases and how to check them](Documentation/Releases.md) |
 
+## Releases
+
+All 40 [releases](https://github.com/JeffBSystems/bosvoro-garage/releases) from V1.0 up to and including V1.5.20 are published, each with a signed tag that GitHub shows as **Verified**. V1.5.20 is the latest. V1.5.5 was skipped on purpose. New releases are published one at a time, after their signed tag is pushed and verified. A release holds the source code only; [Releases](Documentation/Releases.md) explains how to check one.
+
 ## Contribute
 
 - **Found a bug?** Check the [open issues](https://github.com/JeffBSystems/bosvoro-garage/issues) first, then open a new one with the version, the steps, what you expected and what happened. Leave out license plates, VINs and other personal data
