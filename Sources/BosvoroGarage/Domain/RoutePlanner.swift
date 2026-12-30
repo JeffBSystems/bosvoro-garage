@@ -69,8 +69,8 @@ struct MapProvider: Sendable {
 /// Zoeken, een bestemming kiezen en de route laten zien. Wat bewaard wordt, staat in `DriveBook`.
 @MainActor @Observable
 final class RoutePlanner {
-    /// Met een nieuw nummer als er iets verandert waarvoor opnieuw toestemming nodig is.
-    nonisolated static let key = "navigation.on.2"
+    /// Met het nummer van de voorwaarden erin: nieuwe voorwaarden zetten de navigatie vanzelf uit. Alleen `LegalConsent.turnOnNavigation` zet hem aan.
+    nonisolated static let key = "navigation.on.\(Legal.navigationVersion)"
     enum Activity { case none, searching, routing }
 
     var query = ""

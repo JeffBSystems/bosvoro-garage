@@ -155,6 +155,7 @@ final class Startup {
             try regions.use(currencyOf: store)
             let model = try AppModel(store: store, template: InspectionTemplate.bundled()) { try regions.use(currencyOf: store) }
             model.obd.isAllowed = { consent.isScannerOn }
+            model.driving.isAllowed = { consent.hasAcceptedTerms }
             model.obd.isInSafeMode = { consent.isSafeModeOn }
             model.obd.pollingMode = { OBDPollingMode.stored() }
             return .ready(model)

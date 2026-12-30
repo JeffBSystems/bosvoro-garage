@@ -35,6 +35,7 @@ final class DriveCenter {
     private(set) var isPlanningAgain = false
     /// Zoveel keer achter elkaar lukte een nieuwe route niet.
     private(set) var planFailures = 0
+    @ObservationIgnored var isAllowed: @MainActor () -> Bool = { true }
     @ObservationIgnored var vehicle: @MainActor () -> UUID? = { nil }
     @ObservationIgnored private let services: DriveServices
     @ObservationIgnored private let provider: MapProvider
@@ -85,7 +86,8 @@ final class DriveCenter {
         (savedAt, askAgain, alarm) = (savedAt.addingTimeInterval(jump), askAgain.addingTimeInterval(jump), OverspeedAlarm())
     }
 
-    var isOn: Bool { defaults.bool(forKey: RoutePlanner.key) }
+    /// Ook de algemene voorwaarden moeten zijn geaccepteerd.
+    var isOn: Bool { isAllowed() && defaults.bool(forKey: RoutePlanner.key) }
     var isDriving: Bool { meter.drive != nil }
     var isGuiding: Bool { guide != nil }
     /// Precies zoals de getallen op het scherm: 51 is meer dan 50. De stem wacht iets langer.

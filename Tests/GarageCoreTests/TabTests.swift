@@ -40,5 +40,6 @@ final class TabTests: XCTestCase {
         XCTAssertTrue(screens.contains("case .inspections: InspectionListView()"))
         XCTAssertTrue(try text("Features/Workshop/WorkshopView.swift").contains("link(.inspections, tr(\"Inspections\")"))
         XCTAssertTrue(page.contains("if isOn { RoutePlannerView(driving: model.driving) } else { off }"), "zonder toestemming geen kaart")
+        XCTAssertTrue(page.contains("private var off: some View { NavigationConsentView() }"))
     }
 }

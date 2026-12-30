@@ -201,6 +201,8 @@ import XCTest
         center.tick(begin.addingTimeInterval(1_900)); XCTAssertFalse(center.isGuiding, "een halfuur stil: geparkeerd"); XCTAssertEqual(world.held.last, false)
         center.startGuide(); XCTAssertTrue(center.isGuiding); center.halt(); XCTAssertFalse(center.isGuiding); center.startGuide(); XCTAssertFalse(center.isGuiding, "tijdens het wissen begint er niets")
         center.resume(); center.turnOff(); XCTAssertFalse(center.isGuiding)
+        // Zonder de algemene voorwaarden doet de navigatie niets, ook als hij aan staat.
+        defaults.set(true, forKey: RoutePlanner.key); XCTAssertTrue(center.isOn); center.isAllowed = { false }; XCTAssertFalse(center.isOn)
     }
 
     func testTheSpeedTurnsRedAboveTheLimit() async throws {

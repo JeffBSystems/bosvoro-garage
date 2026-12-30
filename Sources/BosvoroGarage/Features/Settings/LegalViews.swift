@@ -42,6 +42,7 @@ extension LegalCards {
         switch kind {
         case .terms: Legal.terms
         case .scanner: Legal.scannerTerms
+        case .navigation: Legal.navigationTerms
         case .privacy: Legal.privacy
         }
     }
@@ -49,6 +50,7 @@ extension LegalCards {
         switch kind {
         case .terms: tr("Before you start")
         case .scanner: tr("Before you plug in")
+        case .navigation: tr("Before you drive")
         case .privacy: tr("Your data")
         }
     }
@@ -56,19 +58,21 @@ extension LegalCards {
         switch kind {
         case .terms: tr("Please read this before you use the app. It explains what you can expect, what your own responsibility is and that you use the app at your own risk.")
         case .scanner: tr("Please read this before you use an adapter. It explains how to use the scanner safely, what can go wrong and what your own responsibility is.")
+        case .navigation: tr("Please read this before you turn on navigation. It explains how to use it safely, what can go wrong and what your own responsibility is.")
         case .privacy: tr("What stays on your iPhone, and when the app uses the internet.")
         }
     }
 }
 
-/// Eén pagina met de voorwaarden, die van de scanner of het privacybeleid, ook te openen vóór het accepteren.
+/// Eén pagina met de voorwaarden, die van de scanner of de navigatie, of het privacybeleid, ook te openen vóór het accepteren.
 struct LegalPage: View {
-    enum Kind { case terms, scanner, privacy }
+    enum Kind { case terms, scanner, navigation, privacy }
     let kind: Kind
     private var title: String {
         switch kind {
         case .terms: tr("Terms of use")
         case .scanner: tr("OBD2 scanner terms")
+        case .navigation: tr("Navigation terms")
         case .privacy: tr("Privacy policy")
         }
     }

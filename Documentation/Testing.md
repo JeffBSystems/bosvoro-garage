@@ -4,7 +4,7 @@
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,027 of 1,030 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.21; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,029 of 1,032 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.21; the export of texts to translate; and real files with exchange rates) |
 | Thread Sanitizer on Linux (Swift 6.2.4) | All tests were run with it for V1.5.8. It found no data race in the app, and one in a stand-in web server of the tests, which was solved and run again. It only sees what runs on Linux: not the interface, the widgets or iOS itself |
 | Build and use of V1.5.9 (build 42) on an iPhone | PDF files were made on an iPhone by the owner, who found the old logo in them (#89). The rest was checked with V1.5.9.1 |
 | Build and use of V1.5.9.1 (build 43) on an iPhone | Built with Xtool and used by the owner on December 27, 2026. Good: the About page, the logo in PDF reports, the widgets, live data on the Home Screen with the simulated adapter, importing a PDF invoice, making a backup and scanning a document. Not reported: warnings during the build, the properties of PDF files, Erase all data, and importing a full backup or an SQL file |
@@ -86,7 +86,7 @@ They cover the database and migrations, direct saving, progress, defects, costs,
 `Audit7Tests.swift` covers #105 and #106: dividing long texts over the pages of a PDF, the space for an attachment, and a scan in which the permanent codes could not be read. The tests of #104 are in `BackupTests.swift`: a missing file with the name of another one, a restore that fails, and files that change after the check. Those of #104 and #106 failed on V1.5.11.
 `ExchangeRateTests.swift` covers both lists of exchange rates, rounding, old rates, the second source, stopping and what is sent, against a local server. With `BG_RATES` set to a folder with real files (`bank.csv`, `project.json`), it also reads those and compares them.
 
-`LegalTests.swift` checks that the terms, privacy policy and conditions in the app equal `TERMS.md`, `OBD2-TERMS.md`, `PRIVACY.md` and the README, that the scanner is off until every condition is accepted, and that no connection is possible while it is off.
+`LegalTests.swift` checks that the terms, privacy policy and conditions in the app equal `TERMS.md`, `OBD2-TERMS.md`, `NAVIGATION-TERMS.md`, `PRIVACY.md` and the README, that the scanner is off until every condition is accepted, and that no connection is possible while it is off.
 `IssueRegressionTests.swift` has the regression tests of [GitHub Issues](https://github.com/JeffBSystems/bosvoro-garage/issues), by issue number. Each was first run on the unchanged code to show the bug. The OBD2 ones use the simulated adapter. Tests about dates are also worth running with another clock, such as `TZ=Pacific/Auckland`.
 `BluetoothTests.swift` runs the Bluetooth code of the app against `Tests/CoreBluetoothFake`, a small stand-in with the names of Apple's framework. It checks the logic of the app, not the behavior of iOS or an adapter.
 `BG_LONG_TESTS=300 Scripts/test.sh --filter testLongRealTimeLiveSession` measures live data in real time for that many seconds; without it, this test is skipped.
@@ -209,6 +209,9 @@ Connecting and live data were tried on December 29 with V1.5.15; the points belo
 **V1.5.21**
 
 - [ ] The app asks to accept the terms again
+- [ ] Navigation is off after the update and shows its own terms. The button stays gray until every point is on; turn one off again and it is gray again
+- [ ] Airplane mode: the button is gray and the app says that there is no internet. Back online it works again without leaving the page, and the points are still on
+- [ ] **Settings > Navigation** shows the same page and says **On** or **Off**. Turning it off there also removes the map from the Navigation page
 - [ ] Only a passenger does the checks while driving. Compare with the signs and another navigation app, and start with a short route that you know
 - [ ] Choose a place and tap **Start navigation**: the map follows the car, and the next turn is at the top with the right arrow, street and distance
 - [ ] The voice says each turn before you are there, never after it, and in the language of the app. Music gets softer and comes back

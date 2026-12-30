@@ -20,27 +20,31 @@ final class LegalTests: XCTestCase {
     }
 
     func testTheDocumentsSayTheSameAsTheApp() throws {
-        let terms = try file("TERMS.md"), scanner = try file("OBD2-TERMS.md"), privacy = try file("PRIVACY.md"), readme = try file("README.md")
+        let terms = try file("TERMS.md"), scanner = try file("OBD2-TERMS.md"), navigation = try file("NAVIGATION-TERMS.md"), privacy = try file("PRIVACY.md"), readme = try file("README.md")
         for (index, part) in Legal.terms.enumerated() { XCTAssertTrue(terms.contains("## \(index + 1). \(part.title.key)\n\n\(part.text.key)\n"), part.title.key) }
         for (index, part) in Legal.privacy.enumerated() { XCTAssertTrue(privacy.contains("## \(index + 1). \(part.title.key)\n\n\(part.text.key)\n"), part.title.key) }
         for (index, part) in Legal.scannerTerms.enumerated() { XCTAssertTrue(scanner.contains("## \(index + 1). \(part.title.key)\n\n\(part.text.key)\n"), part.title.key) }
         for (index, condition) in Legal.scanner.enumerated() {
             for text in [scanner, readme] { XCTAssertTrue(text.contains("\n\(index + 1). \(condition.key)\n"), condition.key) }
         }
+        for (index, part) in Legal.navigationTerms.enumerated() { XCTAssertTrue(navigation.contains("## \(index + 1). \(part.title.key)\n\n\(part.text.key)\n"), part.title.key) }
+        for (index, condition) in Legal.navigation.enumerated() {
+            for text in [navigation, readme] { XCTAssertTrue(text.contains("\n\(index + 1). \(condition.key)\n"), condition.key) }
+        }
         for title in ["Reading a car with OBD2", "Navigation and driving", "No warranty", "Liability", "Your legal rights"] {
             let part = try XCTUnwrap(Legal.terms.first { $0.title.key == title })
             XCTAssertTrue(readme.contains(part.text.key), title)
         }
-        for text in [terms, scanner, privacy] { XCTAssertTrue(text.contains("Version of \(Legal.date).")) }
-        for link in ["TERMS.md", "OBD2-TERMS.md", "PRIVACY.md", "https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap"] { XCTAssertTrue(readme.contains("(\(link))"), link) }
+        for text in [terms, scanner, navigation, privacy] { XCTAssertTrue(text.contains("Version of \(Legal.date).")) }
+        for link in ["TERMS.md", "OBD2-TERMS.md", "NAVIGATION-TERMS.md", "PRIVACY.md", "https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap"] { XCTAssertTrue(readme.contains("(\(link))"), link) }
     }
 
     /// In elke taal staan de namen erin en is niets leeg of Engels gebleven.
     func testEveryLanguageHasTheWholeText() {
-        let texts = (Legal.terms + Legal.scannerTerms + Legal.privacy).flatMap { [$0.title, $0.text] } + Legal.scanner
+        let texts = (Legal.terms + Legal.scannerTerms + Legal.navigationTerms + Legal.privacy).flatMap { [$0.title, $0.text] } + Legal.scanner + Legal.navigation
         for language in ReportLanguage.allCases where language != .en {
             for text in texts { XCTAssertNotEqual(text.text(language), text.key, "\(language)") }
-            for text in [Legal.terms.first { $0.title.key == "Liability" }!.text, Legal.scannerTerms.first { $0.title.key == "Liability for the scanner" }!.text, Legal.scanner.last!] {
+            for text in [Legal.terms.first { $0.title.key == "Liability" }!.text, Legal.scannerTerms.first { $0.title.key == "Liability for the scanner" }!.text, Legal.scanner.last!, Legal.navigationTerms.first { $0.title.key == "Liability for navigation" }!.text, Legal.navigation.last!] {
                 XCTAssertTrue(text.text(language).contains("JeffB Systems") && text.text(language).contains("Bosvoro Automotive"), "\(language)")
             }
         }
@@ -64,6 +68,29 @@ final class LegalTests: XCTestCase {
         consent.turnOnScanner(accepted: all); consent.reset()
         XCTAssertFalse(consent.hasAcceptedTerms); XCTAssertFalse(consent.isScannerOn)
         XCTAssertFalse(LegalConsent(defaults: defaults).hasAcceptedTerms)
+    }
+
+    @MainActor func testNavigationNeedsEveryPointAndTheInternet() throws {
+        let (consent, defaults) = try consent { $0.set(true, forKey: "navigation.on.2") }, all = Set(Legal.navigation.indices)
+        XCTAssertFalse(defaults.bool(forKey: RoutePlanner.key), "wie hem al aan had, accepteert eerst de nieuwe voorwaarden")
+        XCTAssertFalse(consent.turnOnNavigation(accepted: all, isOnline: true), "eerst de algemene voorwaarden")
+        consent.acceptTerms()
+        for missing in all { XCTAssertFalse(consent.turnOnNavigation(accepted: all.subtracting([missing]), isOnline: true)); XCTAssertFalse(defaults.bool(forKey: RoutePlanner.key)) }
+        XCTAssertFalse(consent.mayTurnOnNavigation(accepted: all, isOnline: false), "zonder internet is de knop grijs")
+        XCTAssertFalse(consent.turnOnNavigation(accepted: all, isOnline: false)); XCTAssertFalse(defaults.bool(forKey: RoutePlanner.key))
+        XCTAssertTrue(consent.turnOnNavigation(accepted: all, isOnline: true)); XCTAssertTrue(defaults.bool(forKey: RoutePlanner.key))
+        XCTAssertFalse(consent.isScannerOn, "de scanner heeft eigen voorwaarden")
+        consent.reset(); XCTAssertFalse(defaults.bool(forKey: RoutePlanner.key))
+    }
+
+    /// Niets in de app mag om de voorwaarden heen de navigatie aanzetten.
+    func testOnlyTheConditionsTurnNavigationOn() throws {
+        let page = try file("Sources/BosvoroGarage/Features/Navigation/NavigationPageView.swift")
+        XCTAssertTrue(page.contains(".disabled(!mayTurnOn)")); XCTAssertTrue(page.contains("InternetMonitor.changes()"))
+        for path in ["Features/Navigation/NavigationPageView.swift", "Features/Settings/SettingsView.swift"] {
+            let text = try file("Sources/BosvoroGarage/" + path)
+            for way in ["isOn = true", "isNavigationOn = true", "$isNavigationOn", "isOn: $isOn"] { XCTAssertFalse(text.contains(way), "\(path) \(way)") }
+        }
     }
 
     @MainActor func testOtherTermsAreAskedAgain() throws {

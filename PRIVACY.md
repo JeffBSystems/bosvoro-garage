@@ -42,4 +42,4 @@ Laws such as the GDPR give you the right to see, correct, delete and take along 
 
 Ask them through the GitHub page of the app. Never put personal data in a public issue. If this policy changes in a way that matters, the app shows it again and asks you to read it.
 
-See also the [terms of use](TERMS.md) and the [OBD2 scanner terms](OBD2-TERMS.md).
+See also the [terms of use](TERMS.md), the [OBD2 scanner terms](OBD2-TERMS.md) and the [navigation terms](NAVIGATION-TERMS.md).

@@ -13,6 +13,8 @@ Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.
 - **App Signing:** **Settings > App Signing** shows until when iOS opens the app, with the days and hours left. The date comes from the app itself; if it cannot be read, it says **Unknown**
 - **Notifications before it expires:** 3 days, 24 hours and 6 hours before, each with its own switch. The Dashboard warns in the last three days. After you sign the app again, the new date and notifications follow by themselves
 - **Planned or not:** The page shows whether iOS has really planned these notifications, and what to do if not. They no longer depend on your data being readable, and the time is exact in the night that the clock changes (#123, #124, #125). iOS decides whether and when a notification appears
+- **Navigation terms:** Navigation has its own terms now ([text](NAVIGATION-TERMS.md)), like the OBD2 scanner. It is off until you accept every point, also if you had it on before. You find it on the Navigation page and under **Settings > Navigation**
+- **No internet:** The button to turn on navigation is gray, and the app says why
 - **Terms and privacy policy:** Now cover directions in the app, and the microphone, which is only on after you tap it. That is why the app asks you to accept the terms again
 - **Microphone:** Stays off if you leave or cancel while iOS asks for permission, stops during a call or when a headset connects or disconnects, and puts the sound back as it was (#121)
 - **Deleting:** Places, drives and OBD2 reports that you delete stay deleted, and new ones are kept, also when the app could not read its file at that moment and was closed after it (#116, #128). A drive that just started stays when you delete all drives (#129)

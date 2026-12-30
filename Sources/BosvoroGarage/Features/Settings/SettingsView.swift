@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(LegalConsent.self) private var consent
+    @AppStorage(PreferenceKey.routes) private var isNavigationOn = false
     @AppStorage(PreferenceKey.appearance) private var appearance = Appearance.system
     @AppStorage(PreferenceKey.lockEnabled) private var lockEnabled = false
     @AppStorage(PreferenceKey.lockDelay) private var lockDelay = 0
@@ -55,6 +56,7 @@ struct SettingsView: View {
             }
             Section {
                 NavigationLink { ScannerConsentView() } label: { LabeledContent { Text(consent.isScannerOn ? tr("On") : tr("Off")) } label: { Label(tr("OBD2 scanner (Beta)"), systemImage: "antenna.radiowaves.left.and.right") } }
+                NavigationLink { NavigationConsentView() } label: { LabeledContent { Text(isNavigationOn ? tr("On") : tr("Off")) } label: { Label(tr("Navigation"), systemImage: "map") } }
             } footer: { Text(tr("Off by default. Turning it on asks you to accept a list of conditions first.")) }
             Section(tr("Data")) {
                 NavigationLink { DataManagementView() } label: { Label(tr("Backup, restore, import and export"), systemImage: "externaldrive") }
