@@ -30,6 +30,11 @@ struct ReleaseNote: Identifiable, Sendable {
 
     /// Nieuwste eerst.
     static let all: [ReleaseNote] = [
+        ReleaseNote(version: "V1.5.21", headline: "Type or say where you want to go.", items: [
+            new("magnifyingglass", "Search on the map", "Tap the map or the small bar above it and type a place or address."),
+            new("mic", "Say a destination", "Tap the microphone and say where you want to go. After a short silence the app searches by itself."),
+            improved("hand.raised", "Privacy policy", "Now covers the microphone, which is only on after you tap it. That is why the app asks you to accept the terms again."),
+        ]),
         ReleaseNote(version: "V1.5.20", headline: "Your speed, your drives and your places.", items: [
             new("gauge.with.dots.needle.50percent", "Speed and speed limit", "See how fast you drive and, where it is known, the speed limit. Limits come from OpenStreetMap and can be wrong or missing; the signs count."),
             new("clock.arrow.circlepath", "Drives", "Drives are recorded by themselves once you drive with the app open, also when you then switch to another app. The app does not keep the road you took."),

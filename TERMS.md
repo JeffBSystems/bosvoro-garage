@@ -1,6 +1,6 @@
 # Terms of use
 
-Version of December 29, 2026. The app shows the same text and asks you to accept it when you open it for the first time. You can read it again under **Settings > Terms of use**.
+Version of December 30, 2026. The app shows the same text and asks you to accept it when you open it for the first time. You can read it again under **Settings > Terms of use**.
 
 ## 1. About these terms
 

@@ -46,6 +46,7 @@ private struct RoutePlannerView: View {
     @AppStorage(PreferenceKey.spokenWords) private var speaks = true
     @State private var camera = MapCameraPosition.userLocation(fallback: .automatic)
     @State private var area: MapArea?
+    @FocusState private var isTyping: Bool
     private var planner: RoutePlanner { driving.planner }
 
     var body: some View {
@@ -53,11 +54,10 @@ private struct RoutePlannerView: View {
         Group { if planner.showsResults { list } else { map } }
             .navigationTitle(tr("Navigation"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $planner.query, prompt: tr("Place or address"))
-            .onSubmit(of: .search) { planner.search(in: area) }
+            .safeAreaInset(edge: .top) { searchBar($planner.query) }
             .onChange(of: planner.query) { _, words in if words.isEmpty, planner.showsResults { planner.clear() } }
             .onChange(of: planner.trip) { _, trip in camera = .automatic; if trip != nil { driving.sayRoute() } }
-            .onChange(of: planner.place) { camera = .automatic }
+            .onChange(of: planner.place) { camera = .automatic; isTyping = false }
             .onChange(of: [isAutomatic, showsLimits, speaks]) { driving.optionsChanged() }
             .onAppear { driving.show(true) }
             .onDisappear { driving.show(false) }
@@ -74,6 +74,36 @@ private struct RoutePlannerView: View {
                 }
             }
     }
+
+    /// Typen of inspreken. Blijft staan boven de kaart en boven de gevonden plekken.
+    private func searchBar(_ query: Binding<String>) -> some View {
+        let isListening = driving.spoken.isListening
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 12) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                TextField(isListening ? tr("Listening…") : tr("Place or address"), text: query)
+                    .focused($isTyping)
+                    .submitLabel(.search)
+                    .onSubmit { search() }
+                    .onChange(of: isTyping) { _, isTyping in if isTyping { driving.spoken.stop() } }
+                if !query.wrappedValue.isEmpty, !isListening {
+                    Button(tr("Clear"), systemImage: "xmark.circle.fill") { planner.clear(); isTyping = true }.labelStyle(.iconOnly).foregroundStyle(.secondary)
+                }
+                Button(isListening ? tr("Stop listening") : tr("Say a destination"), systemImage: isListening ? "waveform" : "mic") { isTyping = false; driving.listen(in: area) }
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(isListening ? Color.red : Color.accentColor)
+            }
+            .frame(minHeight: 28)
+            if let problem = driving.spoken.problem { ProblemLabel(error: problem) }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 24))
+        .padding(.horizontal)
+        .padding(.top, 8)
+    }
+
+    private func search() { isTyping = false; planner.search(in: area) }
 
     private var list: some View {
         List {
@@ -99,7 +129,9 @@ private struct RoutePlannerView: View {
             let region = context.region
             area = MapArea(latitude: region.center.latitude, longitude: region.center.longitude, height: region.span.latitudeDelta, width: region.span.longitudeDelta)
         }
-        .safeAreaInset(edge: .top) { SpeedPanel(driving: driving, showsLimits: showsLimits) }
+        // Een tik op de kaart opent het toetsenbord, nog een tik sluit het.
+        .onTapGesture { isTyping.toggle() }
+        .safeAreaInset(edge: .top) { if !isTyping { SpeedPanel(driving: driving, showsLimits: showsLimits) } }
         .safeAreaInset(edge: .bottom) { if let place = planner.place { panel(place) } else { places } }
     }
 

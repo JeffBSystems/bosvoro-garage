@@ -62,12 +62,12 @@ enum ErrorCode: String, Codable, CaseIterable, Sendable {
     case notFound = "BG-NETWORK-006", serverError = "BG-NETWORK-007", unexpectedResponse = "BG-NETWORK-008", responseTooLarge = "BG-NETWORK-009"
     case unsafeAddress = "BG-NETWORK-010", connectionLost = "BG-NETWORK-011", tooManyRequests = "BG-NETWORK-012", serverBusy = "BG-NETWORK-013"
     case noPasscode = "BG-AUTH-001", authenticationFailed = "BG-AUTH-002", authenticationLocked = "BG-AUTH-003", authenticationTechnical = "BG-AUTH-004"
-    case notificationsDenied = "BG-PERMISSION-001", cameraDenied = "BG-PERMISSION-002", bluetoothDenied = "BG-PERMISSION-003", locationDenied = "BG-PERMISSION-004"
+    case notificationsDenied = "BG-PERMISSION-001", cameraDenied = "BG-PERMISSION-002", bluetoothDenied = "BG-PERMISSION-003", locationDenied = "BG-PERMISSION-004", microphoneDenied = "BG-PERMISSION-005"
     case notificationRequest = "BG-NOTIFY-001", notificationSchedule = "BG-NOTIFY-002"
     case stockShort = "BG-INVENTORY-001", stockHistory = "BG-INVENTORY-002", duplicateBarcode = "BG-INVENTORY-003", duplicateInvoice = "BG-INVENTORY-004"
     case amountTooHigh = "BG-FINANCE-001", amountMismatch = "BG-FINANCE-002", duplicatePayment = "BG-FINANCE-003"
     case attachmentInvalid = "BG-ATTACH-001", attachmentTooLarge = "BG-ATTACH-002", attachmentMissing = "BG-ATTACH-003", attachmentLocked = "BG-ATTACH-004"
-    case pdfFailed = "BG-PDF-001", screenUnreadable = "BG-NAV-001", noRoute = "BG-NAV-002", mapsUnreachable = "BG-NAV-003", locationUnknown = "BG-NAV-004"
+    case pdfFailed = "BG-PDF-001", screenUnreadable = "BG-NAV-001", noRoute = "BG-NAV-002", mapsUnreachable = "BG-NAV-003", locationUnknown = "BG-NAV-004", speechUnavailable = "BG-NAV-005"
     case busy = "BG-BACKGROUND-001", cancelled = "BG-BACKGROUND-002"
     case bluetoothOff = "BG-OBD-001", obdNotFound = "BG-OBD-002", obdLost = "BG-OBD-003", obdAdapterSilent = "BG-OBD-004", obdAdapterUnknown = "BG-OBD-005"
     case obdCarSilent = "BG-OBD-006", obdBusError = "BG-OBD-007", obdUnsupported = "BG-OBD-008", obdInvalidReply = "BG-OBD-009", obdRefused = "BG-OBD-010", obdClearUnconfirmed = "BG-OBD-011"
@@ -140,6 +140,7 @@ enum ErrorCode: String, Codable, CaseIterable, Sendable {
         case .cameraDenied: make(.permissions, .info, false, "The app has no access to the camera.", "Allow it via Settings > Privacy & Security > Camera.")
         case .bluetoothDenied: make(.permissions, .info, false, "The app has no access to Bluetooth.", "Allow it via Settings > Privacy & Security > Bluetooth.")
         case .locationDenied: make(.permissions, .info, false, "The app has no access to your location.", "Allow it via Settings > Privacy & Security > Location Services.")
+        case .microphoneDenied: make(.permissions, .info, false, "The app has no access to the microphone or speech recognition.", "Allow both via Settings > Apps > Bosvoro Garage.")
         case .notificationRequest: make(.notifications, .warning, true, "iOS could not ask for permission because of a technical error.", "Try again later. Your notification setting was not changed.")
         case .notificationSchedule: make(.notifications, .warning, true, "Some notifications could not be scheduled.", "The app tries again when you reopen it.")
         case .stockShort: make(.inventory, .info, false, "There is not enough stock.")
@@ -158,6 +159,7 @@ enum ErrorCode: String, Codable, CaseIterable, Sendable {
         case .noRoute: make(.navigation, .info, false, "No route was found.", "Choose another destination.")
         case .mapsUnreachable: make(.navigation, .warning, true, "Apple Maps could not be reached.", "Check your connection and try again.")
         case .locationUnknown: make(.navigation, .info, true, "The location of the iPhone could not be found.", "Go outside or wait a moment, and try again.")
+        case .speechUnavailable: make(.navigation, .info, true, "The iPhone could not listen.", "Check that dictation is on under Settings > General > Keyboard, and try again.")
         case .busy: make(.background, .info, true, "Another operation is still running.", "Wait until it is finished.")
         case .cancelled: make(.background, .info, true, "The operation was stopped.")
         case .bluetoothOff: make(.obd, .info, true, "Bluetooth is off or not available.", "Turn on Bluetooth and try again.")

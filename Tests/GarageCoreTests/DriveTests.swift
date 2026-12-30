@@ -155,7 +155,7 @@ import XCTest
         let provider = MapProvider(search: { _, _ in [] }, route: { _ in trip }, mayUseLocation: { true }, open: { _ in true })
         let road = RoadLimits(points: [RoutePoint(latitude: 51.9, longitude: 5), RoutePoint(latitude: 52.1, longitude: 5)], tags: ["maxspeed": "50"])
         let services = DriveServices(listen: { _ in try await Task.sleep(for: .seconds(60)) }, holdBackground: { fakes.held.append($0) }, say: { fakes.said.append($0) }, hush: {},
-                                     roads: { point, _ in await MainActor.run { fakes.asked += 1 }; return RoadArea(center: point, radius: 800, roads: [road]) })
+                                     roads: { point, _ in await MainActor.run { fakes.asked += 1 }; return RoadArea(center: point, radius: 800, roads: [road]) }, words: { _ in AsyncThrowingStream { $0.yield("Shop"); $0.finish() } })
         return (DriveCenter(book: DriveBook(), provider: provider, services: services, defaults: defaults), defaults)
     }
 
@@ -189,6 +189,16 @@ import XCTest
         center.turnOff()
         XCTAssertFalse(defaults.bool(forKey: RoutePlanner.key)); XCTAssertFalse(center.isDriving); XCTAssertEqual(center.book.content.drives.first?.meters ?? 0, 2_000, accuracy: 5)
         XCTAssertNil(center.erase(before: nil)); XCTAssertEqual(center.book.content, DriveBook.Content())
+    }
+
+    func testADestinationIsSaid() async throws {
+        let fakes = Fakes(), (center, _) = try center(fakes), (off, _) = try self.center(fakes, isOn: false)
+        off.listen(in: nil); XCTAssertFalse(off.spoken.isListening, "niet zolang de navigatie uit staat")
+        center.show(true); center.listen(in: nil); XCTAssertTrue(center.spoken.isListening)
+        center.speak("x"); XCTAssertTrue(fakes.said.isEmpty, "de app praat niet door het inspreken heen")
+        for _ in 0..<100 where !center.planner.showsResults { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(center.planner.query, "Shop"); XCTAssertTrue(center.planner.showsResults); XCTAssertFalse(center.spoken.isListening)
+        center.listen(in: nil); center.appIs(open: false); XCTAssertFalse(center.spoken.isListening, "nooit op de achtergrond")
     }
 
     func testTheChoicesCount() async throws {

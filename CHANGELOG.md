@@ -2,6 +2,14 @@
 
 Small improvements and fixes get V1.0.1, V1.0.2 and so on (V1.0.11 follows V1.0.10), larger features V1.1 and major updates V2.0.
 
+## V1.5.21
+
+- **Search on the map:** Tap the map or the small bar above it and type a place or address
+- **Say a destination:** Tap the microphone and say where you want to go. After a short silence the app searches by itself
+- **Privacy policy:** Now covers the microphone, which is only on after you tap it. That is why the app asks you to accept the terms again
+
+Your data stays as it is.
+
 ## V1.5.20
 
 - **Speed and speed limit:** See how fast you drive and, where it is known, the speed limit. Limits come from OpenStreetMap and can be wrong or missing; the signs count

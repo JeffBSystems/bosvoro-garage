@@ -17,6 +17,7 @@ struct DriveServices {
     let say: @MainActor (String) -> Void
     let hush: @MainActor () -> Void
     let roads: @Sendable (RoutePoint, Double) async throws -> RoadArea
+    let words: SpokenSearch.Source
 }
 
 /// Snelheid, limiet, ritten en stem. Doet niets tot de gebruiker de navigatie aanzet.
@@ -25,7 +26,7 @@ final class DriveCenter {
     nonisolated static let automaticKey = "navigation.automatic", limitsKey = "navigation.limits", voiceKey = "navigation.voice"
     static let checkpoint = 30.0
 
-    let book: DriveBook, planner: RoutePlanner
+    let book: DriveBook, planner: RoutePlanner, spoken: SpokenSearch
     private(set) var meter = DriveMeter()
     private(set) var limit: SpeedLimit?
     private(set) var problem: GarageError?
@@ -47,6 +48,7 @@ final class DriveCenter {
     init(book: DriveBook, provider: MapProvider, services: DriveServices, defaults: UserDefaults = .standard) {
         (self.book, self.provider, self.services, self.defaults) = (book, provider, services, defaults)
         planner = RoutePlanner(provider)
+        spoken = SpokenSearch(services.words)
     }
 
     var isOn: Bool { defaults.bool(forKey: RoutePlanner.key) }
@@ -59,6 +61,7 @@ final class DriveCenter {
     /// De pagina is in beeld, of niet meer. Een rit die loopt gaat door.
     func show(_ isVisible: Bool) {
         self.isVisible = isVisible
+        if !isVisible { spoken.stop() }
         update()
     }
 
@@ -70,7 +73,7 @@ final class DriveCenter {
             book.noteScanner(scanner)
             // Toestemming kan intussen in Instellingen zijn gegeven.
             if problem != nil { return retry() }
-        } else { services.hush() }
+        } else { services.hush(); spoken.stop() }
         update()
     }
 
@@ -81,7 +84,16 @@ final class DriveCenter {
         update()
     }
 
+    /// Eén tik luistert, nog een tik stopt. Na een korte stilte zoekt de app vanzelf.
+    func listen(in area: MapArea?) {
+        guard isOn else { return }
+        if spoken.isListening { return spoken.stop() }
+        services.hush()
+        spoken.start(onWords: { [planner] in planner.query = $0 }, onDone: { [planner] in planner.search(in: area) })
+    }
+
     func choose(_ place: RoutePlace) {
+        spoken.stop()
         book.visited(place)
         planner.choose(place)
     }
@@ -108,6 +120,7 @@ final class DriveCenter {
         stop()
         planner.clear()
         services.hush()
+        spoken.stop()
         defaults.set(false, forKey: RoutePlanner.key)
         update()
     }
@@ -118,6 +131,7 @@ final class DriveCenter {
             meter = DriveMeter()
             planner.clear()
             services.hush()
+            spoken.stop()
             isVisible = false
             update()
         }
@@ -212,7 +226,7 @@ final class DriveCenter {
 
     // MARK: Stem
 
-    func speak(_ text: String) { if isOpen, option(Self.voiceKey) { services.say(text) } }
+    func speak(_ text: String) { if isOpen, !spoken.isListening, option(Self.voiceKey) { services.say(text) } }
 
     func sayRoute() {
         guard let place = planner.place, let trip = planner.trip else { return }

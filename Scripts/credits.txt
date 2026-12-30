@@ -384,3 +384,6 @@
 1|Sources/BosvoroGarage/Features/Navigation/DriveListView.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/DriveTests.swift|Made by JeffB Systems
 3|Sources/BosvoroGarage/Features/Navigation/DriveListView.swift|BrandFooter()
+1|Sources/BosvoroGarage/Domain/SpokenSearch.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Services/SpeechInput.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/SpokenSearchTests.swift|Made by JeffB Systems

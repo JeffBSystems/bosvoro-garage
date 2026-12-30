@@ -159,6 +159,7 @@ A code never gets another meaning.
 | `BG-PERMISSION-002` | Permissions | Info | No | The app has no access to the camera. | Allow it via Settings > Privacy & Security > Camera. |
 | `BG-PERMISSION-003` | Permissions | Info | No | The app has no access to Bluetooth. | Allow it via Settings > Privacy & Security > Bluetooth. |
 | `BG-PERMISSION-004` | Permissions | Info | No | The app has no access to your location. | Allow it via Settings > Privacy & Security > Location Services. |
+| `BG-PERMISSION-005` | Permissions | Info | No | The app has no access to the microphone or speech recognition. | Allow both via Settings > Apps > Bosvoro Garage. |
 | `BG-NOTIFY-001` | Notifications | Warning | Yes | iOS could not ask for permission because of a technical error. | Try again later. Your notification setting was not changed. |
 | `BG-NOTIFY-002` | Notifications | Warning | Yes | Some notifications could not be scheduled. | The app tries again when you reopen it. |
 | `BG-INVENTORY-001` | Inventory | Info | No | There is not enough stock. | – |
@@ -177,6 +178,7 @@ A code never gets another meaning.
 | `BG-NAV-002` | Navigation | Info | No | No route was found. | Choose another destination. |
 | `BG-NAV-003` | Navigation | Warning | Yes | Apple Maps could not be reached. | Check your connection and try again. |
 | `BG-NAV-004` | Navigation | Info | Yes | The location of the iPhone could not be found. | Go outside or wait a moment, and try again. |
+| `BG-NAV-005` | Navigation | Info | Yes | The iPhone could not listen. | Check that dictation is on under Settings > General > Keyboard, and try again. |
 | `BG-BACKGROUND-001` | Background operations | Info | Yes | Another operation is still running. | Wait until it is finished. |
 | `BG-BACKGROUND-002` | Background operations | Info | Yes | The operation was stopped. | – |
 | `BG-OBD-001` | OBD2 adapter | Info | Yes | Bluetooth is off or not available. | Turn on Bluetooth and try again. |

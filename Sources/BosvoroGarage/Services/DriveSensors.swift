@@ -22,7 +22,7 @@ final class DriveSensors {
 
     var services: DriveServices {
         DriveServices(listen: { try await Self.listen($0) }, holdBackground: { self.hold($0) }, say: { self.say($0) }, hush: { self.voice.stopSpeaking(at: .immediate) },
-                      roads: { try await SpeedLimitService().roads(around: $0, kmh: $1) })
+                      roads: { try await SpeedLimitService().roads(around: $0, kmh: $1) }, words: { try await SpeechInput.words(in: $0) })
     }
 
     nonisolated private static func listen(_ onFix: @escaping @MainActor @Sendable (DriveFix) -> Void) async throws {
@@ -41,9 +41,8 @@ final class DriveSensors {
     }
 
     private func say(_ text: String) {
-        let language = switch ReportLanguage.app { case .en: "en-GB"; case .nl: "nl-NL"; case .de: "de-DE"; case .fr: "fr-FR"; case .pl: "pl-PL"; case .ru: "ru-RU"; case .ar: "ar-001" }
         let words = AVSpeechUtterance(string: text)
-        words.voice = AVSpeechSynthesisVoice(language: language)
+        words.voice = AVSpeechSynthesisVoice(language: ReportLanguage.app.spoken)
         voice.speak(words)
     }
 }
