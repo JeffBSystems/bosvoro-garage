@@ -39,7 +39,7 @@
 - **It stays yours.** Your data is on your iPhone and in the backups you make
 - **It doesn't pretend.** A scan that is incomplete is shown as incomplete, and a cost is counted once
 
-> **Status:** the app runs on an iPhone, and its logic is covered by automated tests. Not every screen has been checked on a real device yet, and the connection with an OBD2 adapter is in **beta**: so far it has only been tested with a simulated car. See [what has been tested](Documentation/Testing.md).
+> **Status:** the app runs on an iPhone, and its logic is covered by automated tests. Not every screen has been checked on a real device yet, and the connection with an OBD2 adapter is in **beta**: connecting, live data and reading codes worked in the first tests with one adapter and one car, and everything else has only been tested with a simulated car. See [what has been tested](Documentation/Testing.md).
 
 > **Follow the project:** the [roadmap](https://trello.com/b/V2vGjYwX/bosvoro-garage-public-roadmap) is public. Everyone can open it, without an account, to see new ideas, what is planned, what is being built, what is finished, and which bugs are open or patched.
 
