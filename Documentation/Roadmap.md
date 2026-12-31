@@ -36,12 +36,12 @@ Choices that hold for everything that follows:
 
 Working title: Advanced Diagnostics & Vehicle Intelligence. **Designed, not built.** It starts after the [iPhone test of V1.5.30](Device-Test-V1.5.30.md) and the approval of the owner. No date. [The technical design](V1.6.md) says for each feature what is already in the app, what is missing, the database and the stages.
 
-- **High priority:** live data graphs, comparing sessions, a viewer for freeze frames, voltage history, own live dashboards, a health overview, a fault code library, and more about fuel consumption
+- **High priority:** live data graphs, comparing sessions, a viewer for freeze frames, voltage history, own live dashboards, a health overview, and more about fuel consumption
 - **Medium priority:** export of measurements, maintenance schedules, tire history, timing belt or chain, a document center, total cost of ownership, and the remaining range
 - **Low priority:** trip costs, and comparing cars to buy
 - **Speed limits per country:** a file per country that you download before a trip, so that the limits also work abroad without internet. **Germany, Belgium and Poland** first. The Netherlands is already in the app since V1.5.30. This comes after a test drive with the Dutch limits
 
-V1.5.30 already has a graph per live value, fixed dashboards and fuel consumption during a session. V1.6 adds keeping and comparing them. Comparing comes first: its calculations are ready and tested, but there is no screen yet. Nothing sends new kinds of commands to the car.
+V1.5.30 already has the fault code library, a graph per live value, fixed dashboards and fuel consumption during a session. V1.6 adds keeping and comparing them. Comparing comes first: its calculations are ready and tested, but there is no screen yet. Nothing sends new kinds of commands to the car.
 
 #### Without a version
 

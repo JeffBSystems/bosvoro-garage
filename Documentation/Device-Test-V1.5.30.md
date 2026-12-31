@@ -97,6 +97,7 @@ Outside or with good ventilation when the engine runs. Safe mode stays on.
 | 4.19 | Choose intake and barometric pressure, torque and fuel rate if the car gives them. The calculated values stand apart, are believable, and disappear when you take the adapter out | | |
 | 4.20 | **The car's own tests**: read the results. Share the report, also if the car gives none | | |
 | 4.21 | Compare the speed in the report with the test before: about 9.4 questions per second with engine speed and speed | | |
+| 4.22 | **Fault code library** on the Diagnostics page of a vehicle, in airplane mode: search for `P0301`, for the word for injector in your language, and for `P1234`. The first two give causes and checks, the last one says that it is a code of the maker. A saved result opens the same page | | |
 
 Not to be caused on purpose: #12 (a module that only answers later) can only be judged when it happens. Stay with the simulated adapter for clearing.
 

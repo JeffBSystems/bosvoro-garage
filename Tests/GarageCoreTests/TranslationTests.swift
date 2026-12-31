@@ -134,6 +134,9 @@ enum AppTexts {
         MaintenanceCategory.groups.forEach { add($0.title) }
         Listing.fields.forEach { add($0.label) }
         OBDCodeText.known.values.forEach { add($0) }
+        OBDCodeLibrary.parts.values.forEach { add($0.name) }; OBDCodeLibrary.faults.values.forEach { add($0) }
+        (OBDCodeArea.Cause.all + OBDCodeArea.Check.all + OBDCodeArea.allCases.compactMap(\.warning)).forEach { add($0) }
+        ["P00", "P03", "P04", "P05", "P06", "P07", "P0A"].compactMap { OBDCodeInfo($0 + "00")?.group }.forEach { add($0) }
         RDWVehicle.english.values.forEach { add($0) }
         OBDParameter.all.forEach { add($0.name) }; OBDCategory.allCases.forEach { add($0.rawValue) }; OBDDashboard.allCases.forEach { add($0.rawValue) }; OBDMonitorTest.Outcome.allCases.forEach { add($0.rawValue) }; OBDCalculated.Kind.allCases.forEach { add($0.rawValue); add($0.source) }; OBDPart.allCases.forEach { add($0.rawValue) }
         OBDHealth.Level.allCases.forEach { add($0.rawValue) }; OBDAvailability.State.allCases.forEach { add($0.rawValue) }; OBDConnectionRecord.Result.allCases.forEach { add($0.rawValue) }; OBDLiveSession.End.allCases.forEach { add($0.rawValue) }

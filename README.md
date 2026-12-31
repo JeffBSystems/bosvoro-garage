@@ -82,6 +82,7 @@
 | Diagnostics | |
 | :--- | :--- |
 | **Fault codes** | Type them in, or read stored, pending and permanent codes with a Bluetooth adapter *(beta)* |
+| **Fault code library** | More than 950 general codes with their meaning, possible causes and checks, offline and in 7 languages. Codes of a maker are only named as such |
 | **Live data** | Follow up to 59 values while they change, as far as your car gives them, in groups with a search field and fixed dashboards. Tap a value for its graph, lowest, highest and average. Fast values come first, in three speeds to choose from *(beta)* |
 | **Calculated values** | Boost pressure, engine torque and power, and fuel consumption, always apart from what the car measured *(beta, not yet tried with a real car)* |
 | **The car's own tests** | The last results of the tests that the car does on its own exhaust and fuel systems, with the limits of the maker *(beta, not yet tried with a real car)* |

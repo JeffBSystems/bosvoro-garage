@@ -29,7 +29,8 @@ struct DiagnosticsListView: View {
     var body: some View {
         let sessions = model.sessions(of: vehicleId)
         List {
-            Section { NavigationLink(value: Route.adapter(vehicle: vehicleId)) { Label(tr("Connect an OBD2 adapter (Beta)"), systemImage: "antenna.radiowaves.left.and.right") } }
+            Section { NavigationLink(value: Route.adapter(vehicle: vehicleId)) { Label(tr("Connect an OBD2 adapter (Beta)"), systemImage: "antenna.radiowaves.left.and.right") }
+                NavigationLink { FaultCodeLibraryView() } label: { Label(tr("Fault code library"), systemImage: "book") } }
             ForEach(sessions) { session in
                 NavigationLink(value: Route.session(session.id)) { DiagnosticSessionRow(session: session) }
                     .swipeActions { Button(tr("Delete"), systemImage: "trash") { deleting = session }.tint(.red) }
@@ -109,6 +110,7 @@ struct DiagnosticDetailView: View {
                         }
                         if let system = DTC.system(of: code.code) { Text(system).font(.footnote).foregroundStyle(.secondary) }
                         ForEach([code.details, code.module, code.freezeFrame, code.notes].filter { !$0.isEmpty }, id: \.self) { Text($0).font(.subheadline) }
+                        if let info = OBDCodeInfo(code.code) { NavigationLink { FaultCodeView(code: info.code) } label: { Label(tr("Causes and checks"), systemImage: "book").font(.subheadline) } }
                         if let resolved = code.resolvedAt { Text(tr("Resolved on \(Format.date(resolved))")).font(.footnote).foregroundStyle(.green) }
                     }
                 }
@@ -253,7 +255,10 @@ private struct CodeFields: View {
                 .textInputAutocapitalization(.characters).autocorrectionDisabled()
             if !code.code.isEmpty && !DTC.isValid(code.code) {
                 Label(tr("Use a letter (P, B, C, U) and four characters."), systemImage: "exclamationmark.circle").font(.caption).foregroundStyle(.orange)
-            } else if let system = DTC.system(of: code.code) { Text(system).font(.caption).foregroundStyle(.secondary) }
+            } else if let system = DTC.system(of: code.code) {
+                Text(system).font(.caption).foregroundStyle(.secondary)
+                if let text = OBDCodeInfo(code.code)?.text, !text.isEmpty { Text(text).font(.caption) }
+            }
             TextField(tr("Description"), text: $code.details, axis: .vertical)
             TextField(tr("Module, for example ECM or ABS"), text: $code.module)
             EnumPicker(tr("Status"), selection: $code.status)

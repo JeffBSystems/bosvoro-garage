@@ -55,6 +55,8 @@ Since V1.5.15 the app knows two standard values of service 01. Both only read, a
 
 ## Values, groups and calculations
 
+The [fault code library](V1.6.md#6-fault-code-library) explains general codes. It sends nothing to the car and also works without the scanner.
+
 Since V1.5.30 the app knows more values of service 01. The formulas come from public tables of SAE J1979 and open-source code, not from the official standard, and none has been checked with a real car yet.
 
 | Group | New values |

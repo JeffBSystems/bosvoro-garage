@@ -428,3 +428,7 @@
 1|Sources/BosvoroGarage/Features/Diagnostics/OBDLiveViews.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Features/Diagnostics/OBDLiveViews.swift|BrandFooter()
 1|Tests/GarageCoreTests/SoakTests.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/OBDCodeLibrary.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Diagnostics/FaultCodeViews.swift|Made by JeffB Systems
+2|Sources/BosvoroGarage/Features/Diagnostics/FaultCodeViews.swift|BrandFooter()
+1|Tests/GarageCoreTests/CodeLibraryTests.swift|Made by JeffB Systems

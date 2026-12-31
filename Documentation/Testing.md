@@ -6,8 +6,9 @@ While it was made, this version was called V1.5.21. The audit reports keep that 
 
 | Check | Result |
 | --- | --- |
-| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,118 of 1,121 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.30; the export of texts to translate; and real files with exchange rates) |
+| Core tests on Linux (Swift 6.2.4 and 6.4.3) | 1,123 of 1,126 pass with both; the other three run only on request (five minutes of live data in real time, run again for V1.5.30; the export of texts to translate; and real files with exchange rates) |
 | Long sessions on Linux (`SoakTests`) | As many questions as 30, 60 and 120 minutes with the real adapter, simulated and without waiting: 67,856 questions, 407,282 measurements, no lost connection and no timeout. Memory: 53.9 MB at 30 minutes, 55.5 MB at 120. A short version runs with every test; `BG_SOAK=1` runs all of it. Real time, Bluetooth and iOS were not part of it |
+| Fault code library of V1.5.30 | **Not done on an iPhone yet**. The table, places, searching, unknown codes and all translations are tested on Linux (`CodeLibraryTests`, `TranslationTests`). The meaning of 922 of the 931 codes in the table was compared with an independent open-source list; the other nine were looked up in service bulletins and other public pages. No workshop manual was used, and nobody has checked the causes and checks with a real car. The screens only had a type check |
 | New live values, graphs, dashboards and the car's own tests of V1.5.30 | **Not done on an iPhone or with a car yet**. Decoding, groups, calculations and gaps are tested on Linux with a simulated car (`ExtendedValuesTests`). The screens only had a type check |
 | Navigation next to live data | Simulated: ten GPS positions per second while the scanner measures. No measurement was lost and the drive was right. **Not tried in a car yet** |
 | Speed on Linux (optimized, before and after) | Writing the live data log holds up the main thread for 0.03 ms per row instead of 0.21 ms, and 0.04 instead of 2.4 ms with slow storage. The number of questions per second and the processor use are the same. The numbers are in [audit 10](Audits/10-Deep-Audit-of-V1.5.21.md); an iPhone was not measured |
@@ -223,6 +224,7 @@ Connecting and live data were tried on December 29 with V1.5.15; the points belo
 
 **V1.5.30**
 
+- [ ] **Fault code library** on the Diagnostics page of a vehicle: search for a code, a word and a code of a maker, also in airplane mode and in another language. Open a page: causes and checks fit on the screen. A saved result and a new scan lead to the same page
 - [ ] The list of addresses opens under the search bar, scrolls, and leaves the map visible. The star and the cross of a chosen address work at the first tap (#140)
 - [ ] **Icon on the map**: every icon, color and size, and an own photo. The car points the way you drive
 - [ ] Choose the station wagon without the scanner: it is on the map as soon as the page closes, also with a route and during directions. Change the color and size during directions (#141)

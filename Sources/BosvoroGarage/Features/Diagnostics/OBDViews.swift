@@ -207,6 +207,7 @@ struct OBDView: View {
                     let text = OBDCodeText.text(fault.code)
                     Text(text.isEmpty ? DTC.system(of: fault.code) ?? "" : text).font(.subheadline)
                     Text(tr("Module \(fault.ecu)")).font(.caption).foregroundStyle(.secondary)
+                    NavigationLink { FaultCodeView(code: fault.code) } label: { Label(tr("Causes and checks"), systemImage: "book").font(.subheadline) }
                     if !fault.freezeFrame.isEmpty { Text(tr("When it occurred: \(fault.freezeFrame)")).font(.caption).foregroundStyle(.secondary) }
                 }
             }
