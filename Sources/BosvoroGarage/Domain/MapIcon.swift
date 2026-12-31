@@ -8,12 +8,12 @@
 import Foundation
 
 /// Hoe je eigen plek op de kaart eruitziet. Eén tekst in de instellingen; wat niet klopt, wordt de standaard.
-struct MapIcon: Equatable, RawRepresentable, Sendable {
+struct MapIcon: Hashable, RawRepresentable, Sendable {
     enum Kind: String, CaseIterable, Sendable { case dot, arrow, wagon, city, own }
     enum Size: String, CaseIterable, Sendable {
         case small, normal, large
         /// De lengte op de kaart, in punten.
-        var length: Double { switch self { case .small: 48; case .normal: 64; case .large: 84 } }
+        var length: Double { switch self { case .small: 56; case .normal: 76; case .large: 98 } }
     }
     static let key = "navigation.icon"
 
@@ -38,6 +38,11 @@ struct MapIcon: Equatable, RawRepresentable, Sendable {
 
     var isTurning: Bool { kind == .own ? turns : kind != .dot }
     var paint: UInt32 { color ?? drawing?.color ?? 0x15803D }
+    /// Op een donkere auto is donker glas niet te zien.
+    var window: UInt32 {
+        let (red, green, blue) = (paint >> 16 & 255, paint >> 8 & 255, paint & 255), light = 30 * red + 59 * green + 11 * blue
+        return light < 7_000 ? 0x6F879C : 0x16202B
+    }
     var drawing: MapIconDrawing? { switch kind { case .arrow: .arrow; case .wagon: .wagon; case .city: .city; case .dot, .own: nil } }
     static let colors: [UInt32] = [0x17181B, 0xF4F4F2, 0x8A9099, 0xC62531, 0x2F6FD0, 0x15803D, 0xE8B021]
 
@@ -48,32 +53,38 @@ struct MapIcon: Equatable, RawRepresentable, Sendable {
     }
 }
 
-/// Het icoon per auto. Zolang de scanner met die auto verbonden is, staat dat op de kaart.
+/// Het icoon per auto. De auto waar de scanner aan zit gaat voor; zonder scanner is het de auto die je zelf kiest.
 struct MapIconCars: Equatable, RawRepresentable, Sendable {
     static let key = "navigation.icon.cars"
     private(set) var icons: [UUID: MapIcon] = [:]
+    /// Van welke auto het icoon er staat als er geen scanner verbonden is. `nil`: het gewone.
+    var chosen: UUID?
 
     init() {}
-    /// Regels van `voertuig=icoon`. Wat niet klopt, telt niet mee.
+    /// Regels van `voertuig=icoon`, en `chosen=voertuig`. Wat niet klopt, telt niet mee.
     init(rawValue: String) {
         for line in rawValue.split(separator: "\n") {
             let parts = line.split(separator: "=", maxSplits: 1).map(String.init)
-            if parts.count == 2, let id = UUID(uuidString: parts[0]) { icons[id] = MapIcon(rawValue: parts[1]) }
+            guard parts.count == 2 else { continue }
+            if parts[0] == "chosen" { chosen = UUID(uuidString: parts[1]) } else if let id = UUID(uuidString: parts[0]) { icons[id] = MapIcon(rawValue: parts[1]) }
         }
     }
-    var rawValue: String { icons.map { "\($0.key.uuidString)=\($0.value.rawValue)" }.sorted().joined(separator: "\n") }
+    var rawValue: String { (icons.map { "\($0.key.uuidString)=\($0.value.rawValue)" }.sorted() + (chosen.map { ["chosen=\($0.uuidString)"] } ?? [])).joined(separator: "\n") }
 
     subscript(id: UUID) -> MapIcon? { get { icons[id] } set { icons[id] = newValue } }
-    /// `connected`: de auto waar de scanner nu aan zit. Zonder eigen icoon, of zonder verbinding, is het `normal`.
-    func icon(connected: UUID?, normal: MapIcon) -> MapIcon { connected.flatMap { icons[$0] } ?? normal }
+    /// `connected`: de auto waar de scanner nu aan zit. Heeft die geen eigen icoon, dan is het `normal` en nooit dat van een andere auto.
+    func icon(connected: UUID?, normal: MapIcon) -> MapIcon { (connected ?? chosen).flatMap { icons[$0] } ?? normal }
     /// Van auto's die niet meer bestaan hoeft niets te blijven.
-    mutating func keep(_ ids: Set<UUID>) { icons = icons.filter { ids.contains($0.key) } }
+    mutating func keep(_ ids: Set<UUID>) {
+        icons = icons.filter { ids.contains($0.key) }
+        if let car = chosen, icons[car] == nil { chosen = nil }
+    }
     func pictures(and normal: MapIcon) -> Set<UUID> { Set(([normal] + icons.values).compactMap(\.picture)) }
 }
 
 /// Eén vlak of lijn van een tekening, met de voorkant boven. `body` krijgt de gekozen kleur.
 struct MapIconLayer: Sendable {
-    enum Fill: Sendable { case body, glass, light, dark, silver, lamp, red }
+    enum Fill: Sendable { case body, glass, window, light, dark, silver, lamp, red }
     let fill: Fill, steps: [MapIconStep], opacity: Double, line: Double, isMirrored: Bool
     init(_ fill: Fill, _ path: String, opacity: Double = 1, line: Double = 0, isMirrored: Bool = false) {
         (self.fill, self.opacity, self.line, self.isMirrored, steps) = (fill, opacity, line, isMirrored, MapIconStep.read(path))
@@ -124,27 +135,20 @@ struct MapIconDrawing: Sendable {
         MapIconLayer(.light, "M60,14 L18,112 C16,117 20,120 25,118 L56,104 C57.5,103.4 58.8,103.2 60,103.2 Z", opacity: 0.22),
     ])
     static let wagon = MapIconDrawing(width: 120, height: 260, color: 0x17181B, layers: [
-        MapIconLayer(.body, "M105,96 C112,95 118,99 118,105 C118,109 112,110 106,109 Z", isMirrored: true),
-        MapIconLayer(.body, "M60,8 C82,8 97,12 102,27 C107,42 108,62 107,86 L107,180 C108,210 107,230 101,243 C93,251 78,252 60,252 C42,252 27,251 19,243 C13,230 12,210 13,180 L13,86 C12,62 13,42 18,27 C23,12 38,8 60,8 Z"),
-        MapIconLayer(.light, "M60,8 C82,8 97,12 102,27 C107,42 108,62 107,86 L107,180 C108,210 107,230 101,243 C93,251 78,252 60,252 C42,252 27,251 19,243 C13,230 12,210 13,180 L13,86 C12,62 13,42 18,27 C23,12 38,8 60,8 Z", opacity: 0.75, line: 2.5),
-        MapIconLayer(.light, "M42,14 C54,12 66,12 78,14 L84,72 C68,66 52,66 36,72 Z", opacity: 0.12),
-        MapIconLayer(.dark, "M80,15 C86,34 89,54 91,82", opacity: 0.35, line: 1.5, isMirrored: true),
-        MapIconLayer(.dark, "M42,9.5 C54,7.5 66,7.5 78,9.5 L74,15 C64,13.5 56,13.5 46,15 Z", opacity: 0.95),
-        MapIconLayer(.silver, "M44,12 C54,10.3 66,10.3 76,12", opacity: 0.9, line: 1.5),
-        MapIconLayer(.glass, "M22,90 C34,74 86,74 98,90 L88,116 C72,108 48,108 32,116 Z"),
-        MapIconLayer(.light, "M30,88 C40,80 52,78 60,78 L50,109 C44,110 38,112 34,114 Z", opacity: 0.22),
-        MapIconLayer(.glass, "M101,98 C103,130 103,176 99,216 L90,210 C92,180 92,146 91,120 Z", isMirrored: true),
-        MapIconLayer(.body, "M90,150 L103,152", line: 3.5, isMirrored: true),
-        MapIconLayer(.body, "M90,186 L102,190", line: 3.5, isMirrored: true),
-        MapIconLayer(.light, "M34,119 C48,111 72,111 86,119 L86,211 C70,216 50,216 34,211 Z", opacity: 0.1),
-        MapIconLayer(.glass, "M41,124 C52,118 68,118 79,124 L79,164 C68,168 52,168 41,164 Z", opacity: 0.95),
-        MapIconLayer(.light, "M41,124 C47,120.5 53,119.6 58,119.5 L46,165.5 L41,164 Z", opacity: 0.16),
-        MapIconLayer(.silver, "M86,122 C87.5,150 87.5,180 86,210", line: 2.6, isMirrored: true),
-        MapIconLayer(.glass, "M34,218 C50,223 70,223 86,218 L93,236 C74,243 46,243 27,236 Z"),
-        MapIconLayer(.light, "M36,220 C42,221.5 48,222 52,222 L46,240 C40,239.5 34,238 30,236.5 Z", opacity: 0.18),
-        MapIconLayer(.lamp, "M80,13.5 C90,15 97,20 100,32 C101,35 99,36 97,33 C93,25 87,20.5 79,19 Z", isMirrored: true),
-        MapIconLayer(.red, "M103,226 C103.5,234 102,240 99.5,243 C95,247 88,249 82,249.5 L83,245 C91,244 96,240 98,234 Z", isMirrored: true),
-        MapIconLayer(.dark, "M36,247 C52,248.5 68,248.5 84,247", opacity: 0.4, line: 1.2),
+        MapIconLayer(.body, "M107,94 C114,92 119,96 119,103 C119,109 113,111 107,110 Z", isMirrored: true),
+        MapIconLayer(.body, "M60,7 C84,7 99,12 105,28 C110,44 111,62 110,86 L110,180 C111,212 110,231 104,244 C95,252 79,253 60,253 C41,253 25,252 16,244 C10,231 9,212 10,180 L10,86 C9,62 10,44 15,28 C21,12 36,7 60,7 Z"),
+        MapIconLayer(.light, "M60,7 C84,7 99,12 105,28 C110,44 111,62 110,86 L110,180 C111,212 110,231 104,244 C95,252 79,253 60,253 C41,253 25,252 16,244 C10,231 9,212 10,180 L10,86 C9,62 10,44 15,28 C21,12 36,7 60,7 Z", line: 5),
+        MapIconLayer(.light, "M40,15 C53,12 67,12 80,15 L87,74 C70,67 50,67 33,74 Z", opacity: 0.24),
+        MapIconLayer(.window, "M19,94 C32,73 88,73 101,94 L89,123 C72,114 48,114 31,123 Z"),
+        MapIconLayer(.light, "M27,91 C37,81 50,78 60,78 L50,116 C43,117 37,119 32,121 Z", opacity: 0.35),
+        MapIconLayer(.window, "M103,101 C106,132 106,180 101,218 L92,209 C94,180 94,152 93,126 Z", isMirrored: true),
+        MapIconLayer(.body, "M91,152 L106,154", line: 5, isMirrored: true),
+        MapIconLayer(.body, "M91,188 L105,192", line: 5, isMirrored: true),
+        MapIconLayer(.light, "M34,126 C48,119 72,119 86,126 L86,208 C70,213 50,213 34,208 Z", opacity: 0.24),
+        MapIconLayer(.silver, "M88,126 C89.5,152 89.5,182 88,208", line: 4, isMirrored: true),
+        MapIconLayer(.window, "M32,217 C50,222 70,222 88,217 L97,236 C76,243 44,243 23,236 Z"),
+        MapIconLayer(.lamp, "M78,12 C92,14 101,20 104,37 C105,42 101,43 98,38 C93,29 86,23 77,21 Z", isMirrored: true),
+        MapIconLayer(.red, "M106,220 C107,232 105,240 102,244 C96,249 87,251 79,251 L80,244 C91,243 97,238 100,229 Z", isMirrored: true),
     ])
     static let city = MapIconDrawing(width: 120, height: 224, color: 0xF4F4F2, layers: [
         MapIconLayer(.body, "M104,80 C112,76 119,80 119,87 C119,94 112,96 105,94 Z", isMirrored: true),

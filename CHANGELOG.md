@@ -14,7 +14,11 @@ Follows V1.5.20. This version was called V1.5.21 while it was made.
 - **Addresses under the search bar:** The list now opens as a small scrolling list under the search bar, and the map stays in view. While you type you see your own saved places; the app still only searches after you tap Search
 - **Star and cross:** Are large enough to press now. The star saves an address right away, and the cross closes it (#140)
 - **Icon on the map:** Choose the blue dot, an arrow, a station wagon, a small city car or your own photo, with your own color and size. The car points the way you drive
-- **Icon per car:** Give each car its own icon. It is on the map as long as the OBD2 scanner is connected to that car
+- **Icon per car:** Give each car its own icon. With the OBD2 scanner connected, the map shows the icon of that car. Without the scanner it shows the car you choose
+- **Icon always there:** The icon you choose is on the map right away, with or without the scanner or a route. The station wagon has a new drawing that is easier to see (#141)
+- **OBD2 per vehicle:** Results, live data, logs, connections and tests on the page of a vehicle are only from that vehicle. Workshop shows all vehicles, with the name of each. If the car gives its own identification number, that decides, and the app never guesses (#142)
+- **Limits along the road:** The app asks the server again sooner when it is busy, asks earlier for the road ahead and remembers the roads it already has. A road in the other direction next to yours no longer counts. If there is no limit, the app says why; tap the sign for more (#143)
+- **Smoother map:** The map and the car follow the real driving direction, move evenly from one GPS measurement to the next and stay still when you stand still (#144)
 - **Version at the bottom:** Every page shows the version under the brand. Tap it for the changelog
 - **New look:** The destination, the buttons on the map and the route are clearer, and there is a satellite map
 - **Say a destination:** Tap the microphone and say where you want to go. After a short silence the app searches by itself

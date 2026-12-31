@@ -11,22 +11,26 @@ import UIKit
 /// Wat er naast uitlezen en live meten te doen is: kijken hoe de verbinding is, testen, en terugkijken.
 struct OBDToolsSection: View {
     @Environment(AppModel.self) private var model
+    /// `nil` in de werkplaats: daar staat alles, van elke auto.
+    let vehicle: UUID?
+    /// De scanner is nu, of was het laatst, voor deze auto.
+    let isMine: Bool
 
     var body: some View {
-        let obd = model.obd, content = obd.history.content
+        let obd = model.obd, content = obd.history.content.only(vehicle), logs = obd.history.content.logs(obd.liveLogs, of: vehicle)
         Section {
-            if obd.isConnected || obd.isReconnecting { NavigationLink { OBDHealthView() } label: { Label(tr("Connection health"), systemImage: "stethoscope") } }
-            if obd.isConnected { NavigationLink { OBDAvailabilityView() } label: { Label(tr("Available values"), systemImage: "checklist") } }
-            NavigationLink { OBDTestView() } label: { Label(tr("Hardware test"), systemImage: "checkmark.seal") }
+            if isMine, obd.isConnected || obd.isReconnecting { NavigationLink { OBDHealthView() } label: { Label(tr("Connection health"), systemImage: "stethoscope") } }
+            if isMine, obd.isConnected { NavigationLink { OBDAvailabilityView() } label: { Label(tr("Available values"), systemImage: "checklist") } }
+            if isMine || !obd.isConnected && !obd.isReconnecting { NavigationLink { OBDTestView(vehicle: vehicle) } label: { Label(tr("Hardware test"), systemImage: "checkmark.seal") } }
         } header: { Text(tr("Check")) }
         if let problem = obd.history.problem { Section { ProblemLabel(error: problem); if obd.history.isDamaged { ShowOlderButton(action: obd.history.showOlder) } } }
-        if !content.isEmpty || !obd.liveLogs.isEmpty {
+        if !content.isEmpty || !logs.isEmpty {
             Section {
-                if !content.sessions.isEmpty { row(tr("Live data reports"), "chart.bar.doc.horizontal", content.sessions.count) { OBDSessionsView() } }
-                if !obd.liveLogs.isEmpty { row(tr("Live data logs"), "chart.xyaxis.line", obd.liveLogs.count) { OBDLiveLogsView() } }
-                if !content.connections.isEmpty { row(tr("Connection history"), "clock.arrow.circlepath", content.connections.count) { OBDConnectionsView() } }
+                if !content.sessions.isEmpty { row(tr("Live data reports"), "chart.bar.doc.horizontal", content.sessions.count) { OBDSessionsView(vehicle: vehicle) } }
+                if !logs.isEmpty { row(tr("Live data logs"), "chart.xyaxis.line", logs.count) { OBDLiveLogsView(vehicle: vehicle) } }
+                if !content.connections.isEmpty { row(tr("Connection history"), "clock.arrow.circlepath", content.connections.count) { OBDConnectionsView(vehicle: vehicle) } }
                 if !content.adapters.isEmpty { row(tr("Known adapters"), "cable.connector", content.adapters.count) { OBDAdaptersView() } }
-            } header: { Text(tr("Looking back")) } footer: { Text(tr("Kept only on this iPhone, and not in backups. Erase all data removes it too.")) }
+            } header: { Text(tr("Looking back")) } footer: { Text((vehicle == nil ? tr("From all vehicles. What was not kept with a vehicle is only here.") : tr("Only from this vehicle. The known adapters are the same for every vehicle.")) + " " + tr("Kept only on this iPhone, and not in backups. Erase all data removes it too.")) }
         }
     }
 
@@ -160,14 +164,15 @@ struct OBDAvailabilityView: View {
 /// Samenvattingen van live metingen, nieuwste eerst.
 struct OBDSessionsView: View {
     @Environment(AppModel.self) private var model
+    let vehicle: UUID?
 
     var body: some View {
         List {
-            ForEach(model.obd.history.content.sessions) { session in
+            ForEach(model.obd.history.content.only(vehicle).sessions) { session in
                 NavigationLink { OBDSessionView(id: session.id) } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(Format.dateTime(session.start))
-                        Text([model.obd.liveSession?.id == session.id ? tr("Now") : time(session.seconds), session.vehicle.flatMap { model.vehicle($0)?.title }].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                        Text([model.obd.liveSession?.id == session.id ? tr("Now") : time(session.seconds), vehicle == nil ? owner(session.vehicle, model) : nil].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                         if session.isSimulated { Badge(tr("Simulated"), symbol: "theatermasks", color: .purple) }
                     }
                 }
@@ -194,7 +199,7 @@ struct OBDSessionView: View {
                     if session.isSimulated { WarningCard(text: tr("Simulated adapter. These values do not come from a car.")) }
                     LabeledContent(tr("Started"), value: Format.dateTime(session.start))
                     LabeledContent(tr("Duration"), value: time(session.seconds))
-                    if let vehicle = session.vehicle.flatMap({ model.vehicle($0) }) { LabeledContent(tr("Vehicle"), value: vehicle.title) }
+                    LabeledContent(tr("Vehicle"), value: owner(session.vehicle, model))
                     LabeledContent(tr("Ended"), value: isNow ? tr("Still running") : tr(known: session.end.rawValue) + (session.code.isEmpty ? "" : " (\(session.code))"))
                 } footer: { if isNow { Text(tr("Still running. This report is updated every 30 seconds.")) } }
                 Section(tr("Interruptions")) {
@@ -241,12 +246,13 @@ struct OBDSessionView: View {
 struct OBDConnectionsView: View {
     private enum Filter: CaseIterable { case all, problems, simulated }
     @Environment(AppModel.self) private var model
+    let vehicle: UUID?
     @State private var filter = Filter.all
     @State private var confirmDelete = false
 
     var body: some View {
-        let history = model.obd.history
-        let shown = history.content.connections.filter { filter == .all || filter == .problems && $0.isProblem && !$0.isSimulated || filter == .simulated && $0.isSimulated }
+        let history = model.obd.history, all = history.content.only(vehicle).connections
+        let shown = all.filter { filter == .all || filter == .problems && $0.isProblem && !$0.isSimulated || filter == .simulated && $0.isSimulated }
         List {
             Picker(tr("Show"), selection: $filter) {
                 Text(tr("All")).tag(Filter.all)
@@ -259,7 +265,7 @@ struct OBDConnectionsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         let isNow = model.obd.isConnected && record.id == history.content.connections.first?.id
                         Label(isNow ? tr("Connected") : tr(known: record.result.rawValue), systemImage: isNow ? "link" : record.isProblem ? "exclamationmark.triangle" : "checkmark.circle").foregroundStyle(record.isProblem && !isNow ? Color.orange : Color.primary)
-                        Text([Format.dateTime(record.start), record.isSimulated ? tr("Simulated") : record.adapter, record.vehicle.flatMap { model.vehicle($0)?.title }].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                        Text([Format.dateTime(record.start), record.isSimulated ? tr("Simulated") : record.adapter, vehicle == nil ? owner(record.vehicle, model) : nil].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                         if record.requests > 0 { Text(tr("\(time(record.seconds)), \(record.requests) questions, \(record.unanswered) without an answer, \(milliseconds(record.average)) on average")).font(.caption).foregroundStyle(.secondary) }
                         if !record.code.isEmpty || record.isReconnect { Text([record.isReconnect ? tr("Automatically tried again") : "", record.code, record.count > 1 ? "× \(record.count)" : ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary) }
                     }
@@ -267,13 +273,13 @@ struct OBDConnectionsView: View {
             } footer: { Text(tr("The last \(OBDHistory.maxConnections) connections. Shared text has no car, own names or device numbers.")) }
             Section {
                 ShareLink(item: OBDHistory.report(shown, appVersion: testedVersion)) { Label(tr("Share report"), systemImage: "square.and.arrow.up") }.disabled(shown.isEmpty)
-                Button(tr("Delete the history"), role: .destructive) { confirmDelete = true }.disabled(history.content.connections.isEmpty || model.obd.isConnected)
+                Button(tr("Delete the history"), role: .destructive) { confirmDelete = true }.disabled(all.isEmpty || model.obd.isConnected)
             }
             BrandFooter()
         }
         .navigationTitle(tr("Connection history"))
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog(tr("Delete the connection history?"), isPresented: $confirmDelete, titleVisibility: .visible) { Button(tr("Delete"), role: .destructive) { history.deleteConnections() } }
+        .confirmationDialog(tr("Delete the connection history?"), isPresented: $confirmDelete, titleVisibility: .visible) { Button(tr("Delete"), role: .destructive) { history.deleteConnections(of: vehicle) } }
     }
 }
 
@@ -335,12 +341,13 @@ private struct OBDAdapterView: View {
 /// De hardwaretest: wat de app zelf kan, en daarna de stappen waarbij de gebruiker iets doet.
 struct OBDTestView: View {
     @Environment(AppModel.self) private var model
+    let vehicle: UUID?
     @AppStorage(PreferenceKey.liveTiles) private var tiles = OBDTileChoice.standard
     @State private var confirmReplace = false
 
     var body: some View {
         // Na een nieuwe verbinding staat de vorige uitslag bij de eerdere tests: het kan een andere auto zijn.
-        let test = model.hardwareTest, obd = model.obd, run = test.isCurrent ? test.run : nil
+        let test = model.hardwareTest, obd = model.obd, run = test.isCurrent && (vehicle == nil || test.isRunning || test.run?.vehicle == vehicle) ? test.run : nil
         let obstacle = test.isRunning ? nil : obd.testObstacle, canStart = !test.isRunning && obstacle == nil
         List {
             Section {
@@ -381,12 +388,12 @@ struct OBDTestView: View {
                     Button(tr("Start a new test"), systemImage: "arrow.counterclockwise") { test.startOver() }.disabled(test.isRunning)
                 } header: { Text(tr("Result")) } footer: { Text(tr("Contains the adapter, the last commands and the answers. No licence plate, car name, vehicle identification number or mileage. Nothing is sent automatically.")) }
             }
-            let older = obd.history.content.tests.filter { $0.id != run?.id }
+            let older = obd.history.content.only(vehicle).tests.filter { $0.id != run?.id }
             if !older.isEmpty {
                 Section(tr("Earlier tests")) {
                     ForEach(older) { old in
                         ShareLink(item: test.shared(old)) {
-                            Label { VStack(alignment: .leading) { Text("\(Format.dateTime(old.start)) · \(old.appVersion)"); Text((old.isSimulated ? tr("Simulated") + " · " : "") + tr("\(old.count(.passed)) passed, \(old.count(.failed)) failed")).font(.caption).foregroundStyle(.secondary) } } icon: { Image(systemName: "square.and.arrow.up") }
+                            Label { VStack(alignment: .leading) { Text("\(Format.dateTime(old.start)) · \(old.appVersion)"); Text((vehicle == nil ? owner(old.vehicle, model) + " · " : "") + (old.isSimulated ? tr("Simulated") + " · " : "") + tr("\(old.count(.passed)) passed, \(old.count(.failed)) failed")).font(.caption).foregroundStyle(.secondary) } } icon: { Image(systemName: "square.and.arrow.up") }
                         }
                         .swipeActions { Button(tr("Delete"), role: .destructive) { obd.history.delete(test: old.id) } }
                     }

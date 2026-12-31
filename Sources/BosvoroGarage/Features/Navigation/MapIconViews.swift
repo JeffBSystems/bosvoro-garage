@@ -53,6 +53,7 @@ struct MapIconView: View {
         switch fill {
         case .body: Color(rgb: icon.paint)
         case .glass: Color(rgb: 0x16202B)
+        case .window: Color(rgb: icon.window)
         case .light: .white
         case .dark: .black
         case .silver: Color(rgb: 0xC3C9D0)
@@ -85,14 +86,15 @@ struct DrivingIcon: View {
     let icon: MapIcon, photo: UIImage?, driving: DriveCenter, look: MapLook
     @State private var course: Double?
 
-    private var heading: Double? { if let guide = driving.guide, !guide.isLost, let heading = guide.heading { heading } else { driving.meter.last?.course } }
+    private var heading: Double? { driving.motion.heading }
 
     var body: some View {
         MapIconView(icon: icon, photo: photo)
             .rotationEffect(.degrees(icon.isTurning ? course ?? 0 : 0))
-            .animation(.easeOut(duration: 0.5), value: course)
+            .animation(.easeOut(duration: 0.35), value: course)
             .rotationEffect(.degrees(icon.isTurning ? -look.heading : 0))
-            .rotation3DEffect(.degrees(icon.isTurning ? min(look.pitch, 60) : 0), axis: (x: 1, y: 0, z: 0), perspective: 0)
+            // Minder plat dan de kaart: anders is van de auto bijna niets te zien.
+            .rotation3DEffect(.degrees(icon.isTurning ? min(look.pitch * 0.5, 28) : 0), axis: (x: 1, y: 0, z: 0), perspective: 0)
             .onChange(of: heading, initial: true) { _, new in if let new { course = course.map { MapIcon.nearest(new, to: $0) } ?? new } }
     }
 }
@@ -111,13 +113,13 @@ final class MapPhotos {
     }
 }
 
-/// Kiezen hoe je eigen plek op de kaart eruitziet: gewoon, en per auto als de scanner daarmee verbonden is.
+/// Kiezen hoe je eigen plek op de kaart eruitziet: gewoon, en per auto. De keuzes komen van de kaart zelf, zodat die ze meteen ziet.
 struct MapIconPicker: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let pictures: MapPictures, photos: MapPhotos
-    @AppStorage(PreferenceKey.mapIcon) private var normal = MapIcon()
-    @AppStorage(PreferenceKey.mapIconCars) private var cars = MapIconCars()
+    @Binding var normal: MapIcon
+    @Binding var cars: MapIconCars
 
     var body: some View {
         NavigationStack {
@@ -125,12 +127,20 @@ struct MapIconPicker: View {
                 if !model.activeVehicles.isEmpty {
                     Section {
                         ForEach(model.activeVehicles) { vehicle in NavigationLink { page(vehicle) } label: { row(vehicle) } }
-                    } header: { Text(tr("When connected to a car")) } footer: { Text(tr("Give each car its own icon. It is on the map as long as the OBD2 scanner is connected to that car.")) }
+                        if !withIcon.isEmpty {
+                            Picker(tr("Without the scanner"), selection: $cars.chosen) {
+                                Text(tr("Normal icon")).tag(UUID?.none)
+                                ForEach(withIcon) { Text($0.title).tag(UUID?.some($0.id)) }
+                            }
+                        }
+                    } header: { Text(tr("Icon per car")) } footer: { Text(tr("Give each car its own icon. With the OBD2 scanner connected, the map shows the icon of that car. Without the scanner it shows the car you choose here.")) }
                 }
             }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { dismiss() } } }
         }
     }
+
+    private var withIcon: [Vehicle] { model.activeVehicles.filter { cars[$0.id] != nil } }
 
     private func row(_ vehicle: Vehicle) -> some View {
         let icon = cars[vehicle.id] ?? normal
@@ -144,11 +154,19 @@ struct MapIconPicker: View {
     }
 
     private func page(_ vehicle: Vehicle) -> some View {
-        MapIconEditor(title: vehicle.title, icon: Binding(get: { cars[vehicle.id] ?? normal }, set: { cars[vehicle.id] = $0 }), pictures: pictures, photos: photos, clean: clean) {
+        MapIconEditor(title: vehicle.title, icon: Binding(get: { cars[vehicle.id] ?? normal }, set: { choose($0, for: vehicle) }), pictures: pictures, photos: photos, clean: clean) {
             if cars[vehicle.id] != nil {
                 Section { Button(tr("Same as normal"), systemImage: "arrow.uturn.backward") { cars[vehicle.id] = nil; clean() } }
             }
         }
+    }
+
+    /// Wie zonder scanner een icoon voor een auto kiest, wil dat ook meteen op de kaart zien.
+    private func choose(_ icon: MapIcon, for vehicle: Vehicle) {
+        var new = cars
+        new[vehicle.id] = icon
+        if model.obd.connectedVehicle(in: model.vehicles) == nil { new.chosen = vehicle.id }
+        cars = new
     }
 
     /// Foto's die nergens meer voor nodig zijn, gaan weg.

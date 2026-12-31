@@ -98,6 +98,26 @@ final class OBDHistory {
         /// Bijlagen die hier al in zijn verwerkt maar nog niet konden worden opgeruimd. Zo telt er nooit één twee keer.
         var applied: [UUID]?
         var isEmpty: Bool { self == Content() }
+
+        /// Alleen wat bij deze auto hoort. Zonder auto (de werkplaats) is het alles. Wat bij geen auto is bewaard, wordt nooit geraden en staat dus alleen daar.
+        /// De adapters zijn van de gebruiker en niet van een auto.
+        func only(_ vehicle: UUID?) -> Content {
+            guard let vehicle else { return self }
+            var mine = self
+            mine.connections.removeAll { $0.vehicle != vehicle }
+            mine.sessions.removeAll { $0.vehicle != vehicle }
+            mine.tests.removeAll { $0.vehicle != vehicle }
+            return mine
+        }
+
+        /// Een logboek hoort bij de auto van de meting die het maakte. Noemen twee auto's hetzelfde bestand, of geen enkele, dan is het van niemand.
+        func logs(_ files: [URL], of vehicle: UUID?) -> [URL] {
+            guard let vehicle else { return files }
+            return files.filter { file in
+                let owners = sessions.filter { $0.logs.contains(file.lastPathComponent) }.map(\.vehicle)
+                return !owners.isEmpty && owners.allSatisfy { $0 == vehicle }
+            }
+        }
     }
     static let maxConnections = 200, maxSessions = 30, maxAdapters = 10, maxTests = 10
     typealias Write = (Data, URL) throws -> Void
@@ -118,7 +138,13 @@ final class OBDHistory {
     /// Gewist terwijl het bestand niet te lezen was. Geldt ook voor wat er later alsnog in blijkt te staan.
     private struct Deleted: Codable {
         var connections = false, items: Set<UUID> = [], devices: Set<String> = []
-        func and(_ other: Deleted) -> Deleted { Deleted(connections: connections || other.connections, items: items.union(other.items), devices: devices.union(other.devices)) }
+        /// Alleen de verbindingen van deze auto's.
+        var vehicles: Set<UUID>?
+        func and(_ other: Deleted) -> Deleted {
+            let cars = (vehicles ?? []).union(other.vehicles ?? [])
+            return Deleted(connections: connections || other.connections, items: items.union(other.items), devices: devices.union(other.devices), vehicles: cars.isEmpty ? nil : cars)
+        }
+        func isGone(_ record: OBDConnectionRecord) -> Bool { connections || record.vehicle.map { vehicles?.contains($0) == true } == true }
     }
     private struct Changes: Codable { let content: Content, deleted: Deleted?, erased: Date? }
     /// Zolang het bestand niet te lezen is, staat alles wat verandert hierin.
@@ -206,7 +232,7 @@ final class OBDHistory {
             (both.protocols, both.connections) = (known.protocols + profile.protocols.filter { !known.protocols.contains($0) }, known.connections + profile.connections)
             return both
         }
-        content = Content(connections: merged(content.connections, gone.connections ? [] : stored.connections, Self.maxConnections), sessions: merged(content.sessions, stored.sessions, Self.maxSessions),
+        content = Content(connections: merged(content.connections, stored.connections.filter { !gone.isGone($0) }, Self.maxConnections), sessions: merged(content.sessions, stored.sessions, Self.maxSessions),
                           adapters: merged(adapters, old.filter { known in !adapters.contains { $0.device == known.device } }, Self.maxAdapters), tests: merged(content.tests, stored.tests, Self.maxTests))
     }
 
@@ -279,7 +305,7 @@ final class OBDHistory {
     func update(_ record: OBDConnectionRecord) {
         // Minutenlang dezelfde mislukte poging is één regel.
         if record.isReconnect, record.result == .failed, content.connections.first?.id == record.id, let old = content.connections.dropFirst().first,
-           old.isReconnect, old.result == .failed, old.code == record.code, old.adapter == record.adapter, old.isSimulated == record.isSimulated {
+           old.isReconnect, old.result == .failed, old.code == record.code, old.adapter == record.adapter, old.isSimulated == record.isSimulated, old.vehicle == record.vehicle {
             content.connections.removeFirst()
             content.connections[0].count += 1
             return save()
@@ -319,7 +345,12 @@ final class OBDHistory {
     }
     func delete(session id: UUID) { note { $0.items.insert(id) }; content.sessions.removeAll { $0.id == id }; save() }
     func delete(test id: UUID) { note { $0.items.insert(id) }; content.tests.removeAll { $0.id == id }; save() }
-    func deleteConnections() { note { $0.connections = true }; content.connections = []; save() }
+    /// Van één auto, of van alles.
+    func deleteConnections(of vehicle: UUID? = nil) {
+        note { if let vehicle { $0.vehicles = ($0.vehicles ?? []).union([vehicle]) } else { $0.connections = true } }
+        content.connections.removeAll { vehicle == nil || $0.vehicle == vehicle }
+        save()
+    }
 
     /// Alleen nodig zolang het bestand niet te lezen is; anders staat het er na `save()` niet meer in.
     private func note(_ change: (inout Deleted) -> Void) {

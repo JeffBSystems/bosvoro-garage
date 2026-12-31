@@ -99,7 +99,7 @@ import XCTest
         XCTAssertEqual(area.limit(for: fix(0, meters: 0, kmh: 50))?.value, 80); XCTAssertEqual(area.radius, 800)
         XCTAssertNil(area.limit(for: fix(0, meters: 500, kmh: 50)), "in het gat ligt geen weg (#134)")
         let asked = try XCTUnwrap(server.paths.first?.removingPercentEncoding)
-        XCTAssertTrue(asked.contains("around:800,52.000,5.000"), asked); XCTAssertFalse(asked.contains("0004")); XCTAssertTrue(asked.contains("residential"))
+        XCTAssertEqual(asked.split(separator: "=", maxSplits: 1).last.map(String.init), RoadArea.question(around: RoutePoint(latitude: 52, longitude: 5), radius: 800).text, "alleen de afgeronde plek"); XCTAssertTrue(asked.contains("way(51.9927,4.9882,52.0073,5.0118)["), asked); XCTAssertFalse(asked.contains("0004")); XCTAssertTrue(asked.contains("residential"))
         XCTAssertFalse(RoadArea.question(around: place, radius: 3_000).text.contains("residential"))
         do { _ = try await SpeedLimitService(base: server.url("/late")) { $0.port == port }.roads(around: place, kmh: 50); XCTFail() } catch { XCTAssertEqual((error as? GarageError)?.code, .unexpectedResponse) }
         let allows = SpeedLimitService().allows

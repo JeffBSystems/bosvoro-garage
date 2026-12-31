@@ -71,7 +71,7 @@
 | :--- | :--- |
 | **Widgets** | What is due next for your cars, tire pressure and oil at hand, quick buttons and the last live data, on the Home Screen, the Lock Screen and in CarPlay *(not yet tried on an iPhone)* |
 | **Reminders** | Notifications for APK, maintenance, payments, tires and more, made on your iPhone |
-| **Navigation** | Spoken directions in the app with the speed limit, your speed, traffic and a new route if you leave it. Your drives and records are kept on your iPhone |
+| **Navigation** | Spoken directions in the app with the speed limit (or why there is none), your speed, your own car as icon, traffic and a new route if you leave it. Your drives and records are kept on your iPhone |
 | **App Signing** | Until when iOS opens the app, with a warning and notifications before the signing expires |
 
 | Costs and reports | |
@@ -85,7 +85,7 @@
 | **Live data** | Follow values while they change, with the lowest and highest. Fast values come first, in three speeds to choose from *(beta)* |
 | **Transmission** | P / N or D / R of an automatic, and the current gear, if your car gives them *(beta; the first real car did not)* |
 | **Hardware test** | See step by step what works with your adapter and car; it only reads *(beta, not yet tried with a real adapter)* |
-| **Connection and reports** | Connection health, which values your car really gives, a report after live data, the connection history and known adapters *(beta)* |
+| **Connection and reports** | Connection health, which values your car really gives, a report after live data, the connection history and known adapters, kept apart for each vehicle *(beta)* |
 | **Lock Screen and CarPlay** | Up to four live values of your choice as a Live Activity, also while the app is in the background, only to look at *(beta, not yet tested during a whole drive)* |
 | **Safe mode** | On by default: the scanner only reads, and fault codes cannot be cleared. Turning it off asks twice, and for Face ID if the app lock is on *(beta)* |
 | **Clearing** | Only with safe mode off, after saving and a confirmation, with the engine off and the car standing still *(beta)* |

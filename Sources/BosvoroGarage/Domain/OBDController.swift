@@ -95,6 +95,8 @@ final class OBDController {
     /// Nummer van de auto waarvan de waarden op het scherm zijn. Blijft in het geheugen en komt niet in logboeken.
     /// Geven regelapparaten verschillende nummers, dan staan ze er allemaal; dat is iets anders dan geen nummer.
     @ObservationIgnored private var liveCar: Set<String> = []
+    /// De auto's in de app, om te weten van welke een gelezen nummer is.
+    @ObservationIgnored var garage: @MainActor () -> [Vehicle] = { [] }
     /// Wat er tijdens live meten gebeurde, voor het testverslag.
     @ObservationIgnored private var trail = OBDLiveTrail()
     /// Maakt een nieuwe verbinding met dezelfde adapter. `nil` als dat niet kan; dan stopt live meten bij verlies.
@@ -192,12 +194,12 @@ final class OBDController {
 
     /// Met `date` blijven nieuwere logboeken staan. `nil` als er niets meer staat. Lukt een deel niet, dan blijft dat in de lijst om het nog eens te proberen.
     @discardableResult
-    func deleteLiveLogs(before date: Date? = nil, remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }, dateOf: (URL) throws -> Date = OBDLiveLog.date) -> GarageError? {
+    func deleteLiveLogs(before date: Date? = nil, only files: [URL]? = nil, remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }, dateOf: (URL) throws -> Date = OBDLiveLog.date) -> GarageError? {
         guard let logFolder else { return nil }
         defer { listLogs() }
         var left = 0, detail = ""
         do {
-            for file in try OBDLiveLog.list(logFolder) {
+            for file in try OBDLiveLog.list(logFolder) where files?.contains(where: { $0.lastPathComponent == file.lastPathComponent }) ?? true {
                 do {
                     // Zonder leesbare datum is niet te zeggen of het nieuw is: het blijft staan en telt als niet opgeruimd.
                     if let date, try dateOf(file) > date { continue }
@@ -250,7 +252,7 @@ final class OBDController {
         (self.again, drive) = (again, (transport as? OBDSimulator)?.drive)
         startRecord(transport.name)
         let isAgain = isReconnecting
-        recorder.begin(transport, isSimulated: isSimulated, isReconnect: isAgain, vehicle: vehicle)
+        recorder.begin(transport, isSimulated: isSimulated, isReconnect: isAgain, vehicle: isAgain ? recorder.live?.vehicle : vehicle)
         (availability, signalAsked) = (nil, nil)
         session.onStep = { [weak self] text in if self?.round == current { self?.step = text } }
         session.onClearPhase = { [weak self] phase in if self?.round == current { self?.isCommitted = phase == .sending || phase == .confirmed } }
@@ -376,6 +378,8 @@ final class OBDController {
                 if !isSameCar { newContext() }
                 guard isSameCar || found.isEmpty || liveCar.isEmpty || !found.isDisjoint(with: liveCar) else {
                     finishReconnecting()
+                    recorder.assign(nil, includesLive: false)
+                    attribute(found, includesLive: false)
                     trail.add("stopped, another car")
                     ending = (.otherCar, "")
                     stopNotice = tr("Another car answered after the connection was lost, so live data stopped.")
@@ -529,6 +533,7 @@ final class OBDController {
             guard round == mine else { return }
             (scan, isScanStale, savedSession, confirmedScan, info) = (result, false, nil, nil, session.info)
             scanContext = testContext
+            attribute(result.hasConflictingVIN ? nil : result.vin.map { [$0] } ?? [])
             if result.hasReadAllCodes { pass(.codes) } else { fail(.codes) }
             updateRecord { $0.codes = result.codesNote }
             if result.values.contains(where: { $0.id != 0 }) { pass(.values) } else { fail(.values) }
@@ -626,13 +631,30 @@ final class OBDController {
         return vehicles.first { match($0) == .same }?.id ?? chosen.flatMap { match($0) == .different ? nil : $0.id }
     }
 
+    /// Bij welke auto de metingen van nu worden bewaard.
+    var recordedVehicle: UUID? { recorder.vehicle }
+
+    /// Bewaart de verbinding en de meting bij de auto van het gelezen nummer. `numbers`: wat de regelapparaten gaven; `nil` als ze verschillen, dan beslist de gebruiker.
+    /// Een nummer dat bij een andere auto of bij geen enkele hoort, komt nooit bij de gekozen auto. Zonder nummer geldt de keuze. `false` als het niet de gekozen auto is.
+    @discardableResult
+    private func attribute(_ numbers: Set<String>?, includesLive: Bool = true) -> Bool {
+        guard !isSimulated, let numbers, numbers.count == 1, let number = numbers.first else { return true }
+        let cars = garage(), same = cars.filter { OBDVehicleMatch(read: number, stored: $0.vin) == .same }
+        if same.contains(where: { $0.id == vehicle }) { recorder.assign(vehicle, includesLive: includesLive); return true }
+        if same.count == 1 { recorder.assign(same[0].id, includesLive: includesLive); return vehicle == nil }
+        guard let chosen = cars.first(where: { $0.id == vehicle }), same.count > 1 || OBDVehicleMatch(read: number, stored: chosen.vin) == .different else { return true }
+        recorder.assign(nil, includesLive: includesLive)
+        return false
+    }
+
     func match(_ vehicle: Vehicle) -> OBDVehicleMatch? { scan.map { OBDVehicleMatch(read: $0.vin, stored: vehicle.vin, isConflicting: $0.hasConflictingVIN) } }
 
     /// Zonder vooraf gekozen voertuig: pas na het uitlezen kiezen waar het bij hoort. Een bewaarde uitlezing verhuist niet meer.
     func assign(_ id: UUID?) {
         guard savedSession == nil, !isWorking, !isLive, !isSimulated, id != vehicle else { return }
         (vehicle, confirmedScan) = (id, nil)
-        recorder.assign(id)
+        // Zegt het nummer dat het een andere auto is, dan blijft wat er is gemeten daar.
+        if attribute(isScanStale ? [] : scan.map { $0.hasConflictingVIN ? nil : $0.vin.map { [$0] } ?? [] } ?? []) { recorder.assign(id) }
         let label = vehicleLabel
         if isConnected { updateRecord { $0.vehicle = label } }
     }
@@ -808,6 +830,7 @@ final class OBDController {
                     let found = try await session.carNumbers()
                     guard round == mine, isLive else { return }
                     liveCar = found
+                    if !attribute(found) { carNotice = tr("The connected car has another vehicle identification number than the vehicle you chose, so this measurement is not kept with that vehicle.") }
                 }
                 while ContinuousClock.now - start < limits.total {
                     if !mayGoOn() { ending = ending ?? (.background, ""); work?.cancel() }

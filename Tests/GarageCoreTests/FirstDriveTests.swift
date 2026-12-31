@@ -62,6 +62,7 @@ import XCTest
         var displayNotice = "", adapterName = "OBDII", info: OBDCarInfo? = OBDCarInfo(proto: .can11, ecus: ["7E8"], supportedBy: ["7E8": Set(OBDParameter.favorites)]), scan: OBDScan?, availability: OBDAvailability?, readings: [OBDReading] = [], problem: GarageError?
         var health = OBDHealth(), liveSession: OBDLiveSession?, lastSession: OBDLiveSession?, liveLogs: [URL] = [], isUnderTest = false, onBackground: @MainActor (Bool) -> Void = { _ in }
         var testContext = 1, pollingMode: @MainActor () -> OBDPollingMode = { .balanced }, testPolling: OBDPollingMode?
+        let recordedVehicle: UUID? = nil
         var stopsAfter: Duration?, change: (inout OBDLiveSession) -> Void = { _ in }, starts = 0
         func readAll() async {}
         func cancelWork() {}

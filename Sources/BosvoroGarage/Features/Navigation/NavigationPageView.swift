@@ -88,19 +88,23 @@ private struct RoutePlannerView: View {
     @State private var showsIcons = false
     @State private var look = MapLook()
     @State private var camera = MapCameraPosition.userLocation(fallback: .automatic)
+    /// Waar de begeleiding de kaart het laatst heen stuurde.
+    @State private var guided: GuideCamera?
+    /// De punten van de route, één keer omgezet en niet bij elke meting.
+    @State private var line: [CLLocationCoordinate2D] = []
     /// De kaart loopt mee tot iemand hem verschuift.
     @State private var isFollowing = true
     @FocusState private var isTyping: Bool
     private var planner: RoutePlanner { driving.planner }
     private var area: MapArea? { look.area }
-    /// Verbonden met een auto die een eigen icoon heeft, dan dat; anders het gewone.
+    /// Staat er altijd: dat van de verbonden auto, anders dat van de gekozen auto, anders het gewone.
     private var icon: MapIcon { carIcons.icon(connected: model.obd.connectedVehicle(in: model.vehicles), normal: normalIcon) }
     /// De lijst onder de zoekbalk; de kaart blijft erachter staan.
     private var isListOpen: Bool { !driving.isGuiding && (isTyping || planner.showsResults) }
 
     var body: some View {
         page
-            .sheet(isPresented: $showsIcons) { MapIconPicker(pictures: driving.pictures, photos: photos) }
+            .sheet(isPresented: $showsIcons) { MapIconPicker(pictures: driving.pictures, photos: photos, normal: $normalIcon, cars: $carIcons) }
             .toolbar { tools }
     }
 
@@ -116,6 +120,7 @@ private struct RoutePlannerView: View {
             .onChange(of: planner.query) { _, words in if words.isEmpty, planner.showsResults { planner.clear() } }
             // Weer zoeken is een andere bestemming kiezen.
             .onChange(of: isTyping) { _, isTyping in if isTyping { driving.spoken.stop(); if planner.place != nil { planner.back() } } }
+            .onChange(of: planner.trip, initial: true) { _, trip in line = trip?.points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) } ?? [] }
             .onChange(of: planner.trip) { _, trip in
                 // Een nieuwe route onderweg verandert niets aan wat je ziet.
                 guard !driving.isGuiding, trip != nil else { return }
@@ -127,12 +132,13 @@ private struct RoutePlannerView: View {
                 if !driving.isGuiding { withAnimation { camera = place == nil ? .userLocation(fallback: .automatic) : .automatic } }
             }
             .onChange(of: driving.isGuiding) { _, isGuiding in
-                isFollowing = true
+                (isFollowing, guided) = (true, nil)
                 if isGuiding { follow() } else { camera = .userLocation(fallback: .automatic) }
             }
-            .onChange(of: driving.meter.last) { follow() }
+            .onChange(of: driving.motion) { follow() }
+            .onChange(of: icon) { stay() }
             .onChange(of: [isAutomatic, showsLimits, speaks]) { driving.optionsChanged() }
-            .onAppear { driving.show(true); follow() }
+            .onAppear { driving.show(true); guided = nil; follow() }
             .onDisappear { driving.show(false) }
     }
 
@@ -250,21 +256,26 @@ private struct RoutePlannerView: View {
 
     // MARK: Kaart
 
-    /// Achter de auto, met de weg vooruit in beeld. Harder rijden geeft meer overzicht.
+    /// Waar de auto is als de volgende meting komt, in één gelijkmatige beweging. Is er geen verschil te zien, dan gebeurt er niets.
     private func follow() {
-        guard let guide = driving.guide, !guide.hasArrived, isFollowing, let fix = driving.meter.last else { return }
-        let kmh = driving.meter.speed ?? 0, distance = min(1_600, 450 + kmh * 9), heading = guide.isLost ? fix.course ?? guide.heading : guide.heading ?? fix.course
-        let ahead = fix.point.moved(distance * 0.18, toward: heading ?? 0)
-        withAnimation(.linear(duration: 1)) {
-            camera = .camera(MapCamera(centerCoordinate: CLLocationCoordinate2D(latitude: ahead.latitude, longitude: ahead.longitude), distance: distance, heading: heading ?? 0, pitch: 50))
-        }
+        guard let guide = driving.guide, !guide.hasArrived, isFollowing, let next = driving.motion.camera(after: guided) else { return }
+        guided = next
+        let position = MapCameraPosition.camera(MapCamera(centerCoordinate: CLLocationCoordinate2D(latitude: next.center.latitude, longitude: next.center.longitude), distance: next.distance, heading: next.heading, pitch: 50))
+        withAnimation(.linear(duration: next.seconds)) { camera = position }
+    }
+
+    /// Een ander icoon maakt de kaart opnieuw. Die blijft dan waar hij was.
+    private func stay() {
+        guided = nil
+        if driving.isGuiding, isFollowing { return follow() }
+        guard camera.positionedByUser, let area else { return }
+        camera = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: area.latitude, longitude: area.longitude), span: MKCoordinateSpan(latitudeDelta: area.height, longitudeDelta: area.width)))
     }
 
     private var map: some View {
         let icon = icon, photo = photos.image(icon, driving.pictures)
         return Map(position: $camera) {
-            if let trip = planner.trip {
-                let line = trip.points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+            if !line.isEmpty {
                 MapPolyline(coordinates: line).stroke(Color.white, lineWidth: 10)
                 MapPolyline(coordinates: line).stroke(Brand.tint, lineWidth: 6)
             }
@@ -272,6 +283,8 @@ private struct RoutePlannerView: View {
             if icon.kind == .dot || icon.kind == .own && photo == nil { UserAnnotation() }
             else { UserAnnotation { _ in DrivingIcon(icon: icon, photo: photo, driving: driving, look: look) } }
         }
+        // iOS tekent je eigen plek niet opnieuw als alleen het icoon verandert (#141). Met een andere kaart per icoon gebeurt dat meteen.
+        .id(icon)
         .mapStyle(isSatellite ? .hybrid(elevation: .realistic, showsTraffic: driving.isGuiding) : .standard(elevation: .realistic, showsTraffic: driving.isGuiding))
         .onChange(of: camera.positionedByUser) { _, isMoved in if isMoved, driving.isGuiding { isFollowing = false } }
         .onMapCameraChange(frequency: .continuous) { context in
@@ -305,6 +318,7 @@ private struct RoutePlannerView: View {
                 // Wisselt tussen meelopen en de hele route.
                 round(isFollowing ? tr("Show the whole route") : tr("Follow my position"), isFollowing ? "point.topleft.down.to.point.bottomright.curvepath" : "location.fill") {
                     isFollowing.toggle()
+                    guided = nil
                     if isFollowing { follow() } else { withAnimation { camera = .automatic } }
                 }
             }

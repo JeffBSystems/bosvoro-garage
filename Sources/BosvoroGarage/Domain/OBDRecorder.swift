@@ -78,10 +78,15 @@ final class OBDRecorder {
         if traffic.answers >= OBDHealth.needed { history.note(average: traffic.average, for: device) }
     }
 
-    /// Pas na het uitlezen gekozen; de verbinding en de meting van nu horen er dan bij.
-    func assign(_ vehicle: UUID?) {
-        if connection != nil { connection?.vehicle = vehicle }
-        if live != nil { live?.vehicle = vehicle }
+    /// Bij welke auto de verbinding van nu wordt bewaard.
+    var vehicle: UUID? { connection?.vehicle }
+
+    /// Pas na het uitlezen gekozen, of het nummer van de auto zegt iets anders dan de keuze. De verbinding en de meting van nu horen er dan bij.
+    /// Meteen naar het bestand: wordt de app gestopt, dan staat er geen verkeerde auto.
+    /// `includesLive`: `false` als na opnieuw verbinden een andere auto antwoordt; de meting van daarvoor blijft dan bij haar eigen auto.
+    func assign(_ vehicle: UUID?, includesLive: Bool = true) {
+        if var record = connection, record.vehicle != vehicle { record.vehicle = vehicle; connection = record; history.update(record) }
+        if includesLive, var session = live, session.vehicle != vehicle { session.vehicle = vehicle; live = session; history.update(session) }
     }
 
     // MARK: Live meten

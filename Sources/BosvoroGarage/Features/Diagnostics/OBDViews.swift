@@ -31,7 +31,9 @@ struct OBDView: View {
     private var vehicle: Vehicle? { fixed ?? obd.vehicle.flatMap(model.vehicle) }
     private var name: String { vehicle?.title ?? tr("this vehicle") }
     /// De losse scanner toont altijd de lopende verbinding, voor welk voertuig die ook is.
-    private var isMine: Bool { fixed == nil || obd.isSimulated || obd.vehicle == fixed?.id }
+    private var isMine: Bool { fixed == nil || obd.vehicle == fixed?.id }
+    /// Er is nu verbinding, of de app maakt die, voor een andere auto.
+    private var isBusyElsewhere: Bool { !isMine && (obd.isConnected || obd.isReconnecting || obd.state == .connecting) }
 
     var body: some View {
         @Bindable var obd = model.obd
@@ -39,24 +41,26 @@ struct OBDView: View {
             Section {
                 Label(tr("Beta: first tests with a real adapter and car went well, but not everything has been tested yet. Check important results with another scanner."), systemImage: "testtube.2").font(.footnote)
             }
-            if obd.isReconnecting { OBDReconnectingView() } else { switch obd.state {
+            if isBusyElsewhere { otherVehicle } else if obd.isReconnecting { OBDReconnectingView() } else { switch obd.state {
             case .idle: search
             case .failed(let error):
-                Section(tr("Connection")) { ProblemLabel(error: error) }
+                if isMine { Section(tr("Connection")) { ProblemLabel(error: error) } }
                 search
             case .connecting:
                 Section(obd.adapterName) {
                     HStack(spacing: 12) { ProgressView(); Text(obd.step) }
                     Button(tr("Cancel"), role: .cancel) { Task { await obd.disconnect() } }
                 }
-            case .connected:
-                if isMine { connected } else { otherVehicle }
+            case .connected: connected
             } }
-            if let result = obd.clearResult { clearResult(result) }
-            if let problem = obd.problem { Section(tr("Last action")) { ProblemLabel(error: problem) } }
-            if let scan = obd.scan, isMine { results(scan) }
-            if obd.state != .idle && obd.state != .connecting || obd.scan != nil { report }
-            OBDToolsSection()
+            // Alles hieronder is van de auto waarvoor de scanner is gebruikt; op de pagina van een andere auto staat het dus niet.
+            if isMine {
+                if let result = obd.clearResult { clearResult(result) }
+                if let problem = obd.problem { Section(tr("Last action")) { ProblemLabel(error: problem) } }
+                if let scan = obd.scan { results(scan) }
+                if obd.state != .idle && obd.state != .connecting || obd.scan != nil { report }
+            }
+            OBDToolsSection(vehicle: fixed?.id, isMine: isMine)
             BrandFooter()
         }
         .navigationTitle(fixed == nil ? tr("OBD2 scanner") : tr("OBD2 adapter"))
@@ -85,7 +89,7 @@ struct OBDView: View {
 
     /// De naam klopte, maar het kanaal is onbekend. Dan beslist de gebruiker, net als bij een onbekend apparaat.
     private var hasUnknownChannel: Bool { failure?.code == .obdUnknownDevice }
-    private var failure: GarageError? { if case .failed(let error) = obd.state { error } else { nil } }
+    private var failure: GarageError? { if isMine, case .failed(let error) = obd.state { error } else { nil } }
 
     // MARK: Zoeken
 
@@ -147,7 +151,7 @@ struct OBDView: View {
         Section(tr("Connected")) {
             if obd.vehicle == nil {
                 Text(tr("The adapter is connected without a vehicle."))
-                Button(tr("Use it for \(name)")) { obd.assign(fixed?.id) }.disabled(obd.isWorking || obd.isLive)
+                Button(tr("Use it for \(name)")) { obd.assign(fixed?.id) }.disabled(!obd.isConnected || obd.isWorking || obd.isLive || obd.isSimulated)
             } else {
                 WarningCard(text: tr("The adapter is connected for \(obd.vehicle.flatMap { model.vehicle($0)?.title } ?? tr("another vehicle")). Disconnect to use it for \(name)."))
             }
@@ -501,27 +505,40 @@ struct OBDTilesView: View {
     }
 }
 
+/// De naam van de auto bij iets wat de scanner bewaarde. Is die er niet, dan staat dat er; de app raadt niet.
+@MainActor func owner(_ vehicle: UUID?, _ model: AppModel) -> String { vehicle.flatMap { model.vehicle($0)?.title } ?? tr("No vehicle") }
+
 /// Bestanden van live metingen, om na een rit te bekijken of te delen.
 struct OBDLiveLogsView: View {
     @Environment(AppModel.self) private var model
+    /// `nil` toont alles.
+    let vehicle: UUID?
     @State private var confirmDelete = false
     @State private var problem: GarageError?
 
     var body: some View {
+        let content = model.obd.history.content, logs = content.logs(model.obd.liveLogs, of: vehicle)
         List {
             Section {
-                ForEach(model.obd.liveLogs, id: \.self) { url in
-                    ShareLink(item: url) { Label(url.deletingPathExtension().lastPathComponent, systemImage: "square.and.arrow.up") }
+                ForEach(logs, id: \.self) { url in
+                    ShareLink(item: url) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(url.deletingPathExtension().lastPathComponent)
+                                if vehicle == nil { Text(owner(content.sessions.first { $0.logs.contains(url.lastPathComponent) }?.vehicle, model)).font(.caption).foregroundStyle(.secondary) }
+                            }
+                        } icon: { Image(systemName: "square.and.arrow.up") }
+                    }
                 }
             } footer: { Text(tr("CSV files with each measured value, its time, module and response time. They show when and how fast the car drove. They contain no location, licence plate, vehicle identification number or mileage, stay on this iPhone and are not in backups. The last \(OBDLiveLog.kept) are kept.")) }
             if let problem { ProblemLabel(error: problem) }
-            if !model.obd.liveLogs.isEmpty { Button(tr("Delete all logs"), role: .destructive) { confirmDelete = true }.disabled(model.obd.isLive) }
+            if !logs.isEmpty { Button(tr("Delete all logs"), role: .destructive) { confirmDelete = true }.disabled(model.obd.isLive) }
             BrandFooter()
         }
         .navigationTitle(tr("Live data logs"))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(tr("Delete all live data logs?"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(tr("Delete"), role: .destructive) { problem = model.obd.deleteLiveLogs() }
+            Button(tr("Delete"), role: .destructive) { problem = model.obd.deleteLiveLogs(only: vehicle == nil ? nil : model.obd.history.content.logs(model.obd.liveLogs, of: vehicle)) }
         }
     }
 }

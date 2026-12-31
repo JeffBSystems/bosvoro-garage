@@ -29,6 +29,13 @@ final class DriveCenter {
     let book: DriveBook, planner: RoutePlanner, spoken: SpokenSearch, pictures: MapPictures
     private(set) var meter = DriveMeter()
     private(set) var limit: SpeedLimit?
+    /// Waarom er geen limiet staat.
+    private(set) var limitGap: SpeedLimitGap? = .waiting
+    /// Van deze rit, of sinds het aanzetten.
+    private(set) var limitCheck = SpeedLimitCheck()
+    @ObservationIgnored private var isCheckOfEarlierDrive = false
+    /// Waar de auto is en heen gaat, voor de kaart en het icoon.
+    private(set) var motion = DriveMotion()
     private(set) var problem: GarageError?
     /// De begeleiding over de gekozen route; `nil` als die niet loopt.
     private(set) var guide: RouteGuide?
@@ -61,6 +68,12 @@ final class DriveCenter {
     @ObservationIgnored private var area: RoadArea?
     @ObservationIgnored private var askAgain = Date.distantPast
     @ObservationIgnored private var failures = 0
+    /// Op een weg die in het grote gebied niet voorkomt; dan zijn ook de kleine wegen nodig.
+    @ObservationIgnored private var needsSmallRoads = false
+    /// De laatste gebieden met wegen, alleen in het geheugen.
+    @ObservationIgnored private var areas: [RoadArea] = []
+    /// Zoveel metingen achter elkaar lag er geen enkele weg.
+    @ObservationIgnored private var roadless = 0
     /// Zoveel keer achter elkaar hield de gps vanzelf op, zonder één meting.
     @ObservationIgnored private var streamEnds = 0
     @ObservationIgnored private let streamPause: Duration
@@ -142,14 +155,14 @@ final class DriveCenter {
         if !option(Self.limitsKey) {
             // Ook een vraag die al onderweg is: het antwoord telt niet meer.
             asking?.cancel()
-            (asking, limit, area) = (nil, nil, nil)
+            (asking, limit, area, limitGap, areas) = (nil, nil, nil, .waiting, [])
             startAskingAnew()
         }
         update()
     }
 
     /// Wie het zelf uitzet en weer aanzet, hoeft niet te wachten op de pauze van daarvoor.
-    private func startAskingAnew() { (askAgain, failures) = (.distantPast, 0) }
+    private func startAskingAnew() { (askAgain, failures, needsSmallRoads, roadless) = (.distantPast, 0, false, 0) }
 
     /// Eén tik luistert, nog een tik stopt. Na een korte stilte zoekt de app vanzelf.
     func listen(in area: MapArea?) {
@@ -302,6 +315,7 @@ final class DriveCenter {
         guard isListening else {
             for task in [listening, ticking, asking] { task?.cancel() }
             (listening, ticking, asking, limit, area, round) = (nil, nil, nil, nil, nil, round + 1)
+            (limitGap, motion, areas) = (.waiting, DriveMotion(), [])
             return meter.pauseListening()
         }
         if ticking == nil {
@@ -363,45 +377,86 @@ final class DriveCenter {
             book.keep(drive)
         }
         follow(fix)
+        motion.update(fix, route: guide.flatMap { $0.isLost || $0.hasArrived ? nil : $0.heading })
         // Niemand kijkt: dan gaat er ook niets naar OpenStreetMap.
-        guard isOpen, option(Self.limitsKey) else { limit = nil; return }
-        limit = area?.limit(for: fix)
+        guard isOpen, option(Self.limitsKey) else { (limit, limitGap) = (nil, .waiting); return }
+        judge(fix)
         lookUp(fix)
+        // Zolang het antwoord er niet is, is er nog niets over de weg te zeggen.
+        if limit == nil, asking != nil, limitGap == .waiting || limitGap == .noRoad { limitGap = .loading }
+        if (meter.speed ?? 0) >= 5 { limitCheck.add(limit, limitGap) }
         if alarm.shouldWarn(kmh: meter.speed, limit: limit?.kmh, at: fix.date), let limit { speak(tr("The speed limit here is \(limit.value).")) }
     }
 
     func tick(_ now: Date) {
         checkClock()
         if let event = meter.tick(now) { handle(event); update() }
-        if meter.speed == nil, limit != nil { limit = nil }
+        if meter.speed == nil, limit != nil || limitGap != .waiting { (limit, limitGap) = (nil, .waiting) }
         // Geparkeerd zonder te stoppen: de gps hoeft niet de hele dag aan te blijven.
         if let moved = guide?.movedAt, needsPosition, now.timeIntervalSince(moved) >= RouteGuide.patience { stopGuide() }
     }
 
     private func handle(_ event: DriveMeter.Event) {
         switch event {
-        case .started: savedAt = .distantPast; services.holdBackground(true)
+        case .started:
+            savedAt = .distantPast
+            // De eerste vraag gaat al weg voordat de rit vaststaat en hoort erbij.
+            if isCheckOfEarlierDrive { (limitCheck, isCheckOfEarlierDrive) = (SpeedLimitCheck(), false) }
+            services.holdBackground(true)
         case .ended(let drive, let isKept):
+            isCheckOfEarlierDrive = true
             if isKept { book.keep(drive) } else { book.delete(drive.id) }
             if isKept, isOpen { speak(tr("Drive saved. \(DriveText.distance(drive.meters)) in \(DriveText.time(max(60, drive.seconds), width: .wide)).")) }
         }
     }
 
-    /// Alleen tijdens het rijden, hoogstens eens per twintig seconden, en na een fout steeds minder vaak.
+    /// De limiet op deze plek, of waarom die er niet is.
+    private func judge(_ fix: DriveFix) {
+        // Hier al eerder geweest? Dan hoeft de server het niet nog eens te vertellen.
+        if area?.covers(fix.point) != true, let known = areas.last(where: { $0.covers(fix.point) && (!needsSmallRoads || $0.radius < 1_000) }) { area = known }
+        guard let area, area.covers(fix.point) else { (limit, limitGap) = (nil, failures > 0 ? .server : .waiting); return }
+        let match = area.look(fix)
+        (limit, limitGap) = (match.limit, match.gap)
+        roadless = match.gap == .noRoad ? roadless + 1 : 0
+        if area.radius > 1_000, roadless >= 3 { needsSmallRoads = true } else if match.isMajor { needsSmallRoads = false }
+    }
+
+    /// Klopt het gebied nog voor wat er zo komt? Tot een halve minuut vooruit, want de server is vaak druk, zodat het volgende er al is voordat dit ophoudt.
+    private func needsRoads(_ fix: DriveFix, _ kmh: Double) -> Bool {
+        guard let area, !area.roads.isEmpty, area.covers(fix.point) else { return true }
+        if area.radius > (needsSmallRoads ? 1_000 : RoadArea.radius(kmh: kmh + 25)) { return true }
+        return fix.course.map { !area.covers(fix.point.moved(min(area.radius * 0.3, kmh / 3.6 * 30), toward: $0)) } ?? false
+    }
+
+    /// Alleen tijdens het rijden, hoogstens eens per twintig seconden. Na een fout steeds later opnieuw, maar nooit later dan na een minuut. De server vraagt zelf om tien seconden te wachten als het druk is.
     private func lookUp(_ fix: DriveFix) {
-        guard asking == nil, fix.isUsable, let kmh = meter.speed, kmh >= 5, fix.date >= askAgain, area?.covers(fix.point) != true || (area?.radius ?? 0) > RoadArea.radius(kmh: kmh + 25) else { return }
-        askAgain = fix.date.addingTimeInterval(20)
+        guard asking == nil, fix.isUsable, let kmh = meter.speed, kmh >= 5, fix.date >= askAgain, needsRoads(fix, kmh) else { return }
+        limitCheck.asked += 1
+        // Het midden ligt vooruit: wat achter de auto ligt, is niet meer nodig.
+        let wanted = needsSmallRoads ? 0 : kmh, radius = RoadArea.radius(kmh: wanted), center = fix.course.map { fix.point.moved(radius * 0.35, toward: $0) } ?? fix.point
+        // Gaf dezelfde vraag hier net nog niets, dan heeft meteen nog eens vragen geen zin.
+        askAgain = fix.date.addingTimeInterval(area.map { $0.roads.isEmpty && $0.radius == radius && $0.covers(fix.point) } == true ? 60 : 20)
         asking = Task { [weak self, services] in
             let answer: Result<RoadArea, Error>
-            do { answer = .success(try await services.roads(fix.point, kmh)) } catch { answer = .failure(error) }
+            do { answer = .success(try await services.roads(center, wanted)) } catch { answer = .failure(error) }
             guard let self, !Task.isCancelled else { return }
             asking = nil
             switch answer {
-            case .success(let area): (self.area, failures) = (area, 0)
+            case .success(let area):
+                (self.area, failures, roadless) = (area, 0, 0)
+                if !area.roads.isEmpty { areas = areas.suffix(7) + [area] }
+                limitCheck.answered += 1
+                (limitCheck.roads, limitCheck.limits) = (area.roads.count, area.roads.count { $0.tags.keys.contains { $0.hasPrefix("maxspeed") } })
+                // Meteen, en niet pas bij de volgende meting.
+                if isOpen, option(Self.limitsKey), let last = meter.last, meter.speed != nil, last.isFresh(now()) { judge(last) }
             case .failure(let error):
                 failures += 1
-                askAgain = now().addingTimeInterval(min(900, 30 * pow(2, Double(failures))))
-                if failures == 1 { Diagnostics.record(GarageError.from(error, "Look up speed limits")) }
+                let problem = GarageError.from(error, "Look up speed limits")
+                limitCheck.failed += 1
+                limitCheck.lastProblem = problem.detail.hasPrefix("HTTP ") ? "\(problem.code.rawValue) \(problem.detail)" : problem.code.rawValue
+                askAgain = now().addingTimeInterval(min(60, 10 + 10 * Double(failures)))
+                if limit == nil { limitGap = .server }
+                if failures == 1 { Diagnostics.record(problem) }
             }
         }
     }

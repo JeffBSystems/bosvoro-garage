@@ -38,6 +38,20 @@ struct RoadLimits: Sendable {
         return result
     }
 
+    /// Waarom `limit` niets geeft: er staat niets bruikbaars op de kaart, of het verschilt per moment.
+    var gap: SpeedLimitGap { tags.contains { $0.key == "maxspeed:variable" && $0.value != "no" || $0.key.hasPrefix("maxspeed") && $0.key.hasSuffix(":conditional") } ? .changing : .notOnMap }
+
+    /// 1: alleen in de richting van de punten, -1: alleen andersom, `nil`: allebei, of niet bekend.
+    var oneWay: Int? {
+        switch tags["oneway"] {
+        case "yes", "true", "1": 1
+        case "-1", "reverse": -1
+        case nil: tags["highway"] == "motorway" || ["roundabout", "circular"].contains(tags["junction"]) ? 1 : nil
+        default: nil
+        }
+    }
+    var isMajor: Bool { ["motorway", "trunk", "primary", "secondary"].contains((tags["highway"] ?? "").replacingOccurrences(of: "_link", with: "")) }
+
     static func parse(_ text: String) -> SpeedLimit? {
         let parts = text.trimmingCharacters(in: .whitespaces).split(separator: " ")
         guard let first = parts.first, let value = Int(first), (5...160).contains(value) else { return nil }
@@ -73,6 +87,48 @@ struct RoadLimits: Sendable {
         calendar.timeZone = zone
         let now = calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
         return start <= end ? (start..<end).contains(now) : now >= start || now < end
+    }
+}
+
+/// Waarom er geen limiet staat. De naam komt zo in het verslag, zonder plek of weg.
+enum SpeedLimitGap: String, CaseIterable, Sendable {
+    case waiting, loading, server, weakGPS = "weak GPS", noRoad = "no road", unclear, notOnMap = "not on the map", changing
+
+    var text: String {
+        switch self {
+        case .waiting: tr("The limit is looked up while you drive.")
+        case .loading: tr("Looking up the speed limit…")
+        case .server: tr("The server for speed limits does not answer. The app tries again.")
+        case .weakGPS: tr("The GPS position is not exact enough.")
+        case .noRoad: tr("There is no road on the map here.")
+        case .unclear: tr("Roads with different limits are too close together.")
+        case .notOnMap: tr("The map has no limit for this road.")
+        case .changing: tr("The limit here depends on the time, the weather or signs that change.")
+        }
+    }
+}
+
+/// Telt tijdens een rit hoe vaak er een limiet stond en waarom niet. Alleen aantallen: geen plek, geen weg en geen tijdstip.
+struct SpeedLimitCheck: Equatable, Sendable {
+    var shown = 0, gaps: [SpeedLimitGap: Int] = [:]
+    var asked = 0, answered = 0, failed = 0, lastProblem = ""
+    /// Zoveel wegen stonden er in het laatste antwoord, en bij zoveel daarvan een limiet.
+    var roads = 0, limits = 0
+
+    var measured: Int { shown + gaps.values.reduce(0, +) }
+    /// Meest voorkomend eerst.
+    var reasons: [(gap: SpeedLimitGap, percent: Int)] {
+        gaps.sorted { ($1.value, $0.key.rawValue) < ($0.value, $1.key.rawValue) }.map { ($0.key, percent($0.value)) }
+    }
+    func percent(_ count: Int) -> Int { measured > 0 ? Int((Double(count) / Double(measured) * 100).rounded()) : 0 }
+
+    mutating func add(_ limit: SpeedLimit?, _ gap: SpeedLimitGap?) { if limit != nil { shown += 1 } else if let gap { gaps[gap, default: 0] += 1 } }
+
+    /// Om te delen bij een probleem.
+    func report(appVersion: String) -> String {
+        (["\(Brand.name) \(appVersion) – speed limit check", "\(Brand.product). \(Brand.credit)", "", "GPS measurements while driving: \(measured)", "Limit shown: \(shown) (\(percent(shown))%)"]
+            + reasons.map { "No limit, \($0.gap.rawValue): \(gaps[$0.gap] ?? 0) (\($0.percent)%)" }
+            + ["Questions to the server: \(asked), answers: \(answered), failed: \(failed)\(lastProblem.isEmpty ? "" : ", last: \(lastProblem)")", "Roads in the last answer: \(roads), with a limit: \(limits)", "", "No location, road, time or license plate."]).joined(separator: "\n")
     }
 }
 
@@ -119,26 +175,42 @@ struct RoadArea: Sendable {
     func covers(_ point: RoutePoint) -> Bool { center.meters(to: point) < radius - 200 }
 
     /// De dichtstbijzijnde weg die dezelfde kant op loopt. Ligt er een andere weg met een andere limiet vlak naast, dan is het niet zeker en komt er niets.
-    func limit(for fix: DriveFix, timeZone: TimeZone = .current) -> SpeedLimit? {
-        guard fix.isUsable, fix.accuracy <= 30, covers(fix.point) else { return nil }
+    func limit(for fix: DriveFix, timeZone: TimeZone = .current) -> SpeedLimit? { look(fix, timeZone: timeZone).limit }
+
+    struct Match { var limit: SpeedLimit?, gap: SpeedLimitGap?, isMajor = false }
+    private struct Candidate { let meters: Double, isForward: Bool?, isPastEnd: Bool, road: RoadLimits, limit: SpeedLimit? }
+
+    /// Zonder limiet staat er altijd bij waarom.
+    func look(_ fix: DriveFix, timeZone: TimeZone = .current) -> Match {
+        guard fix.isUsable, fix.accuracy <= 30 else { return Match(gap: .weakGPS) }
+        guard covers(fix.point) else { return Match(gap: .noRoad) }
         let scale = cos(fix.latitude * .pi / 180) * 111_320, reach = max(15, min(fix.accuracy + 8, 30))
-        var found: [(meters: Double, limit: SpeedLimit?)] = []
+        // Alleen met een zekere richting en genoeg snelheid; stapvoets achteruit telt niet als tegen het verkeer in.
+        let isDirectionSure = fix.course != nil && (fix.kmh ?? 0) >= 15
+        var found: [Candidate] = []
         for road in roads {
             let line = road.points.map { (x: ($0.longitude - fix.longitude) * scale, y: ($0.latitude - fix.latitude) * 111_320) }
-            var best: (meters: Double, isForward: Bool?)?
-            for (a, b) in zip(line, line.dropFirst()) {
+            var best: (meters: Double, isForward: Bool?, isPastEnd: Bool)?
+            for (index, (a, b)) in zip(line, line.dropFirst()).enumerated() {
                 let dx = b.x - a.x, dy = b.y - a.y, length = dx * dx + dy * dy
                 guard length > 0 else { continue }
-                let part = max(0, min(1, -(a.x * dx + a.y * dy) / length)), meters = hypot(a.x + part * dx, a.y + part * dy)
+                let whole = -(a.x * dx + a.y * dy) / length, isPastEnd = index == 0 && whole < 0 || index == line.count - 2 && whole > 1
+                let part = max(0, min(1, whole)), meters = hypot(a.x + part * dx, a.y + part * dy)
                 guard meters <= reach, meters < best?.meters ?? .infinity else { continue }
-                guard let course = fix.course else { best = (meters, nil); continue }
+                guard let course = fix.course else { best = (meters, nil, isPastEnd); continue }
                 let turn = abs((course - atan2(dx, dy) * 180 / .pi).remainder(dividingBy: 360))
-                if turn <= 35 { best = (meters, true) } else if turn >= 145 { best = (meters, false) }
+                if turn <= 35 { best = (meters, true, isPastEnd) } else if turn >= 145 { best = (meters, false, isPastEnd) }
             }
-            if let best { found.append((best.meters, road.limit(isForward: best.isForward, at: fix.date, timeZone: timeZone))) }
+            guard let best else { continue }
+            // De baan voor het verkeer dat je tegemoet komt: daar rijd je niet, hoe dichtbij die ook ligt.
+            if isDirectionSure, let isForward = best.isForward, let way = road.oneWay, (way == 1) != isForward { continue }
+            found.append(Candidate(meters: best.meters, isForward: best.isForward, isPastEnd: best.isPastEnd, road: road, limit: road.limit(isForward: best.isForward, at: fix.date, timeZone: timeZone)))
         }
-        guard let nearest = found.min(by: { $0.meters < $1.meters }) else { return nil }
-        return found.allSatisfy { $0.limit == nearest.limit || $0.meters > nearest.meters + 10 } ? nearest.limit : nil
+        // Net voorbij het einde van een stuk weg, en er ligt een ander stuk dat hier echt loopt: dan is het dat andere, zoals bij een bord waar de limiet verandert.
+        if let here = found.filter({ !$0.isPastEnd }).map(\.meters).min() { found.removeAll { $0.isPastEnd && here <= $0.meters + 3 } }
+        guard let nearest = found.min(by: { $0.meters < $1.meters }) else { return Match(gap: .noRoad) }
+        guard found.allSatisfy({ $0.limit == nearest.limit || $0.meters > nearest.meters + 10 }) else { return Match(gap: .unclear, isMajor: nearest.road.isMajor) }
+        return Match(limit: nearest.limit, gap: nearest.limit == nil ? nearest.road.gap : nil, isMajor: nearest.road.isMajor)
     }
 
     /// Bij hoge snelheid een groter gebied met alleen de grote wegen, zodat er weinig vragen nodig zijn.
@@ -148,7 +220,11 @@ struct RoadArea: Sendable {
     static func question(around point: RoutePoint, radius: Double) -> (center: RoutePoint, text: String) {
         let center = RoutePoint(latitude: (point.latitude * 1_000).rounded() / 1_000, longitude: (point.longitude * 1_000).rounded() / 1_000)
         let small = radius > 1_000 ? "" : "|tertiary|unclassified|residential|living_street"
-        func number(_ value: Double) -> String { String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), value) }
-        return (center, "[out:json][timeout:10];way(around:\(Int(radius)),\(number(center.latitude)),\(number(center.longitude)))[highway~\"^(motorway|trunk|primary|secondary\(small))(_link)?$\"];out tags geom;")
+        func number(_ value: Double) -> String { String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), value) }
+        // Een rechthoek om de cirkel heen. De server zoekt die veel sneller op dan een cirkel: een groot gebied lukte daarmee vaak niet binnen de tijd (#143).
+        let up = radius * 1.01 / 111_320, side = up / max(0.01, cos(center.latitude * .pi / 180))
+        let box = [center.latitude - up, center.longitude - side, center.latitude + up, center.longitude + side].map(number).joined(separator: ",")
+        // Zonder `maxsize` rekent de server op 512 MB en weigert hij de vraag veel eerder als het druk is. Dit is ruim genoeg; is het dat niet, dan is het antwoord een fout en geen halve lijst.
+        return (center, "[out:json][timeout:10][maxsize:33554432];way(\(box))[highway~\"^(motorway|trunk|primary|secondary\(small))(_link)?$\"];out tags geom;")
     }
 }

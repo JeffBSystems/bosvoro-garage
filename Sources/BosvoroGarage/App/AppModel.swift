@@ -89,6 +89,7 @@ final class AppModel {
         reminderSync.onFailure = { [weak self] count in
             self?.report(GarageError("\(count) notification(s) could not be scheduled.", .notificationSchedule).during("Schedule notifications"))
         }
+        obd.garage = { [weak self] in self?.vehicles ?? [] }
         obd.display = LiveActivityDisplay()
         driving.vehicle = { [weak self] in self?.startingVehicle(nil) }
         obd.keepAlive = { [grace] in grace.hold($0) }

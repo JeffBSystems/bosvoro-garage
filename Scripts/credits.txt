@@ -414,3 +414,7 @@
 1|Sources/BosvoroGarage/Features/Navigation/MapIconViews.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/MapIconTests.swift|Made by JeffB Systems
 1|Sources/BosvoroGarage/Features/Navigation/MapIconViews.swift|BrandFooter()
+1|Sources/BosvoroGarage/Domain/DriveMotion.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/PhoneReportTests.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Navigation/SpeedPanel.swift|BrandFooter()
+1|Sources/BosvoroGarage/Domain/SpeedLimits.swift|Brand.credit

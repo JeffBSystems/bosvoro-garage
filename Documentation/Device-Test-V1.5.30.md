@@ -43,7 +43,7 @@ The checks that only the owner can do, in the order that takes the least time. N
 | 2.18 | **App lock** on, *Immediately*. Unlock with Face ID and swipe to the Home Screen at the same moment, about ten times. The app switcher never shows your data, and the app asks again when you return | #81 | |
 | 2.19 | The same with a wrong face and then the passcode: after the right passcode the app opens once, without asking twice | #81 | |
 | 2.20 | Choose an address. The **star** saves it at the first tap and turns yellow, tap again and it is gone. The **cross** closes it at the first tap and the map goes back to where you are. Do both ten times, also right after choosing | #140 | |
-| 2.21 | **Icon on the map** (the car button): choose each icon, another color, each size and a photo of your own. The map shows it right away, and also after closing the app. **Satellite map** in the menu works | | |
+| 2.21 | **Icon on the map** (the car button), without the scanner: choose each icon, another color, each size and a photo of your own. The map shows it as soon as you close the list, also with a route and during directions, and after closing the app. **Satellite map** in the menu works | #141 | |
 | 2.22 | The version is at the bottom of each page, under the brand. Tap it: the changelog opens, and Done closes it | | |
 
 ## 3. Driving, with a passenger (45 minutes)
@@ -66,6 +66,8 @@ The checks that only the owner can do, in the order that takes the least time. N
 | 3.14 | Turn off the location for the app in the iOS Settings and on again: the speed comes back, or the app says what is wrong with a button to try again | #137 | |
 | 3.15 | Park with directions on and do not tap Stop: the location arrow is gone after about half an hour | #138 | |
 | 3.16 | The car on the map points the way you drive, also in a bend and when you turn the map. At a traffic light it does not spin | | |
+| 3.17 | Speed limits on for at least 20 minutes: in a town, outside it and on a motorway. Compare the limits with the signs. After the drive tap the sign and share the report. Note: how much was shown, the reasons and the failed questions | #143 | |
+| 3.18 | Directions through corners, a roundabout and a traffic light: the map turns with the car without a clear delay, does not jump and stays still at the light. Drag the map: it stays there until you tap the arrow | #144 | |
 
 ## 4. Adapter, parked (45 minutes)
 
@@ -86,7 +88,8 @@ Outside or with good ventilation when the engine runs. Safe mode stays on.
 | 4.11 | Live data 30 minutes in front and 30 minutes with a locked screen, about six values, **Performance**. Note from the report: values per second, answer times and gaps; and from iOS: battery use, whether the iPhone gets warm, and whether scrolling stays smooth | #81, #50 | |
 | 4.12 | Open the log of 4.11 under **Live data logs** and share it: the first row says start, the last row stop, and the time in between has no gap that the report does not mention | #81 | |
 | 4.13 | In the car with the impossible values: engine running, live data with fuel trims, timing, throttle position and intake pressure. The warning appears within about ten seconds and is in the report. In a car with normal values there is no warning | #139 | |
-| 4.14 | Give two cars their own icon under **Icon on the map**. Connect with the first car and open Navigation: its icon is there. Disconnect: the normal icon is back. The same with the second car | | |
+| 4.14 | Give two cars their own icon under **Icon on the map**. Connect with the first car and open Navigation: its icon is there. Disconnect: the icon of the car chosen at **Without the scanner** is there. The same with the second car | #141 | |
+| 4.15 | Read codes and start live data in the first car, then in the second. The page of each car shows only its own results, reports, logs, connections and tests, also after closing the app. **Workshop** shows both with their names. Do not clear codes for this test | #142 | |
 
 Not to be caused on purpose: #12 (a module that only answers later) can only be judged when it happens. Stay with the simulated adapter for clearing.
 
