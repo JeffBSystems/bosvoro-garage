@@ -420,3 +420,5 @@
 1|Sources/BosvoroGarage/Domain/SpeedLimits.swift|Brand.credit
 1|Sources/BosvoroGarage/Domain/SpeedLimitMap.swift|Made by JeffB Systems
 1|Scripts/speed-limits.py|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/LocationGate.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/LocationGateTests.swift|Made by JeffB Systems

@@ -68,6 +68,7 @@ The checks that only the owner can do, in the order that takes the least time. N
 | 3.16 | The car on the map points the way you drive, also in a bend and when you turn the map. At a traffic light it does not spin | | |
 | 3.17 | Speed limits on for at least 20 minutes: in a town, outside it and on a motorway. Compare the limits with the signs. Also drive ten minutes in the Netherlands with mobile data off: the limits stay. After the drive tap the sign and share the report. Note: how much was shown, the reasons and the failed questions | #143 | |
 | 3.18 | Directions through corners, a roundabout and a traffic light: the map turns with the car without a clear delay, does not jump and stays still at the light. Drag the map: it stays there until you tap the arrow | #144 | |
+| 3.19 | Turn navigation off. Open every tab, the scanner and Autodoc: the location arrow of iOS stays away, and nothing asks for your location. Turn it off while a route is shown: the arrow goes away within a few seconds. Delete nothing for this test | #145 | |
 
 ## 4. Adapter, parked (45 minutes)
 

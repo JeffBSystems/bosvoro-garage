@@ -12,7 +12,10 @@ import UIKit
 /// Staat uit tot de gebruiker elk punt van de voorwaarden heeft geaccepteerd. Tot dan wordt er ook geen kaart geladen.
 struct NavigationPageView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage(PreferenceKey.routes) private var isOn = false
+    @Environment(LegalConsent.self) private var consent
+    @AppStorage(PreferenceKey.routes) private var isChosen = false
+    /// Hetzelfde als `LocationGate`, zodat er ook zonder geaccepteerde voorwaarden geen kaart is.
+    private var isOn: Bool { isChosen && consent.hasAcceptedTerms }
 
     var body: some View { if isOn { RoutePlannerView(driving: model.driving) } else { off } }
 
@@ -32,7 +35,10 @@ struct NavigationConsentView: View {
             Section {
                 LabeledContent(tr("Navigation"), value: isOn ? tr("On") : tr("Off"))
                 if isOn { Button(tr("Turn off navigation"), role: .destructive) { model.driving.turnOff() } }
-                else { Text(tr("Plan a route, see your speed and the speed limit, and keep a history of your drives.")).font(.subheadline).foregroundStyle(.secondary) }
+                else {
+                    Text(tr("Plan a route, see your speed and the speed limit, and keep a history of your drives.")).font(.subheadline).foregroundStyle(.secondary)
+                    Label(tr("As long as navigation is off, the app does not ask for your location and does not use it."), systemImage: "location.slash").font(.subheadline)
+                }
             } footer: {
                 Text(isOn ? tr("You accepted the conditions below. If you turn navigation off, you have to accept them again to turn it on. Your places and drives stay.") : tr("Navigation is off until you accept every condition below. The rest of the app works without it."))
             }
@@ -66,7 +72,7 @@ struct NavigationConsentView: View {
             if internet.state == .offline { Label(tr("No internet connection. Navigation needs the internet, so you can turn it on once you are connected."), systemImage: "wifi.slash").foregroundStyle(.orange) }
             else if accepted.count == Legal.navigation.count, !internet.isConnected { Text(tr("Checking the internet connection…")) }
             else if !mayTurnOn { Text(tr("Accept every condition to turn on navigation.")) }
-            else { Text(tr("This needs the internet and your location. You can turn off speed limits, recording and the voice separately.")) }
+            else { Text(tr("This needs the internet and your location. While the app is open, it then also looks on other pages whether you are driving. You can turn off speed limits, recording and the voice separately.")) }
         }
     }
 

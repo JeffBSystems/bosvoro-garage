@@ -1,6 +1,6 @@
 # OBD2 scanner terms
 
-Version of December 30, 2026. The app shows the same text under **Settings > OBD2 scanner**, in your own language.
+Version of December 31, 2026. The app shows the same text under **Settings > OBD2 scanner**, in your own language.
 
 > **Never operate the app while driving.** Using an adapter is at your own risk. Clearing fault codes repairs nothing.
 

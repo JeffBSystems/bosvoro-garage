@@ -363,7 +363,8 @@ final class DriveCenter {
     }
 
     private func failed(_ error: GarageError) {
-        guard !error.isCancelled else { return }
+        // Het slot ging dicht: geen fout, en later mag het gewoon opnieuw beginnen.
+        guard !error.isCancelled else { listening = nil; return }
         (problem, listening) = (error, nil)
         Diagnostics.record(error)
     }

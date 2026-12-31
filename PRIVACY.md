@@ -1,6 +1,6 @@
 # Privacy policy
 
-Version of December 30, 2026. You can also read it in the app under **Settings > Privacy policy**.
+Version of December 31, 2026. You can also read it in the app under **Settings > Privacy policy**.
 
 ## 1. In short
 
@@ -20,7 +20,7 @@ Only for something that you do. An AutoScout24 link: the page and its photos. A 
 
 ## 5. Access on your iPhone
 
-Camera, photos, Bluetooth, notifications and Face ID are only used for the functions you choose. Text and barcodes are read on your iPhone. Face ID is handled by iOS; the app only hears whether it succeeded. Your location is only used after you turn on navigation: for the map, the route, your speed, the speed limit and recording a drive. A drive that is being recorded goes on while another app is open or your iPhone is locked, until you stop it or the car stands still for ten minutes; iOS shows that the app uses your location. The same goes for guidance along a route, until you arrive, stop it or the car stands still for thirty minutes. Spoken messages are made on your iPhone. The microphone is only on after you tap it to say a destination, and goes off by itself. iOS turns your words into text, on your iPhone where that is possible and otherwise through Apple. The app does not keep the sound. The app does not ask for your contacts.
+Camera, photos, Bluetooth, notifications and Face ID are only used for the functions you choose. Text and barcodes are read on your iPhone. Face ID is handled by iOS; the app only hears whether it succeeded. As long as navigation is off, the app does not ask for your location and does not use or send it, also not for the scanner, photos or widgets. Websites that open inside the app cannot ask for it either. After you turn on navigation, the app uses it for the map, the route, your speed, the speed limit and recording a drive. While the app is open, it then also looks on other pages whether you are driving. If you turn off Record drives by itself, it only does that on the Navigation page, during a drive that you started and during guidance. If you turn navigation off, it stops right away. A drive that is being recorded goes on while another app is open or your iPhone is locked, until you stop it or the car stands still for ten minutes; iOS shows that the app uses your location. The same goes for guidance along a route, until you arrive, stop it or the car stands still for thirty minutes. Spoken messages are made on your iPhone. The microphone is only on after you tap it to say a destination, and goes off by itself. iOS turns your words into text, on your iPhone where that is possible and otherwise through Apple. The app does not keep the sound. The app does not ask for your contacts.
 
 ## 6. What widgets show
 

@@ -20,6 +20,7 @@ Follows V1.5.20. This version was called V1.5.21 while it was made.
 - **Limits along the road:** The app asks the server again sooner when it is busy, asks earlier for the road ahead and remembers the roads it already has. A road in the other direction next to yours no longer counts. If there is no limit, the app says why; tap the sign for more (#143)
 - **Dutch speed limits in the app:** The limits of almost all roads in the Netherlands, from Rijkswaterstaat, are now in the app. They work without internet, and your location then does not go to the server for speed limits. Elsewhere, or where the app is not sure, it still asks that server (#143)
 - **Smoother map:** The map and the car follow the real driving direction, move evenly from one GPS measurement to the next and stay still when you stand still (#144)
+- **Location only for navigation:** One lock now guards everything that uses your location. As long as navigation is off, the app does not ask for it and does not use it, and a website in the app, such as Autodoc, cannot ask for it either. The privacy policy and the terms say so, and also that the app looks on every page whether you are driving once navigation is on (#145)
 - **Version at the bottom:** Every page shows the version under the brand. Tap it for the changelog
 - **New look:** The destination, the buttons on the map and the route are clearer, and there is a satellite map
 - **Say a destination:** Tap the microphone and say where you want to go. After a short silence the app searches by itself

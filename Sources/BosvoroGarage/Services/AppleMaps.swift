@@ -13,6 +13,7 @@ import NaturalLanguage
 /// MapKit-objecten blijven binnen één functie; alleen gewone waarden gaan eruit.
 enum AppleMaps {
     static let provider = MapProvider(search: { try await search($0, in: $1) }, route: { try await route(to: $0) }, mayUseLocation: { try await mayUseLocation() }, open: { open($0) })
+        .locked { LocationGate.isOpen() }
 
     private static func search(_ words: String, in area: MapArea?) async throws -> [RoutePlace] {
         let request = MKLocalSearch.Request()

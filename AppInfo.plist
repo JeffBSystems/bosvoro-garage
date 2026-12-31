@@ -21,7 +21,7 @@
 <key>NSSupportsLiveActivities</key><true/>
 <key>UIBackgroundModes</key><array><string>bluetooth-central</string><string>location</string><string>audio</string></array>
 <key>NSLocationWhenInUseUsageDescription</key>
-<string>Bosvoro Garage uses your location to show the map, guide you along a route, show your speed and the speed limit, and to record your drives on this iPhone.</string>
+<string>Only after you turn on navigation, Bosvoro Garage uses your location to show the map, guide you along a route, show your speed and the speed limit, and to record your drives on this iPhone.</string>
 <key>NSMicrophoneUsageDescription</key>
 <string>Bosvoro Garage uses the microphone when you tap it to say a destination. The app does not keep the sound.</string>
 <key>NSSpeechRecognitionUsageDescription</key>

@@ -1,6 +1,6 @@
 # Navigation terms
 
-Version of December 30, 2026. The app shows the same text on the **Navigation** page and under **Settings > Navigation**, in your own language.
+Version of December 31, 2026. The app shows the same text on the **Navigation** page and under **Settings > Navigation**, in your own language.
 
 > **Never operate the app while driving.** The road, the signs and the traffic rules always come before the app.
 
@@ -34,7 +34,7 @@ Drives are recorded by themselves until you turn that off. The app keeps times, 
 
 ## 8. Location and internet
 
-Navigation needs the internet and your location. Apple receives the part of the map you look at, what you search for, your location and your destination. For speed limits, a server of Private.coffee with OpenStreetMap data receives your location, rounded to about a hundred meters, while you drive with the app open and the app has no limit for that place itself. For the Netherlands most limits are in the app. These services have their own terms and can change or stop. Using the internet can cost you money, also abroad. The privacy policy says more.
+Navigation needs the internet and your location. As long as navigation is off, the app does not use your location. After you turn it on, it also looks on other pages of the app whether you are driving, unless you turn off Record drives by itself. Apple receives the part of the map you look at, what you search for, your location and your destination. For speed limits, a server of Private.coffee with OpenStreetMap data receives your location, rounded to about a hundred meters, while you drive with the app open and the app has no limit for that place itself. For the Netherlands most limits are in the app. These services have their own terms and can change or stop. Using the internet can cost you money, also abroad. The privacy policy says more.
 
 ## 9. Fines, accidents and damage
 
@@ -46,7 +46,7 @@ You use navigation at your own risk. As far as the law allows, JeffB Systems, Bo
 
 ## 11. Turning navigation off and changes
 
-You can turn navigation off at any time under Settings > Navigation. Your places and drives stay until you delete them. If you turn it on again, you accept these terms again. If they change in a way that matters, navigation goes off until you accept them again. The law, courts and language in the terms of use also count here.
+You can turn navigation off at any time under Settings > Navigation. The app then stops using your location right away. Your places and drives stay until you delete them. If you turn it on again, you accept these terms again. If they change in a way that matters, navigation goes off until you accept them again. The law, courts and language in the terms of use also count here.
 
 ## What you confirm
 

@@ -1,6 +1,6 @@
 # Terms of use
 
-Version of December 30, 2026. The app shows the same text and asks you to accept it when you open it for the first time. You can read it again under **Settings > Terms of use**.
+Version of December 31, 2026. The app shows the same text and asks you to accept it when you open it for the first time. You can read it again under **Settings > Terms of use**.
 
 ## 1. About these terms
 
@@ -24,7 +24,7 @@ The OBD2 scanner has its own terms, which you accept before you can use it. They
 
 ## 6. Navigation and driving
 
-Navigation has its own terms, which you accept before you can use it. They come on top of these terms. Navigation is only an aid. You drive the car, and you alone are responsible for how, where and how fast you drive and for following the law. Traffic rules, road signs, instructions of the police and what you see on the road always come before the app. A route, travel time, distance, your speed, a speed limit and a spoken message can be wrong, old, late or missing. No warning does not mean that you drive at a legal speed; read your speed from the dashboard. Choose your destination before you leave, never operate the app while driving, and follow the rules for phones in the country where you are. The highest speed and other records are only information, never a reason to drive fast. The routes do not take the size or weight of your vehicle or a trailer into account. You pay your own fines, and you answer yourself for breaking the rules and for an accident or damage that you cause. Directions can be wrong or no longer allowed, for example at road works: follow the road, not the app. YOUR USE OF THIS REAL TIME ROUTE GUIDANCE APPLICATION IS AT YOUR SOLE RISK. LOCATION DATA MAY NOT BE ACCURATE.
+Navigation has its own terms, which you accept before you can use it. They come on top of these terms. The app only uses your location after you turn on navigation, and stops when you turn it off. Navigation is only an aid. You drive the car, and you alone are responsible for how, where and how fast you drive and for following the law. Traffic rules, road signs, instructions of the police and what you see on the road always come before the app. A route, travel time, distance, your speed, a speed limit and a spoken message can be wrong, old, late or missing. No warning does not mean that you drive at a legal speed; read your speed from the dashboard. Choose your destination before you leave, never operate the app while driving, and follow the rules for phones in the country where you are. The highest speed and other records are only information, never a reason to drive fast. The routes do not take the size or weight of your vehicle or a trailer into account. You pay your own fines, and you answer yourself for breaking the rules and for an accident or damage that you cause. Directions can be wrong or no longer allowed, for example at road works: follow the road, not the app. YOUR USE OF THIS REAL TIME ROUTE GUIDANCE APPLICATION IS AT YOUR SOLE RISK. LOCATION DATA MAY NOT BE ACCURATE.
 
 ## 7. Your data
 

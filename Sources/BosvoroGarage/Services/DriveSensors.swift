@@ -23,10 +23,13 @@ final class DriveSensors {
     var services: DriveServices {
         DriveServices(listen: { try await Self.listen($0) }, holdBackground: { self.hold($0) }, say: { self.say($0) }, hush: { self.voice.stopSpeaking(at: .immediate) },
                       roads: { try await SpeedLimitService().roads(around: $0, kmh: $1) }, words: SpeechInput.source, known: { SpeedLimitMap.netherlands?.area(around: $0) })
+            .locked { LocationGate.isOpen() }
     }
 
     nonisolated private static func listen(_ onFix: @escaping @MainActor @Sendable (DriveFix) -> Void) async throws {
         for try await update in CLLocationUpdate.liveUpdates(.automotiveNavigation) {
+            // Nog een keer bij elke meting: uit is meteen uit.
+            try LocationGate.check { LocationGate.isOpen() }
             guard let place = update.location else { continue }
             let isSpeedSure = place.speed >= 0 && place.speedAccuracy >= 0 && place.speedAccuracy <= 3, isCourseSure = place.course >= 0 && place.courseAccuracy >= 0 && place.courseAccuracy <= 30
             await onFix(DriveFix(date: place.timestamp, latitude: place.coordinate.latitude, longitude: place.coordinate.longitude, accuracy: place.horizontalAccuracy,
