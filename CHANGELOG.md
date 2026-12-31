@@ -18,6 +18,7 @@ Follows V1.5.20. This version was called V1.5.21 while it was made.
 - **Icon always there:** The icon you choose is on the map right away, with or without the scanner or a route. The station wagon has a new drawing that is easier to see (#141)
 - **OBD2 per vehicle:** Results, live data, logs, connections and tests on the page of a vehicle are only from that vehicle. Workshop shows all vehicles, with the name of each. If the car gives its own identification number, that decides, and the app never guesses (#142)
 - **Limits along the road:** The app asks the server again sooner when it is busy, asks earlier for the road ahead and remembers the roads it already has. A road in the other direction next to yours no longer counts. If there is no limit, the app says why; tap the sign for more (#143)
+- **Dutch speed limits in the app:** The limits of almost all roads in the Netherlands, from Rijkswaterstaat, are now in the app. They work without internet, and your location then does not go to the server for speed limits. Elsewhere, or where the app is not sure, it still asks that server (#143)
 - **Smoother map:** The map and the car follow the real driving direction, move evenly from one GPS measurement to the next and stay still when you stand still (#144)
 - **Version at the bottom:** Every page shows the version under the brand. Tap it for the changelog
 - **New look:** The destination, the buttons on the map and the route are clearer, and there is a satellite map

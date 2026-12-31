@@ -43,7 +43,7 @@ struct SpeedPanel: View {
             if showsLimits, driving.limit == nil, let gap = driving.limitGap, gap != .waiting {
                 Text(gap.text).font(.caption).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 10).padding(.vertical, 6).glassEffect(.regular, in: RoundedRectangle(cornerRadius: 12)).frame(maxWidth: 230, alignment: .leading)
             }
-            if showsLimits { Link(destination: URL(string: "https://www.openstreetmap.org/copyright")!) { Text(verbatim: "© OpenStreetMap contributors") }.font(.system(.caption2)).foregroundStyle(.secondary) }
+            if showsLimits { Link(destination: URL(string: "https://www.openstreetmap.org/copyright")!) { Text(verbatim: "Rijkswaterstaat, © OpenStreetMap contributors") }.font(.system(.caption2)).foregroundStyle(.secondary) }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sheet(isPresented: $showsCheck) { SpeedLimitCheckView(driving: driving) }
@@ -103,8 +103,12 @@ struct SpeedLimitCheckView: View {
                 }
                 Section {
                     LabeledContent(tr("Limit shown"), value: "\(check.percent(check.shown))%")
+                    LabeledContent(tr("From the app itself"), value: "\(check.percent(check.inApp))%")
                     ForEach(check.reasons, id: \.gap) { reason in LabeledContent(reason.gap.text, value: "\(reason.percent)%") }
                 } header: { Text(tr("This drive")) } footer: { Text(tr("The app only shows a limit if it is sure about the road and the limit. The signs always count.")) }
+                if let date = SpeedLimitMap.netherlands.flatMap({ Calendar(identifier: .gregorian).date(from: $0.date) }) {
+                    Section { LabeledContent { Text(date.formatted(date: .long, time: .omitted)) } label: { Text(verbatim: "Rijkswaterstaat") } } header: { Text(tr("In the app")) } footer: { Text(tr("Speed limits of the Netherlands on this date. They work without internet and are renewed with a new version of the app.")) }
+                }
                 Section(tr("Map data")) {
                     LabeledContent(tr("Questions to the server"), value: "\(check.asked)")
                     LabeledContent(tr("Answers"), value: "\(check.answered)")

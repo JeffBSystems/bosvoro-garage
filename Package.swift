@@ -34,7 +34,7 @@ let package = hostTests
                 path: "Sources/BosvoroGarage",
                 exclude: ["App", "Components", "DesignSystem", "Features"],
                 sources: ["Models", "Database", "Repositories", "Domain", "Network", "Services/BluetoothAdapter.swift"],
-                resources: [.copy("Resources/InspectionTemplates"), .copy("Resources/ExamplePhotos"), .copy("Resources/Brand"), .copy("Resources/Languages"), .copy("Resources/License")],
+                resources: [.copy("Resources/InspectionTemplates"), .copy("Resources/ExamplePhotos"), .copy("Resources/Brand"), .copy("Resources/Languages"), .copy("Resources/License"), .copy("Resources/SpeedLimits")],
                 swiftSettings: settings,
                 plugins: ["CreditCheck"]
             ),
@@ -60,7 +60,7 @@ let package = hostTests
             .target(
                 name: "BosvoroGarage",
                 dependencies: ["CGarageSupport", "GarageLive"],
-                resources: [.copy("Resources/InspectionTemplates"), .copy("Resources/ExamplePhotos"), .copy("Resources/Brand"), .copy("Resources/Languages"), .copy("Resources/License")],
+                resources: [.copy("Resources/InspectionTemplates"), .copy("Resources/ExamplePhotos"), .copy("Resources/Brand"), .copy("Resources/Languages"), .copy("Resources/License"), .copy("Resources/SpeedLimits")],
                 swiftSettings: settings,
                 linkerSettings: [.linkedLibrary("sqlite3")],
                 plugins: ["CreditCheck"]

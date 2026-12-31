@@ -13,7 +13,7 @@ struct SpeedLimit: Hashable, Sendable {
     var kmh: Double { Double(value) * (isMiles ? UnitSystem.kilometersPerMile : 1) }
 }
 
-/// Een weg uit OpenStreetMap met de limieten die erbij horen.
+/// Een weg met de limieten die erbij horen, geschreven zoals in OpenStreetMap.
 struct RoadLimits: Sendable {
     let points: [RoutePoint], tags: [String: String]
 
@@ -110,7 +110,8 @@ enum SpeedLimitGap: String, CaseIterable, Sendable {
 
 /// Telt tijdens een rit hoe vaak er een limiet stond en waarom niet. Alleen aantallen: geen plek, geen weg en geen tijdstip.
 struct SpeedLimitCheck: Equatable, Sendable {
-    var shown = 0, gaps: [SpeedLimitGap: Int] = [:]
+    /// `inApp`: hoe vaak de limiet uit de app zelf kwam, zonder server.
+    var shown = 0, inApp = 0, gaps: [SpeedLimitGap: Int] = [:]
     var asked = 0, answered = 0, failed = 0, lastProblem = ""
     /// Zoveel wegen stonden er in het laatste antwoord, en bij zoveel daarvan een limiet.
     var roads = 0, limits = 0
@@ -122,11 +123,11 @@ struct SpeedLimitCheck: Equatable, Sendable {
     }
     func percent(_ count: Int) -> Int { measured > 0 ? Int((Double(count) / Double(measured) * 100).rounded()) : 0 }
 
-    mutating func add(_ limit: SpeedLimit?, _ gap: SpeedLimitGap?) { if limit != nil { shown += 1 } else if let gap { gaps[gap, default: 0] += 1 } }
+    mutating func add(_ limit: SpeedLimit?, _ gap: SpeedLimitGap?, isInApp: Bool = false) { if limit != nil { shown += 1; if isInApp { inApp += 1 } } else if let gap { gaps[gap, default: 0] += 1 } }
 
     /// Om te delen bij een probleem.
     func report(appVersion: String) -> String {
-        (["\(Brand.name) \(appVersion) – speed limit check", "\(Brand.product). \(Brand.credit)", "", "GPS measurements while driving: \(measured)", "Limit shown: \(shown) (\(percent(shown))%)"]
+        (["\(Brand.name) \(appVersion) – speed limit check", "\(Brand.product). \(Brand.credit)", "", "GPS measurements while driving: \(measured)", "Limit shown: \(shown) (\(percent(shown))%), from the app itself: \(inApp) (\(percent(inApp))%)"]
             + reasons.map { "No limit, \($0.gap.rawValue): \(gaps[$0.gap] ?? 0) (\($0.percent)%)" }
             + ["Questions to the server: \(asked), answers: \(answered), failed: \(failed)\(lastProblem.isEmpty ? "" : ", last: \(lastProblem)")", "Roads in the last answer: \(roads), with a limit: \(limits)", "", "No location, road, time or license plate."]).joined(separator: "\n")
     }

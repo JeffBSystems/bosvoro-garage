@@ -66,7 +66,7 @@ The checks that only the owner can do, in the order that takes the least time. N
 | 3.14 | Turn off the location for the app in the iOS Settings and on again: the speed comes back, or the app says what is wrong with a button to try again | #137 | |
 | 3.15 | Park with directions on and do not tap Stop: the location arrow is gone after about half an hour | #138 | |
 | 3.16 | The car on the map points the way you drive, also in a bend and when you turn the map. At a traffic light it does not spin | | |
-| 3.17 | Speed limits on for at least 20 minutes: in a town, outside it and on a motorway. Compare the limits with the signs. After the drive tap the sign and share the report. Note: how much was shown, the reasons and the failed questions | #143 | |
+| 3.17 | Speed limits on for at least 20 minutes: in a town, outside it and on a motorway. Compare the limits with the signs. Also drive ten minutes in the Netherlands with mobile data off: the limits stay. After the drive tap the sign and share the report. Note: how much was shown, the reasons and the failed questions | #143 | |
 | 3.18 | Directions through corners, a roundabout and a traffic light: the map turns with the car without a clear delay, does not jump and stays still at the light. Drag the map: it stays there until you tap the arrow | #144 | |
 
 ## 4. Adapter, parked (45 minutes)

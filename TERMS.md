@@ -32,7 +32,7 @@ Your data is only on your iPhone, in the backups you make and where you share it
 
 ## 8. Services of others
 
-AutoScout24, the RDW, the European Central Bank, currency-api, jsDelivr, Autodoc, GitHub, Apple and other services have their own terms. They and the car brands in the app have nothing to do with making it, and their names belong to their owners. The maker of this app does not run these services and is not responsible for them, or for what you buy there. Text and photos from a listing belong to whoever made them, so keep them for your own use. The speed limits come from OpenStreetMap and its contributors, through a server of Private.coffee, and the same goes for them.
+AutoScout24, the RDW, the European Central Bank, currency-api, jsDelivr, Autodoc, GitHub, Apple and other services have their own terms. They and the car brands in the app have nothing to do with making it, and their names belong to their owners. The maker of this app does not run these services and is not responsible for them, or for what you buy there. Text and photos from a listing belong to whoever made them, so keep them for your own use. The speed limits come from Rijkswaterstaat for the Netherlands, and else from OpenStreetMap and its contributors, through a server of Private.coffee, and the same goes for them.
 
 ## 9. No warranty
 

@@ -22,7 +22,7 @@ final class DriveSensors {
 
     var services: DriveServices {
         DriveServices(listen: { try await Self.listen($0) }, holdBackground: { self.hold($0) }, say: { self.say($0) }, hush: { self.voice.stopSpeaking(at: .immediate) },
-                      roads: { try await SpeedLimitService().roads(around: $0, kmh: $1) }, words: SpeechInput.source)
+                      roads: { try await SpeedLimitService().roads(around: $0, kmh: $1) }, words: SpeechInput.source, known: { SpeedLimitMap.netherlands?.area(around: $0) })
     }
 
     nonisolated private static func listen(_ onFix: @escaping @MainActor @Sendable (DriveFix) -> Void) async throws {

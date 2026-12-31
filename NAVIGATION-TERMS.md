@@ -22,7 +22,7 @@ Routes and traffic come from Apple Maps. A route, turn, arrival time or distance
 
 ## 5. Your speed and the speed limit
 
-Your speed comes from GPS and can be late or wrong. Speed limits come from OpenStreetMap, which volunteers make, and can be old, wrong or missing, also at road works, at certain times or for certain vehicles. A speed that is not red, or no warning, does not mean that you drive at a legal speed. Read your speed from the dashboard and the limit from the signs. The app does not warn about speed cameras. Records are only information, never a reason to drive fast.
+Your speed comes from GPS and can be late or wrong. Speed limits come from Rijkswaterstaat for the Netherlands, as they were on the date of the file in the app, and else from OpenStreetMap, which volunteers make. They can be old, wrong or missing, also at road works, at certain times or for certain vehicles. A speed that is not red, or no warning, does not mean that you drive at a legal speed. Read your speed from the dashboard and the limit from the signs. The app does not warn about speed cameras. Records are only information, never a reason to drive fast.
 
 ## 6. Voice, background and battery
 
@@ -34,7 +34,7 @@ Drives are recorded by themselves until you turn that off. The app keeps times, 
 
 ## 8. Location and internet
 
-Navigation needs the internet and your location. Apple receives the part of the map you look at, what you search for, your location and your destination. For speed limits, a server of Private.coffee with OpenStreetMap data receives your location, rounded to about a hundred meters, while you drive with the app open. These services have their own terms and can change or stop. Using the internet can cost you money, also abroad. The privacy policy says more.
+Navigation needs the internet and your location. Apple receives the part of the map you look at, what you search for, your location and your destination. For speed limits, a server of Private.coffee with OpenStreetMap data receives your location, rounded to about a hundred meters, while you drive with the app open and the app has no limit for that place itself. For the Netherlands most limits are in the app. These services have their own terms and can change or stop. Using the internet can cost you money, also abroad. The privacy policy says more.
 
 ## 9. Fines, accidents and damage
 

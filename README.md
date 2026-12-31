@@ -180,7 +180,7 @@ Setup, safety and limits: [OBD2 with Bluetooth](Documentation/OBD2-Bluetooth.md)
 ## Your data and privacy
 
 - **No account, server, ads or analytics.** The adapter talks directly to your iPhone
-- **Internet only for something you do:** opening an AutoScout24 link, looking up a Dutch plate at the RDW (only the plate is sent), looking up an exchange rate when you change your currency (your amounts and currencies are not sent) opening Autodoc, GitHub or the website, and navigation after you turn it on (Apple Maps then receives what you look at and search for, your location and your destination, and a server with OpenStreetMap data your rounded location for speed limits). Autodoc has its own privacy policy and cookies
+- **Internet only for something you do:** opening an AutoScout24 link, looking up a Dutch plate at the RDW (only the plate is sent), looking up an exchange rate when you change your currency (your amounts and currencies are not sent) opening Autodoc, GitHub or the website, and navigation after you turn it on (Apple Maps then receives what you look at and search for, your location and your destination, and a server with OpenStreetMap data your rounded location for speed limits that are not in the app; most limits of the Netherlands are). Autodoc has its own privacy policy and cookies
 - **Backups:** one ZIP with everything, including photos, under **Settings > Backup, restore, import and export**. Before a restore, the app checks the file and makes a safety backup
 - **Not encrypted:** backups and PDFs can be read by anyone who has the file. On the iPhone, the data relies on the file protection of iOS
 - **App lock:** optional, with Face ID. Your data also stays covered in the app switcher

@@ -14,3 +14,4 @@
 *.sh text eol=lf
 /Scripts/*.txt text eol=lf
 /Scripts/*.sha256 text eol=lf
+/Sources/BosvoroGarage/Resources/SpeedLimits/** -text -diff
