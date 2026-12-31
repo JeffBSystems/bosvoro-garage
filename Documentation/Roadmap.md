@@ -39,6 +39,7 @@ Working title: Advanced Diagnostics & Vehicle Intelligence. **Designed, not buil
 - **High priority:** live data graphs, comparing sessions, a viewer for freeze frames, voltage history, own live dashboards, a health overview, a fault code library, and more about fuel consumption
 - **Medium priority:** export of measurements, maintenance schedules, tire history, timing belt or chain, a document center, total cost of ownership, and the remaining range
 - **Low priority:** trip costs, and comparing cars to buy
+- **Speed limits per country:** a file per country that you download before a trip, so that the limits also work abroad without internet. **Germany, Belgium and Poland** first. The Netherlands is already in the app since V1.5.30. This comes after a test drive with the Dutch limits
 
 Graphs and comparing come first: their calculations are ready and tested, but there is no screen yet. Nothing sends new kinds of commands to the car.
 
