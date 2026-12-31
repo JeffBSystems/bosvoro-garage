@@ -131,7 +131,7 @@ extension OBDParameter {
     private static let scales: [UInt8: ClosedRange<Double>] = [0x0C: 0...7000, 0x0D: 0...220, 0x05: 0...130, 0x5C: 0...150, 0x42: 8...16]
 
     func level(_ number: Double) -> Double? {
-        guard let scale = Self.scales[id] ?? (unit == "%" && ![6, 7, 8, 9].contains(id) ? 0...100 : nil) else { return nil }
+        guard let scale = Self.scales[id] ?? (unit == "%" && ![6, 7, 8, 9, 0x2D, 0x43, 0x61, 0x62].contains(id) ? 0...100 : nil) else { return nil }
         return min(max((number - scale.lowerBound) / (scale.upperBound - scale.lowerBound), 0), 1)
     }
 }

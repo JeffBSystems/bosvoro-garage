@@ -135,7 +135,7 @@ enum AppTexts {
         Listing.fields.forEach { add($0.label) }
         OBDCodeText.known.values.forEach { add($0) }
         RDWVehicle.english.values.forEach { add($0) }
-        OBDParameter.all.forEach { add($0.name) }; OBDPart.allCases.forEach { add($0.rawValue) }
+        OBDParameter.all.forEach { add($0.name) }; OBDCategory.allCases.forEach { add($0.rawValue) }; OBDDashboard.allCases.forEach { add($0.rawValue) }; OBDMonitorTest.Outcome.allCases.forEach { add($0.rawValue) }; OBDCalculated.Kind.allCases.forEach { add($0.rawValue); add($0.source) }; OBDPart.allCases.forEach { add($0.rawValue) }
         OBDHealth.Level.allCases.forEach { add($0.rawValue) }; OBDAvailability.State.allCases.forEach { add($0.rawValue) }; OBDConnectionRecord.Result.allCases.forEach { add($0.rawValue) }; OBDLiveSession.End.allCases.forEach { add($0.rawValue) }
         OBDPollingMode.allCases.forEach { add($0.rawValue) }; OBDValueState.allCases.forEach { add($0.rawValue) }; [OBDBatching.State.untried, .checking, .works, .off, .unavailable].forEach { add($0.rawValue) }
         OBDTestRun.Step.allCases.forEach { add($0.rawValue) }; OBDTestRun.Outcome.allCases.forEach { add($0.rawValue) }; OBDTestRun.notes.forEach { add($0) }

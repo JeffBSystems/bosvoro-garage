@@ -174,6 +174,13 @@ final class OBDSimulator: OBDTransport {
         case "020400": return "7E804420400" + "99"
         // Verzonnen nummer; de letters I, O en Q komen in echte nummers nooit voor.
         case "0902": return "7E8101449020153584D\r7E82130303030303030\r7E82230303030303031"
+        // De eigen namen van de regelapparaten, met nullen aangevuld.
+        case "090A": return (Self.frames("7E8", "490A01" + "45434D00" + "2D" + "456E67696E65436F6E74726F6C0000") + Self.frames("7E9", "490A01" + "54434D00" + "2D" + "5472616E736D697373696F6E000000")).joined(separator: "\r")
+        // Zelftests: sensor 1 goed, de katalysator nog niet gedaan. Alleen de motorcomputer heeft ze.
+        case "0600": return "7E8064600" + "80000001"
+        case "0620": return "7E8064620" + "80000000"
+        case "0601": return Self.frames("7E8", "4601" + "010B" + "01C2" + "0000" + "0320" + "01" + "0510" + "0030" + "0000" + "0064").joined(separator: "\r")
+        case "0621": return Self.frames("7E8", "4621" + "8020" + "0000" + "0000" + "0000").joined(separator: "\r")
         case "04":
             guard !isEngineRunning else { return "7E8037F0422\r7E9037F0422" }
             hasCodes = false
@@ -186,8 +193,8 @@ final class OBDSimulator: OBDTransport {
 private extension OBDDemoDrive {
     /// Dezelfde vorm als een echte auto: elke waarde omgerekend naar de bytes van de norm.
     func reply(to command: String) -> String? {
-        // De lijsten van 41 tot en met C0: 42, 5C, 65 en A4.
-        if let list = ["0140": "40000011", "0160": "08000001", "0180": "00000001", "01A0": "10000000"][command] { return "7E80641" + command.dropFirst(2) + list }
+        // De lijsten van 21 tot en met C0: 21, 2F, 31, 33, 42, 5C, 5E, 61, 62, 63, 65 en A4.
+        if let list = ["0120": "8002A001", "0140": "40000015", "0160": "E8000001", "0180": "00000001", "01A0": "10000000"][command] { return "7E80641" + command.dropFirst(2) + list }
         guard command.count == 4, command.hasPrefix("01"), let id = UInt8(command.dropFirst(2), radix: 16), let value = values(at: Date())[id] else { return nil }
         func one(_ number: Double) -> String { String(format: "%02X", UInt8(max(0, min(255, number.rounded())))) }
         func two(_ number: Double) -> String { String(format: "%04X", UInt16(max(0, min(65535, number.rounded())))) }
@@ -196,6 +203,9 @@ private extension OBDDemoDrive {
         case 0x1F, 0x31: two(value)
         case 0x42: two(value * 1000)
         case 0x05, 0x0F, 0x5C: one(value + 40)
+        case 0x61, 0x62: one(value + 125)
+        case 0x63: two(value)
+        case 0x5E: two(value * 20)
         case 0x04, 0x11, 0x2F: one(value * 2.55)
         case 0x06: one(value * 1.28 + 128)
         case 0x0E: one((value + 64) * 2)

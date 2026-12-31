@@ -47,9 +47,34 @@ Since V1.5.15 the app knows two standard values of service 01. Both only read, a
 - The raw answers are in the test report as **Raw answer of …**, including the gear ratio in the last two bytes of `A4`
 - The decoding comes from public descriptions of SAE J1979 and measurements by others, not from the official standard. It has not been checked with a real car by this project
 
+### What is not there
+
+- The two values above are all that public, checked sources describe for the transmission. The requested gear, temperature of the transmission oil, speeds of the input and output shaft, slip of the clutch or torque converter and most fault codes of the transmission are commands of the maker. The app does not send those, and does not estimate a gear from speed and engine speed
+- Without `65` and `A4` the live data page and the test report say that the car gives no gear or selector position. A car with a manual gearbox normally does not give them either
+- **The address of a module does not say what it is.** `7E9` is often called the transmission, but that is a habit and not a rule. Only the name that a module gives itself (service 09, `0A`) counts. Without a name the report says that its task is not known
+
+## Values, groups and calculations
+
+Since V1.5.30 the app knows more values of service 01. The formulas come from public tables of SAE J1979 and open-source code, not from the official standard, and none has been checked with a real car yet.
+
+| Group | New values |
+| --- | --- |
+| Engine | `43` absolute load, `45` relative throttle, `47` throttle B, `4C` commanded throttle, `4A` second pedal sensor, `5A` relative pedal, `61` requested torque, `62` actual torque, `63` reference torque |
+| Fuel | `22` and `59` rail pressure, `24`, `25`, `34` and `35` measured lambda, `52` ethanol, `5D` injection timing |
+| Hybrid | `5B` hybrid battery remaining |
+| Emissions | `2D` EGR error, `2E` purge, `32` evaporative pressure, `3D` and `3E` catalyst temperatures, `4D` and `4E` time with the warning lamp and since clearing |
+
+- **Not decoded.** For `64`, `66` to `79`, `84`, `8E`, `9A`, `9D`, `A2` and a few others no reliable description of the layout was found. *Available values* asks them once if the car lists them, and only puts the raw bytes in the test report. The app never shows them as a value
+- **Not supported is not zero.** A value that the car does not list cannot be chosen, and a value without an answer shows *No value* or *Not live*, never 0
+- **Calculated** (`OBDCalculated`): boost = intake pressure − barometric pressure; torque = actual torque in percent × reference torque; power = torque × engine speed; consumption = fuel rate ÷ speed, from 5 km/h. They need live values that are not doubtful, and stand under *Calculated, not measured by the car*
+- **Average consumption** (`OBDTripFuel`) counts fuel and distance only while the car gives both. A gap is never filled in. It shows after 500 m
+- **No remaining range:** the app does not know the size of the tank, so any number would be a guess
+- **Graphs** (`OBDTrack`) hold at most 240 points per value, whatever the length of the session, and are not kept afterwards
+- **The car's own tests** (`OBDMonitorTests`, service 06): the app asks for the list and then once for each part, only on CAN. It compares the value with the limits that the car sends along. A result of all zeros means that the test has not run yet. A scale that the app does not know is shown without a unit
+
 ## What it does and does not do
 
-- Reads the emission-related data of standard OBD2 (SAE J1979): services 01, 02, 03, 07, 09 and 0A. Clears with service 04
+- Reads the emission-related data of standard OBD2 (SAE J1979): services 01, 02, 03, 06, 07, 09 and 0A. Clears with service 04
 - ABS, airbag and comfort systems use commands of the manufacturer and are not read
 - `OBDCommand.isAllowed` is the only gate to the adapter: the Bluetooth code only accepts an `OBDRequest`, which cannot be made for anything else. Programming, coding and actuator tests are impossible
 - Only freeze frame 0 is read, of every module that has one. A module with a fault code that does not answer is named as "no answer" and the scan is incomplete; only an empty freeze frame or a refusal counts as "has none"
@@ -127,6 +152,16 @@ These are aims, not promises: the car and the adapter decide what is reached. If
 | Balanced, the car does not accept combined questions | 11.4 | 11.3 | 3.7 | 0.5 |
 | Balanced | 7.0 | 22.8 | 6.9 | 1.0 |
 | Performance | 10.0 | 30.8 | 9.9 | 1.4 |
+
+**V1.5.30 next to the code before the new values, simulated.** Same machine, 88 ms per answer, *Performance*, 20 seconds each:
+
+| | Before | V1.5.30 |
+| --- | --- | --- |
+| Two values: questions, values and engine speed per second | 9.9 / 20.1 / 9.9 | 10.0 / 20.1 / 9.9 |
+| Eight values: questions, values and engine speed per second | 10.0 / 34.1 / 9.7 | 10.0 / 34.1 / 9.7 |
+| Time without an answer, fallbacks | 0 / 0 | 0 / 0 |
+
+**Long sessions, simulated.** `SoakTests` asks as many questions as 30, 60 and 120 minutes with the real adapter (9.4 per second), without waiting. After 67,856 questions and 407,282 measurements there was no lost connection, timeout or value outside what the simulated car gives. Memory went from 53.9 MB at 30 minutes to 55.5 MB at 120 minutes. This says something about the app, not about Bluetooth, iOS or a car.
 
 The 86 ms is the average of the first real car, but the rest is simulated on Linux: every answer takes the same time there, also a combined one. A real adapter can need longer for a combined answer, and a real car can refuse it. What a real car reached is under [Second test](#second-test-v1516).
 

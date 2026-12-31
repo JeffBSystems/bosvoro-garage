@@ -196,6 +196,25 @@ import XCTest
         XCTAssertNil(center.erase(before: nil)); XCTAssertEqual(center.book.content, DriveBook.Content())
     }
 
+    /// Navigatie met tien posities per seconde naast live data: de scanner verliest niets en de rit klopt.
+    func testNavigationAndLiveDataTogether() async throws {
+        let fakes = Fakes(), (center, _) = try center(fakes), car = OBDSimulator(), obd = OBDController()
+        car.delay = .milliseconds(20)
+        obd.pollingMode = { .performance }
+        await obd.connect(car, vehicle: nil)
+        await obd.startLive([0x0C, 0x0D, 0x05, 0x04], tiles: [], widget: [])
+        try await Task.sleep(for: .seconds(1))
+        let before = try XCTUnwrap(obd.liveSession), start = ContinuousClock.now
+        center.show(true)
+        for step in 0..<300 { feed(center, fakes, fix(Double(step) / 10, meters: Double(step) * 2, kmh: 72)); try await Task.sleep(for: .milliseconds(10)) }
+        let after = try XCTUnwrap(obd.liveSession), seconds = (ContinuousClock.now - start) / .seconds(1), rpm = after.values.first { $0.parameter == 0x0C }!.samples - before.values.first { $0.parameter == 0x0C }!.samples
+        XCTAssertGreaterThan(Double(rpm) / seconds, 5); XCTAssertEqual(after.speed?.timeouts, 0); XCTAssertEqual(after.losses, []); XCTAssertTrue(obd.isLive)
+        XCTAssertTrue(center.isDriving); XCTAssertEqual(center.meter.drive?.meters ?? 0, 598, accuracy: 20)
+        center.turnOff()
+        XCTAssertTrue(obd.isLive, "navigatie uitzetten raakt de scanner niet")
+        await obd.stopLive(); await obd.disconnect()
+    }
+
     func testADestinationIsSaid() async throws {
         let fakes = Fakes(), (center, _) = try center(fakes), (off, _) = try self.center(fakes, isOn: false)
         off.listen(in: nil); XCTAssertFalse(off.spoken.isListening, "niet zolang de navigatie uit staat")

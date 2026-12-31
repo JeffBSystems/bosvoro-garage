@@ -422,3 +422,9 @@
 1|Scripts/speed-limits.py|Made by JeffB Systems
 1|Sources/BosvoroGarage/Domain/LocationGate.swift|Made by JeffB Systems
 1|Tests/GarageCoreTests/LocationGateTests.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/OBDCategories.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Domain/OBDMonitorTests.swift|Made by JeffB Systems
+1|Tests/GarageCoreTests/ExtendedValuesTests.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Diagnostics/OBDLiveViews.swift|Made by JeffB Systems
+1|Sources/BosvoroGarage/Features/Diagnostics/OBDLiveViews.swift|BrandFooter()
+1|Tests/GarageCoreTests/SoakTests.swift|Made by JeffB Systems

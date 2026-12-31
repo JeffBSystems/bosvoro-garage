@@ -9,12 +9,12 @@ import Foundation
 
 /// Alles wat de app ooit naar de adapter stuurt. Er is bewust geen opdracht om te programmeren, te coderen of onderdelen aan te sturen.
 enum OBDCommand {
-    /// Uitlezen (01, 02, 03, 07, 09, 0A), wissen (04) en instellingen van de adapter zelf.
+    /// Uitlezen (01, 02, 03, 06, 07, 09, 0A), wissen (04) en instellingen van de adapter zelf.
     static func isAllowed(_ command: String) -> Bool {
         if adapterCommands.contains(command) || ["03", "04", "07", "0A"].contains(command) { return true }
         guard command.allSatisfy({ $0.isASCII && $0.isHexDigit && !$0.isLowercase }) else { return false }
         switch (command.prefix(2), command.count) {
-        case ("01", 4), ("09", 4), ("02", 6): return true
+        case ("01", 4), ("06", 4), ("09", 4), ("02", 6): return true
         // Hooguit zes verschillende, bekende live waarden in één leesvraag. De kilometerstand hoort daar niet bij: die is privé.
         case ("01", 6...14):
             guard let ids = OBDReply.hex(command.dropFirst(2)) else { return false }
@@ -260,6 +260,17 @@ enum OBDDecode {
         return stride(from: 0, to: pairs.count, by: 2).compactMap { pairs[$0] == 0 && pairs[$0 + 1] == 0 ? nil : code(pairs[$0], pairs[$0 + 1]) }
     }
 
+    /// Hoe een regelapparaat zichzelf noemt (09 0A), alleen op CAN: het aantal, vier tekens afkorting, een streepje en hooguit vijftien tekens naam, aangevuld met nullen.
+    /// Alles wat geen gewoon teken is, maakt het onleesbaar; er wordt niets geraden.
+    static func moduleName(_ bytes: [UInt8]) -> String? {
+        guard bytes.count == 21, bytes[0] == 1 else { return nil }
+        let text = bytes.dropFirst().filter { $0 != 0 }
+        guard text.allSatisfy({ (0x20...0x7E).contains($0) }) else { return nil }
+        let name = String(decoding: text, as: UTF8.self).trimmingCharacters(in: CharacterSet(charactersIn: " -"))
+        // Precies zeventien letters en cijfers achter elkaar lijkt op een chassisnummer; dat hoort hier niet en komt nooit in een verslag.
+        return name.isEmpty || name.range(of: "[A-HJ-NPR-Z0-9]{17}", options: .regularExpression) != nil ? nil : name
+    }
+
     static func vin(_ messages: [OBDMessage], _ proto: OBDProtocol) -> String? {
         var bytes: [UInt8] = []
         if proto.isCAN { bytes = Array(messages.first?.bytes.dropFirst() ?? []) } else {
@@ -341,8 +352,17 @@ struct OBDParameter: Identifiable, Sendable {
         .init(0x05, "Coolant temperature", "°C", 1) { temperature($0) },
         .init(0x5C, "Oil temperature", "°C", 1) { temperature($0) },
         .init(0x04, "Engine load", "%", 1) { percent($0) },
+        .init(0x43, "Absolute engine load", "%", 2) { word($0) * 100 / 255 },
+        .init(0x61, "Requested engine torque", "%", 1) { $0[0] - 125 },
+        .init(0x62, "Actual engine torque", "%", 1) { $0[0] - 125 },
+        .init(0x63, "Reference engine torque", "Nm", 2) { word($0) },
         .init(0x11, "Throttle position", "%", 1) { percent($0) },
+        .init(0x45, "Relative throttle position", "%", 1) { percent($0) },
+        .init(0x47, "Throttle position B", "%", 1) { percent($0) },
+        .init(0x4C, "Commanded throttle position", "%", 1) { percent($0) },
         .init(0x49, "Accelerator pedal", "%", 1) { percent($0) },
+        .init(0x4A, "Accelerator pedal, second sensor", "%", 1) { percent($0) },
+        .init(0x5A, "Relative accelerator pedal", "%", 1) { percent($0) },
         .init(0x06, "STFT", "%", 1, 1) { trim($0) },
         .init(0x07, "LTFT", "%", 1, 1) { trim($0) },
         .init(0x08, "STFT bank 2", "%", 1, 1) { trim($0) },
@@ -351,21 +371,39 @@ struct OBDParameter: Identifiable, Sendable {
         .init(0x33, "Barometric pressure", "kPa", 1) { $0[0] },
         .init(0x0A, "Fuel pressure", "kPa", 1) { $0[0] * 3 },
         .init(0x23, "Fuel rail pressure", "kPa", 2) { word($0) * 10 },
+        .init(0x22, "Fuel rail pressure relative to the intake", "kPa", 2) { word($0) * 0.079 },
+        .init(0x59, "Fuel rail pressure (absolute)", "kPa", 2) { word($0) * 10 },
         .init(0x0F, "Intake air temperature", "°C", 1) { temperature($0) },
         .init(0x46, "Outside temperature", "°C", 1) { temperature($0) },
         .init(0x10, "MAF", "g/s", 2, 2) { word($0) / 100 },
         .init(0x0E, "Timing advance", "°", 1, 1) { $0[0] / 2 - 64 },
         .init(0x44, "Commanded lambda", "λ", 2, 3) { word($0) * 2 / 65536 },
+        // De eerste twee bytes zijn lambda; de andere twee de spanning of stroom van de sensor. Een auto geeft het ene of het andere soort.
+        .init(0x24, "Measured lambda sensor 1 (voltage type)", "λ", 4, 3) { word($0) * 2 / 65536 },
+        .init(0x25, "Measured lambda sensor 2 (voltage type)", "λ", 4, 3) { word($0) * 2 / 65536 },
+        .init(0x34, "Measured lambda sensor 1 (current type)", "λ", 4, 3) { word($0) * 2 / 65536 },
+        .init(0x35, "Measured lambda sensor 2 (current type)", "λ", 4, 3) { word($0) * 2 / 65536 },
         .init(0x14, "Oxygen sensor bank 1 sensor 1", "V", 2, 3) { $0[0] / 200 },
         .init(0x15, "Oxygen sensor bank 1 sensor 2", "V", 2, 3) { $0[0] / 200 },
         .init(0x3C, "Catalyst temperature", "°C", 2, 1) { word($0) / 10 - 40 },
+        .init(0x3D, "Catalyst temperature bank 2", "°C", 2, 1) { word($0) / 10 - 40 },
+        .init(0x3E, "Catalyst temperature bank 1 sensor 2", "°C", 2, 1) { word($0) / 10 - 40 },
         .init(0x2C, "Commanded EGR", "%", 1) { percent($0) },
+        .init(0x2D, "EGR error", "%", 1, 1) { trim($0) },
+        .init(0x2E, "Commanded evaporative purge", "%", 1) { percent($0) },
+        // Met teken, in kwart pascal.
+        .init(0x32, "Evaporative system pressure", "Pa", 2, 1) { (word($0) >= 32768 ? word($0) - 65536 : word($0)) / 4 },
         .init(0x42, "Control module voltage", "V", 2, 2) { word($0) / 1000 },
         .init(0x2F, "Fuel level", "%", 1) { percent($0) },
         .init(0x5E, "Fuel rate", "L/h", 2, 2) { word($0) / 20 },
+        .init(0x5D, "Injection timing", "°", 2, 1) { word($0) / 128 - 210 },
+        .init(0x52, "Ethanol in the fuel", "%", 1) { percent($0) },
+        .init(0x5B, "Hybrid battery remaining", "%", 1) { percent($0) },
         .init(0x1F, "Time since engine start", "s", 2) { word($0) },
         .init(0x21, "Distance with warning lamp on", "km", 2) { word($0) },
         .init(0x31, "Distance since codes cleared", "km", 2) { word($0) },
+        .init(0x4D, "Time with warning lamp on", "min", 2) { word($0) },
+        .init(0x4E, "Time since codes cleared", "min", 2) { word($0) },
         .init(0x30, "Warm-ups since codes cleared", "", 1) { $0[0] },
         // 65: bit 1 is 0 in P of N, en 1 in een versnelling vooruit of achteruit. P en N zijn hiermee niet uit elkaar te houden, D en R ook niet.
         .init(0x65, "Transmission position", "", 2, support: 0x02, states: ["P / N", "D / R"]) { (Int($0[1]) & 0x02) == 0 ? 0 : 1 },

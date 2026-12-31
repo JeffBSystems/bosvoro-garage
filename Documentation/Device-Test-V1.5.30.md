@@ -91,6 +91,12 @@ Outside or with good ventilation when the engine runs. Safe mode stays on.
 | 4.13 | In the car with the impossible values: engine running, live data with fuel trims, timing, throttle position and intake pressure. The warning appears within about ten seconds and is in the report. In a car with normal values there is no warning | #139 | |
 | 4.14 | Give two cars their own icon under **Icon on the map**. Connect with the first car and open Navigation: its icon is there. Disconnect: the icon of the car chosen at **Without the scanner** is there. The same with the second car | #141 | |
 | 4.15 | Read codes and start live data in the first car, then in the second. The page of each car shows only its own results, reports, logs, connections and tests, also after closing the app. **Workshop** shows both with their names. Do not clear codes for this test | #142 | |
+| 4.16 | **Read the car**, then **Available values**, then share the test report. It says for each module what it calls itself, or that it gave no name, and what the car says about the transmission. Do this in each car | | |
+| 4.17 | Live data: try each dashboard. Only values of this car are in it. Search for a value, close the app and open it again: your choice is still there | | |
+| 4.18 | Tap a live value: the graph moves every second. Take the adapter out for 20 seconds: there is a gap in the line, not a straight line | | |
+| 4.19 | Choose intake and barometric pressure, torque and fuel rate if the car gives them. The calculated values stand apart, are believable, and disappear when you take the adapter out | | |
+| 4.20 | **The car's own tests**: read the results. Share the report, also if the car gives none | | |
+| 4.21 | Compare the speed in the report with the test before: about 9.4 questions per second with engine speed and speed | | |
 
 Not to be caused on purpose: #12 (a module that only answers later) can only be judged when it happens. Stay with the simulated adapter for clearing.
 

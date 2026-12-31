@@ -21,6 +21,7 @@ struct OBDToolsSection: View {
         Section {
             if isMine, obd.isConnected || obd.isReconnecting { NavigationLink { OBDHealthView() } label: { Label(tr("Connection health"), systemImage: "stethoscope") } }
             if isMine, obd.isConnected { NavigationLink { OBDAvailabilityView() } label: { Label(tr("Available values"), systemImage: "checklist") } }
+            if isMine, obd.isConnected { NavigationLink { OBDMonitorTestsView() } label: { Label(tr("The car's own tests"), systemImage: "list.clipboard") } }
             if isMine || !obd.isConnected && !obd.isReconnecting { NavigationLink { OBDTestView(vehicle: vehicle) } label: { Label(tr("Hardware test"), systemImage: "checkmark.seal") } }
         } header: { Text(tr("Check")) }
         if let problem = obd.history.problem { Section { ProblemLabel(error: problem); if obd.history.isDamaged { ShowOlderButton(action: obd.history.showOlder) } } }
@@ -96,6 +97,7 @@ struct OBDHealthView: View {
                     if let info = obd.info {
                         LabeledContent(tr("Type"), value: info.adapter)
                         LabeledContent(tr("Communication"), value: info.proto?.label ?? tr("Unknown"))
+                        ForEach(info.ecus, id: \.self) { ecu in LabeledContent(tr("Module \(ecu)"), value: info.names[ecu] ?? (info.hasAskedNames ? tr("Gave no name") : tr("Read the car to see its name"))) }
                     }
                 } header: { Text(tr("Since you connected")) } footer: { Text(tr("No value or a refusal from the car is also an answer. The adapter did its work then.")) }
                 BrandFooter()

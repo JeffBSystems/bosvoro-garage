@@ -161,6 +161,12 @@ final class OBDController {
     @ObservationIgnored private let recorder: OBDRecorder
     /// Welke waarden deze auto echt gaf, van de laatste controle.
     private(set) var availability: OBDAvailability?
+    /// Uitslagen van de zelftests van deze auto, van de laatste keer dat ze zijn gevraagd.
+    private(set) var monitorTests: OBDMonitorTests?
+    /// Het verloop van elke live waarde, voor de grafiek. Verandert bij elke meting; schermen kijken er zelf af en toe naar.
+    @ObservationIgnored private(set) var tracks: [UInt8: OBDTrack] = [:]
+    /// Brandstof en afstand van deze meting, alleen als de auto ze allebei geeft.
+    @ObservationIgnored private(set) var trip = OBDTripFuel()
     /// Tijdens een hardwaretest kan er niet worden gewist, ook niet via een ander scherm.
     var isUnderTest = false
     /// De app ging naar de achtergrond (`true`) of kwam terug.
@@ -253,7 +259,7 @@ final class OBDController {
         startRecord(transport.name)
         let isAgain = isReconnecting
         recorder.begin(transport, isSimulated: isSimulated, isReconnect: isAgain, vehicle: isAgain ? recorder.live?.vehicle : vehicle)
-        (availability, signalAsked) = (nil, nil)
+        (availability, monitorTests, signalAsked) = (nil, nil, nil)
         session.onStep = { [weak self] text in if self?.round == current { self?.step = text } }
         session.onClearPhase = { [weak self] phase in if self?.round == current { self?.isCommitted = phase == .sending || phase == .confirmed } }
         session.line.onDead = { [weak self] error in self?.lost(error, current) }
@@ -554,6 +560,37 @@ final class OBDController {
                 result.set(parameter.id, rows)
                 availability = result
             }
+            // Daarna pas wat alleen in het verslag komt.
+            for id in session.info.supported.sorted() where OBDAvailability.raw.contains(id) && ContinuousClock.now < end {
+                try Task.checkCancellation()
+                try await session.readRaw(id)
+                guard round == mine else { return }
+            }
+            if round == mine { info = session.info }
+        }
+    }
+
+    /// Vraagt de uitslagen van de zelftests van de auto. Alleen lezen, elk onderdeel precies één keer. Wat klaar is, blijft staan als er wordt gestopt.
+    func checkMonitorTests() async {
+        await run("Read the results of the car's own tests") { [self] session in
+            let mine = round, end = ContinuousClock.now + OBDMonitorTests.limit
+            var result = OBDMonitorTests(isSimulated: isSimulated)
+            step = tr("Reading the results of the car's own tests…")
+            let lists = try await session.monitorLists(&result)
+            guard round == mine else { return }
+            guard let lists else { (result.isUnsupported, result.isFinished) = (true, true); monitorTests = result; return }
+            monitorTests = result
+            for (id, modules) in lists.sorted(by: { $0.key < $1.key }) {
+                guard ContinuousClock.now < end else { return }
+                try Task.checkCancellation()
+                let found = try await session.monitorTest(id, of: modules)
+                guard round == mine else { return }
+                result.tests += found.tests
+                result.problems += found.problems
+                monitorTests = result
+            }
+            result.isFinished = true
+            monitorTests = result
         }
     }
 
@@ -611,7 +648,7 @@ final class OBDController {
     func forget() {
         guard !isConnected, !isWorking else { return }
         (scan, savedSession, confirmedScan, vehicle, info, clearResult, problem) = (nil, nil, nil, nil, nil, nil, nil)
-        (request, liveCar, trail, availability) = (nil, [], OBDLiveTrail(), nil)
+        (request, liveCar, trail, availability, monitorTests, tracks, trip) = (nil, [], OBDLiveTrail(), nil, nil, [:], OBDTripFuel())
         recorder.forget()
         (savedCodes, savedOriginal, readings, records, lastLog, lostLog, vehicleNumbers) = ([:], nil, [], [], [], nil, [:])
         (state, isScanStale, isSimulated, adapterName, logNotice, stopNotice, displayNotice) = (.idle, false, false, "", "", "", "")
@@ -798,7 +835,7 @@ final class OBDController {
         self.request = request
         ending = nil
         (isLive, problem, logNotice, stopNotice, carNotice) = (true, nil, "", "", "")
-        if !isSameCar { (readings, doubt) = ([], OBDDoubt()) }
+        if !isSameCar { (readings, doubt, tracks, trip) = ([], OBDDoubt(), [:], OBDTripFuel()) }
         (latest, withoutValue, publishedAt, refreshedAt) = (readings, [], nil, nil)
         plan = OBDPollPlan(parameters, hidden: guards, info: session.info, mode: request.mode, hiddenPause: limits.guardPause, scale: limits.rate)
         measuredAt = .now
@@ -857,12 +894,14 @@ final class OBDController {
 
                     doubt.add(found, at: now)
                     recorder.doubt(doubt.ids)
+                    trip.add(found, at: now)
                     let before = missed / parameters.count
                     for parameter in chosen where shown.contains(parameter.id) {
                         if let sample = found[parameter.id] {
                             (missed, answeredAt) = (0, now)
                             update(parameter, sample, at: now)
                             recorder.sample(parameter.id, sample, at: now)
+                            tracks[parameter.id, default: OBDTrack()].add(sample.number, at: (now - start) / .seconds(1), gap: (monitor?.age(parameter.id) ?? .seconds(5)) / .seconds(1))
                             liveLog?.sample(parameter, sample, milliseconds: time, at: now)
                         } else if chosen.count == 1 {
                             // Uit een combinatie weggebleven is nog geen gemis; die waarde wordt meteen los gevraagd.
@@ -1055,9 +1094,12 @@ final class OBDController {
         var lines = ["\(Brand.name) \(appVersion) – OBD2 test report", "\(Brand.product). \(Brand.credit)", system] + [Brand.notice].compactMap { $0 }
         if let record = records.last { lines += ["", "This connection"] + Self.text(record) }
         if let info, !info.ecus.isEmpty {
-            lines += ["Protocol: \(info.proto?.label ?? "unknown")", "Modules: \(info.ecus.joined(separator: ", "))"]
+            lines += ["Protocol: \(info.proto?.label ?? "unknown")", "Modules: \(info.ecus.map { ecu in info.names[ecu].map { "\(ecu) (says it is \($0))" } ?? ecu }.joined(separator: ", "))"]
+            if info.hasAskedNames { let silent = info.ecus.filter { info.names[$0] == nil }; if !silent.isEmpty { lines.append("  gave no name of itself, so its task is not known: \(silent.joined(separator: ", "))") } }
+            lines += ["Transmission: \(info.transmissionText)"]
             lines += info.supportedBy.sorted { $0.key < $1.key }.map { "Supported by \($0.key): \($0.value.sorted().map { String(format: "%02X", $0) }.joined(separator: " "))" }
             lines += info.optionalAnswers.map { "Raw answer of \($0)" }
+            lines += info.rawAnswers.map { "Raw answer that the app does not decode, \($0)" }
         }
         if let scan {
             if scanContext != testContext { lines.append("The scan below is from an earlier connection, maybe with another car") }
@@ -1072,6 +1114,7 @@ final class OBDController {
         if let problem { lines.append("Last problem: \(problem.code.rawValue) \(problem.detail)") }
         if health.attempts > 0 { lines += [""] + health.report(at: .now) }
         if let availability { lines += [""] + availability.report }
+        if let monitorTests { lines += [""] + monitorTests.report }
         if let session = lastSession { lines += [""] + (liveContext == testContext ? [] : ["The live data below is from an earlier connection, maybe with another car"]) + session.report }
         if !trail.lines.isEmpty { lines += ["", "Live data events"] + trail.lines + [widget?.summary].compactMap { $0 } }
         func text(_ log: [OBDLine.Entry]) -> [String] { log.map { "\(String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), $0.second)) s: \($0.command) → \($0.reply) (\($0.milliseconds) ms)" } }

@@ -67,8 +67,11 @@ struct OBDLiveMonitor {
     /// Eén gemist antwoord kan toeval zijn; twee achter elkaar, of een te oude meting, is niet meer live.
     func isFresh(_ id: UInt8, at now: Instant) -> Bool {
         guard let track = tracks[id], let last = track.last else { return false }
-        return track.misses < 2 && now - last <= (intervals[id].map(Self.age) ?? maxAge)
+        return track.misses < 2 && now - last <= age(id)
     }
+
+    /// Na hoeveel tijd zonder meting deze waarde niet meer live is.
+    func age(_ id: UInt8) -> Duration { intervals[id].map(Self.age) ?? maxAge }
 
     func perSecond(_ id: UInt8) -> Double? {
         guard let recent = tracks[id]?.recent, recent.count > 1, let first = recent.first, let last = recent.last, last > first else { return nil }

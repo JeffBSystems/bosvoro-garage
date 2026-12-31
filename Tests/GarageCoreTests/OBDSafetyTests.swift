@@ -97,7 +97,7 @@ final class OBDStrictParsingTests: XCTestCase {
 
     func testRequestsExistOnlyForAllowedCommands() {
         let later = ContinuousClock.now + .seconds(1)
-        for command in ["0800", "1003", "2701", "2EF190", "3101FF00", "3400", "ATSH7E0", "ATMA", "ATPP", "", "010C\r04", "14FFFFFF"] { XCTAssertNil(OBDRequest.command(command, id: 1, deadline: later), command) }
+        for command in ["0800", "0600FF", "06", "1003", "2701", "2EF190", "3101FF00", "3400", "ATSH7E0", "ATMA", "ATPP", "", "010C\r04", "14FFFFFF"] { XCTAssertNil(OBDRequest.command(command, id: 1, deadline: later), command) }
         XCTAssertEqual(OBDRequest.command("010C", id: 1, deadline: later)?.data, Data("010C\r".utf8))
         // Elke waarde die de app kan opvragen staat ook echt op de lijst, en niets verder.
         for parameter in OBDParameter.all { XCTAssertTrue(OBDCommand.isAllowed(String(format: "01%02X", parameter.id))) }

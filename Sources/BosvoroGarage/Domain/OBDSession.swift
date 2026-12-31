@@ -15,9 +15,22 @@ struct OBDCarInfo: Equatable, Sendable {
     var unreadLists: [String] = []
     /// Het ruwe antwoord op waarden die er niet altijd in zitten, voor het testverslag.
     var optionalAnswers: [String] = []
+    /// Hoe regelapparaten zichzelf noemen. Alleen dit zegt wat voor regelapparaat het is; het adres zegt dat niet.
+    var names: [String: String] = [:]
+    /// Niets gekregen is iets anders dan niet gevraagd.
+    var hasAskedNames = false
+    /// Ruwe antwoorden op waarden die de app nog niet omrekent, alleen voor het testverslag.
+    var rawAnswers: [String] = []
     /// Boven deze waarde is niet bekend wat de auto kan: een lijst ontbrak, en daarmee ook de lijsten daarna. `nil` als alles is gelezen.
     var unknownAbove: UInt8? { unreadLists.map { UInt8($0.suffix(2), radix: 16) ?? 0 }.min() }
     var supported: Set<UInt8> { supportedBy.values.reduce(into: []) { $0.formUnion($1) } }
+
+    /// Wat de auto over de versnellingsbak geeft, voor het testverslag. Zegt nooit dat er geen versnellingsbak-storing is.
+    var transmissionText: String {
+        let given = [0x65, 0xA4].compactMap { OBDParameter.byId[$0] }.filter { supported.contains($0.id) }.map { "\($0.name.lowercased()) from \(source(of: $0.id) ?? "")" }
+        if !given.isEmpty { return given.joined(separator: ", ") }
+        return unreadLists.isEmpty ? "the car gives no gear or selector position over standard OBD2; this app does not estimate one" : "not known, not every list of the car could be read"
+    }
 
     /// Eén vaste bron per waarde: het laagste adres dat hem geeft. Zo wisselt een meting nooit ongemerkt van regelapparaat.
     func source(of id: UInt8) -> String? { supportedBy.filter { $0.value.contains(id) }.keys.min() }
@@ -329,18 +342,18 @@ final class OBDSession {
     // MARK: Vragen
 
     /// Wat elk regelapparaat antwoordde. Leeg als niemand dat deed.
-    func query(_ bytes: [UInt8], isLive: Bool = false) async throws -> [String: OBDOutcome] {
-        try await exchange(bytes, isLive: isLive) { try OBDReply.outcomes($0, to: bytes, $1) }
+    func query(_ bytes: [UInt8], isLive: Bool = false, notices: Bool = true) async throws -> [String: OBDOutcome] {
+        try await exchange(bytes, isLive: isLive, notices: notices) { try OBDReply.outcomes($0, to: bytes, $1) }
     }
 
     /// Er loopt nooit meer dan één vraag; `OBDLine` weigert een tweede.
-    private func exchange<T>(_ bytes: [UInt8], isLive: Bool, _ read: ([OBDMessage], OBDProtocol) throws -> [String: T]) async throws -> [String: T] {
+    private func exchange<T>(_ bytes: [UInt8], isLive: Bool, notices: Bool = true, _ read: ([OBDMessage], OBDProtocol) throws -> [String: T]) async throws -> [String: T] {
         do {
             let reply = try await line.ask(Self.text(bytes), timeout: timing.request, isLive: isLive)
             guard let proto = info.proto else { throw OBDReply.invalid("no protocol") }
             let result = try read(try messages(reply, bytes, proto), proto)
             timeouts = 0
-            noticeNew(result)
+            if notices { noticeNew(result) }
             return result
         } catch let error as GarageError where error.code == .obdAdapterSilent {
             timeouts += 1
@@ -435,6 +448,64 @@ final class OBDSession {
         }
     }
 
+    /// Vraagt elk regelapparaat hoe het heet. Alleen op CAN, waar de vorm van het antwoord vaststaat. Mislukt het, dan blijft de naam onbekend.
+    /// Een regelapparaat dat alleen op deze vraag antwoordt, telt niet mee: anders zou elke uitlezing van zo'n auto onvolledig heten.
+    func readNames() async throws {
+        guard info.proto?.isCAN == true, !info.hasAskedNames else { return }
+        let result = try await soft { try await self.query([9, 0x0A], notices: false) }
+        guard case .success(let answers) = result else { return }
+        info.hasAskedNames = true
+        for case (let ecu, .data(let messages)) in answers where messages.count == 1 && info.ecus.contains(ecu) { if let name = OBDDecode.moduleName(messages[0]) { info.names[ecu] = name } }
+    }
+
+    /// Eén keer vragen wat de app nog niet kan omrekenen, om met een echte auto te kunnen uitzoeken wat erin zit. Er wordt niets van getoond als waarde.
+    func readRaw(_ id: UInt8) async throws {
+        guard OBDAvailability.raw.contains(id), info.supported.contains(id), OBDParameter.byId[id] == nil else { return }
+        guard case .success(let answers) = try await soft({ try await self.query([1, id]) }) else { return }
+        for (ecu, outcome) in answers.sorted(by: { $0.key < $1.key }) {
+            guard case .data(let messages) = outcome, messages.count == 1 else { continue }
+            let line = "\(ecu) \(String(format: "%02X", id)): \(messages[0].map { String(format: "%02X", $0) }.joined(separator: " "))"
+            if !info.rawAnswers.contains(line) { info.rawAnswers.append(line) }
+        }
+    }
+
+    /// Welke zelftests er zijn, per regelapparaat. `nil`: deze auto kent dat niet. Alleen op CAN; op oudere auto's heeft het antwoord een andere vorm.
+    func monitorLists(_ result: inout OBDMonitorTests) async throws -> [UInt8: [String]]? {
+        guard info.proto?.isCAN == true else { return nil }
+        var found: [UInt8: [String]] = [:], expected = Set(info.ecus), isFirst = true
+        for base in [0, 0x20, 0x40, 0x60, 0x80, 0xA0] as [UInt8] {
+            guard case .success(let answers) = try await soft({ try await self.query([6, base]) }) else { result.problems.append("list \(String(format: "%02X", base)) unreadable"); break }
+            var next: Set<String> = []
+            for ecu in expected.sorted() {
+                switch answers[ecu] {
+                case .data(let messages)? where messages.count == 1 && messages[0].count == 4:
+                    let ids = OBDDecode.supported(messages[0], from: base)
+                    for id in ids where id & 0x1F != 0 { found[id, default: []].append(ecu) }
+                    if base < 0xA0, ids.contains(base + 0x20) { next.insert(ecu) }
+                case let outcome? where outcome.isUnsupported && isFirst: break
+                // Niet elk regelapparaat heeft zelftests; zwijgen op de eerste vraag is dan gewoon.
+                case nil where isFirst: break
+                default: result.problems.append("\(ecu) list \(String(format: "%02X", base))")
+                }
+            }
+            (expected, isFirst) = (next, false)
+            if next.isEmpty { break }
+        }
+        return found.isEmpty && result.problems.isEmpty ? nil : found
+    }
+
+    /// De uitslagen van één onderdeel, van elk regelapparaat dat zegt het te hebben.
+    func monitorTest(_ id: UInt8, of modules: [String]) async throws -> (tests: [OBDMonitorTest], problems: [String]) {
+        let name = String(format: "%02X", id)
+        guard case .success(let answers) = try await soft({ try await self.query([6, id]) }) else { return ([], modules.map { "\($0) \(name) unreadable" }) }
+        var tests: [OBDMonitorTest] = [], problems: [String] = []
+        for ecu in modules {
+            guard case .data(let messages)? = answers[ecu], messages.count == 1 else { problems.append("\(ecu) \(name) \(answers[ecu]?.problem ?? "no answer")"); continue }
+            if let found = try? OBDMonitorTest.read(messages[0], monitor: id, ecu: ecu) { tests += found } else { problems.append("\(ecu) \(name) unreadable") }
+        }
+        return (tests, problems)
+    }
+
     // MARK: Uitlezen
 
     func scan(date: Date = Date()) async throws -> OBDScan {
@@ -495,6 +566,7 @@ final class OBDSession {
         onStep(tr("Reading the vehicle identification number…"))
         let number = try await readVIN()
         (scan.vin, scan.parts[.vin], scan.hasConflictingVIN) = (number.vin, number.state, number.isConflicting)
+        try await readNames()
         scan.ecus = info.ecus
         // Nog later gemeld: niet meer gevraagd, dus ook niet "geen fouten".
         for service in services {

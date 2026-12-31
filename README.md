@@ -82,7 +82,9 @@
 | Diagnostics | |
 | :--- | :--- |
 | **Fault codes** | Type them in, or read stored, pending and permanent codes with a Bluetooth adapter *(beta)* |
-| **Live data** | Follow values while they change, with the lowest and highest. Fast values come first, in three speeds to choose from *(beta)* |
+| **Live data** | Follow up to 59 values while they change, as far as your car gives them, in groups with a search field and fixed dashboards. Tap a value for its graph, lowest, highest and average. Fast values come first, in three speeds to choose from *(beta)* |
+| **Calculated values** | Boost pressure, engine torque and power, and fuel consumption, always apart from what the car measured *(beta, not yet tried with a real car)* |
+| **The car's own tests** | The last results of the tests that the car does on its own exhaust and fuel systems, with the limits of the maker *(beta, not yet tried with a real car)* |
 | **Transmission** | P / N or D / R of an automatic, and the current gear, if your car gives them *(beta; the first real car did not)* |
 | **Hardware test** | See step by step what works with your adapter and car; it only reads *(beta, not yet tried with a real adapter)* |
 | **Connection and reports** | Connection health, which values your car really gives, a report after live data, the connection history and known adapters, kept apart for each vehicle *(beta)* |

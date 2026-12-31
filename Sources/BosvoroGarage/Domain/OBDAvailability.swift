@@ -22,6 +22,10 @@ struct OBDAvailability: Equatable, Sendable {
     /// Zo lang mag het hele overzicht duren; wat dan nog niet is gevraagd, staat er ook zo in.
     static let limit = Duration.seconds(90)
 
+    /// Bekend uit de norm, maar zonder formule die uit twee bronnen vaststaat: koppel en versnellingsbak van dieselauto's, luchtmassa, koeling, turbo, uitlaat en brandstof.
+    /// De app vraagt ze één keer en zet alleen de ruwe bytes in het verslag. Tellers van gebruik, zoals de totale draaitijd, horen er bewust niet bij.
+    static let raw: Set<UInt8> = [0x03, 0x13, 0x1C, 0x1D, 0x41, 0x51, 0x64, 0x66, 0x67, 0x68, 0x69, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F, 0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x84, 0x8E, 0x9A, 0x9D, 0xA2]
+
     var date = Date()
     let isSimulated: Bool
     var rows: [Row]

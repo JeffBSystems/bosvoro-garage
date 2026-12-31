@@ -354,7 +354,8 @@ struct OBDView: View {
 /// Live waarden. Hoe minder waarden, hoe vaker elke waarde ververst.
 struct OBDLiveView: View {
     @Environment(AppModel.self) private var model
-    @State private var chosen = Set(OBDParameter.favorites)
+    @AppStorage(PreferenceKey.liveChoice) private var choice = OBDLiveChoice.standard
+    private var chosen: Set<UInt8> { choice.ids }
     @AppStorage(PreferenceKey.liveActivity) private var showsActivity = true
     @AppStorage(PreferenceKey.liveTiles) private var tiles = OBDTileChoice.standard
     /// Met een Live Activity mag het scherm gewoon uitgaan.
@@ -388,22 +389,9 @@ struct OBDLiveView: View {
             if let warning = OBDDoubt.warning(obd.readings.filter(\.isDoubtful).map(\.name)) { Section { WarningCard(text: warning) } }
             if !obd.readings.isEmpty {
                 Section(obd.isLive ? tr("Live") : tr("Last values, no longer live")) {
-                    ForEach(obd.readings) { value in
-                        LabeledContent {
-                            VStack(alignment: .trailing) {
-                                Text(Region.current.units.measured(value.text, value.unit)).font(.title3.monospacedDigit()).foregroundStyle(value.isFresh ? .primary : .secondary)
-                                if obd.isLive, !value.isFresh { Label(tr("Not live, last at \(value.date.formatted(date: .omitted, time: .standard))"), systemImage: "clock.badge.exclamationmark").font(.caption).foregroundStyle(.orange) }
-                                if let parameter = OBDParameter.byId[value.id] {
-                                    Text("\(Region.current.units.measured(parameter.text(value.low), value.unit)) – \(Region.current.units.measured(parameter.text(value.high), value.unit))").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                                }
-                            }
-                        } label: {
-                            Text(tr(known: value.name))
-                            if value.isDoubtful { Label(tr("Probably not right"), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
-                            Text(tr("Module \(value.ecu)") + (value.perSecond.map { " · " + tr("\(Format.decimal($0, 1)) per second") } ?? ""))
-                        }
-                    }
+                    ForEach(obd.readings) { OBDReadingRow(value: $0, isLive: obd.isLive) }
                 }
+                OBDCalculatedSection(values: OBDCalculated.all(obd.readings, trip: obd.trip))
             }
             Section {
                 Toggle(tr("Lock Screen and CarPlay"), isOn: $showsActivity)
@@ -412,12 +400,8 @@ struct OBDLiveView: View {
                 }
             } footer: { Text(tr("Shows up to four values as a Live Activity on the Lock Screen and, with iOS 26, on the CarPlay Dashboard. Live data then goes on while the iPhone is locked. Anyone who sees the screen can read the values. Not yet tested during a whole drive.") + "\n\n" + tr("The widget Live data shows the same values. iOS decides how often a widget updates, so it always says when they were read. For every second, use the Live Activity.")) }
             .disabled(obd.isLive)
-            Section(tr("Show")) {
-                if available.isEmpty { Text(tr("This car does not report which values it supports.")).foregroundStyle(.secondary) }
-                ForEach(available) { parameter in
-                    Toggle(tr(known: parameter.name), isOn: Binding(get: { chosen.contains(parameter.id) }, set: { if $0 { chosen.insert(parameter.id) } else { chosen.remove(parameter.id) } }))
-                }
-            }.disabled(obd.isLive)
+            // Tijdens het meten verandert de keuze niet, dus dan hoeft de lange lijst ook niet mee te tekenen.
+            if !obd.isLive { OBDValuePicker(supported: obd.info?.supported ?? [], choice: $choice) }
         }
         .navigationTitle(tr("Live data"))
         .navigationBarTitleDisplayMode(.inline)
